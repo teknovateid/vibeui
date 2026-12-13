@@ -33,6 +33,15 @@ function isPointerOutsideDialog(event: React.PointerEvent<HTMLDialogElement>, di
     return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
 }
 
+function hasOpenAutoPopover(dialog: HTMLDialogElement | null): boolean {
+    if (!dialog) return false;
+    try {
+        return Boolean(dialog.querySelector('[popover]:not([popover="manual"]):popover-open'));
+    } catch {
+        return false;
+    }
+}
+
 export interface UseDialogControllerOptions {
     open: boolean;
     onOpenChange?: (open: boolean) => void;
@@ -121,7 +130,7 @@ export function useDialogController({
         if (!dialog || !open) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape' && dialog.open) {
-                if (dialog.querySelector('[popover]:popover-open')) {
+                if (hasOpenAutoPopover(dialog)) {
                     return;
                 }
                 event.preventDefault();
@@ -148,7 +157,7 @@ export function useDialogController({
     const handleCancel = React.useCallback(
         (event: React.SyntheticEvent<HTMLDialogElement>) => {
             const dialog = dialogRef.current;
-            if (dialog?.querySelector('[popover]:popover-open')) {
+            if (hasOpenAutoPopover(dialog)) {
                 event.preventDefault();
                 return;
             }
@@ -164,11 +173,14 @@ export function useDialogController({
     );
 
     const handleClose = React.useCallback(() => {
+        const dialog = dialogRef.current;
+        if (dialog && 'returnValue' in dialog) {
+            dialog.returnValue = '';
+        }
         if (pendingProgrammaticClosesRef.current > 0) {
             pendingProgrammaticClosesRef.current -= 1;
             return;
         }
-        const dialog = dialogRef.current;
         if (open && (!dialog || !dialog.open)) {
             requestClose();
         }

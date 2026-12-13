@@ -4,6 +4,7 @@
     'id' => null,
     'width' => '48',
     'closeOnClick' => true,
+    'label' => null,
 ])
 
 @php
@@ -36,6 +37,7 @@
         y: 0,
         data: {},
         lastOpenTime: 0,
+        previousFocus: null,
         closeOnClick: {{ $closeOnClick ? 'true' : 'false' }},
 
         get $context() {
@@ -50,16 +52,72 @@
         },
 
         show(x, y, data = {}) {
+            this.previousFocus = typeof document !== 'undefined' ? document.activeElement : null;
             this.lastOpenTime = Date.now();
             this.x = x;
             this.y = y;
             this.data = data;
             this.open = true;
-            this.$nextTick(() => this.adjustPosition());
+            this.$nextTick(() => {
+                this.adjustPosition();
+                this.focusFirst();
+            });
         },
 
-        close() {
+        close(restoreFocus = false) {
             this.open = false;
+            if (restoreFocus && this.previousFocus && this.previousFocus.isConnected && typeof this.previousFocus.focus === 'function') {
+                const target = this.previousFocus;
+                this.previousFocus = null;
+                this.$nextTick(() => {
+                    if (target.isConnected) {
+                        try { target.focus(); } catch {}
+                    }
+                });
+            } else {
+                this.previousFocus = null;
+            }
+        },
+
+        getVisibleItems() {
+            const container = this.$refs.menuContainer;
+            if (!container) return [];
+            return Array.from(container.querySelectorAll('[role=\'menuitem\']:not([disabled]):not([aria-disabled=\'true\']), button:not([disabled]):not([aria-disabled=\'true\']), a:not([aria-disabled=\'true\'])'))
+                .filter(el => (el.offsetWidth > 0 || el.offsetHeight > 0) && (!el.closest('[role=\'menu\']') || el.closest('[role=\'menu\']') === container));
+        },
+
+        focusNext(e) {
+            if (!this.open) return;
+            e?.preventDefault();
+            const items = this.getVisibleItems();
+            if (!items.length) return;
+            const current = items.indexOf(document.activeElement);
+            const next = (current + 1) % items.length;
+            items[next]?.focus();
+        },
+
+        focusPrevious(e) {
+            if (!this.open) return;
+            e?.preventDefault();
+            const items = this.getVisibleItems();
+            if (!items.length) return;
+            const current = items.indexOf(document.activeElement);
+            const next = (current - 1 + items.length) % items.length;
+            items[next]?.focus();
+        },
+
+        focusFirst(e) {
+            if (!this.open) return;
+            e?.preventDefault();
+            const items = this.getVisibleItems();
+            items[0]?.focus();
+        },
+
+        focusLast(e) {
+            if (!this.open) return;
+            e?.preventDefault();
+            const items = this.getVisibleItems();
+            items[items.length - 1]?.focus();
         },
 
         handleMenuClick(e) {
@@ -128,7 +186,12 @@
         if (target === id || target === '*' || !target) close()
     "
     @click.outside="closeOutside()"
-    @keydown.escape.window="close()"
+    @keydown.escape.window="if (open && !$event.defaultPrevented) { $event.preventDefault(); close(true); }"
+    @keydown.down.window="focusNext($event)"
+    @keydown.up.window="focusPrevious($event)"
+    @keydown.home.window="focusFirst($event)"
+    @keydown.end.window="focusLast($event)"
+    @keydown.tab="if (open) close()"
     @contextmenu.window="closeOnContextmenu()"
     @scroll.window.capture.passive="handleScroll()"
 >
@@ -143,13 +206,15 @@
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 translate-y-2"
         class="{{ $widthClasses }}"
-        :style="'position: fixed; z-index: 40; left: ' + x + 'px; top: ' + y + 'px;'"
+        :style="'position: fixed; z-index: 50; left: ' + x + 'px; top: ' + y + 'px;'"
         style="display: none;"
         role="menu"
         aria-orientation="vertical"
+        aria-label="{{ $label ?? 'Context menu' }}"
     >
         <div
-            {{ $attributes->twMerge(['class' => 'vibe-context-menu w-full shadow-lg p-1 bg-popover text-popover-foreground border border-border']) }}
+            x-ref="menuContainer"
+            {{ $attributes->twMerge(['class' => 'vibe-context-menu w-full flex flex-col gap-0.5 shadow-lg p-1 bg-popover text-popover-foreground border border-border']) }}
             @click.capture="handleMenuClick($event)"
         >
             {{ $slot }}

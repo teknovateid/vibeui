@@ -56,55 +56,62 @@ export interface SheetResizeHandleProps {
 }
 
 /** Shared resizer strip matching Blade `sheet-body.blade.php` edge handle & active hairline. */
-export function SheetResizeHandle({
-    edge,
-    isResizing,
-    valueNow,
-    valueMin,
-    valueMax,
-    onStartResize,
-    onStepResize,
-    label = 'Resize panel',
-}: SheetResizeHandleProps) {
-    const isHorizontal = edge === 'left' || edge === 'right';
-    const hitClass =
-        edge === 'left'
-            ? 'inset-y-0 -right-2.5 w-5 cursor-col-resize'
-            : edge === 'right'
-              ? 'inset-y-0 -left-2.5 w-5 cursor-col-resize'
-              : edge === 'top'
-                ? 'inset-x-0 -bottom-2.5 h-5 cursor-row-resize'
-                : 'inset-x-0 -top-2.5 h-5 cursor-row-resize';
+export const SheetResizeHandle = React.forwardRef<HTMLDivElement, SheetResizeHandleProps>(
+    function SheetResizeHandle(
+        {
+            edge,
+            isResizing,
+            valueNow,
+            valueMin,
+            valueMax,
+            onStartResize,
+            onStepResize,
+            label = 'Resize panel',
+        },
+        ref,
+    ) {
+        const isHorizontal = edge === 'left' || edge === 'right';
+        const hitClass =
+            edge === 'left'
+                ? 'inset-y-0 -right-2.5 w-5 cursor-col-resize'
+                : edge === 'right'
+                  ? 'inset-y-0 -left-2.5 w-5 cursor-col-resize'
+                  : edge === 'top'
+                    ? 'inset-x-0 -bottom-2.5 h-5 cursor-row-resize'
+                    : 'inset-x-0 -top-2.5 h-5 cursor-row-resize';
 
-    return (
-        <div
-            role="separator"
-            tabIndex={0}
-            aria-label={label}
-            aria-orientation={isHorizontal ? 'vertical' : 'horizontal'}
-            aria-valuenow={Math.round(valueNow)}
-            aria-valuemin={Math.round(valueMin)}
-            aria-valuemax={Math.round(valueMax)}
-            onMouseDown={onStartResize}
-            onTouchStart={onStartResize}
-            onKeyDown={onStepResize}
-            className={cn(
-                'vibe-sheet-resize-handle hidden md:flex absolute z-30 items-center justify-center group/resizer touch-none select-none focus-visible:outline-none',
-                hitClass,
-            )}
-        >
+        return (
             <div
+                ref={ref}
+                role="separator"
+                tabIndex={0}
+                aria-label={label}
+                aria-orientation={isHorizontal ? 'vertical' : 'horizontal'}
+                aria-valuenow={Math.round(valueNow)}
+                aria-valuemin={Math.round(valueMin)}
+                aria-valuemax={Math.round(valueMax)}
+                onMouseDown={onStartResize}
+                onTouchStart={onStartResize}
+                onKeyDown={onStepResize}
                 className={cn(
-                    'rounded-full transition-opacity duration-150',
-                    isHorizontal ? 'h-full w-0.5' : 'w-full h-0.5',
-                    isResizing
-                        ? 'opacity-100 bg-primary'
-                        : 'opacity-0 group-hover/resizer:opacity-100 group-focus-visible/resizer:opacity-100 bg-muted-foreground/60',
+                    'vibe-sheet-resize-handle hidden md:flex absolute z-30 items-center justify-center group/resizer touch-none select-none focus-visible:outline-none',
+                    hitClass,
                 )}
-            />
-        </div>
-    );
-}
+            >
+                <div
+                    className={cn(
+                        'rounded-full transition-opacity duration-150',
+                        isHorizontal ? 'h-full w-0.5' : 'w-full h-0.5',
+                        isResizing
+                            ? 'opacity-100 bg-primary'
+                            : 'opacity-0 group-hover/resizer:opacity-100 group-focus-visible/resizer:opacity-100 bg-muted-foreground/60',
+                    )}
+                />
+            </div>
+        );
+    },
+);
+SheetResizeHandle.displayName = 'SheetResizeHandle';
 
 const SHEET_POSITION_CLASSES: Record<SheetPosition, string> = {
     right: 'inset-y-0 right-0 left-auto h-dvh max-h-dvh border-l',
@@ -146,36 +153,53 @@ const VERTICAL_SIZES: Record<'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full', string>
     full: 'h-dvh max-h-dvh',
 };
 
-export function Sheet({
-    id,
-    open = true,
-    onOpenChange,
-    position = 'right',
-    size = 'md',
-    variant = 'default',
-    layout = 'fixed',
-    behavior = 'collapsible',
-    animation = 'slide',
-    resizable = false,
-    showToggle = false,
-    minSize = 180,
-    maxSize = 640,
-    minifiedSize = 80,
-    minified: controlledMinified,
-    onMinifiedChange,
-    persist = false,
-    backdrop = true,
-    dismissible,
-    closeOnOutsideClick,
-    showClose = true,
-    title,
-    description,
-    footer,
-    style,
-    className,
-    children,
-    ...props
-}: SheetProps) {
+function hasSheetLayoutSlots(children: React.ReactNode, depth = 0): boolean {
+    if (depth > 2) return false;
+    return React.Children.toArray(children).some((child) => {
+        if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return false;
+        if (child.type === SheetHeader || child.type === SheetContent || child.type === SheetFooter) {
+            return true;
+        }
+        if ((child.type === React.Fragment || child.type === 'form') && child.props?.children) {
+            return hasSheetLayoutSlots(child.props.children, depth + 1);
+        }
+        return false;
+    });
+}
+
+export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
+    {
+        id,
+        open = true,
+        onOpenChange,
+        position = 'right',
+        size = 'md',
+        variant = 'default',
+        layout = 'fixed',
+        behavior = 'collapsible',
+        animation = 'slide',
+        resizable = false,
+        showToggle = false,
+        minSize = 180,
+        maxSize = 640,
+        minifiedSize = 80,
+        minified: controlledMinified,
+        onMinifiedChange,
+        persist = false,
+        backdrop = true,
+        dismissible,
+        closeOnOutsideClick,
+        showClose = true,
+        title,
+        description,
+        footer,
+        style,
+        className,
+        children,
+        ...props
+    },
+    forwardedRef,
+) {
     const reactId = React.useId();
     const sheetId = id ?? `vibe-sheet-${reactId}`;
     const titleId = `${sheetId}-title`;
@@ -250,9 +274,18 @@ export function Sheet({
         dismissible: resolvedDismissible,
     });
     const absRef = React.useRef<HTMLDivElement | null>(null);
+    const previousFocusRef = React.useRef<HTMLElement | null>(null);
 
     React.useEffect(() => {
         if (!isAbsolute || !effectiveOpen) return;
+        const active = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+        if (active && (!absRef.current || !absRef.current.contains(active))) {
+            previousFocusRef.current = active;
+        }
+        const autoTarget = absRef.current?.querySelector<HTMLElement>('[autofocus]');
+        if (autoTarget) {
+            autoTarget.focus({ preventScroll: true });
+        }
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && resolvedDismissible) {
                 e.preventDefault();
@@ -270,6 +303,10 @@ export function Sheet({
         return () => {
             document.removeEventListener('keydown', onKeyDown);
             document.removeEventListener('mousedown', onPointerDown);
+            if (previousFocusRef.current?.isConnected) {
+                previousFocusRef.current.focus();
+            }
+            previousFocusRef.current = null;
         };
     }, [effectiveOpen, isAbsolute, onOpenChange, resolvedDismissible]);
 
@@ -314,12 +351,7 @@ export function Sheet({
         desktopOnly: true,
     });
 
-    const childArray = React.Children.toArray(children);
-    const hasCompoundSlots = childArray.some(
-        (child) =>
-            React.isValidElement(child) &&
-            (child.type === SheetHeader || child.type === SheetContent || child.type === SheetFooter),
-    );
+    const hasCompoundSlots = hasSheetLayoutSlots(children);
 
     const resolvedSizeStyle: React.CSSProperties | undefined = (() => {
         if (isMinified && !isResizing) {
@@ -457,6 +489,7 @@ export function Sheet({
                         }
                     }}
                     aria-label="Toggle panel"
+                    aria-expanded={effectiveOpen && !isMinified}
                     className={cn(
                         'vibe-sheet-toggle absolute rounded-full w-6 h-6 flex items-center justify-center text-muted-foreground hover:text-foreground shadow-sm z-30 transition-colors p-0',
                         position === 'left'
@@ -471,10 +504,15 @@ export function Sheet({
                     <svg
                         className={cn(
                             'size-4 transition-transform duration-300',
-                            position === 'left' && !effectiveOpen && 'rotate-180',
-                            position === 'right' && effectiveOpen && 'rotate-180',
-                            position === 'top' && effectiveOpen && 'rotate-90',
-                            position === 'bottom' && !effectiveOpen && 'rotate-90',
+                            ((position === 'left' && !(effectiveOpen && !isMinified)) ||
+                                (position === 'right' && effectiveOpen && !isMinified)) &&
+                                'rotate-180',
+                            ((position === 'top' && effectiveOpen && !isMinified) ||
+                                (position === 'bottom' && !(effectiveOpen && !isMinified))) &&
+                                'rotate-90',
+                            ((position === 'bottom' && effectiveOpen && !isMinified) ||
+                                (position === 'top' && !(effectiveOpen && !isMinified))) &&
+                                '-rotate-90',
                         )}
                         viewBox="0 0 24 24"
                         fill="none"
@@ -503,14 +541,31 @@ export function Sheet({
         </>
     );
 
+    const assignForwardedRef = (node: HTMLElement | null) => {
+        if (typeof forwardedRef === 'function') {
+            forwardedRef(node);
+        } else if (forwardedRef) {
+            forwardedRef.current = node;
+        }
+    };
+
+    const {
+        'aria-labelledby': callerAriaLabelledBy,
+        'aria-describedby': callerAriaDescribedBy,
+        ...restProps
+    } = props;
+    const ariaLabelledBy = callerAriaLabelledBy ?? (props['aria-label'] ? undefined : title ? titleId : undefined);
+    const ariaDescribedBy = callerAriaDescribedBy ?? (description ? descId : undefined);
+
     if (!isOverlay) {
         if (!effectiveOpen) return null;
         return (
             <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
                 <aside
+                    ref={assignForwardedRef}
                     id={sheetId}
-                    aria-labelledby={title ? titleId : undefined}
-                    aria-describedby={description ? descId : undefined}
+                    aria-labelledby={ariaLabelledBy}
+                    aria-describedby={ariaDescribedBy}
                     style={resolvedSizeStyle}
                     className={cn(
                         'vibe-sheet group/sheet relative flex flex-col shrink-0',
@@ -558,12 +613,15 @@ export function Sheet({
         return (
             <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
                 <div
-                    ref={absRef}
+                    ref={(node) => {
+                        absRef.current = node;
+                        assignForwardedRef(node);
+                    }}
                     id={sheetId}
                     role="dialog"
                     aria-modal="false"
-                    aria-labelledby={title ? titleId : undefined}
-                    aria-describedby={description ? descId : undefined}
+                    aria-labelledby={ariaLabelledBy}
+                    aria-describedby={ariaDescribedBy}
                     style={resolvedSizeStyle}
                     className={cn(
                         'vibe-sheet vibe-sheet-absolute group/sheet absolute z-60 flex flex-col shrink-0 shadow-2xl',
@@ -596,10 +654,13 @@ export function Sheet({
         <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
             <div className="vibe-sheet-root contents">
                 <dialog
-                    ref={dialogRef}
+                    ref={(node) => {
+                        dialogRef.current = node;
+                        assignForwardedRef(node);
+                    }}
                     id={sheetId}
-                    aria-labelledby={title ? titleId : undefined}
-                    aria-describedby={description ? descId : undefined}
+                    aria-labelledby={ariaLabelledBy}
+                    aria-describedby={ariaDescribedBy}
                     style={
                         bottomDragOffset > 0
                             ? { ...resolvedSizeStyle, transform: `translateY(${bottomDragOffset}px)` }
@@ -625,76 +686,94 @@ export function Sheet({
                         shaking && 'animate-vibe-shake',
                         className,
                     )}
-                    {...props}
+                    {...restProps}
                 >
                     {bodyTree}
                 </dialog>
             </div>
         </SheetContext.Provider>
     );
-}
+});
+Sheet.displayName = 'Sheet';
 
-export function SheetHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
-        <div
-            className={cn(
-                'vibe-sheet-header flex items-center justify-between gap-4 px-4 py-3 border-b border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border shrink-0',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
+export const SheetHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function SheetHeader({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-sheet-header flex items-center justify-between gap-4 px-4 py-3 border-b border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border shrink-0',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+SheetHeader.displayName = 'SheetHeader';
 
-export function SheetTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-    return <h3 className={cn('text-base font-semibold text-foreground truncate', className)} {...props} />;
-}
+export const SheetTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
+    function SheetTitle({ className, ...props }, ref) {
+        return <h3 ref={ref} className={cn('text-base font-semibold text-foreground truncate', className)} {...props} />;
+    },
+);
+SheetTitle.displayName = 'SheetTitle';
 
-export function SheetDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-    return <p className={cn('text-xs text-muted-foreground', className)} {...props} />;
-}
+export const SheetDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
+    function SheetDescription({ className, ...props }, ref) {
+        return <p ref={ref} className={cn('text-xs text-muted-foreground', className)} {...props} />;
+    },
+);
+SheetDescription.displayName = 'SheetDescription';
 
-export function SheetContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
-        <div
-            className={cn('vibe-sheet-content flex-1 overflow-y-auto min-h-0 p-4 text-sm scrollbar', className)}
-            {...props}
-        />
-    );
-}
+export const SheetContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function SheetContent({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn('vibe-sheet-content flex-1 overflow-y-auto min-h-0 p-4 text-sm scrollbar', className)}
+                {...props}
+            />
+        );
+    },
+);
+SheetContent.displayName = 'SheetContent';
 
-export function SheetFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
-        <div
-            className={cn(
-                'vibe-sheet-footer px-4 py-3 border-t border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0 mt-auto',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
+export const SheetFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function SheetFooter({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-sheet-footer px-4 py-3 border-t border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0 mt-auto',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+SheetFooter.displayName = 'SheetFooter';
 
-export function SheetClose({
-    children,
-    onClick,
-    className,
-    ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-    const ctx = React.useContext(SheetContext);
-    return (
-        <Button
-            type="button"
-            variant="secondary"
-            onClick={(e) => {
-                onClick?.(e);
-                if (!e.defaultPrevented) ctx?.requestClose();
-            }}
-            className={className}
-            {...props}
-        >
-            {children ?? 'Close'}
-        </Button>
-    );
-}
+export const SheetClose = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
+    function SheetClose({ children, onClick, className, ...props }, ref) {
+        const ctx = React.useContext(SheetContext);
+        return (
+            <Button
+                ref={ref}
+                type="button"
+                variant="secondary"
+                onClick={(e) => {
+                    onClick?.(e);
+                    if (!e.defaultPrevented) ctx?.requestClose();
+                }}
+                className={className}
+                {...props}
+            >
+                {children ?? 'Close'}
+            </Button>
+        );
+    },
+);
+SheetClose.displayName = 'SheetClose';
 

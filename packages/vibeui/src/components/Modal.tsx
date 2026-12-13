@@ -76,25 +76,28 @@ function hasModalLayoutSlots(children: React.ReactNode, depth = 0): boolean {
     });
 }
 
-export function Modal({
-    id,
-    open,
-    onOpenChange,
-    dismissible = true,
-    showClose = true,
-    persist = false,
-    size,
-    maxWidth = '2xl',
-    position = 'center',
-    variant = 'default',
-    animation = 'fade-up',
-    title,
-    description,
-    footer,
-    className,
-    children,
-    ...props
-}: ModalProps) {
+export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(function Modal(
+    {
+        id,
+        open,
+        onOpenChange,
+        dismissible = true,
+        showClose = true,
+        persist = false,
+        size,
+        maxWidth = '2xl',
+        position = 'center',
+        variant = 'default',
+        animation = 'fade-up',
+        title,
+        description,
+        footer,
+        className,
+        children,
+        ...props
+    },
+    forwardedRef,
+) {
     const reactId = React.useId();
     const modalId = id ?? `vibe-modal-${reactId}`;
     const titleId = `${modalId}-title`;
@@ -146,14 +149,33 @@ export function Modal({
     };
 
     const hasCompoundSlots = hasModalLayoutSlots(children);
+    const {
+        'aria-labelledby': callerAriaLabelledBy,
+        'aria-describedby': callerAriaDescribedBy,
+        ...restProps
+    } = props;
+    const ariaLabelledBy = callerAriaLabelledBy ?? (props['aria-label'] ? undefined : title ? titleId : undefined);
+    const ariaDescribedBy = callerAriaDescribedBy ?? (description ? descId : undefined);
+
+    const setDialogRef = React.useCallback(
+        (node: HTMLDialogElement | null) => {
+            dialogRef.current = node;
+            if (typeof forwardedRef === 'function') {
+                forwardedRef(node);
+            } else if (forwardedRef) {
+                forwardedRef.current = node;
+            }
+        },
+        [dialogRef, forwardedRef],
+    );
 
     return (
         <ModalContext.Provider value={{ requestClose }}>
             <dialog
-                ref={dialogRef}
+                ref={setDialogRef}
                 id={modalId}
-                aria-labelledby={title ? titleId : undefined}
-                aria-describedby={description ? descId : undefined}
+                aria-labelledby={ariaLabelledBy}
+                aria-describedby={ariaDescribedBy}
                 {...dialogAttrs}
                 {...dialogEventProps}
                 className={cn(
@@ -166,7 +188,7 @@ export function Modal({
                     shaking && 'animate-vibe-shake',
                     className,
                 )}
-                {...props}
+                {...restProps}
             >
                 {showClose ? (
                     <div className="absolute top-4 right-4 z-10">
@@ -197,73 +219,95 @@ export function Modal({
             </dialog>
         </ModalContext.Provider>
     );
-}
+});
+Modal.displayName = 'Modal';
 
-export function ModalClose({
-    children,
-    onClick,
-    className,
-    ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-    const ctx = React.useContext(ModalContext);
-    return (
-        <Button
-            type="button"
-            variant="secondary"
-            onClick={(e) => {
-                onClick?.(e);
-                if (!e.defaultPrevented) ctx?.requestClose();
-            }}
-            className={className}
-            {...props}
-        >
-            {children ?? 'Close'}
-        </Button>
-    );
-}
+export const ModalClose = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
+    function ModalClose({ children, onClick, className, ...props }, ref) {
+        const ctx = React.useContext(ModalContext);
+        return (
+            <Button
+                ref={ref}
+                type="button"
+                variant="secondary"
+                onClick={(e) => {
+                    onClick?.(e);
+                    if (!e.defaultPrevented) ctx?.requestClose();
+                }}
+                className={className}
+                {...props}
+            >
+                {children ?? 'Close'}
+            </Button>
+        );
+    },
+);
+ModalClose.displayName = 'ModalClose';
 
-export function ModalHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
-        <div
-            className={cn(
-                'vibe-modal-header relative px-6 py-4 flex flex-col gap-1 text-lg font-semibold text-foreground shrink-0 border-b border-border/80',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
+export const ModalHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function ModalHeader({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-modal-header relative px-6 py-4 flex flex-col gap-1 text-lg font-semibold text-foreground shrink-0 border-b border-border/80',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+ModalHeader.displayName = 'ModalHeader';
 
-export function ModalTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-    return (
-        <h3 className={cn('text-lg font-semibold leading-none tracking-tight text-foreground pr-8', className)} {...props} />
-    );
-}
+export const ModalTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
+    function ModalTitle({ className, ...props }, ref) {
+        return (
+            <h3
+                ref={ref}
+                className={cn('text-lg font-semibold leading-none tracking-tight text-foreground pr-8', className)}
+                {...props}
+            />
+        );
+    },
+);
+ModalTitle.displayName = 'ModalTitle';
 
-export function ModalDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-    return <p className={cn('text-sm font-normal text-muted-foreground', className)} {...props} />;
-}
+export const ModalDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
+    function ModalDescription({ className, ...props }, ref) {
+        return <p ref={ref} className={cn('text-sm font-normal text-muted-foreground', className)} {...props} />;
+    },
+);
+ModalDescription.displayName = 'ModalDescription';
 
-export function ModalContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
-        <div
-            className={cn(
-                'vibe-modal-content p-6 overflow-y-auto max-h-[calc(85vh-130px)] min-h-0 text-sm text-card-foreground space-y-4',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
+export const ModalContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function ModalContent({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-modal-content p-6 overflow-y-auto max-h-[calc(85vh-130px)] min-h-0 text-sm text-card-foreground space-y-4',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+ModalContent.displayName = 'ModalContent';
 
-export function ModalFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
-        <div
-            className={cn(
-                'vibe-modal-footer px-6 py-4 flex items-center justify-end gap-3 border-t border-border/80 bg-muted/20 shrink-0',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
+export const ModalFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function ModalFooter({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-modal-footer px-6 py-4 flex items-center justify-end gap-3 border-t border-border/80 bg-muted/20 shrink-0',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+ModalFooter.displayName = 'ModalFooter';

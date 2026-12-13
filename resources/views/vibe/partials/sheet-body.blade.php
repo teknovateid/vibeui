@@ -127,7 +127,7 @@
             default => '-right-3 top-4',
         };
     @endphp
-    <vibe:button @click="toggle()" aria-label="{{ __('vibe/sheet.toggle') }}" class="absolute rounded-full w-6 h-6 flex items-center justify-center text-muted-foreground hover:text-foreground shadow-sm z-30 transition-colors {{ $togglePositionClasses }}" x-bind:class="{
+    <vibe:button type="button" variant="secondary" size="icon-sm" @click="toggle()" aria-label="{{ __('vibe/sheet.toggle') }}" x-bind:aria-expanded="state === 'expanded' ? 'true' : 'false'" class="vibe-sheet-toggle absolute rounded-full w-6 h-6 flex items-center justify-center text-muted-foreground hover:text-foreground shadow-sm z-30 transition-colors p-0 {{ $togglePositionClasses }}" x-bind:class="{
         '-right-3 top-4': position === 'left',
         '-left-3 top-4': position === 'right',
         '-bottom-3 left-1/2 -translate-x-1/2': position === 'top',
@@ -138,7 +138,7 @@
             'rotate-180': (position === 'left' && state !== 'expanded') || (position === 'right' && state === 'expanded'),
             'rotate-90': (position === 'top' && state === 'expanded') || (position === 'bottom' && state !== 'expanded'),
             '-rotate-90': (position === 'bottom' && state === 'expanded') || (position === 'top' && state !== 'expanded')
-        }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 19l-7-7 7-7" />
         </svg>
     </vibe:button>
@@ -146,9 +146,17 @@
 
 @if ($resizable)
     <div
+        role="separator"
+        tabindex="0"
+        aria-label="Resize panel"
+        :aria-orientation="isHorizontal ? 'vertical' : 'horizontal'"
+        :aria-valuenow="Math.round(Number(currentSize) || 0)"
+        :aria-valuemin="minSize"
+        :aria-valuemax="maxSize"
         @mousedown.prevent="startResize($event)"
         @touchstart.prevent="startResize($event)"
-        class="hidden md:flex absolute z-20 items-center justify-center group/resizer touch-none select-none"
+        @keydown="stepResize($event)"
+        class="vibe-sheet-resize-handle hidden md:flex absolute z-20 items-center justify-center group/resizer touch-none select-none focus-visible:outline-none"
         :class="{
             'top-0 bottom-0 -right-2.5 w-5 cursor-col-resize': position === 'left',
             'top-0 bottom-0 -left-2.5 w-5 cursor-col-resize': position === 'right',
@@ -157,7 +165,7 @@
         }"
     >
         <div
-            class="transition-all duration-200 rounded-full group-hover/resizer:opacity-100"
+            class="transition-all duration-200 rounded-full group-hover/resizer:opacity-100 group-focus-visible/resizer:opacity-100"
             :class="[
                 isResizing ? 'opacity-100' : 'opacity-0',
                 isHorizontal

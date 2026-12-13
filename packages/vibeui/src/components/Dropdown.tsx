@@ -2,6 +2,23 @@ import * as React from 'react';
 import { useFloatingPosition } from '../hooks/useFloatingPosition';
 import { cn } from '../lib/cn';
 
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
+    if (typeof ref === 'function') {
+        ref(node);
+    } else if (ref && typeof ref === 'object') {
+        (ref as React.MutableRefObject<T | null>).current = node;
+    }
+}
+
+function getOwnMenuItems(container: HTMLElement | null): HTMLElement[] {
+    if (!container) return [];
+    return Array.from(
+        container.querySelectorAll<HTMLElement>(
+            '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])',
+        ),
+    ).filter((el) => el.closest('[role="menu"]') === container && (el.offsetParent !== null || container.contains(el)));
+}
+
 export interface DropdownContextValue {
     open: boolean;
     setOpen: (next: boolean) => void;
@@ -9,6 +26,7 @@ export interface DropdownContextValue {
     menuId: string;
     popoverRef: React.RefObject<HTMLDivElement | null>;
     triggerRef: React.RefObject<HTMLElement | null>;
+    pendingFocusRef: React.MutableRefObject<'first' | 'last' | null>;
 }
 
 const DropdownContext = React.createContext<DropdownContextValue | null>(null);
@@ -26,12 +44,16 @@ export interface DropdownProps {
     className?: string;
 }
 
-export function Dropdown({ open: controlledOpen, onOpenChange, children, className }: DropdownProps) {
+export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(function Dropdown(
+    { open: controlledOpen, onOpenChange, children, className },
+    forwardedRef,
+) {
     const reactId = React.useId();
     const triggerId = `vibe-dropdown-trigger-${reactId}`;
     const menuId = `vibe-dropdown-menu-${reactId}`;
     const popoverRef = React.useRef<HTMLDivElement | null>(null);
     const triggerRef = React.useRef<HTMLElement | null>(null);
+    const pendingFocusRef = React.useRef<'first' | 'last' | null>(null);
     const rootRef = React.useRef<HTMLDivElement | null>(null);
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
     const isControlled = controlledOpen !== undefined;
@@ -39,6 +61,9 @@ export function Dropdown({ open: controlledOpen, onOpenChange, children, classNa
 
     const setOpen = React.useCallback(
         (next: boolean) => {
+            if (!next) {
+                pendingFocusRef.current = null;
+            }
             if (!isControlled) setUncontrolledOpen(next);
             onOpenChange?.(next);
         },
@@ -58,6 +83,8 @@ export function Dropdown({ open: controlledOpen, onOpenChange, children, classNa
         };
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
+                if (e.defaultPrevented) return;
+                e.preventDefault();
                 setOpen(false);
                 triggerRef.current?.focus();
                 if (!triggerRef.current) {
@@ -74,31 +101,35 @@ export function Dropdown({ open: controlledOpen, onOpenChange, children, classNa
     }, [open, setOpen, triggerId]);
 
     return (
-        <DropdownContext.Provider value={{ open, setOpen, triggerId, menuId, popoverRef, triggerRef }}>
-            <div ref={rootRef} className={cn('vibe-dropdown relative inline-block text-left', className)}>
+        <DropdownContext.Provider value={{ open, setOpen, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef }}>
+            <div
+                ref={(node) => {
+                    rootRef.current = node;
+                    assignRef(forwardedRef, node);
+                }}
+                className={cn('vibe-dropdown relative inline-block text-left', className)}
+            >
                 {children}
             </div>
         </DropdownContext.Provider>
     );
-}
+});
+Dropdown.displayName = 'Dropdown';
 
 export interface DropdownTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     asChild?: boolean;
 }
 
-export function DropdownTrigger({
-    children,
-    className,
-    asChild = false,
-    onClick,
-    onKeyDown,
-    ...props
-}: DropdownTriggerProps) {
-    const { open, setOpen, triggerId, menuId, triggerRef } = useDropdownContext();
+export const DropdownTrigger = React.forwardRef<HTMLElement, DropdownTriggerProps>(function DropdownTrigger(
+    { children, className, asChild = false, onClick, onKeyDown, ...props },
+    forwardedRef,
+) {
+    const { open, setOpen, triggerId, menuId, triggerRef, pendingFocusRef } = useDropdownContext();
 
     const handleTriggerClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);
         if (!e.defaultPrevented) {
+            pendingFocusRef.current = null;
             setOpen(!open);
         }
     };
@@ -108,7 +139,26 @@ export function DropdownTrigger({
         if (e.defaultPrevented) return;
         if (e.key === 'ArrowDown') {
             e.preventDefault();
-            setOpen(true);
+            pendingFocusRef.current = 'first';
+            if (open) {
+                const container = document.getElementById(menuId);
+                const items = getOwnMenuItems(container);
+                items[0]?.focus();
+                pendingFocusRef.current = null;
+            } else {
+                setOpen(true);
+            }
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            pendingFocusRef.current = 'last';
+            if (open) {
+                const container = document.getElementById(menuId);
+                const items = getOwnMenuItems(container);
+                items[items.length - 1]?.focus();
+                pendingFocusRef.current = null;
+            } else {
+                setOpen(true);
+            }
         }
     };
 
@@ -118,19 +168,41 @@ export function DropdownTrigger({
             id: (childProps.id as string | undefined) ?? triggerId,
             ref: (node: HTMLElement | null) => {
                 triggerRef.current = node;
+                assignRef(forwardedRef, node);
             },
             'aria-haspopup': 'menu',
             'aria-expanded': open,
             'aria-controls': menuId,
             onClick: (e: React.MouseEvent<HTMLElement>) => {
                 (childProps.onClick as ((ev: React.MouseEvent<HTMLElement>) => void) | undefined)?.(e);
-                if (!e.defaultPrevented) setOpen(!open);
+                if (!e.defaultPrevented) {
+                    pendingFocusRef.current = null;
+                    setOpen(!open);
+                }
             },
             onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
                 (childProps.onKeyDown as ((ev: React.KeyboardEvent<HTMLElement>) => void) | undefined)?.(e);
-                if (!e.defaultPrevented && e.key === 'ArrowDown') {
+                if (e.defaultPrevented) return;
+                if (e.key === 'ArrowDown') {
                     e.preventDefault();
-                    setOpen(true);
+                    pendingFocusRef.current = 'first';
+                    if (open) {
+                        const items = getOwnMenuItems(document.getElementById(menuId));
+                        items[0]?.focus();
+                        pendingFocusRef.current = null;
+                    } else {
+                        setOpen(true);
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    pendingFocusRef.current = 'last';
+                    if (open) {
+                        const items = getOwnMenuItems(document.getElementById(menuId));
+                        items[items.length - 1]?.focus();
+                        pendingFocusRef.current = null;
+                    } else {
+                        setOpen(true);
+                    }
                 }
             },
             className: cn('vibe-dropdown-trigger cursor-pointer', childProps.className as string | undefined, className),
@@ -141,6 +213,7 @@ export function DropdownTrigger({
         <button
             ref={(node) => {
                 triggerRef.current = node;
+                assignRef(forwardedRef, node);
             }}
             id={triggerId}
             type="button"
@@ -155,10 +228,26 @@ export function DropdownTrigger({
             {children}
         </button>
     );
-}
+});
+DropdownTrigger.displayName = 'DropdownTrigger';
 
 export type DropdownMenuVariant = 'default' | 'compact';
-export type DropdownAlign = 'start' | 'end' | 'left' | 'right' | 'center' | 'top' | 'top-start' | 'top-end';
+export type DropdownAlign =
+    | 'start'
+    | 'end'
+    | 'left'
+    | 'right'
+    | 'center'
+    | 'top'
+    | 'top-start'
+    | 'top-end'
+    | 'top-left'
+    | 'top-right'
+    | 'top-center'
+    | 'bottom'
+    | 'bottom-left'
+    | 'bottom-right'
+    | 'bottom-center';
 export type DropdownWidth = '48' | '56' | '64' | '72' | '80' | '96' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'min' | 'full' | 'auto' | (string & {});
 
 const DROPDOWN_WIDTH_CLASSES: Record<string, string> = {
@@ -198,13 +287,9 @@ export function handleMenuKeyDown(
     event: React.KeyboardEvent<HTMLDivElement>,
     onClose: () => void,
 ): void {
-    const items = Array.from(
-        event.currentTarget.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>(
-            '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])',
-        ),
-    ).filter((el) => el.offsetParent !== null || el.closest('[role="menu"]') === event.currentTarget);
+    const items = getOwnMenuItems(event.currentTarget);
     if (items.length === 0) return;
-    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    const current = items.indexOf(document.activeElement as HTMLElement);
     if (event.key === 'ArrowDown') {
         event.preventDefault();
         items[(current + 1) % items.length]?.focus();
@@ -222,27 +307,27 @@ export function handleMenuKeyDown(
     }
 }
 
-export function DropdownMenu({
-    align = 'start',
-    placement,
-    width,
-    variant = 'default',
-    className,
-    children,
-    onKeyDown,
-    ...props
-}: DropdownMenuProps) {
-    const { open, triggerId, menuId, popoverRef, triggerRef, setOpen } = useDropdownContext();
+export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(function DropdownMenu(
+    { align = 'start', placement, width, variant = 'default', className, children, onKeyDown, ...props },
+    forwardedRef,
+) {
+    const { open, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef, setOpen } = useDropdownContext();
+    const menuSurfaceRef = React.useRef<HTMLDivElement | null>(null);
 
     const resolvedAlign: 'start' | 'end' | 'center' =
-        align === 'end' || align === 'right' || align === 'top-end'
+        align === 'end' || align === 'right' || align === 'top-end' || align === 'top-right' || align === 'bottom-right'
             ? 'end'
-            : align === 'center'
+            : align === 'center' || align === 'top-center' || align === 'bottom-center'
               ? 'center'
               : 'start';
 
     const resolvedPlacement: 'auto' | 'top' | 'bottom' =
-        placement ?? (align === 'top' || align === 'top-start' || align === 'top-end' ? 'top' : 'auto');
+        placement ??
+        (align === 'top' || align === 'top-start' || align === 'top-end' || align === 'top-left' || align === 'top-right' || align === 'top-center'
+            ? 'top'
+            : align === 'bottom' || align === 'bottom-left' || align === 'bottom-right' || align === 'bottom-center'
+              ? 'bottom'
+              : 'auto');
 
     const { flippedUp } = useFloatingPosition({
         open,
@@ -252,6 +337,16 @@ export function DropdownMenu({
         placement: resolvedPlacement,
         gap: 6,
     });
+
+    React.useEffect(() => {
+        if (!open || !pendingFocusRef.current) return;
+        const target = pendingFocusRef.current;
+        pendingFocusRef.current = null;
+        const items = getOwnMenuItems(menuSurfaceRef.current);
+        if (items.length > 0) {
+            (target === 'last' ? items[items.length - 1] : items[0])?.focus();
+        }
+    }, [open, pendingFocusRef]);
 
     if (!open) return null;
 
@@ -281,6 +376,10 @@ export function DropdownMenu({
             )}
         >
             <div
+                ref={(node) => {
+                    menuSurfaceRef.current = node;
+                    assignRef(forwardedRef, node);
+                }}
                 id={menuId}
                 role="menu"
                 aria-orientation="vertical"
@@ -294,7 +393,7 @@ export function DropdownMenu({
                 }}
                 className={cn(
                     'vibe-dropdown-items vibe-dropdown-menu flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal font-normal text-left shadow-sm border border-border bg-popover text-popover-foreground focus:outline-none animate-vibe-fade-up',
-                    variant === 'compact' ? 'p-1' : 'p-1',
+                    variant === 'compact' ? 'p-0.5' : 'p-1',
                     className,
                 )}
                 {...props}
@@ -303,7 +402,8 @@ export function DropdownMenu({
             </div>
         </div>
     );
-}
+});
+DropdownMenu.displayName = 'DropdownMenu';
 
 export interface DropdownItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: 'default' | 'destructive';
@@ -315,19 +415,10 @@ export interface DropdownItemProps extends React.ButtonHTMLAttributes<HTMLButton
     shortcut?: string;
 }
 
-export function DropdownItem({
-    variant = 'default',
-    destructive = false,
-    href,
-    target,
-    rel,
-    icon,
-    shortcut,
-    className,
-    onClick,
-    children,
-    ...props
-}: DropdownItemProps) {
+export const DropdownItem = React.forwardRef<HTMLElement, DropdownItemProps>(function DropdownItem(
+    { variant = 'default', destructive = false, disabled, href, target, rel, icon, shortcut, className, onClick, children, ...props },
+    forwardedRef,
+) {
     const ctx = React.useContext(DropdownContext);
     const isDestructive =
         destructive ||
@@ -339,6 +430,7 @@ export function DropdownItem({
         isDestructive
             ? 'text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive active:bg-destructive/20'
             : 'text-popover-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground',
+        disabled && 'opacity-45 pointer-events-none',
         className,
     );
 
@@ -358,12 +450,18 @@ export function DropdownItem({
     if (href) {
         return (
             <a
-                href={href}
+                ref={(node) => assignRef(forwardedRef, node)}
+                href={disabled ? undefined : href}
                 target={target}
                 rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
                 role="menuitem"
+                aria-disabled={disabled ? 'true' : undefined}
                 tabIndex={-1}
                 onClick={(e) => {
+                    if (disabled) {
+                        e.preventDefault();
+                        return;
+                    }
                     onClick?.(e as unknown as React.MouseEvent<HTMLButtonElement>);
                     ctx?.setOpen(false);
                 }}
@@ -376,9 +474,11 @@ export function DropdownItem({
 
     return (
         <button
+            ref={(node) => assignRef(forwardedRef, node)}
             type="button"
             role="menuitem"
             tabIndex={-1}
+            disabled={disabled}
             onClick={(e) => {
                 onClick?.(e);
                 ctx?.setOpen(false);
@@ -389,23 +489,38 @@ export function DropdownItem({
             {content}
         </button>
     );
-}
+});
+DropdownItem.displayName = 'DropdownItem';
 
-export function DropdownLabel({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
-        <div
-            className={cn(
-                'vibe-dropdown-label px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider select-none',
-                className,
-            )}
-            {...props}
-        />
-    );
-}
+export const DropdownLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function DropdownLabel({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-dropdown-label px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider select-none',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+DropdownLabel.displayName = 'DropdownLabel';
 
-export function DropdownSeparator({ className }: { className?: string }) {
-    return <hr aria-hidden="true" className={cn('vibe-dropdown-divider h-px my-1 border-0 bg-border', className)} />;
-}
+export const DropdownSeparator = React.forwardRef<HTMLHRElement, React.HTMLAttributes<HTMLHRElement>>(
+    function DropdownSeparator({ className, ...props }, ref) {
+        return (
+            <hr
+                ref={ref}
+                aria-hidden="true"
+                className={cn('vibe-dropdown-divider h-px my-1 border-0 bg-border', className)}
+                {...props}
+            />
+        );
+    },
+);
+DropdownSeparator.displayName = 'DropdownSeparator';
 
 interface DropdownSubContextValue {
     subOpen: boolean;
@@ -414,6 +529,8 @@ interface DropdownSubContextValue {
     align: 'left' | 'right';
     width?: DropdownWidth;
     triggerRef: React.RefObject<HTMLButtonElement | null>;
+    subMenuId: string;
+    pendingSubFocusRef: React.MutableRefObject<boolean>;
 }
 
 const DropdownSubContext = React.createContext<DropdownSubContextValue | null>(null);
@@ -428,22 +545,20 @@ export interface DropdownSubProps {
     children: React.ReactNode;
 }
 
-export function DropdownSub({
-    label,
-    defaultOpen = false,
-    position = 'absolute',
-    align = 'right',
-    width = '48',
-    className,
-    children,
-}: DropdownSubProps) {
+export const DropdownSub = React.forwardRef<HTMLDivElement, DropdownSubProps>(function DropdownSub(
+    { label, defaultOpen = false, position = 'absolute', align = 'right', width = '48', className, children },
+    forwardedRef,
+) {
     const parentCtx = React.useContext(DropdownContext);
+    const subMenuId = `vibe-dropdown-sub-${React.useId()}`;
     const [subOpen, setSubOpen] = React.useState(defaultOpen);
     const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+    const pendingSubFocusRef = React.useRef(false);
     const resolvedAlign: 'left' | 'right' = align === 'left' ? 'left' : 'right';
 
     React.useEffect(() => {
         if (parentCtx && !parentCtx.open) {
+            pendingSubFocusRef.current = false;
             setSubOpen(defaultOpen);
         }
     }, [parentCtx, defaultOpen]);
@@ -452,10 +567,18 @@ export function DropdownSub({
         if (e.key === 'ArrowRight') {
             e.preventDefault();
             e.stopPropagation();
+            pendingSubFocusRef.current = true;
             setSubOpen(true);
         } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
             e.stopPropagation();
+            pendingSubFocusRef.current = false;
+            setSubOpen(false);
+            triggerRef.current?.focus();
+        } else if (e.key === 'Escape' && subOpen) {
+            e.preventDefault();
+            e.stopPropagation();
+            pendingSubFocusRef.current = false;
             setSubOpen(false);
             triggerRef.current?.focus();
         }
@@ -474,9 +597,11 @@ export function DropdownSub({
                 align: resolvedAlign,
                 width,
                 triggerRef,
+                subMenuId,
+                pendingSubFocusRef,
             }}
         >
-            <div onKeyDown={handleKeyDown} className={cn('vibe-dropdown-sub relative w-full', className)}>
+            <div ref={forwardedRef} onKeyDown={handleKeyDown} className={cn('vibe-dropdown-sub relative w-full', className)}>
                 {hasExplicitTrigger ? (
                     children
                 ) : (
@@ -490,59 +615,63 @@ export function DropdownSub({
             </div>
         </DropdownSubContext.Provider>
     );
-}
+});
+DropdownSub.displayName = 'DropdownSub';
 
-export function DropdownSubTrigger({
-    children,
-    className,
-    onClick,
-    ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-    const subCtx = React.useContext(DropdownSubContext);
-    if (!subCtx) {
-        throw new Error('DropdownSubTrigger must be rendered inside <DropdownSub>.');
-    }
+export const DropdownSubTrigger = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
+    function DropdownSubTrigger({ children, className, onClick, ...props }, forwardedRef) {
+        const subCtx = React.useContext(DropdownSubContext);
+        if (!subCtx) {
+            throw new Error('DropdownSubTrigger must be rendered inside <DropdownSub>.');
+        }
 
-    return (
-        <button
-            ref={subCtx.triggerRef}
-            type="button"
-            role="menuitem"
-            aria-haspopup="menu"
-            aria-expanded={subCtx.subOpen}
-            tabIndex={-1}
-            onClick={(e) => {
-                e.stopPropagation();
-                onClick?.(e);
-                if (!e.defaultPrevented) {
-                    subCtx.setSubOpen((prev) => !prev);
-                }
-            }}
-            className={cn(
-                'vibe-dropdown-sub-trigger w-full flex items-center justify-between gap-2 rounded-md px-3 py-1.5 min-h-9 text-left text-sm font-normal text-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground cursor-pointer transition-colors',
-                className,
-            )}
-            {...props}
-        >
-            <span className="flex items-center gap-2 min-w-0 truncate">{children}</span>
-            <svg
+        return (
+            <button
+                ref={(node) => {
+                    subCtx.triggerRef.current = node;
+                    assignRef(forwardedRef, node);
+                }}
+                type="button"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded={subCtx.subOpen}
+                aria-controls={subCtx.subMenuId}
+                tabIndex={-1}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onClick?.(e);
+                    if (!e.defaultPrevented) {
+                        subCtx.pendingSubFocusRef.current = false;
+                        subCtx.setSubOpen((prev) => !prev);
+                    }
+                }}
                 className={cn(
-                    'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
-                    subCtx.subOpen && 'rotate-90',
+                    'vibe-dropdown-sub-trigger w-full flex items-center justify-between gap-2 rounded-md px-3 py-1.5 min-h-9 text-left text-sm font-normal text-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground cursor-pointer transition-colors',
+                    className,
                 )}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+                {...props}
             >
-                <path d="M9 5l7 7-7 7" />
-            </svg>
-        </button>
-    );
-}
+                <span className="flex items-center gap-2 min-w-0 truncate">{children}</span>
+                <svg
+                    className={cn(
+                        'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
+                        subCtx.subOpen && 'rotate-90',
+                    )}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        );
+    },
+);
+DropdownSubTrigger.displayName = 'DropdownSubTrigger';
 
 export interface DropdownSubItemsProps extends React.HTMLAttributes<HTMLDivElement> {
     position?: 'absolute' | 'tree';
@@ -550,17 +679,14 @@ export interface DropdownSubItemsProps extends React.HTMLAttributes<HTMLDivEleme
     width?: DropdownWidth;
 }
 
-export function DropdownSubItems({
-    position,
-    align,
-    width,
-    className,
-    children,
-    ...props
-}: DropdownSubItemsProps) {
+export const DropdownSubItems = React.forwardRef<HTMLDivElement, DropdownSubItemsProps>(function DropdownSubItems(
+    { position, align, width, className, children, onKeyDown, ...props },
+    forwardedRef,
+) {
     const subCtx = React.useContext(DropdownSubContext);
     const parentCtx = React.useContext(DropdownContext);
     const menuRef = React.useRef<HTMLDivElement | null>(null);
+    const innerMenuRef = React.useRef<HTMLDivElement | null>(null);
     const [dynamicPos, setDynamicPos] = React.useState<'left' | 'right' | 'below'>('right');
 
     const resolvedPosition = position ?? subCtx?.position ?? 'absolute';
@@ -588,6 +714,13 @@ export function DropdownSubItems({
         }
     }, [subCtx?.subOpen, resolvedPosition, resolvedAlign]);
 
+    React.useEffect(() => {
+        if (!subCtx?.subOpen || !subCtx.pendingSubFocusRef.current) return;
+        subCtx.pendingSubFocusRef.current = false;
+        const items = getOwnMenuItems(innerMenuRef.current);
+        items[0]?.focus();
+    }, [subCtx?.subOpen, subCtx]);
+
     if (!subCtx?.subOpen) return null;
 
     if (resolvedPosition === 'tree') {
@@ -598,11 +731,27 @@ export function DropdownSubItems({
             "[&>*:not(:last-child):after]:content-[''] [&>*:not(:last-child):after]:absolute [&>*:not(:last-child):after]:top-0 [&>*:not(:last-child):after]:-left-3 [&>*:not(:last-child):after]:w-px [&>*:not(:last-child):after]:h-[calc(100%+0.25rem)] [&>*:not(:last-child):after]:bg-border";
 
         return (
-            <div ref={menuRef} className={cn('vibe-dropdown-sub-items relative w-full mt-1', className)}>
+            <div
+                ref={(node) => {
+                    menuRef.current = node;
+                    assignRef(forwardedRef, node);
+                }}
+                className={cn('vibe-dropdown-sub-items relative w-full mt-1', className)}
+            >
                 <div
+                    ref={innerMenuRef}
+                    id={subCtx.subMenuId}
                     role="menu"
                     aria-orientation="vertical"
                     className={cn('pl-3 ml-3 flex flex-col gap-1', treeStyles)}
+                    onKeyDown={(e) => {
+                        onKeyDown?.(e);
+                        if (e.defaultPrevented || e.key === 'ArrowLeft' || e.key === 'Escape') return;
+                        handleMenuKeyDown(e, () => {
+                            subCtx.setSubOpen(false);
+                            parentCtx?.setOpen(false);
+                        });
+                    }}
                     {...props}
                 >
                     {children}
@@ -620,9 +769,13 @@ export function DropdownSubItems({
 
     return (
         <div
-            ref={menuRef}
+            ref={(node) => {
+                menuRef.current = node;
+                assignRef(forwardedRef, node);
+            }}
             onKeyDown={(e) => {
-                if (e.key === 'ArrowLeft') return;
+                onKeyDown?.(e);
+                if (e.defaultPrevented || e.key === 'ArrowLeft' || e.key === 'Escape') return;
                 handleMenuKeyDown(e, () => {
                     subCtx.setSubOpen(false);
                     parentCtx?.setOpen(false);
@@ -637,6 +790,8 @@ export function DropdownSubItems({
             {...props}
         >
             <div
+                ref={innerMenuRef}
+                id={subCtx.subMenuId}
                 className="vibe-dropdown-sub-surface flex flex-col gap-0.5 shadow-sm p-1 bg-popover text-popover-foreground border border-border"
                 role="menu"
                 aria-orientation="vertical"
@@ -645,5 +800,6 @@ export function DropdownSubItems({
             </div>
         </div>
     );
-}
+});
+DropdownSubItems.displayName = 'DropdownSubItems';
 

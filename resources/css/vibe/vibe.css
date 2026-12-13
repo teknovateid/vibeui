@@ -653,7 +653,8 @@ textarea:user-invalid {
         overscroll-behavior: contain;
     }
 
-    dialog.vibe-modal:not([open]) {
+    dialog.vibe-modal:not([open]),
+    dialog.vibe-sheet:not([open]) {
         display: none;
     }
 
@@ -723,19 +724,6 @@ textarea:user-invalid {
         }
         from { translate: -100%; }
         to { translate: 100cqi; }
-    }
-
-    dialog:modal {
-        overscroll-behavior: contain;
-    }
-
-    dialog::backdrop {
-        overflow: hidden;
-        overscroll-behavior: contain;
-    }
-
-    dialog.vibe-modal:not([open]) {
-        display: none;
     }
 
     dialog.vibe-modal:modal {

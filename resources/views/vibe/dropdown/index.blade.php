@@ -2,7 +2,7 @@
 
 @props([
     'id' => null,
-    'keyboard' => false,
+    'keyboard' => true,
 ])
 
 @php
@@ -36,8 +36,16 @@
         this.lastTriggerTime = Date.now();
         this.open = !this.open;
     },
-    close() {
+    close(restoreFocus = false) {
         this.open = false;
+        if (restoreFocus) {
+            this.$nextTick(() => {
+                const target = this.$el.querySelector('.vibe-dropdown-trigger button, .vibe-dropdown-trigger a, .vibe-dropdown-trigger [tabindex], .vibe-dropdown-trigger');
+                if (target && typeof target.focus === 'function') {
+                    target.focus();
+                }
+            });
+        }
     },
     closeOutside() {
         if (Date.now() - this.lastTriggerTime < 150) return;
@@ -118,26 +126,39 @@
             menu.classList.remove('right-0', 'origin-top-right', 'origin-bottom-right');
             menu.classList.add('left-0', isBottomFull ? 'origin-bottom-left' : 'origin-top-left');
         }
+
+        const trigger = this.$el.querySelector('.vibe-dropdown-trigger') || this.$el;
+        const tr = trigger.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - tr.bottom - 8;
+        const spaceAbove = tr.top - 8;
+        if (!isBottomFull && rect.bottom > window.innerHeight && spaceAbove > spaceBelow) {
+            menu.classList.remove('top-full', 'mt-2', 'origin-top-left', 'origin-top-right', 'origin-top');
+            menu.classList.add('bottom-full', 'mb-2', menu.classList.contains('right-0') ? 'origin-bottom-right' : 'origin-bottom-left');
+        } else if (isBottomFull && rect.top < 0 && spaceBelow > spaceAbove) {
+            menu.classList.remove('bottom-full', 'mb-2', 'origin-bottom-left', 'origin-bottom-right', 'origin-bottom');
+            menu.classList.add('top-full', 'mt-2', menu.classList.contains('right-0') ? 'origin-top-right' : 'origin-top-left');
+        }
     },
     getVisibleItems() {
-        return Array.from(this.$refs.menuContainer ? this.$refs.menuContainer.querySelectorAll('[role=\'menuitem\'], button, a') : [])
-            .filter(el => el.offsetWidth > 0 || el.offsetHeight > 0);
+        return Array.from(this.$refs.menuContainer ? this.$refs.menuContainer.querySelectorAll('[role=\'menuitem\']:not([disabled]):not([aria-disabled=\'true\']), button:not([disabled]):not([aria-disabled=\'true\']), a:not([aria-disabled=\'true\'])') : [])
+            .filter(el => (el.offsetWidth > 0 || el.offsetHeight > 0) && (!el.closest('[role=\'menu\']') || el.closest('[role=\'menu\']') === this.$refs.menuContainer));
     },
     focusNext(e) {
         if (!this.open) return;
         e?.preventDefault();
         let items = this.getVisibleItems();
+        if (!items.length) return;
         let currentIndex = items.indexOf(document.activeElement);
-        let nextIndex = Math.min(currentIndex + 1, items.length - 1);
+        let nextIndex = (currentIndex + 1) % items.length;
         if (items[nextIndex]) items[nextIndex].focus();
     },
     focusPrevious(e) {
         if (!this.open) return;
         e?.preventDefault();
         let items = this.getVisibleItems();
+        if (!items.length) return;
         let currentIndex = items.indexOf(document.activeElement);
-        if (currentIndex === -1) currentIndex = items.length;
-        let nextIndex = Math.max(currentIndex - 1, 0);
+        let nextIndex = (currentIndex - 1 + items.length) % items.length;
         if (items[nextIndex]) items[nextIndex].focus();
     },
     focusFirst(e) {
@@ -156,18 +177,19 @@
     @close-dropdown.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === id || t === '*' || !t) close()"
     @toggle-dropdown.window="let d = $event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === id) toggle()"
     @if ($keyboard)
-    @keydown.escape.window="close()"
+    @keydown.escape.window="if (open && !$event.defaultPrevented) { $event.preventDefault(); close(true); }"
     @keydown.up.window="focusPrevious($event)"
     @keydown.down.window="focusNext($event)"
     @keydown.home.window="focusFirst($event)"
     @keydown.end.window="focusLast($event)"
+    @keydown.tab="if (open) close()"
     @endif
     @click.outside="closeOutside()"
     @resize.window="open ? adjustPosition() : null"
     @scroll.capture.window="open && $refs.menuContainer?.parentElement?._vibeFixed ? adjustPosition() : null">
 
     @if (isset($trigger))
-        <div @click="toggle()" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id + '-menu'" @if($keyboard) @keydown.arrow-down.prevent="if (!open) { show(); $nextTick(() => focusFirst()); }" @endif class="cursor-pointer inline-block w-full">
+        <div @click="toggle()" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id + '-menu'" @if($keyboard) @keydown.arrow-down.prevent="if (!open) { show(); $nextTick(() => focusFirst()); }" @endif class="vibe-dropdown-trigger cursor-pointer inline-block w-full">
             {{ $trigger }}
         </div>
 

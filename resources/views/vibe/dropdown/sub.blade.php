@@ -11,6 +11,7 @@
 <div x-data="{ 
         subOpen: @js($isOpen),
         position: @js($position),
+        align: @js($align),
         init() {
             this.$watch('open', value => {
                 if (!value) this.subOpen = @js($isOpen);
@@ -21,9 +22,14 @@
                 }
             });
         },
-        closeSub() {
+        closeSub(restoreFocus = true) {
             this.subOpen = false;
-            if (this.$refs.trigger) this.$refs.trigger.focus();
+            if (restoreFocus && this.$refs.trigger) this.$refs.trigger.focus();
+        },
+        focusSubFirst() {
+            if (!this.$refs.menu) return;
+            const first = this.$refs.menu.querySelector('[role=\'menuitem\']:not([disabled]):not([aria-disabled=\'true\']), button:not([disabled]):not([aria-disabled=\'true\']), a:not([aria-disabled=\'true\'])');
+            if (first && typeof first.focus === 'function') first.focus();
         },
         adjustPosition() {
             if (!this.$refs.menu) return;
@@ -31,36 +37,50 @@
             // Remove previous dynamic classes
             this.$refs.menu.classList.remove('right-full', 'mr-1', 'left-full', 'ml-1', 'left-0', 'mt-10');
             
-            // Default to right
-            this.$refs.menu.classList.add('left-full', 'ml-1');
+            const preferLeft = this.align === 'left';
+            if (preferLeft) {
+                this.$refs.menu.classList.add('right-full', 'mr-1');
+            } else {
+                this.$refs.menu.classList.add('left-full', 'ml-1');
+            }
             
             let rect = this.$refs.menu.getBoundingClientRect();
             
-            // If it overflows right side
-            if (rect.right > window.innerWidth) {
+            if (!preferLeft && rect.right > window.innerWidth) {
                 this.$refs.menu.classList.remove('left-full', 'ml-1');
                 this.$refs.menu.classList.add('right-full', 'mr-1');
                 
-                // If it now overflows left side (screen too small for both sides)
                 let newRect = this.$refs.menu.getBoundingClientRect();
                 if (newRect.left < 0) {
                     this.$refs.menu.classList.remove('right-full', 'mr-1');
-                    // Fallback to dropping down overlapping the parent menu
                     this.$refs.menu.classList.add('left-0', 'mt-10'); 
+                }
+            } else if (preferLeft && rect.left < 0) {
+                this.$refs.menu.classList.remove('right-full', 'mr-1');
+                this.$refs.menu.classList.add('left-full', 'ml-1');
+
+                let newRect = this.$refs.menu.getBoundingClientRect();
+                if (newRect.right > window.innerWidth) {
+                    this.$refs.menu.classList.remove('left-full', 'ml-1');
+                    this.$refs.menu.classList.add('left-0', 'mt-10');
                 }
             }
         }
      }" 
-     @keydown.right.prevent="subOpen = true"
-     @keydown.left.prevent="closeSub()"
+     @keydown.right.prevent.stop="subOpen = true; $nextTick(() => focusSubFirst())"
+     @keydown.left.prevent.stop="closeSub(true)"
+     @keydown.escape.prevent.stop="if (subOpen) closeSub(true)"
      @resize.window="subOpen && position === 'absolute' ? adjustPosition() : null"
      {{ $attributes->twMerge(['class' => 'vibe-dropdown-sub relative w-full']) }}>
 
     <vibe:button 
         x-ref="trigger"
         variant="ghost" 
-        class="w-full justify-between font-normal px-3 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground"
+        class="vibe-dropdown-sub-trigger w-full justify-between font-normal px-3 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground"
         role="menuitem"
+        aria-haspopup="menu"
+        x-bind:aria-expanded="subOpen ? 'true' : 'false'"
+        tabindex="-1"
         @click.stop.prevent="subOpen = !subOpen"
     >
         <span class="flex items-center gap-2">
@@ -70,7 +90,7 @@
                 {{ $label }}
             @endif
         </span>
-        <svg class="w-4 h-4 text-muted-foreground transition-transform duration-200" :class="{ 'rotate-90': subOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="w-4 h-4 text-muted-foreground transition-transform duration-200" :class="{ 'rotate-90': subOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 5l7 7-7 7" />
         </svg>
     </vibe:button>

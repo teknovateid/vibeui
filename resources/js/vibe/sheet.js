@@ -22,6 +22,7 @@ export function vibeSheet(config = {}) {
         _expandTimer: null,
         _enterTimer: null,
         _shakeTimer: null,
+        _previousFocus: null,
         minifiedSize: 80,
         minSize: 0,
         maxSize: 600,
@@ -172,13 +173,39 @@ export function vibeSheet(config = {}) {
             }
 
             this.$nextTick(() => {
+                const sheetEl = this.getSheetElement();
+                if (
+                    sheetEl
+                    && typeof sheetEl.getAttribute === 'function'
+                    && typeof sheetEl.hasAttribute === 'function'
+                    && sheetEl.getAttribute('role') === 'dialog'
+                    && !sheetEl.hasAttribute('aria-labelledby')
+                    && !sheetEl.hasAttribute('aria-label')
+                ) {
+                    const headerEl = sheetEl.querySelector('.vibe-sheet-header');
+                    if (headerEl) {
+                        if (!headerEl.id && this.id) {
+                            headerEl.id = `${this.id}-title`;
+                        }
+                        if (headerEl.id) {
+                            sheetEl.setAttribute('aria-labelledby', headerEl.id);
+                        }
+                    }
+                }
                 setTimeout(() => {
                     this.isInitialized = true;
                 }, 50);
             });
 
             this.$watch('state', (value, oldValue) => {
+                const isOverlay = this.layout === 'fixed' || this.layout === 'absolute';
                 if (oldValue === 'collapsed' && value !== 'collapsed') {
+                    if (isOverlay && typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.focus === 'function') {
+                        const sheetEl = this.getSheetElement();
+                        if (!sheetEl || !sheetEl.contains(document.activeElement)) {
+                            this._previousFocus = document.activeElement;
+                        }
+                    }
                     this.startEntryAnimation();
                     clearTimeout(this._expandTimer);
                     if (this.usesOverlayGpuTransition || this.usesOverlayEntryKeyframe) {
@@ -196,13 +223,29 @@ export function vibeSheet(config = {}) {
                     this.isExpanding = false;
                     this.isEntering = false;
                     this.isShaking = false;
+                    if (isOverlay && this._previousFocus && this._previousFocus.isConnected && typeof this._previousFocus.focus === 'function') {
+                        const targetFocus = this._previousFocus;
+                        this._previousFocus = null;
+                        this.$nextTick(() => {
+                            if (targetFocus.isConnected) {
+                                try { targetFocus.focus(); } catch {}
+                            }
+                        });
+                    } else {
+                        this._previousFocus = null;
+                    }
                 }
 
-                if (value === 'expanded' || value === 'minified') {
+                if ((value === 'expanded' || value === 'minified') && oldValue === 'collapsed') {
                     setTimeout(() => {
                         const sheetEl = this.getSheetElement();
+                        const autoTarget = sheetEl?.querySelector('[autofocus]');
+                        if (autoTarget && typeof autoTarget.focus === 'function') {
+                            autoTarget.focus();
+                            return;
+                        }
                         const input = sheetEl?.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
-                        if (input) input.focus();
+                        if (input && typeof input.focus === 'function') input.focus();
                     }, 100);
                 }
             });
@@ -338,6 +381,65 @@ export function vibeSheet(config = {}) {
             }
         },
 
+        stepResize(e) {
+            if (this.isMobile) return;
+            if (!this.resizable && this.behavior === 'static') return;
+
+            let dynamicMaxSize = this.maxSize;
+            if (typeof window !== 'undefined') {
+                if (this.isHorizontal && window.innerWidth - 16 < dynamicMaxSize) {
+                    dynamicMaxSize = Math.max(0, window.innerWidth - 16);
+                } else if (!this.isHorizontal && window.innerHeight - 16 < dynamicMaxSize) {
+                    dynamicMaxSize = Math.max(0, window.innerHeight - 16);
+                }
+            }
+            const effectiveMinSize = Math.min(this.minSize, dynamicMaxSize);
+            const step = e?.shiftKey ? 40 : 16;
+            const current = typeof this.currentSize === 'number' ? this.currentSize : this.size;
+            let newSize = null;
+
+            if (e.key === 'Home') {
+                newSize = effectiveMinSize;
+            } else if (e.key === 'End') {
+                newSize = dynamicMaxSize;
+            } else if (this.isHorizontal && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                const dir = this.position === 'left'
+                    ? (e.key === 'ArrowRight' ? 1 : -1)
+                    : (e.key === 'ArrowLeft' ? 1 : -1);
+                newSize = current + dir * step;
+            } else if (!this.isHorizontal && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                const dir = this.position === 'top'
+                    ? (e.key === 'ArrowDown' ? 1 : -1)
+                    : (e.key === 'ArrowUp' ? 1 : -1);
+                newSize = current + dir * step;
+            }
+
+            if (newSize === null) return;
+            e.preventDefault();
+
+            newSize = Math.max(0, Math.min(dynamicMaxSize, newSize));
+            if (effectiveMinSize > 0 && (this.behavior === 'static' || this.behavior === 'collapsible')) {
+                newSize = Math.max(effectiveMinSize, newSize);
+            } else if (this.behavior === 'minify' && effectiveMinSize > 0 && newSize < effectiveMinSize && newSize > this.minifiedSize + 20) {
+                newSize = effectiveMinSize;
+            }
+
+            this.size = newSize;
+            if (this.behavior === 'minify') {
+                if (this.size < this.minifiedSize / 2) {
+                    this.state = 'collapsed';
+                } else if (this.size <= this.minifiedSize + 20) {
+                    this.state = 'minified';
+                } else {
+                    this.state = 'expanded';
+                }
+            } else {
+                this.state = this.size === 0 ? 'collapsed' : 'expanded';
+            }
+
+            this.saveToStorage();
+        },
+
         toggle() {
             this.lastTriggerTime = Date.now();
             if (this.behavior === 'static') return;
@@ -383,7 +485,13 @@ export function vibeSheet(config = {}) {
 
         handleEscape() {
             if (this.state === 'collapsed' || this.behavior === 'static') return;
-            if (typeof document !== 'undefined' && document.querySelector('dialog.vibe-modal[open], [popover]:not([popover="manual"]):popover-open')) return;
+            if (typeof document !== 'undefined') {
+                try {
+                    if (document.querySelector('dialog.vibe-modal[open], [popover]:not([popover="manual"]):popover-open')) return;
+                } catch {
+                    if (document.querySelector('dialog.vibe-modal[open]')) return;
+                }
+            }
             if (this.closeOnOutsideClick) {
                 this.close();
             } else if (this.layout === 'fixed' || this.layout === 'absolute') {

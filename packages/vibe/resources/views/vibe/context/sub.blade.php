@@ -24,8 +24,24 @@
 <div
     x-data="{
         subOpen: false,
+        align: @js($align),
+        init() {
+            this.$watch('open', v => { if (!v) this.subOpen = false; });
+            this.$watch('subOpen', v => { if (v) this.$nextTick(() => this.adjustSubPosition()); });
+        },
         toggleSub() { this.subOpen = !this.subOpen; },
-        closeSub() { this.subOpen = false; },
+        closeSub(restoreFocus = false) {
+            this.subOpen = false;
+            if (restoreFocus && this.$refs.trigger && typeof this.$refs.trigger.focus === 'function') {
+                this.$refs.trigger.focus();
+            }
+        },
+        focusSubFirst() {
+            const container = this.$refs.subMenu;
+            if (!container) return;
+            const first = container.querySelector('[role=\'menuitem\']:not([disabled]):not([aria-disabled=\'true\']), button:not([disabled]):not([aria-disabled=\'true\']), a:not([aria-disabled=\'true\'])');
+            if (first && typeof first.focus === 'function') first.focus();
+        },
         adjustSubPosition() {
             const menu = this.$refs.subMenu;
             if (!menu) return;
@@ -33,25 +49,36 @@
             // Remove previous direction classes
             menu.classList.remove('left-full', 'ml-1', 'right-full', 'mr-1');
 
-            // Default: open to the right
-            menu.classList.add('left-full', 'ml-1');
+            const preferLeft = this.align === 'left';
+            if (preferLeft) {
+                menu.classList.add('right-full', 'mr-1');
+            } else {
+                menu.classList.add('left-full', 'ml-1');
+            }
 
             const rect = menu.getBoundingClientRect();
-            if (rect.right > window.innerWidth) {
+            if (!preferLeft && rect.right > window.innerWidth) {
                 menu.classList.remove('left-full', 'ml-1');
                 menu.classList.add('right-full', 'mr-1');
+            } else if (preferLeft && rect.left < 0) {
+                menu.classList.remove('right-full', 'mr-1');
+                menu.classList.add('left-full', 'ml-1');
             }
         }
     }"
-    x-init="$watch('subOpen', v => { if (v) $nextTick(() => adjustSubPosition()); })"
-    @keydown.right.prevent="subOpen = true"
-    @keydown.left.prevent="closeSub()"
+    @keydown.right.prevent.stop="subOpen = true; $nextTick(() => focusSubFirst())"
+    @keydown.left.prevent.stop="closeSub(true)"
+    @keydown.escape.prevent.stop="if (subOpen) closeSub(true)"
     {{ $attributes->twMerge(['class' => 'vibe-context-sub relative w-full']) }}
 >
     <vibe:button
+        x-ref="trigger"
         variant="ghost"
-        class="vibe-context-sub-trigger w-full justify-between font-normal px-3 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground"
+        class="vibe-context-sub-trigger w-full justify-between font-normal px-3 py-1.5 text-sm text-foreground hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground"
         role="menuitem"
+        aria-haspopup="menu"
+        x-bind:aria-expanded="subOpen ? 'true' : 'false'"
+        tabindex="-1"
         vibe:context:sub-trigger
         @click.stop="toggleSub()"
     >
@@ -62,7 +89,7 @@
                 {{ $label }}
             @endif
         </span>
-        <svg class="w-4 h-4 text-muted-foreground transition-transform duration-200" :class="{ 'rotate-90': subOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="w-4 h-4 text-muted-foreground transition-transform duration-200" :class="{ 'rotate-90': subOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 5l7 7-7 7" />
         </svg>
     </vibe:button>
@@ -80,7 +107,7 @@
         style="display: none;"
         @click.stop
     >
-        <div class="rounded-md shadow-sm p-1 bg-popover text-popover-foreground border border-border" role="menu">
+        <div class="flex flex-col gap-0.5 rounded-md shadow-sm p-1 bg-popover text-popover-foreground border border-border" role="menu" aria-orientation="vertical">
             {{ $slot }}
         </div>
     </div>

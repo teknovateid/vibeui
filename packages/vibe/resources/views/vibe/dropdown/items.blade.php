@@ -7,9 +7,14 @@
 
 @php
     $alignmentClasses = match ($align) {
-        'left' => 'origin-top-left left-0',
-        'top' => 'origin-top',
-        'right', 'default' => 'origin-top-right right-0',
+        'top', 'top-left', 'top-start' => 'bottom-full mb-2 left-0 origin-bottom-left',
+        'top-right', 'top-end' => 'bottom-full mb-2 right-0 origin-bottom-right',
+        'top-center' => 'bottom-full mb-2 left-1/2 -translate-x-1/2 origin-bottom',
+        'left', 'start', 'bottom-left' => 'origin-top-left left-0',
+        'center', 'bottom-center' => 'origin-top left-1/2 -translate-x-1/2',
+        'top-only' => 'origin-top',
+        'bottom', 'bottom-right', 'right', 'end', 'default' => 'origin-top-right right-0',
+        default => 'origin-top-right right-0',
     };
 
     $widthClasses = match ((string) $width) {
@@ -37,7 +42,7 @@
     class="vibe-dropdown-menu-panel absolute z-50 mt-2 {{ $widthClasses }} shadow-lg {{ $alignmentClasses }}"
     style="display: none;"
     @click="close()">
-    <div x-ref="menuContainer" {{ $attributes->twMerge(['class' => 'vibe-dropdown-items vibe-dropdown-menu flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal shadow-sm p-1 bg-popover text-popover-foreground border border-border']) }} role="menu" aria-orientation="vertical" tabindex="-1">
+    <div x-ref="menuContainer" :id="id + '-menu'" {{ $attributes->twMerge(['class' => 'vibe-dropdown-items vibe-dropdown-menu flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal shadow-sm p-1 bg-popover text-popover-foreground border border-border']) }} role="menu" aria-orientation="vertical" tabindex="-1">
         {{ $slot }}
     </div>
 </div>

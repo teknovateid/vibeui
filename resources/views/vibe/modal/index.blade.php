@@ -28,6 +28,7 @@
     };
 
     $maxWidthClasses = match ($effectiveMaxWidth) {
+        'xs' => 'sm:max-w-xs',
         'sm' => 'sm:max-w-sm',
         'md' => 'sm:max-w-md',
         'lg' => 'sm:max-w-lg',
@@ -39,7 +40,7 @@
         '6xl' => 'sm:max-w-6xl',
         '7xl' => 'sm:max-w-7xl',
         'full' => 'sm:max-w-full',
-        default => $maxWidth,
+        default => $effectiveMaxWidth,
     };
 
     $variantClasses = match ($variant) {
@@ -48,7 +49,7 @@
         'flat', 'muted' => 'bg-muted/50 border-transparent shadow-none',
         'elevated' => 'bg-card border border-border/80 shadow-md',
         'container' => 'bg-container text-container-foreground border border-container-border shadow-xs',
-        default => 'bg-card border border-border shadow-2xs',
+        default => 'bg-card border border-border',
     };
 
     $dialogClasses = trim("vibe-modal vibe-modal-container relative overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] {$maxWidthClasses} max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground {$variantClasses} {$positionClasses} backdrop:bg-black/60 backdrop:backdrop-blur-xs {$containerClass} {$backdropClass}" . ($dismissible ? ' vibe-modal-dismissible' : ''));
@@ -129,6 +130,11 @@
                     window.VibeCore?.bindDialogLightDismissFallback(dialog, () => this.close());
                 }
                 setTimeout(() => {
+                    const autoTarget = dialog.querySelector('[autofocus]');
+                    if (autoTarget && typeof autoTarget.focus === 'function') {
+                        autoTarget.focus();
+                        return;
+                    }
                     const input = dialog.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
                     if (input) input.focus();
                 }, 60);
@@ -208,7 +214,7 @@
         <template x-teleport="body">
     @endif
 
-    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" x-init="$nextTick(() => { const h = $el.querySelector('.vibe-modal-header'); if (h) { if (!h.id) h.id = '{{ $modalId }}-title'; $el.setAttribute('aria-labelledby', h.id); } })" @cancel.prevent="if (dismissible) { close(); } else { triggerShake(); }" @close="if (open) close()" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-shake' && isShaking)) { clearTimeout(_enterTimer); isEntering = false; }" :class="{ 'animate-vibe-shake': isShaking || (isEntering && animation === 'shake'), 'animate-vibe-fade-up': isEntering && animation === 'fade-up', 'animate-vibe-pop': isEntering && animation === 'pop', 'animate-vibe-bounce': isEntering && animation === 'bounce', 'animate-vibe-pulse': open && !isClosing && animation === 'pulse', 'animate-vibe-wobble': isEntering && animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
+    <dialog id="{{ $modalId }}" closedby="{{ $dismissible ? 'any' : 'none' }}" x-init="$nextTick(() => { if (!$el.hasAttribute('aria-labelledby') && !$el.hasAttribute('aria-label')) { const h = $el.querySelector('.vibe-modal-header'); if (h) { if (!h.id) h.id = '{{ $modalId }}-title'; $el.setAttribute('aria-labelledby', h.id); } } if (!$el.hasAttribute('aria-describedby')) { const c = $el.querySelector('.vibe-modal-content[id]'); if (c) $el.setAttribute('aria-describedby', c.id); } })" @cancel.prevent="if (dismissible) { close(); } else { triggerShake(); }" @close="if (open) close()" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-shake' && isShaking)) { clearTimeout(_enterTimer); isEntering = false; }" :class="{ 'animate-vibe-shake': isShaking || (isEntering && animation === 'shake'), 'animate-vibe-fade-up': isEntering && animation === 'fade-up', 'animate-vibe-pop': isEntering && animation === 'pop', 'animate-vibe-bounce': isEntering && animation === 'bounce', 'animate-vibe-pulse': open && !isClosing && animation === 'pulse', 'animate-vibe-wobble': isEntering && animation === 'wobble' }" {{ $attributes->twMerge(['class' => $dialogClasses]) }}>
         @if ($dismissibleButton)
             <div class="absolute top-4 right-4 z-10">
                 <vibe:modal.close />
