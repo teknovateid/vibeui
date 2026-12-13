@@ -78,11 +78,11 @@
                         '@type' => 'Person',
                         'name' => $author,
                     ],
-                    'publisher' => [
+                    'publisher' => array_filter([
                         '@type' => 'Organization',
                         'name' => $publisher,
                         'logo' => $logo ? ['@type' => 'ImageObject', 'url' => asset($logo)] : null,
-                    ],
+                    ], static fn ($v) => $v !== null),
                 ]),
                 'organization', 'company' => array_filter([
                     '@context' => 'https://schema.org',
@@ -155,12 +155,12 @@
             $itemListElement = [];
             $pos = 1;
             foreach ($breadcrumbs as $crumb) {
-                $itemListElement[] = [
+                $itemListElement[] = array_filter([
                     '@type' => 'ListItem',
                     'position' => $pos++,
                     'name' => is_array($crumb) ? ($crumb['name'] ?? $crumb['title'] ?? '') : (string) $crumb,
                     'item' => is_array($crumb) && isset($crumb['url']) ? url($crumb['url']) : null,
-                ];
+                ], static fn ($v) => $v !== null);
             }
             $schemas[] = [
                 '@context' => 'https://schema.org',
@@ -193,7 +193,12 @@
 @if($enabled)
     {{-- Render Favicon Suite if not explicitly disabled --}}
     @if($favicon !== false)
-        <vibe:seo.favicon :enabled="is_array($favicon) ? ($favicon['enabled'] ?? true) : ($favicon ?? true)" />
+        <vibe:seo.favicon
+            :enabled="is_array($favicon) ? ($favicon['enabled'] ?? true) : ($favicon ?? true)"
+            :dir="is_array($favicon) ? ($favicon['dir'] ?? '/favicon') : '/favicon'"
+            :themeColor="is_array($favicon) ? ($favicon['themeColor'] ?? '#18181b') : '#18181b'"
+            :msTileColor="is_array($favicon) ? ($favicon['msTileColor'] ?? '#18181b') : '#18181b'"
+        />
     @endif
 
     @push('seo')
@@ -225,6 +230,9 @@
         <meta name="twitter:title" content="{{ $pageTitle }}">
         <meta name="twitter:description" content="{{ $description }}">
         <meta name="twitter:image" content="{{ asset($image) }}">
+        @if($imageAlt)
+            <meta name="twitter:image:alt" content="{{ $imageAlt }}">
+        @endif
         @if($twitterSite)
             <meta name="twitter:site" content="{{ $twitterSite }}">
         @endif

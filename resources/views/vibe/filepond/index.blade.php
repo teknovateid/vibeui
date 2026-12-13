@@ -125,16 +125,16 @@
     };
 
     if ($isAvatar) {
-        $resolvedLabelIdle = $fpLang('label_avatar_idle', '<div class="w-full h-full flex flex-col items-center justify-center gap-2 p-2 select-none cursor-pointer"><div class="size-9 rounded-full bg-muted/70 border border-border/60 flex items-center justify-center text-muted-foreground"><svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="4"/><path d="M20 18c0-2.761-3.582-5-8-5s-8 2.239-8 5"/></svg></div><span class="filepond--label-action text-[11px] font-semibold text-primary cursor-pointer">Choose Photo</span></div>');
+        $resolvedLabelIdle = $fpLang('label_avatar_idle', '<div class="w-full h-full flex flex-col items-center justify-center gap-2 p-2 select-none cursor-pointer"><div class="size-9 rounded-full bg-muted/70 border border-border/60 flex items-center justify-center text-muted-foreground"><svg aria-hidden="true" class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="4"/><path d="M20 18c0-2.761-3.582-5-8-5s-8 2.239-8 5"/></svg></div><span class="filepond--label-action text-[11px] font-semibold text-primary cursor-pointer">Choose Photo</span></div>');
     } else {
         // Resolve Icon SVG
         $iconSvg = '';
         if ($icon === 'cloud' || empty($icon)) {
-            $iconSvg = '<svg class="size-11 text-foreground/80" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96Z"/><path d="m8.5 14.5 3.5-3.5 3.5 3.5M12 11v7"/></svg>';
+            $iconSvg = '<svg aria-hidden="true" class="size-11 text-foreground/80" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96Z"/><path d="m8.5 14.5 3.5-3.5 3.5 3.5M12 11v7"/></svg>';
         } elseif ($icon === 'upload') {
-            $iconSvg = '<svg class="size-9 text-foreground/75" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l-4 4m4-4l4 4M2 17l.621 2.485A3.987 3.987 0 0 0 6.5 22h11a3.987 3.987 0 0 0 3.879-2.515L22 17"/></svg>';
+            $iconSvg = '<svg aria-hidden="true" class="size-9 text-foreground/75" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l-4 4m4-4l4 4M2 17l.621 2.485A3.987 3.987 0 0 0 6.5 22h11a3.987 3.987 0 0 0 3.879-2.515L22 17"/></svg>';
         } elseif ($icon === 'folder') {
-            $iconSvg = '<svg class="size-9 text-foreground/75" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7c0-1.886 0-2.828.586-3.414C3.172 3 4.114 3 6 3h2.172a3 3 0 0 1 2.121.879l1.414 1.414A3 3 0 0 0 13.828 6H18c1.886 0 2.828 0 3.414.586C22 7.172 22 8.114 22 10v7c0 1.886 0 2.828-.586 3.414C20.828 21 19.886 21 18 21H6c-1.886 0-2.828 0-3.414-.586C2 19.828 2 18.886 2 17V7Z"/></svg>';
+            $iconSvg = '<svg aria-hidden="true" class="size-9 text-foreground/75" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7c0-1.886 0-2.828.586-3.414C3.172 3 4.114 3 6 3h2.172a3 3 0 0 1 2.121.879l1.414 1.414A3 3 0 0 0 13.828 6H18c1.886 0 2.828 0 3.414.586C22 7.172 22 8.114 22 10v7c0 1.886 0 2.828-.586 3.414C20.828 21 19.886 21 18 21H6c-1.886 0-2.828 0-3.414-.586C2 19.828 2 18.886 2 17V7Z"/></svg>';
         } elseif ($icon !== 'none') {
             $iconSvg = $icon;
         }
@@ -407,11 +407,12 @@
         },
         loadExistingFiles(filesList) {
             if (this.pond && typeof this.pond.addFile === 'function') {
+                var pond = this.pond;
                 var arr = Array.isArray(filesList) ? filesList : (filesList ? [filesList] : []);
                 arr.forEach(function(f) {
                     var src = typeof f === 'string' ? f : (f.source || f.url || f.key);
                     if (src) {
-                        try { self.pond.addFile(src, { type: 'local' }); } catch(e) {}
+                        try { pond.addFile(src, { type: 'local' }); } catch(e) {}
                     }
                 });
             }
@@ -441,6 +442,14 @@
          @if ($dropHeight) style="min-height: {{ $dropHeight }};" @endif 
          {{ $attributes->except(['class', 'disabled', 'required', 'id', 'wire:key'])->twMerge(['class' => 'relative w-full']) }}>
 
+        @php
+            $fpDescribedBy = implode(' ', array_filter([
+                $description ? $id . '-description' : null,
+                $info ? $id . '-info' : null,
+                ($hasError && $errorMessage) ? $id . '-error' : null,
+            ]));
+        @endphp
+
         <input 
             x-ref="input" 
             type="file" 
@@ -451,11 +460,11 @@
             @if ($isRequired) required @endif 
             @if ($isDisabled) disabled @endif
             aria-invalid="{{ $hasError ? 'true' : 'false' }}"
-            @if ($hasError && $errorMessage) aria-describedby="{{ $id }}-error" @elseif ($description) aria-describedby="{{ $id }}-description" @endif
+            @if ($fpDescribedBy !== '') aria-describedby="{{ $fpDescribedBy }}" @endif
         >
 
         {{-- Fallback UI before FilePond JS mounts (prevents FOUC and native input flash) --}}
-        <div class="filepond--fallback-dropzone {{ $isAvatar ? 'filepond-fallback-avatar' : '' }}" onclick="document.getElementById('{{ $id }}')?.click()">
+        <div role="button" tabindex="0" class="filepond--fallback-dropzone {{ $isAvatar ? 'filepond-fallback-avatar' : '' }}" onclick="document.getElementById('{{ $id }}')?.click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('{{ $id }}')?.click();}">
             @if (isset($slot) && $slot->isNotEmpty())
                 {{ $slot }}
             @else
@@ -473,7 +482,7 @@
        id="{{ $id }}-error"
        class="mt-1.5 text-xs font-medium text-destructive flex items-center gap-1 {{ $isAvatar ? 'justify-center' : '' }}"
        @if (!$hasError || !$errorMessage) style="display:none" @endif>
-        <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 8v5M12 16h.01" />
         </svg>

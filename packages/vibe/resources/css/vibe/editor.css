@@ -77,6 +77,13 @@
     animation: vibe-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .vibe-editor-skeleton-btn,
+    .vibe-editor-skeleton-line {
+        animation: none;
+    }
+}
+
 /* =========================================================================
    TinyMCE Vibe UI Container & Border Harmonization
    ========================================================================= */

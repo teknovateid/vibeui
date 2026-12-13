@@ -124,10 +124,10 @@
     }
 }" {{ $attributes->twMerge(['class' => 'vibe-preview vibe-toc-ignore group/preview relative flex flex-col border border-border bg-card text-card-foreground shadow-xs focus-within:z-30']) }}>
     {{-- Preview Toolbar Header --}}
-    <div class="relative flex items-center justify-between min-h-10.5 px-3.5 py-1.5 rounded-t-[inherit] bg-muted/40 dark:bg-muted/20 border-b border-border text-xs">
+    <div role="toolbar" aria-label="{{ $title ? $title . ' controls' : 'Preview controls' }}" class="relative flex items-center justify-between min-h-10.5 px-3.5 py-1.5 rounded-t-[inherit] bg-muted/40 dark:bg-muted/20 border-b border-border text-xs">
         {{-- Left: Segmented Tab Buttons --}}
         <div class="relative flex items-center gap-2 shrink-0">
-            <vibe:button.group variant="surface" size="md" :segmented="true">
+            <vibe:button.group variant="surface" size="md" :segmented="true" aria-label="View mode">
                 <vibe:button size="xs" variant="plain" :x-data="false" vibe:preview:btn-tab="preview" type="button" @click="tab = 'preview'" x-bind:class="{ 'is-active': tab === 'preview' }" x-bind:aria-pressed="tab === 'preview'" class="vibe-preview-btn-tab px-3 min-h-7 gap-1.5 {{ $tab === 'preview' ? 'is-active' : '' }}" aria-label="{{ __('vibe/preview.show_preview') }}">
                     <svg class="size-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
@@ -137,7 +137,7 @@
                 </vibe:button>
 
                 <vibe:button size="xs" variant="plain" :x-data="false" vibe:preview:btn-tab="code" type="button" @click="tab = 'code'; $nextTick(() => {
-                        let blocks = $el.closest('[id^=preview-]')?.querySelectorAll('code.vibe-highlight-code, code[vibe\\:highlight]');
+                        let blocks = $el.closest('.vibe-preview')?.querySelectorAll('code.vibe-highlight-code, code[vibe\\:highlight]');
                         if (blocks && window.hljs) {
                             blocks.forEach(b => {
                                 if (b.dataset.highlighted !== 'yes') window.hljs.highlightElement(b);
@@ -163,7 +163,7 @@
         <div class="relative flex items-center justify-end gap-1.5 shrink-0">
             {{-- Viewport Switcher (Only visible in Preview tab) --}}
             @if ($viewports)
-                <vibe:button.group variant="surface" size="md" :segmented="true" id="{{ $viewportGroupId }}" x-show="tab === 'preview'" class="hidden sm:inline-flex" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
+                <vibe:button.group variant="surface" size="md" :segmented="true" id="{{ $viewportGroupId }}" aria-label="Viewport size" x-show="tab === 'preview'" class="hidden sm:inline-flex" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
                     {{-- Desktop 100% --}}
                     <vibe:button size="icon-xs" variant="plain" :x-data="false" vibe:preview:btn-viewport="100%" type="button" @click="viewport = '100%'" x-bind:class="{ 'is-active': viewport === '100%' }" x-bind:aria-pressed="viewport === '100%'" class="vibe-preview-btn-viewport {{ $viewport === '100%' ? 'is-active' : '' }}" title="{{ __('vibe/preview.desktop_view') }}" aria-label="{{ __('vibe/preview.desktop_view') }}">
                         <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -192,7 +192,7 @@
 
             {{-- Isolated Canvas Dark/Light Theme Switcher --}}
             @if ($themeSwitch)
-                <vibe:button.group variant="surface" size="md" :segmented="true" id="{{ $themeGroupId }}" x-show="tab === 'preview'" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
+                <vibe:button.group variant="surface" size="md" :segmented="true" id="{{ $themeGroupId }}" aria-label="Canvas theme" x-show="tab === 'preview'" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
                     {{-- Auto / System Mode --}}
                     <vibe:button size="icon-xs" variant="plain" :x-data="false" vibe:preview:btn-theme="auto" type="button" @click="canvasTheme = 'auto'" x-bind:class="{ 'is-active': canvasTheme === 'auto' }" x-bind:aria-pressed="canvasTheme === 'auto'" class="vibe-preview-btn-theme {{ $canvasTheme === 'auto' ? 'is-active' : '' }}" title="{{ __('vibe/preview.theme_auto') }}" aria-label="{{ __('vibe/preview.theme_auto') }}">
                         <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -230,9 +230,9 @@
     }" style="{{ $tab === 'code' ? 'display: none;' : '' }}">
         {{-- Background Pattern Decoration --}}
         @if ($pattern === 'dots')
-            <div class="pointer-events-none absolute inset-0 rounded-b-[inherit] opacity-25 dark:opacity-15 bg-[radial-gradient(#737373_1px,transparent_1px)] dark:bg-[radial-gradient(#d4d4d8_1px,transparent_1px)] bg-size-[16px_16px]"></div>
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-b-[inherit] opacity-25 dark:opacity-15 bg-[radial-gradient(#737373_1px,transparent_1px)] dark:bg-[radial-gradient(#d4d4d8_1px,transparent_1px)] bg-size-[16px_16px]"></div>
         @elseif ($pattern === 'grid')
-            <div class="pointer-events-none absolute inset-0 rounded-b-[inherit] opacity-25 dark:opacity-20 bg-[linear-gradient(to_right,#8080801a_1px,transparent_1px),linear-gradient(to_bottom,#8080801a_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff1a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff1a_1px,transparent_1px)] bg-size-[24px_24px]"></div>
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-b-[inherit] opacity-25 dark:opacity-20 bg-[linear-gradient(to_right,#8080801a_1px,transparent_1px),linear-gradient(to_bottom,#8080801a_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff1a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff1a_1px,transparent_1px)] bg-size-[24px_24px]"></div>
         @endif
 
         {{-- Resizable Inner Wrapper --}}
@@ -282,15 +282,15 @@
                             if (codeView) codeView.style.display = 'block';
                             if (viewportGroup) viewportGroup.style.display = 'none';
                             if (themeGroup) themeGroup.style.display = 'none';
-                            if (btnPreview) btnPreview.classList.remove('is-active');
-                            if (btnCode) btnCode.classList.add('is-active');
+                            if (btnPreview) { btnPreview.classList.remove('is-active'); btnPreview.setAttribute('aria-pressed', 'false'); }
+                            if (btnCode) { btnCode.classList.add('is-active'); btnCode.setAttribute('aria-pressed', 'true'); }
                         } else if (item.tab === 'preview') {
                             if (canvas) canvas.style.display = 'block';
                             if (codeView) codeView.style.display = 'none';
                             if (viewportGroup) viewportGroup.style.display = '';
                             if (themeGroup) themeGroup.style.display = '';
-                            if (btnPreview) btnPreview.classList.add('is-active');
-                            if (btnCode) btnCode.classList.remove('is-active');
+                            if (btnPreview) { btnPreview.classList.add('is-active'); btnPreview.setAttribute('aria-pressed', 'true'); }
+                            if (btnCode) { btnCode.classList.remove('is-active'); btnCode.setAttribute('aria-pressed', 'false'); }
                         }
                     }
 
@@ -299,7 +299,9 @@
                         if (wrapper) wrapper.style.maxWidth = item.viewport;
                         var vpButtons = root ? root.querySelectorAll('.vibe-preview-btn-viewport, [vibe\\:preview\\:btn-viewport]') : [];
                         vpButtons.forEach(function(btn) {
-                            btn.classList.toggle('is-active', btn.getAttribute('vibe:preview:btn-viewport') === item.viewport);
+                            var active = btn.getAttribute('vibe:preview:btn-viewport') === item.viewport;
+                            btn.classList.toggle('is-active', active);
+                            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
                         });
                     }
 
@@ -320,6 +322,7 @@
                             var t = btn.getAttribute('vibe:preview:btn-theme');
                             var active = t === item.canvasTheme;
                             btn.classList.toggle('is-active', active);
+                            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
                             btn.classList.toggle('text-amber-500', active && t === 'light');
                             btn.classList.toggle('text-indigo-400', active && t === 'dark');
                         });

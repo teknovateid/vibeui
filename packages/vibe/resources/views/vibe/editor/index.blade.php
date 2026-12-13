@@ -231,7 +231,7 @@
                 <label for="{{ $id }}" class="block text-sm font-medium text-foreground">
                     {{ $label }}
                     @if ($required)
-                        <span class="text-destructive font-semibold ml-0.5">*</span>
+                        <span class="text-destructive font-semibold ml-0.5" aria-hidden="true">*</span>
                     @endif
                 </label>
             @endif
@@ -275,6 +275,14 @@
             </div>
         </div>
 
+        @php
+            $editorDescribedBy = implode(' ', array_filter([
+                $description ? $id . '-description' : null,
+                $info ? $id . '-info' : null,
+                ($hasError && $errorMessage) ? $id . '-error' : null,
+            ]));
+        @endphp
+
         {{-- Hidden Textarea as Mount Target and Native Form Synchronizer --}}
         <textarea
             x-ref="textarea"
@@ -284,7 +292,7 @@
             @if ($disabled) disabled @endif
             @if ($readonly) readonly @endif
             aria-invalid="{{ $hasError ? 'true' : 'false' }}"
-            @if ($hasError && $errorMessage) aria-describedby="{{ $id }}-error" @elseif ($description) aria-describedby="{{ $id }}-description" @endif
+            @if ($editorDescribedBy !== '') aria-describedby="{{ $editorDescribedBy }}" @endif
             class="sr-only"
         >{{ $resolvedValue }}</textarea>
     </div>
@@ -292,7 +300,7 @@
     {{-- Error Message --}}
     @if ($hasError && $errorMessage)
         <p role="alert" id="{{ $id }}-error" class="text-xs font-medium text-destructive flex items-center gap-1 mt-1">
-            <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v5M12 16h.01" />
             </svg>
