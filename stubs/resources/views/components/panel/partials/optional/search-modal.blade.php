@@ -34,24 +34,22 @@
             <template x-if="filteredItems.length > 0">
                 <div class="flex flex-col gap-1">
                     <template x-for="(item, index) in filteredItems" :key="item.id || index">
-                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="relative overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ? 'bg-secondary text-foreground shadow-2xs ring-1 ring-border' : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground'">
-                            <div class="shrink-0 size-8 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ? 'bg-primary text-primary-foreground border-primary shadow-2xs' : 'bg-muted/60 text-muted-foreground border-border/40'">
+                        <div :vibe:search:index="index" @click="selectItem(item)" @mouseenter="selectedIndex = index" class="relative overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group/search-item" :class="selectedIndex === index ? 'bg-secondary text-foreground shadow-2xs ring-1 ring-border' : 'text-foreground/85 hover:bg-muted/50 hover:text-foreground'">
+                            <div class="shrink-0 size-8 rounded-lg flex items-center justify-center transition-colors border" :class="selectedIndex === index ? 'bg-background text-foreground border-border shadow-2xs' : 'bg-muted/60 text-muted-foreground border-border/50'">
                                 <span x-html="renderIcon(item.icon)"></span>
                             </div>
 
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs sm:text-sm font-semibold truncate tracking-tight text-foreground" x-text="item.title"></span>
-                                    <template x-if="item.section">
-                                        <span class="text-[10px] px-1.5 py-0.2 rounded-md font-medium shrink-0 border" :class="selectedIndex === index ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted/80 text-muted-foreground border-border/50'" x-text="item.section"></span>
-                                    </template>
-                                </div>
+                                <p class="text-xs sm:text-sm font-medium truncate tracking-tight text-foreground" :class="selectedIndex === index ? 'font-semibold' : ''" x-text="item.title"></p>
                                 <p x-show="item.subtitle" class="text-[11px] text-muted-foreground truncate mt-0.5" x-text="item.subtitle"></p>
                             </div>
 
                             <div class="shrink-0 flex items-center gap-1.5">
+                                <template x-if="item.section">
+                                    <span class="hidden sm:inline-flex items-center h-5 px-2.5 rounded-full text-[10px] font-semibold shrink-0 bg-primary text-primary-foreground shadow-2xs" x-text="item.section"></span>
+                                </template>
                                 <template x-if="item.shortcut">
-                                    <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground border rounded" :class="selectedIndex === index ? 'bg-background/80 text-foreground border-border/80' : 'bg-muted border-border/80'" x-text="item.shortcut"></kbd>
+                                    <kbd class="hidden sm:inline-flex items-center h-5 px-2 text-[10px] font-mono rounded-full shrink-0 border transition-colors" :class="selectedIndex === index ? 'bg-background/80 text-secondary-foreground border-border/80' : 'bg-secondary text-secondary-foreground border-border/60'" x-text="item.shortcut"></kbd>
                                 </template>
                             </div>
                         </div>
