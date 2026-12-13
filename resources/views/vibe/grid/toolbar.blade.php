@@ -33,7 +33,7 @@
                 @click="($el.closest('.vibe-grid, [vibe\\:grid]')._x_dataStack ? $el.closest('.vibe-grid, [vibe\\:grid]')._x_dataStack[0] : this).resetLayout()"
                 class="gap-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
             >
-                <svg class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19.728 10.686A8 8 0 1 0 12 20a7.97 7.97 0 0 0 5.657-2.343M19.728 10.686V5m0 5.686H14.042"/>
                 </svg>
                 <span>{{ __('vibe/grid.reset_layout') }}</span>

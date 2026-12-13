@@ -11,9 +11,13 @@
 
 <div
     wire:key="{{ $tableName }}-twrap"
-    {{ $attributes->merge($customAttributes['wrapper'])
+    {{ $attributes->merge([
+            'role' => 'region',
+            'tabindex' => '0',
+            'aria-label' => 'Data table',
+        ])->merge($customAttributes['wrapper'])
         ->class([
-            'vibe-datatable-wrapper w-full overflow-x-auto border border-table-border bg-card text-card-foreground shadow-2xs' => $customAttributes['wrapper']['default'] ?? true
+            'vibe-datatable-wrapper w-full overflow-x-auto border border-table-border bg-card text-card-foreground shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' => $customAttributes['wrapper']['default'] ?? true
         ])
         ->except(['default','default-styling','default-colors']) }}
 >
