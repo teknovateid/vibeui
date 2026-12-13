@@ -37,15 +37,6 @@ export interface GridProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
     dragHandle?: 'hover' | 'visible' | 'hidden';
 }
 
-const GRID_COLS: Record<NonNullable<GridProps['cols']>, string> = {
-    1: 'grid-cols-1',
-    2: 'grid-cols-1 sm:grid-cols-2',
-    3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-    4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
-    6: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6',
-    12: 'grid-cols-1 md:grid-cols-12',
-};
-
 const GRID_GAPS: Record<NonNullable<GridProps['gap']>, string> = {
     '2': 'gap-2',
     '3': 'gap-3',
@@ -54,36 +45,27 @@ const GRID_GAPS: Record<NonNullable<GridProps['gap']>, string> = {
     '8': 'gap-8',
 };
 
-const COL_SPANS: Record<number, string> = {
-    1: 'md:col-span-1',
-    2: 'md:col-span-2',
-    3: 'md:col-span-3',
-    4: 'md:col-span-4',
-    5: 'md:col-span-5',
-    6: 'md:col-span-6',
-    7: 'md:col-span-7',
-    8: 'md:col-span-8',
-    9: 'md:col-span-9',
-    10: 'md:col-span-10',
-    11: 'md:col-span-11',
-    12: 'md:col-span-12',
-};
+const VALID_TITLE_TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'p', 'span'] as const;
+export type GridTitleTag = (typeof VALID_TITLE_TAGS)[number];
 
-export function Grid({
-    id,
-    cols = 12,
-    gap = '4',
-    responsive = true,
-    reorderable = false,
-    resizable = false,
-    persist = true,
-    storageKey,
-    dragHandle = 'hover',
-    className,
-    style,
-    children,
-    ...props
-}: GridProps) {
+export const Grid = React.forwardRef<HTMLDivElement, GridProps>(function Grid(
+    {
+        id,
+        cols = 12,
+        gap = '4',
+        responsive = true,
+        reorderable = false,
+        resizable = false,
+        persist = true,
+        storageKey,
+        dragHandle = 'hover',
+        className,
+        style,
+        children,
+        ...props
+    },
+    ref,
+) {
     const reactId = React.useId();
     const gridId = id ?? `vibe-grid-${reactId}`;
     const resolvedStorageKey = persist ? (storageKey ?? `vibe-grid:${gridId}`) : null;
@@ -187,12 +169,12 @@ export function Grid({
     return (
         <GridContext.Provider value={ctxValue}>
             <div
+                ref={ref}
                 id={gridId}
                 style={{ '--grid-cols': cols, ...style } as React.CSSProperties}
                 className={cn(
                     'vibe-grid vibe-grid-board grid w-full relative transition-all duration-150',
                     responsive && 'vibe-grid-responsive',
-                    GRID_COLS[cols] ?? GRID_COLS[12],
                     GRID_GAPS[gap] ?? GRID_GAPS['4'],
                     className,
                 )}
@@ -202,7 +184,9 @@ export function Grid({
             </div>
         </GridContext.Provider>
     );
-}
+});
+
+Grid.displayName = 'Grid';
 
 export interface GridItemProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     colSpan?: 1 | 2 | 3 | 4 | 6 | 8 | 12;
@@ -213,18 +197,21 @@ export interface GridItemProps extends Omit<React.HTMLAttributes<HTMLDivElement>
     padding?: 'none' | 'sm' | 'default' | 'lg';
 }
 
-export function GridItem({
-    colSpan,
-    rowSpan = 1,
-    title,
-    description,
-    variant = 'default',
-    padding = 'default',
-    className,
-    style,
-    children,
-    ...props
-}: GridItemProps) {
+export const GridItem = React.forwardRef<HTMLDivElement, GridItemProps>(function GridItem(
+    {
+        colSpan,
+        rowSpan = 1,
+        title,
+        description,
+        variant = 'default',
+        padding = 'default',
+        className,
+        style,
+        children,
+        ...props
+    },
+    ref,
+) {
     const variantCls =
         variant === 'outline'
             ? 'bg-transparent border border-border shadow-none'
@@ -245,17 +232,21 @@ export function GridItem({
 
     return (
         <div
+            ref={ref}
             style={
                 {
-                    ...(colSpan !== undefined ? { '--vibe-col-span': colSpan } : {}),
-                    ...(rowSpan !== 1 ? { '--vibe-row-span': rowSpan, gridRow: `span ${rowSpan}` } : {}),
+                    ...(colSpan !== undefined
+                        ? { '--vibe-col-span': colSpan, gridColumn: `span var(--vibe-col-span, ${colSpan})` }
+                        : {}),
+                    ...(rowSpan !== 1
+                        ? { '--vibe-row-span': rowSpan, gridRow: `span var(--vibe-row-span, ${rowSpan})` }
+                        : {}),
                     ...style,
                 } as React.CSSProperties
             }
             className={cn(
                 'vibe-grid-card vibe-grid-item group relative flex flex-col min-w-0 text-card-foreground overflow-hidden select-text',
                 colSpan !== undefined && `vibe-grid-col-span-${colSpan}`,
-                colSpan !== undefined && COL_SPANS[colSpan],
                 variantCls,
                 padCls,
                 className,
@@ -271,11 +262,14 @@ export function GridItem({
             {children}
         </div>
     );
-}
+});
+
+GridItem.displayName = 'GridItem';
 
 export interface GridCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     id?: string;
     title?: React.ReactNode;
+    titleTag?: GridTitleTag;
     description?: React.ReactNode;
     header?: React.ReactNode;
     actions?: React.ReactNode;
@@ -286,30 +280,36 @@ export interface GridCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>
     maxColSpan?: number;
     resizable?: boolean;
     reorderable?: boolean;
+    dragHandle?: 'hover' | 'visible' | 'hidden';
     variant?: 'default' | 'outline' | 'flat' | 'muted' | 'elevated';
     padding?: 'none' | 'sm' | 'default' | 'lg';
 }
 
-export function GridCard({
-    id,
-    title,
-    description,
-    header,
-    actions,
-    footer,
-    colSpan = 4,
-    rowSpan = 1,
-    minColSpan = 2,
-    maxColSpan = 12,
-    resizable: cardResizable = true,
-    reorderable: cardReorderable = true,
-    variant = 'default',
-    padding = 'default',
-    className,
-    style,
-    children,
-    ...props
-}: GridCardProps) {
+export const GridCard = React.forwardRef<HTMLDivElement, GridCardProps>(function GridCard(
+    {
+        id,
+        title,
+        titleTag = 'h3',
+        description,
+        header,
+        actions,
+        footer,
+        colSpan = 4,
+        rowSpan = 1,
+        minColSpan = 2,
+        maxColSpan = 12,
+        resizable: cardResizable = true,
+        reorderable: cardReorderable = true,
+        dragHandle: cardDragHandle,
+        variant = 'default',
+        padding = 'default',
+        className,
+        style,
+        children,
+        ...props
+    },
+    ref,
+) {
     const reactId = React.useId();
     const cardId = id ?? `card-${reactId}`;
     const grid = useGrid();
@@ -322,8 +322,18 @@ export function GridCard({
     const orderIdx = grid ? grid.order.indexOf(cardId) : -1;
     const canReorder = Boolean(grid?.reorderable && cardReorderable);
     const canResize = Boolean(grid?.resizable && cardResizable);
+    const effectiveDragHandle = cardDragHandle ?? grid?.dragHandle ?? 'hover';
     const isDragged = grid?.draggingId === cardId;
     const isDragOver = grid?.dragOverId === cardId && grid?.draggingId !== cardId;
+    const lockType =
+        grid && (!cardReorderable || !cardResizable)
+            ? !cardReorderable && !cardResizable
+                ? 'both'
+                : !cardReorderable
+                  ? 'reorder'
+                  : 'resize'
+            : 'none';
+    const TitleTag = VALID_TITLE_TAGS.includes(titleTag) ? titleTag : 'h3';
 
     const variantCls =
         variant === 'outline'
@@ -362,15 +372,21 @@ export function GridCard({
                 : 'px-4 sm:px-5 pb-4 sm:pb-5 pt-2.5';
 
     const maxCols = Math.min(maxColSpan, grid?.cols ?? 12);
+    const hasHeaderBar = Boolean(header || title || description || actions || canReorder || canResize);
 
     return (
         <div
-            draggable={canReorder}
-            onDragStart={(e) => {
-                if (!canReorder) return;
-                e.dataTransfer.setData('text/plain', cardId);
-                grid?.startDrag(cardId);
-            }}
+            ref={ref}
+            draggable={hasHeaderBar ? undefined : canReorder}
+            onDragStart={
+                !hasHeaderBar && canReorder
+                    ? (e) => {
+                          e.dataTransfer?.setData('text/plain', cardId);
+                          grid?.startDrag(cardId);
+                      }
+                    : undefined
+            }
+            onDragEnd={!hasHeaderBar ? () => grid?.endDrag() : undefined}
             onDragOver={(e) => {
                 if (!canReorder) return;
                 e.preventDefault();
@@ -381,20 +397,19 @@ export function GridCard({
                 e.preventDefault();
                 grid?.dropOn(cardId);
             }}
-            onDragEnd={() => grid?.endDrag()}
             style={
                 {
                     '--vibe-col-span': currentSpan,
                     '--vibe-row-span': rowSpan,
+                    gridColumn: `span var(--vibe-col-span, ${currentSpan})`,
+                    gridRow: `span var(--vibe-row-span, ${rowSpan})`,
                     order: orderIdx !== -1 ? orderIdx + 1 : 1,
-                    ...(rowSpan !== 1 ? { gridRow: `span ${rowSpan}` } : {}),
                     ...style,
                 } as React.CSSProperties
             }
             className={cn(
                 'vibe-grid-card vibe-grid-item group group/gridcard relative flex flex-col min-w-0 text-card-foreground overflow-hidden min-h-[120px] select-text transition-all duration-200 ease-out',
                 `vibe-grid-col-span-${currentSpan}`,
-                COL_SPANS[currentSpan] ?? 'md:col-span-4',
                 variantCls,
                 isDragged && 'opacity-25 scale-[0.97] saturate-0',
                 isDragOver && 'scale-[1.015] shadow-lg ring-1 ring-primary/50 border-primary/30',
@@ -404,6 +419,13 @@ export function GridCard({
         >
             {header ? (
                 <div
+                    draggable={canReorder}
+                    onDragStart={(e) => {
+                        if (!canReorder) return;
+                        e.dataTransfer?.setData('text/plain', cardId);
+                        grid?.startDrag(cardId);
+                    }}
+                    onDragEnd={() => grid?.endDrag()}
                     className={cn(
                         'group/header flex items-center justify-between border-b border-border/60',
                         headerPadding,
@@ -412,8 +434,15 @@ export function GridCard({
                 >
                     {header}
                 </div>
-            ) : (title || description || actions || canReorder || canResize) ? (
+            ) : hasHeaderBar ? (
                 <div
+                    draggable={canReorder}
+                    onDragStart={(e) => {
+                        if (!canReorder) return;
+                        e.dataTransfer?.setData('text/plain', cardId);
+                        grid?.startDrag(cardId);
+                    }}
+                    onDragEnd={() => grid?.endDrag()}
                     className={cn(
                         'group/header flex items-center justify-between gap-2 border-b border-border/50',
                         headerPadding,
@@ -421,15 +450,29 @@ export function GridCard({
                     )}
                 >
                     <div className="min-w-0 flex-1">
-                        {title ? <h3 className="text-sm font-semibold text-foreground tracking-tight truncate">{title}</h3> : null}
+                        {title ? <TitleTag className="text-sm font-semibold text-foreground tracking-tight truncate">{title}</TitleTag> : null}
                         {description ? <p className="text-xs text-muted-foreground truncate">{description}</p> : null}
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
-                        {actions ? <div className="flex items-center gap-1 shrink-0">{actions}</div> : null}
+                        {actions ? (
+                            <div
+                                className="flex items-center gap-1 shrink-0"
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onDragStart={(e) => {
+                                    e.stopPropagation();
+                                    e.preventDefault();
+                                }}
+                            >
+                                {actions}
+                            </div>
+                        ) : null}
 
                         {canResize && (
-                            <div className="flex items-center gap-1 opacity-0 group-hover/gridcard:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                            <div
+                                className="flex items-center gap-1 opacity-0 group-hover/gridcard:opacity-100 focus-within:opacity-100 transition-opacity shrink-0"
+                                onMouseDown={(e) => e.stopPropagation()}
+                            >
                                 <Button
                                     type="button"
                                     variant="ghost"
@@ -454,12 +497,31 @@ export function GridCard({
                             </div>
                         )}
 
-                        {canReorder && grid?.dragHandle !== 'hidden' && (
+                        {lockType !== 'none' ? (
+                            <div
+                                aria-hidden="true"
+                                title={
+                                    lockType === 'reorder'
+                                        ? 'Position locked'
+                                        : lockType === 'resize'
+                                          ? 'Size locked'
+                                          : 'Locked'
+                                }
+                                className="vibe-grid-card-lock hidden group-hover/header:flex size-7 rounded-md text-muted-foreground/50 hover:text-muted-foreground items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
+                            >
+                                <svg className="size-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect width="18" height="12" x="3" y="10" rx="3" />
+                                    <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+                                </svg>
+                            </div>
+                        ) : null}
+
+                        {canReorder && effectiveDragHandle !== 'hidden' && (
                             <div
                                 aria-hidden="true"
                                 className={cn(
-                                    'vibe-drag-handle size-7 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 items-center justify-center shrink-0 transition-all duration-150',
-                                    grid?.dragHandle === 'visible' ? 'flex' : 'flex md:hidden md:group-hover/header:flex',
+                                    'vibe-drag-handle size-7 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 items-center justify-center shrink-0 transition-all duration-150 pointer-events-none',
+                                    effectiveDragHandle === 'visible' ? 'flex' : 'flex md:hidden md:group-hover/header:flex',
                                 )}
                             >
                                 <svg className="size-4 pointer-events-none" viewBox="0 0 24 24">
@@ -494,7 +556,9 @@ export function GridCard({
             )}
         </div>
     );
-}
+});
+
+GridCard.displayName = 'GridCard';
 
 export interface GridToolbarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     title?: React.ReactNode;
@@ -503,20 +567,24 @@ export interface GridToolbarProps extends Omit<React.HTMLAttributes<HTMLDivEleme
     resetLabel?: string;
 }
 
-export function GridToolbar({
-    title,
-    description,
-    showReset = true,
-    resetLabel = 'Reset layout',
-    className,
-    style,
-    children,
-    ...props
-}: GridToolbarProps) {
+export const GridToolbar = React.forwardRef<HTMLDivElement, GridToolbarProps>(function GridToolbar(
+    {
+        title,
+        description,
+        showReset = true,
+        resetLabel = 'Reset layout',
+        className,
+        style,
+        children,
+        ...props
+    },
+    ref,
+) {
     const grid = useGrid();
 
     return (
         <div
+            ref={ref}
             style={{ order: 0, ...style }}
             className={cn(
                 'vibe-grid-toolbar col-span-full w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/50',
@@ -544,4 +612,6 @@ export function GridToolbar({
             </div>
         </div>
     );
-}
+});
+
+GridToolbar.displayName = 'GridToolbar';

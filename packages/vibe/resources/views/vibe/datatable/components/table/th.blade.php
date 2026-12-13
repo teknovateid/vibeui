@@ -8,9 +8,15 @@
     $customLabelAttributes = $allThAttributes['labelAttributes'];
     $customIconAttributes = $this->getThSortIconAttributes($column);
     $direction = $column->hasField() ? $this->getSort($column->getColumnSelectName()) : $this->getSort($column->getSlug()) ?? null;
+    $isColumnSortable = $this->sortingIsEnabled() && ($column->isSortable() || $column->getSortCallback());
 @endphp
 
-<th {{
+<th
+    scope="col"
+    @if ($isColumnSortable && ($direction === 'asc' || $direction === 'desc'))
+        aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}"
+    @endif
+    {{
     $attributes->merge($customThAttributes)
         ->class([
             'py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-table-header-foreground select-none whitespace-nowrap' => ($customThAttributes['default-styling'] ?? true) || ($customThAttributes['default'] ?? true),
@@ -21,16 +27,17 @@
         ->except(['default', 'default-colors', 'default-styling'])
 }}>
     @if($column->getColumnLabelStatus())
-        @unless ($this->sortingIsEnabled() && ($column->isSortable() || $column->getSortCallback()))
+        @unless ($isColumnSortable)
             <x-livewire-tables::table.th.label :$customLabelAttributes :columnTitle="$column->getTitle()" />
         @else
             <button
                 type="button"
+                aria-description="Sortable"
                 wire:click="sortBy('{{ $column->getColumnSortKey() }}')"
                 {{
                     $attributes->merge($customSortButtonAttributes)
                         ->class([
-                            'group inline-flex items-center gap-1.5 text-left text-xs font-semibold uppercase tracking-wider text-table-header-foreground hover:text-foreground transition-colors focus:outline-none' => (($customSortButtonAttributes['default-styling'] ?? true) || ($customSortButtonAttributes['default'] ?? true)),
+                            'group inline-flex items-center gap-1.5 text-left text-xs font-semibold uppercase tracking-wider text-table-header-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm' => (($customSortButtonAttributes['default-styling'] ?? true) || ($customSortButtonAttributes['default'] ?? true)),
                         ])
                         ->except(['default', 'default-colors', 'default-styling', 'wire:key'])
                 }}

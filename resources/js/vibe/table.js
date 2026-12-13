@@ -15,6 +15,7 @@ const SELECTED_ROW_CLASSES = [
 ];
 
 const boundSelectableChangeTables = new WeakSet();
+const TABLE_TEXT_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 export function vibeSortTable(el) {
     var th = el.tagName === 'TH' ? el : el.closest('th');
@@ -71,7 +72,16 @@ export function vibeSortTable(el) {
 
     var getVal = function(row) {
         var cell = row.children[colIndex];
-        return cell ? (cell.innerText || cell.textContent || '').trim() : '';
+        if (!cell) return '';
+        if (cell.dataset && cell.dataset.value !== undefined) {
+            return String(cell.dataset.value).trim();
+        }
+        var timeEl = cell.querySelector ? cell.querySelector('time[datetime]') : null;
+        if (timeEl) {
+            var dt = timeEl.getAttribute('datetime');
+            if (dt !== null && dt !== '') return dt.trim();
+        }
+        return (cell.innerText || cell.textContent || '').trim();
     };
 
     var cleanVal = function(v) {
@@ -97,7 +107,7 @@ export function vibeSortTable(el) {
             var numB = isNumeric(valB) ? parseFloat(cleanVal(valB)) : 0;
             return newDir === 'asc' ? numA - numB : numB - numA;
         }
-        var cmp = valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' });
+        var cmp = TABLE_TEXT_COLLATOR.compare(valA, valB);
         return newDir === 'asc' ? cmp : -cmp;
     });
 
@@ -118,7 +128,7 @@ export function vibeSortTable(el) {
     var statusEl = region ? region.querySelector('[vibe\\:table\\:status], .vibe-table-status') : null;
     if (statusEl) {
         var headerText = (th.innerText || th.textContent || '').trim() || ('Column ' + (colIndex + 1));
-        statusEl.textContent = headerText + ' sorted ' + (newDir === 'asc' ? 'ascending' : 'descending');
+        statusEl.textContent = 'Sorted by ' + headerText + ', ' + (newDir === 'asc' ? 'ascending' : 'descending') + ', ' + rows.length + ' rows';
     }
 
     // 5. Dispatch custom event

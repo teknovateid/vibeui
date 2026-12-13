@@ -4,41 +4,54 @@ import { Badge, type BadgeVariant } from './Badge';
 import { Card, type CardPadding, type CardVariant } from './Card';
 import { ButtonGroup, Button } from './Button';
 
+const VALID_TITLE_TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'p', 'span'] as const;
+export type GridListTitleTag = (typeof VALID_TITLE_TAGS)[number];
+
 export interface GridListProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     id?: string;
     title?: React.ReactNode;
     description?: React.ReactNode;
     badge?: React.ReactNode;
     badgeVariant?: BadgeVariant;
+    header?: React.ReactNode;
     actions?: React.ReactNode;
+    layout?: 'grid' | 'list';
     defaultLayout?: 'grid' | 'list';
+    onLayoutChange?: (layout: 'grid' | 'list') => void;
     persist?: boolean;
     showSwitcher?: boolean;
     gridClassName?: string;
     listClassName?: string;
 }
 
-export function GridList({
-    id,
-    title,
-    description,
-    badge,
-    badgeVariant = 'secondary',
-    actions,
-    defaultLayout = 'list',
-    persist = false,
-    showSwitcher = true,
-    gridClassName = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4',
-    listClassName = 'flex flex-col gap-4',
-    className,
-    children,
-    ...props
-}: GridListProps) {
+export const GridList = React.forwardRef<HTMLDivElement, GridListProps>(function GridList(
+    {
+        id,
+        title,
+        description,
+        badge,
+        badgeVariant = 'secondary',
+        header,
+        actions,
+        layout: controlledLayout,
+        defaultLayout = 'list',
+        onLayoutChange,
+        persist = false,
+        showSwitcher = true,
+        gridClassName = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4',
+        listClassName = 'flex flex-col gap-4',
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const reactId = React.useId();
     const listId = id ?? `vibe-grid-list-${reactId}`;
     const storageKey = persist ? `vibe-grid-list:${listId}` : null;
+    const isControlled = controlledLayout !== undefined;
 
-    const [layout, setLayout] = React.useState<'grid' | 'list'>(() => {
+    const [uncontrolledLayout, setUncontrolledLayout] = React.useState<'grid' | 'list'>(() => {
         if (!storageKey || typeof window === 'undefined') return defaultLayout;
         try {
             const val = window.localStorage.getItem(storageKey);
@@ -48,8 +61,11 @@ export function GridList({
         }
     });
 
+    const layout = isControlled ? controlledLayout : uncontrolledLayout;
+
     const changeLayout = (next: 'grid' | 'list') => {
-        setLayout(next);
+        if (!isControlled) setUncontrolledLayout(next);
+        onLayoutChange?.(next);
         if (storageKey && typeof window !== 'undefined') {
             try {
                 window.localStorage.setItem(storageKey, next);
@@ -64,11 +80,13 @@ export function GridList({
     const baseBtnCls = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs transition-all duration-200 rounded-md';
 
     return (
-        <div className={cn('vibe-grid-list w-full mx-auto', className)} {...props}>
-            {title || description || badge || actions || showSwitcher ? (
+        <div ref={ref} className={cn('vibe-grid-list w-full mx-auto', className)} {...props}>
+            {header || title || description || badge || actions || showSwitcher ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
                     <div className="w-full min-w-0">
-                        {title || description || badge ? (
+                        {header ? (
+                            header
+                        ) : title || description || badge ? (
                             <div className="space-y-1 min-w-0">
                                 {(title || badge) ? (
                                     <div className="flex items-center gap-2">
@@ -125,34 +143,43 @@ export function GridList({
             <div className={layout === 'grid' ? gridClassName : listClassName}>{children}</div>
         </div>
     );
-}
+});
+
+GridList.displayName = 'GridList';
 
 export interface GridListCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     variant?: CardVariant;
     padding?: CardPadding;
     hover?: boolean;
     title?: React.ReactNode;
+    titleTag?: GridListTitleTag;
     description?: React.ReactNode;
     header?: React.ReactNode;
     actions?: React.ReactNode;
     footer?: React.ReactNode;
 }
 
-export function GridListCard({
-    variant = 'default',
-    padding = 'sm',
-    hover = true,
-    title,
-    description,
-    header,
-    actions,
-    footer,
-    className,
-    children,
-    ...props
-}: GridListCardProps) {
+export const GridListCard = React.forwardRef<HTMLDivElement, GridListCardProps>(function GridListCard(
+    {
+        variant = 'default',
+        padding = 'sm',
+        hover = true,
+        title,
+        titleTag = 'h4',
+        description,
+        header,
+        actions,
+        footer,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
+    const TitleTag = VALID_TITLE_TAGS.includes(titleTag) ? titleTag : 'h4';
     return (
         <Card
+            ref={ref}
             variant={variant}
             padding={padding}
             className={cn(
@@ -166,7 +193,7 @@ export function GridListCard({
                 <div className="flex items-start justify-between gap-3 mb-2">
                     {header ?? (
                         <div className="space-y-1 min-w-0">
-                            {title ? <h4 className="font-semibold text-sm text-foreground tracking-tight">{title}</h4> : null}
+                            {title ? <TitleTag className="font-semibold text-sm text-foreground tracking-tight">{title}</TitleTag> : null}
                             {description ? <p className="text-xs text-muted-foreground leading-relaxed">{description}</p> : null}
                         </div>
                     )}
@@ -183,11 +210,18 @@ export function GridListCard({
             ) : null}
         </Card>
     );
-}
+});
 
-export function GridListItem({ className, ...props }: GridListCardProps) {
-    return <GridListCard className={cn('vibe-grid-list-item', className)} {...props} />;
-}
+GridListCard.displayName = 'GridListCard';
+
+export const GridListItem = React.forwardRef<HTMLDivElement, GridListCardProps>(function GridListItem(
+    { className, ...props },
+    ref,
+) {
+    return <GridListCard ref={ref} className={cn('vibe-grid-list-item', className)} {...props} />;
+});
+
+GridListItem.displayName = 'GridListItem';
 
 export interface GridListEmptyProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     title?: React.ReactNode;
@@ -195,16 +229,20 @@ export interface GridListEmptyProps extends Omit<React.HTMLAttributes<HTMLDivEle
     icon?: React.ReactNode;
 }
 
-export function GridListEmpty({
-    title = 'No data available',
-    description,
-    icon,
-    className,
-    children,
-    ...props
-}: GridListEmptyProps) {
+export const GridListEmpty = React.forwardRef<HTMLDivElement, GridListEmptyProps>(function GridListEmpty(
+    {
+        title = 'No data available',
+        description,
+        icon,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     return (
         <Card
+            ref={ref}
             variant="outline"
             padding="lg"
             className={cn('vibe-grid-list-empty w-full text-center py-12', className)}
@@ -225,4 +263,6 @@ export function GridListEmpty({
             </div>
         </Card>
     );
-}
+});
+
+GridListEmpty.displayName = 'GridListEmpty';

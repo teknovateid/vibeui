@@ -109,17 +109,19 @@
 >
     {{-- Live Resize Floating Pill Indicator --}}
     <div
+        aria-hidden="true"
         x-show="resizing && resizing.id === '{{ $cardId }}'"
         x-cloak
         class="vibe-grid-card-badge absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-xs font-mono font-bold shadow-lg pointer-events-none z-30 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100"
     >
-        <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10l7-7m0 0h-5m5 0v5M10 14l-7 7m0 0h5m-5 0v-5"/></svg>
+        <svg aria-hidden="true" class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10l7-7m0 0h-5m5 0v5M10 14l-7 7m0 0h5m-5 0v-5"/></svg>
         <span x-text="(previewCols || (spans['{{ $cardId }}'] ? spans['{{ $cardId }}'].col : '{{ $colSpan }}')) + ' / ' + cols + @js(__('vibe/grid.cols_suffix'))"></span>
     </div>
 
     {{-- Swap Target Overlay Indicator (hanya untuk kartu yang reorderable) --}}
     @if ($reorderable)
         <div
+            aria-hidden="true"
             x-show="dragOverId === '{{ $cardId }}' && draggingId !== '{{ $cardId }}'"
             x-cloak
             class="absolute inset-0 rounded-[inherit] pointer-events-none z-20 overflow-hidden"
@@ -134,7 +136,7 @@
             <div class="absolute inset-0 flex flex-col items-center justify-center gap-2.5">
                 {{-- Swap icon — small & soft --}}
                 <div class="size-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
-                    <svg class="size-4 text-primary/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg aria-hidden="true" class="size-4 text-primary/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 7H4m0 0l4-4M4 7l4 4M4 17h16m0 0l-4-4m4 4l-4 4"/>
                     </svg>
                 </div>
@@ -151,12 +153,13 @@
     {{-- Dragging Source Badge --}}
     @if ($reorderable)
         <div
+            aria-hidden="true"
             x-show="draggingId === '{{ $cardId }}'"
             x-cloak
             class="absolute inset-0 rounded-[inherit] pointer-events-none z-20 flex items-center justify-center"
         >
             <div class="px-2.5 py-1 rounded-full bg-muted/80 text-muted-foreground text-[10px] font-medium flex items-center gap-1.5 backdrop-blur-sm border border-border/50">
-                <svg class="size-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 9l-3 3 3 3M19 9l3 3-3 3M2 12h20"/>
                 </svg>
                 <span>{{ __('vibe/grid.moved') }}</span>
@@ -209,26 +212,27 @@
                     {{-- Lock icon — visible on header hover only --}}
                     @if ($lockType !== 'none')
                         <div
+                            aria-hidden="true"
                             title="{{ $lockTooltip }}"
                             class="vibe-grid-card-lock hidden group-hover/header:flex size-7 rounded-md text-muted-foreground/50 hover:text-muted-foreground items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
                         >
                             @if ($lockType === 'reorder')
                                 {{-- Position locked, can still resize: padlock with dot inside --}}
-                                <svg class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="12" x="3" y="10" rx="3"/>
                                     <path d="M7 10V7a5 5 0 0 1 10 0v3"/>
                                     <circle cx="12" cy="16" r="1" fill="currentColor"/>
                                 </svg>
                             @elseif ($lockType === 'resize')
                                 {{-- Size locked, can still move: lock with horizontal bar --}}
-                                <svg class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="12" x="3" y="10" rx="3"/>
                                     <path d="M7 10V7a5 5 0 0 1 10 0v3"/>
                                     <path d="M10 16h4"/>
                                 </svg>
                             @else
                                 {{-- Fully locked: solid padlock --}}
-                                <svg class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg aria-hidden="true" class="size-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="12" x="3" y="10" rx="3"/>
                                     <path d="M7 10V7a5 5 0 0 1 10 0v3"/>
                                 </svg>
@@ -246,10 +250,11 @@
                         @endphp
                         <div
                             vibe:drag-handle
+                            aria-hidden="true"
                             title="{{ __('vibe/grid.drag_header') }}"
                             class="vibe-drag-handle {{ $gripClass }} size-7 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 items-center justify-center shrink-0 transition-all duration-150 pointer-events-none"
                         >
-                            <svg class="size-4 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <svg aria-hidden="true" class="size-4 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                                 <circle cx="9" cy="6" r="1.2" fill="currentColor"/>
                                 <circle cx="9" cy="12" r="1.2" fill="currentColor"/>
                                 <circle cx="9" cy="18" r="1.2" fill="currentColor"/>
@@ -280,12 +285,13 @@
     @if ($resizable)
         <div
             vibe:grid:resize-handle
+            aria-hidden="true"
             @mousedown.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('.vibe-grid-item, [vibe\\:grid\\:item]'))"
             @touchstart.stop.prevent="startResize('{{ $cardId }}', $event, $el.closest('.vibe-grid-item, [vibe\\:grid\\:item]'))"
             title="{{ __('vibe/grid.resize_corner') }}"
             class="vibe-grid-resize-handle hidden lg:flex absolute bottom-0 right-0 size-10 cursor-se-resize items-end justify-end p-2.5 text-muted-foreground/0 group-hover:text-muted-foreground/35 hover:text-primary! hover:bg-primary/10 rounded-tl-xl transition-all select-none z-20 group/resize touch-none"
         >
-            <svg class="size-3.5 pointer-events-none group-hover/resize:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" class="size-3.5 pointer-events-none group-hover/resize:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15l-6 6M21 9l-12 12"/>
             </svg>
         </div>

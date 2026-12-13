@@ -30,6 +30,7 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
     hoverable?: boolean;
     caption?: React.ReactNode;
     wrapperClassName?: string;
+    containerClass?: string;
     selectable?: boolean;
     dragSelect?: boolean;
     selectedKeys?: string[];
@@ -63,23 +64,36 @@ function getRowSelectionCheckbox(row: HTMLTableRowElement): HTMLInputElement | n
     return null;
 }
 
-export function Table({
-    variant = 'default',
-    dense = false,
-    hoverable = true,
-    caption,
-    wrapperClassName,
-    className,
-    selectable = false,
-    dragSelect,
-    selectedKeys: controlledSelectedKeys,
-    defaultSelectedKeys = [],
-    onSelectionChange,
-    confirmUnselectLabels,
-    dragLabels,
-    children,
-    ...props
-}: TableProps) {
+function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
+    return (node) => {
+        for (const ref of refs) {
+            if (typeof ref === 'function') ref(node);
+            else if (ref && typeof ref === 'object') (ref as React.MutableRefObject<T | null>).current = node;
+        }
+    };
+}
+
+export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Table(
+    {
+        variant = 'default',
+        dense = false,
+        hoverable = true,
+        caption,
+        wrapperClassName,
+        containerClass,
+        className,
+        selectable = false,
+        dragSelect,
+        selectedKeys: controlledSelectedKeys,
+        defaultSelectedKeys = [],
+        onSelectionChange,
+        confirmUnselectLabels,
+        dragLabels,
+        children,
+        ...props
+    },
+    ref,
+) {
     const tableRef = React.useRef<HTMLTableElement | null>(null);
     const optionalAlert = useOptionalVibeAlert();
     const [uncontrolledSelected, setUncontrolledSelected] = React.useState<string[]>(defaultSelectedKeys);
@@ -261,7 +275,16 @@ export function Table({
             if (rows.length > 1) {
                 const getVal = (row: HTMLTableRowElement) => {
                     const cell = row.children[colIndex] as HTMLElement | undefined;
-                    return cell ? (cell.innerText || cell.textContent || '').trim() : '';
+                    if (!cell) return '';
+                    if (cell.dataset && cell.dataset.value !== undefined) {
+                        return String(cell.dataset.value).trim();
+                    }
+                    const timeEl = cell.querySelector('time[datetime]');
+                    if (timeEl) {
+                        const dt = timeEl.getAttribute('datetime');
+                        if (dt !== null && dt !== '') return dt.trim();
+                    }
+                    return (cell.innerText || cell.textContent || '').trim();
                 };
                 const cleanVal = (v: string) => v.replace(/[$€£¥%,\s]/g, '');
                 const isNumeric = (v: string) => {
@@ -297,7 +320,7 @@ export function Table({
             }
 
             const headerText = (th.innerText || th.textContent || '').trim() || `Column ${colIndex + 1}`;
-            setStatusAnnouncement(`${headerText} sorted ${nextDir === 'asc' ? 'ascending' : 'descending'}`);
+            setStatusAnnouncement(`Sorted by ${headerText}, ${nextDir === 'asc' ? 'ascending' : 'descending'}, ${rows.length} rows`);
             return { colIndex, direction: nextDir };
         });
     }, []);
@@ -340,6 +363,7 @@ export function Table({
                 className={cn(
                     'vibe-table-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     containerSurface,
+                    containerClass,
                     wrapperClassName,
                 )}
             >
@@ -347,7 +371,7 @@ export function Table({
                     {statusAnnouncement}
                 </div>
                 <table
-                    ref={tableRef}
+                    ref={mergeRefs(tableRef, ref)}
                     onChange={handleNativeChange}
                     className={cn(
                         'vibe-table w-full text-left text-sm caption-bottom select-text',
@@ -402,15 +426,21 @@ export function Table({
             ) : null}
         </TableContext.Provider>
     );
-}
+});
+
+Table.displayName = 'Table';
 
 export interface TableHeaderProps extends React.HTMLAttributes<HTMLTableSectionElement> {
     sticky?: boolean;
 }
 
-export function TableHeader({ sticky = false, className, ...props }: TableHeaderProps) {
+export const TableHeader = React.forwardRef<HTMLTableSectionElement, TableHeaderProps>(function TableHeader(
+    { sticky = false, className, ...props },
+    ref,
+) {
     return (
         <thead
+            ref={ref}
             className={cn(
                 'vibe-table-header border-b border-table-border bg-table-header text-table-header-foreground font-medium text-xs',
                 sticky && 'sticky top-0 bg-table-header z-10 shadow-2xs',
@@ -419,20 +449,31 @@ export function TableHeader({ sticky = false, className, ...props }: TableHeader
             {...props}
         />
     );
-}
+});
 
-export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-    return <tbody className={cn('vibe-table-rows divide-y divide-table-border text-foreground', className)} {...props} />;
-}
+TableHeader.displayName = 'TableHeader';
 
-export function TableFooter({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-    return (
-        <tfoot
-            className={cn('vibe-table-footer border-t-2 border-table-border bg-table-footer font-medium text-xs text-table-header-foreground', className)}
-            {...props}
-        />
-    );
-}
+export const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
+    function TableBody({ className, ...props }, ref) {
+        return <tbody ref={ref} className={cn('vibe-table-rows divide-y divide-table-border text-foreground', className)} {...props} />;
+    },
+);
+
+TableBody.displayName = 'TableBody';
+
+export const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
+    function TableFooter({ className, ...props }, ref) {
+        return (
+            <tfoot
+                ref={ref}
+                className={cn('vibe-table-footer border-t-2 border-table-border bg-table-footer font-medium text-xs text-table-header-foreground', className)}
+                {...props}
+            />
+        );
+    },
+);
+
+TableFooter.displayName = 'TableFooter';
 
 export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
     selected?: boolean;
@@ -440,13 +481,17 @@ export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement>
     value?: string | number;
 }
 
-export function TableRow({ selected = false, clickable = false, value, className, ...props }: TableRowProps) {
+export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(function TableRow(
+    { selected = false, clickable = false, value, className, ...props },
+    ref,
+) {
     const tableCtx = React.useContext(TableContext);
     const rowPk = value !== undefined ? String(value) : undefined;
     const isSelected = Boolean(selected || (rowPk && tableCtx?.selectable && tableCtx.selectedKeys.includes(rowPk)));
 
     return (
         <tr
+            ref={ref}
             data-row-pk={rowPk}
             aria-selected={tableCtx?.selectable ? (isSelected ? 'true' : 'false') : undefined}
             className={cn(
@@ -458,7 +503,9 @@ export function TableRow({ selected = false, clickable = false, value, className
             {...props}
         />
     );
-}
+});
+
+TableRow.displayName = 'TableRow';
 
 export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
     align?: 'left' | 'center' | 'right';
@@ -468,16 +515,20 @@ export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElem
     onSort?: () => void;
 }
 
-export function TableHead({
-    align = 'left',
-    sortable = false,
-    sorted,
-    direction = null,
-    onSort,
-    className,
-    children,
-    ...props
-}: TableHeadProps) {
+export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(function TableHead(
+    {
+        align = 'left',
+        sortable = false,
+        sorted,
+        direction = null,
+        onSort,
+        scope,
+        className,
+        children,
+        ...props
+    },
+    ref,
+) {
     const thRef = React.useRef<HTMLTableCellElement | null>(null);
     const tableCtx = React.useContext(TableContext);
 
@@ -499,7 +550,8 @@ export function TableHead({
 
     return (
         <th
-            ref={thRef}
+            ref={mergeRefs(thRef, ref)}
+            scope={scope ?? 'col'}
             aria-sort={sortable && activeSorted && activeDirection ? (activeDirection === 'asc' ? 'ascending' : 'descending') : undefined}
             className={cn(
                 'vibe-table-column font-semibold text-foreground select-none transition-colors whitespace-nowrap',
@@ -513,6 +565,7 @@ export function TableHead({
             {sortable ? (
                 <button
                     type="button"
+                    aria-description="Sortable"
                     onClick={() => {
                         if (onSort) {
                             onSort();
@@ -526,7 +579,7 @@ export function TableHead({
                     )}
                 >
                     <span>{children}</span>
-                    <span className="inline-flex shrink-0">
+                    <span className="inline-flex shrink-0" aria-hidden="true">
                         {activeSorted && activeDirection === 'asc' ? (
                             <svg className="size-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M19 15l-7-6-7 6" />
@@ -547,7 +600,9 @@ export function TableHead({
             )}
         </th>
     );
-}
+});
+
+TableHead.displayName = 'TableHead';
 
 export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
     align?: 'left' | 'center' | 'right';
@@ -555,17 +610,23 @@ export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElem
     nowrap?: boolean;
 }
 
-export function TableCell({ align = 'left', variant = 'default', nowrap = false, className, ...props }: TableCellProps) {
+export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(function TableCell(
+    { align = 'left', variant = 'default', nowrap = false, className, ...props },
+    ref,
+) {
     const alignClass = align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left';
     const variantClass = variant === 'strong' ? 'font-semibold text-foreground' : variant === 'muted' ? 'text-muted-foreground' : 'text-foreground';
 
     return (
         <td
+            ref={ref}
             className={cn('vibe-table-cell align-middle', alignClass, variantClass, nowrap && 'whitespace-nowrap', className)}
             {...props}
         />
     );
-}
+});
+
+TableCell.displayName = 'TableCell';
 
 export interface TableEmptyProps extends React.HTMLAttributes<HTMLTableRowElement> {
     colSpan?: number;
@@ -575,17 +636,20 @@ export interface TableEmptyProps extends React.HTMLAttributes<HTMLTableRowElemen
     children?: React.ReactNode;
 }
 
-export function TableEmpty({
-    colSpan = 100,
-    title = 'No data available',
-    description,
-    icon,
-    children,
-    className,
-    ...props
-}: TableEmptyProps) {
+export const TableEmpty = React.forwardRef<HTMLTableRowElement, TableEmptyProps>(function TableEmpty(
+    {
+        colSpan = 100,
+        title = 'No data available',
+        description,
+        icon,
+        children,
+        className,
+        ...props
+    },
+    ref,
+) {
     return (
-        <tr className={cn('vibe-table-row vibe-table-empty hover:bg-transparent!', className)} {...props}>
+        <tr ref={ref} className={cn('vibe-table-row vibe-table-empty hover:bg-transparent!', className)} {...props}>
             <td colSpan={colSpan} className="py-12 px-4 text-center">
                 <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                     {icon ? (
@@ -605,7 +669,9 @@ export function TableEmpty({
             </td>
         </tr>
     );
-}
+});
+
+TableEmpty.displayName = 'TableEmpty';
 
 export interface TablePaginationProps {
     page: number;
@@ -615,15 +681,18 @@ export interface TablePaginationProps {
     className?: string;
 }
 
-export function TablePagination({
-    page,
-    totalPages,
-    onPageChange,
-    totalItems,
-    className,
-}: TablePaginationProps) {
+export const TablePagination = React.forwardRef<HTMLDivElement, TablePaginationProps>(function TablePagination(
+    {
+        page,
+        totalPages,
+        onPageChange,
+        totalItems,
+        className,
+    },
+    ref,
+) {
     return (
-        <div className={cn('flex flex-wrap items-center justify-between gap-3 px-1 pt-3 text-xs text-muted-foreground', className)}>
+        <div ref={ref} className={cn('flex flex-wrap items-center justify-between gap-3 px-1 pt-3 text-xs text-muted-foreground', className)}>
             <div>
                 Page <span className="font-semibold text-foreground">{page}</span> of{' '}
                 <span className="font-semibold text-foreground">{Math.max(1, totalPages)}</span>
@@ -649,4 +718,6 @@ export function TablePagination({
             </div>
         </div>
     );
-}
+});
+
+TablePagination.displayName = 'TablePagination';

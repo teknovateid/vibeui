@@ -97,7 +97,7 @@
 
                 @if ($showSwitcher)
                     <vibe:button.group variant="surface" size="md" class="rounded-lg shrink-0" aria-label="{{ __('vibe/grid.grid') }} / {{ __('vibe/grid.list') }}">
-                        <vibe:button id="vibe-glb-grid-{{ $id }}" type="button" size="sm" variant="plain" @click="changeLayout('grid')" x-bind:aria-pressed="layout === 'grid'" x-bind:class="{
+                        <vibe:button id="vibe-glb-grid-{{ $id }}" type="button" size="sm" variant="plain" @click="changeLayout('grid')" aria-pressed="{{ $defaultLayout === 'grid' ? 'true' : 'false' }}" x-bind:aria-pressed="layout === 'grid' ? 'true' : 'false'" x-bind:class="{
                             '{{ $activeBtnClass }}': layout === 'grid',
                             '{{ $inactiveBtnClass }}': layout !== 'grid'
                         }" class="{{ $baseBtnClass }} {{ $defaultLayout === 'grid' ? $activeBtnClass : $inactiveBtnClass }}">
@@ -107,7 +107,7 @@
                             <span>{{ __('vibe/grid.grid') }}</span>
                         </vibe:button>
 
-                        <vibe:button id="vibe-glb-list-{{ $id }}" type="button" size="sm" variant="plain" @click="changeLayout('list')" x-bind:aria-pressed="layout === 'list'" x-bind:class="{
+                        <vibe:button id="vibe-glb-list-{{ $id }}" type="button" size="sm" variant="plain" @click="changeLayout('list')" aria-pressed="{{ $defaultLayout !== 'grid' ? 'true' : 'false' }}" x-bind:aria-pressed="layout === 'list' ? 'true' : 'false'" x-bind:class="{
                             '{{ $activeBtnClass }}': layout === 'list',
                             '{{ $inactiveBtnClass }}': layout !== 'list'
                         }" class="{{ $baseBtnClass }} {{ $defaultLayout === 'list' ? $activeBtnClass : $inactiveBtnClass }}">
@@ -158,20 +158,24 @@
                         if (btnGrid) {
                             btnGrid.classList.remove(...inactive);
                             btnGrid.classList.add(...active);
+                            btnGrid.setAttribute('aria-pressed', 'true');
                         }
                         if (btnList) {
                             btnList.classList.remove(...active);
                             btnList.classList.add(...inactive);
+                            btnList.setAttribute('aria-pressed', 'false');
                         }
                     } else {
                         if (container) container.className = '{{ $listClasses }}';
                         if (btnGrid) {
                             btnGrid.classList.remove(...active);
                             btnGrid.classList.add(...inactive);
+                            btnGrid.setAttribute('aria-pressed', 'false');
                         }
                         if (btnList) {
                             btnList.classList.remove(...inactive);
                             btnList.classList.add(...active);
+                            btnList.setAttribute('aria-pressed', 'true');
                         }
                     }
                 }

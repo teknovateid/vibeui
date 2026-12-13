@@ -876,8 +876,17 @@ export function DataTable<T = Record<string, unknown>>({
             if (controlledSorts === undefined) setUncontrolledSorts(nextSorts);
             onSortChange?.(nextSorts);
             emitStateChange({ sorts: nextSorts });
+
+            if (key) {
+                const targetCol = columns.find((c) => (c.sortKey ?? c.key) === key || c.key === key);
+                const colLabel =
+                    typeof targetCol?.title === 'string' && targetCol.title.trim() ? targetCol.title.trim() : key;
+                setStatusAnnouncement(`Cleared sort on ${colLabel}`);
+            } else {
+                setStatusAnnouncement('Cleared all sorts');
+            }
         },
-        [activeSorts, controlledSorts, emitStateChange, onSortChange],
+        [activeSorts, columns, controlledSorts, emitStateChange, onSortChange],
     );
 
     const handlePerPageChange = React.useCallback(
@@ -1780,7 +1789,7 @@ export function DataTable<T = Record<string, unknown>>({
                                             {renderBulkHeaderControl(false)}
                                         </th>
                                     ) : null}
-                                    {hasCollapsedCols ? <th className={cn('py-3 px-4', collapseToggleCellBreakpoint)} /> : null}
+                                    {hasCollapsedCols ? <th scope="col" className={cn('py-3 px-4', collapseToggleCellBreakpoint)} /> : null}
                                     {displayedColumns.map((col) => renderSortableHeaderCell(col, 'tfoot-th'))}
                                 </tr>
                             ) : null}
@@ -1831,6 +1840,7 @@ export function DataTable<T = Record<string, unknown>>({
                       <div
                           ref={contextMenuRef}
                           role="menu"
+                          aria-label="Row actions"
                           onKeyDown={(e) => handleMenuKeyDown(e, () => setContextMenuState(null))}
                           style={{ left: contextMenuState.x, top: contextMenuState.y }}
                           className={cn(
@@ -1911,3 +1921,5 @@ export function DataTable<T = Record<string, unknown>>({
         </div>
     );
 }
+
+DataTable.displayName = 'DataTable';
