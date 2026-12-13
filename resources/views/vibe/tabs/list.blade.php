@@ -5,17 +5,21 @@
     'grow' => false,
     'footer' => null,
     'mobileTitle' => null,
+    'label' => null,
 ])
 
 @php
     $isFitted = $fitted || $grow;
     $resolvedMobileTitle = $mobileTitle ?? __('vibe/tabs.mobile_title');
+    $tablistAriaLabel = $attributes->get('aria-label') ?? $label ?? $resolvedMobileTitle;
+    $tablistAriaLabelledBy = $attributes->get('aria-labelledby');
+    $wrapperAttributes = $attributes->except(['aria-label', 'aria-labelledby']);
     $hasCustomRadius = (bool) preg_match('/(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[^\s]+)?(?=\s|$)/', (string) $attributes->get('class', ''));
     $customRadiusClass = $hasCustomRadius ? ' vibe-rounded-custom' : '';
 @endphp
 
 <div
-    {{ $attributes->twMerge([
+    {{ $wrapperAttributes->twMerge([
         'class' => "vibe-tabs-list{$customRadiusClass} select-none hide-scroll relative",
     ]) }}
     :class="{
@@ -54,8 +58,8 @@
                     <span class="size-4 shrink-0 inline-flex items-center justify-center text-primary [&>svg]:size-4 [&>svg]:shrink-0" x-html="activeIconHtml"></span>
                 </template>
                 <template x-if="!activeIconHtml">
-                    <span class="size-4 shrink-0 inline-flex items-center justify-center text-muted-foreground">
-                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <span class="size-4 shrink-0 inline-flex items-center justify-center text-muted-foreground" aria-hidden="true">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect width="7" height="7" x="3" y="3" rx="1.5"/>
                             <rect width="7" height="7" x="14" y="3" rx="1.5"/>
                             <rect width="7" height="7" x="14" y="14" rx="1.5"/>
@@ -74,6 +78,7 @@
             <div class="flex items-center gap-1.5 shrink-0 ml-2">
                 <span class="size-6 rounded-lg bg-muted/60 border border-border/50 flex items-center justify-center group-hover:bg-muted group-hover:border-border transition-all">
                     <svg
+                        aria-hidden="true"
                         class="size-3.5 text-muted-foreground group-hover:text-foreground transition-transform duration-200"
                         :class="{ 'rotate-180': mobileOpen }"
                         xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -88,6 +93,11 @@
     {{-- 2. Daftar Item Tab --}}
     <div
         role="tablist"
+        @if ($tablistAriaLabelledBy)
+            aria-labelledby="{{ $tablistAriaLabelledBy }}"
+        @elseif ($tablistAriaLabel)
+            aria-label="{{ $tablistAriaLabel }}"
+        @endif
         :aria-orientation="layout === 'cols' ? 'vertical' : 'horizontal'"
         @keydown.right.prevent="if (layout === 'rows') focusNextTab($event, 1)"
         @keydown.left.prevent="if (layout === 'rows') focusNextTab($event, -1)"
