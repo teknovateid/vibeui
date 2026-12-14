@@ -113,7 +113,7 @@ class VibeCommand extends Command
 
         if ($this->hasPackagesDirectory()) {
             $actions['sync'] = 'Synchronize resources into packages/vibe';
-            $actions['release'] = 'Create a new release (Bump version, changelog, and tag)';
+            $actions['release'] = 'Create a new release (Blade/Packagist & React/npm)';
         }
 
         $actions['clean'] = 'Clean unused published components';

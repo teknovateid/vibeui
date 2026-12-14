@@ -19,15 +19,19 @@
     "./layouts/topbar.css": "./styles/layouts/topbar.css"
   },
   "bin": {
-    "vibeui": "./bin/cli.mjs"
+    "vibeui": "bin/cli.mjs"
   },
   "files": [
     "bin",
     "src",
     "styles",
     "sounds",
+    "CHANGELOG.md",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "sync": "node ./scripts/sync-from-root.mjs"
   },
