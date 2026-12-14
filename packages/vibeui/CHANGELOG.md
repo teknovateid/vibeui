@@ -1,0 +1,62 @@
+# Changelog
+
+All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
+
+## [0.17.0] - 2026-12-14
+
+### 🚀 Features
+- feat: update release command and tests for vibeui (76b06f9)
+- feat: enhance styling and accessibility in search modal components (5f22dd2)
+- feat: add Preview and Seo components with SEO optimizations and accessibility improvements (1b0e706)
+- feat: Enhance accessibility and sorting features in tables and grids (5855426)
+- feat: Enhance accessibility and functionality in Accordion, Tabs, and Stepper components (8663015)
+- feat: enhance accessibility and functionality of alerts, toasts, and shortcuts (d8b124b)
+- feat: Enhance accessibility and functionality of dropdowns, modals, and sheets (44868ca)
+- feat: Enhance vibe components with improved accessibility and error handling (001077c)
+- feat: Enhance Vibe Select and DateTime components with improved accessibility and functionality (3bc236d)
+- feat: Enhance input components with improved accessibility, error handling, and animation support (5f959dd)
+- feat: enhance textarea and input components with improved styling, accessibility, and functionality (12b69f5)
+- feat: Enhance accessibility and functionality across components (d677b92)
+- feat: Enhance components with accessibility improvements and new features (e19d474)
+- feat: Enhance accessibility and semantics across components (7b6a172)
+- feat: enhance SidebarLayout and TopbarLayout with new props and improved styling (6877f7f)
+- feat: add floating popover positioning and reset functionality to enhance UI components (7241bad)
+- feat(calendar): add context menu for event actions and enhance modal functionality (92f5fd1)
+- feat(chat): add chat bubble, date, and typing components with localization support (d7ab815)
+- feat: update non-image file tile design for improved layout and accessibility (4074c47)
+- feat: enhance file drag-and-drop functionality in textarea component (58fb16a)
+- feat(Nav): enhance NavItem component with improved pinning behavior and styling (20760a1)
+- feat(alert): enhance confirm dialog with callback chaining and queue management (eaf58c0)
+- feat: add new demos for Accordion, Image, Highlight, and Toast components; enhance existing demos for Grid, Dropdown, Pagination, and Textarea components (595c8b0)
+- feat: add editable components demo with various use cases and examples (67523a5)
+- feat: add Table of Contents component and related hooks for layout management (871e6fe)
+- feat(docs): update design system tokens demo with additional tokens and improved layout (bff86e6)
+- feat: enhance DocsToc and ReactDocsShell components with improved styling and functionality (a39abc0)
+- feat: add new documentation pages for components, foundations, and layout demos (96f967e)
+- feat: Enhance layout documentation with source code previews and improve layout demo functionality (9a6dd5b)
+- feat: Implement dynamic layout discovery and update layout documentation (5e599ec)
+- feat(docs): enhance layout documentation with comprehensive examples and previews (75889fd)
+- feat: add choice group components with check-all functionality (715842c)
+- feat(docs): introduce comprehensive documentation standard for Vibe UI components (f7f663c)
+- feat(toast): add loading state support with progress tracking and update handling (c41d7f9)
+
+### ⚡ Performance & Refactoring
+- refactor: improve layout and styling of quick start steps in documentation (1204182)
+- refactor: update button documentation with standardized sections and improved layout (caf065b)
+
+### 🧰 Maintenance & Documentation
+- Enhance accessibility and improve component parity in Blade and React (73371a7)
+- Enhance accessibility and error handling for choice controls (6e6d94f)
+- Refactor Vibe Select and Editable Components (5d918f3)
+- Refactor calendar context menu and modal components (2d57f2e)
+- Refactor theme handling and initialization script (b8574fe)
+- Add documentation for new components: pagination, separator, skeleton, stat, and toc (f0533f4)
+- Add feature tests for React DataTable component (58f8fd3)
+- Refactor documentation pages for React components (9baef6a)
+- Add API reference documentation for Todo component properties (48d3caf)
+- Refactor alert component to support ambient glow and bare colored icons; update button styles and improve copy functionality in highlight component; enhance documentation tests for inline prose and API tables. (280462d)
+- Refactor Vibe Button Components for Improved Size Handling and Accessibility (3d393a9)
+- Add button documentation sections for CRUD actions, groups, states, and links (d4733b5)
+- Add Indonesian translations for React overlays documentation and create AI guidelines page (91c689f)
+- Refactor React demos to use variant props for components (025a43f)
+
