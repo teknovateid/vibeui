@@ -1,5 +1,7 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '../lib/cn';
+import { useSidebarMinified } from '../lib/sidebar-context';
 
 export type NavVariant = 'sidebar' | 'primary' | 'subtle' | 'line';
 export type NavDensity = 'compact' | 'default' | 'relaxed';
@@ -94,23 +96,45 @@ function NavChevron({ open, ready, className, strokeWidth = 1.5 }: NavChevronPro
     );
 }
 
+const MINIFIED_ITEM_CLASSES =
+    'minified:w-11! minified:h-11! minified:px-0! minified:py-0! minified:justify-center! minified:mx-auto! minified:gap-0! minified:overflow-visible!';
+
 interface NavCollapsibleProps {
     id: string;
     open: boolean;
     ready: boolean;
+    minifiedExpanded?: boolean;
+    wrapperClassName?: string;
     className?: string;
     children?: React.ReactNode;
 }
 
-function NavCollapsible({ id, open, ready, className, children }: NavCollapsibleProps) {
+function NavCollapsible({
+    id,
+    open,
+    ready,
+    minifiedExpanded = false,
+    wrapperClassName,
+    className,
+    children,
+}: NavCollapsibleProps) {
+    const isMinified = useSidebarMinified();
+    const effectiveOpen = open || Boolean(minifiedExpanded && isMinified);
+
     return (
         <div
             id={id}
-            aria-hidden={!open}
-            inert={!open ? true : undefined}
-            className={cn('vibe-nav-collapsible', open && 'is-open', ready && 'is-ready')}
+            aria-hidden={!effectiveOpen}
+            inert={!effectiveOpen ? true : undefined}
+            className={cn(
+                'vibe-nav-collapsible',
+                open && 'is-open',
+                ready && 'is-ready',
+                minifiedExpanded && 'minified:grid-rows-[1fr]!',
+                wrapperClassName,
+            )}
         >
-            <div className="vibe-nav-collapsible-inner">
+            <div className={cn('vibe-nav-collapsible-inner', minifiedExpanded && 'minified:overflow-visible')}>
                 <div className={cn('vibe-nav-collapsible-content', className)}>{children}</div>
             </div>
         </div>
@@ -249,7 +273,7 @@ export const NavLabel = React.forwardRef<HTMLDivElement, NavLabelProps>(function
             <div
                 ref={ref}
                 className={cn(
-                    'px-2.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground first:pt-1',
+                    'minified:hidden! px-2.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground first:pt-1',
                     className,
                 )}
                 {...props}
@@ -268,19 +292,19 @@ export const NavLabel = React.forwardRef<HTMLDivElement, NavLabelProps>(function
     };
 
     return (
-        <div ref={ref} className={cn('vibe-nav-label w-full flex flex-col pt-2 first:pt-0', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-label w-full flex flex-col pt-2 first:pt-0 minified:pt-0 minified:border-none', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={title && children ? contentId : undefined}
                 onClick={handleClick}
-                className="flex items-center gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
+                className="minified:hidden! flex items-center gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
             >
                 <NavChevron open={isOpen} ready={ready} className="size-3" strokeWidth={1.75} />
                 <span className="truncate">{title ?? children}</span>
             </button>
             {title && children ? (
-                <NavCollapsible id={contentId} open={isOpen} ready={ready} className="flex flex-col gap-1 pt-0.5 pb-1">
+                <NavCollapsible id={contentId} open={isOpen} ready={ready} minifiedExpanded className="flex flex-col gap-1 pt-0.5 pb-1">
                     {children}
                 </NavCollapsible>
             ) : null}
@@ -321,9 +345,97 @@ export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function
     ref,
 ) {
     const contentId = React.useId();
+    const flyoutId = React.useId();
+    const isMinified = useSidebarMinified();
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen || active);
     const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
     const ready = useNavMotionReady();
+    const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+    const flyoutRef = React.useRef<HTMLDivElement | null>(null);
+    const closeTimerRef = React.useRef<number | null>(null);
+    const [flyoutOpen, setFlyoutOpen] = React.useState(false);
+    const [flyoutPos, setFlyoutPos] = React.useState<{ top: number; left?: number; right?: number } | null>(null);
+
+    const clearCloseTimer = React.useCallback(() => {
+        if (closeTimerRef.current !== null) {
+            window.clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+        }
+    }, []);
+
+    const openFlyout = React.useCallback(() => {
+        clearCloseTimer();
+        const rect = triggerRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        const top = Math.max(8, Math.min(rect.top, window.innerHeight - 280));
+        if (rect.right + 200 <= window.innerWidth) {
+            setFlyoutPos({ top, left: rect.right + 10 });
+        } else {
+            setFlyoutPos({ top, right: Math.max(8, window.innerWidth - rect.left + 10) });
+        }
+        setFlyoutOpen(true);
+    }, [clearCloseTimer]);
+
+    const scheduleCloseFlyout = React.useCallback(() => {
+        clearCloseTimer();
+        closeTimerRef.current = window.setTimeout(() => {
+            setFlyoutOpen(false);
+        }, 150);
+    }, [clearCloseTimer]);
+
+    React.useEffect(() => {
+        if (!isMinified && flyoutOpen) {
+            clearCloseTimer();
+            setFlyoutOpen(false);
+        }
+    }, [isMinified, flyoutOpen, clearCloseTimer]);
+
+    React.useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
+
+    React.useEffect(() => {
+        if (!flyoutOpen) return;
+
+        const onKeyDown = (ev: KeyboardEvent) => {
+            if (ev.key !== 'Escape') return;
+            ev.preventDefault();
+            const returnFocus = Boolean(
+                flyoutRef.current && document.activeElement && flyoutRef.current.contains(document.activeElement),
+            );
+            clearCloseTimer();
+            setFlyoutOpen(false);
+            if (returnFocus) {
+                triggerRef.current?.focus();
+            }
+        };
+
+        const onPointerDown = (ev: PointerEvent) => {
+            const target = ev.target as Node | null;
+            if (target && (triggerRef.current?.contains(target) || flyoutRef.current?.contains(target))) {
+                return;
+            }
+            clearCloseTimer();
+            setFlyoutOpen(false);
+        };
+
+        const onScroll = (ev: Event) => {
+            const target = ev.target as Node | null;
+            if (target && flyoutRef.current?.contains(target)) {
+                return;
+            }
+            clearCloseTimer();
+            setFlyoutOpen(false);
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        document.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('scroll', onScroll, true);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('scroll', onScroll, true);
+        };
+    }, [flyoutOpen, clearCloseTimer]);
+
     const toggleOpen = () => {
         const next = !open;
         if (controlledOpen === undefined) {
@@ -344,18 +456,23 @@ export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function
               : 'min-h-10 sm:min-h-9 px-3.5 sm:px-3 py-2 text-sm';
 
     const activeGroupCls: Record<NavVariant, string> = {
-        sidebar: 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)] font-semibold',
+        sidebar: 'bg-nav-active-bg text-nav-active-fg font-semibold',
         primary: 'bg-primary text-primary-foreground font-semibold shadow-xs',
         subtle: 'bg-muted text-foreground font-semibold',
         line: 'bg-transparent text-foreground font-semibold',
     };
 
     const inactiveGroupCls: Record<NavVariant, string> = {
-        sidebar: 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+        sidebar: 'text-muted-foreground hover:bg-nav-hover-bg hover:text-nav-hover-fg',
         primary: 'text-muted-foreground hover:bg-primary/10 hover:text-primary',
         subtle: 'text-muted-foreground hover:bg-muted/80 hover:text-foreground',
-        line: 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+        line: 'text-muted-foreground hover:bg-nav-hover-bg hover:text-nav-hover-fg',
     };
+
+    const groupCtxValue = React.useMemo(
+        () => ({ ...parentCtx, variant, density, indicator, inGroup: true }),
+        [parentCtx, variant, density, indicator],
+    );
 
     return (
         <div
@@ -364,38 +481,85 @@ export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function
             {...props}
         >
             <button
+                ref={triggerRef}
                 type="button"
-                aria-expanded={open}
-                aria-controls={contentId}
-                onClick={toggleOpen}
+                aria-expanded={isMinified ? flyoutOpen : open}
+                aria-controls={isMinified ? (flyoutOpen ? flyoutId : undefined) : contentId}
+                onClick={() => {
+                    if (isMinified) {
+                        if (flyoutOpen) {
+                            clearCloseTimer();
+                            setFlyoutOpen(false);
+                        } else {
+                            openFlyout();
+                        }
+                    } else {
+                        toggleOpen();
+                    }
+                }}
+                onMouseEnter={() => {
+                    if (isMinified) openFlyout();
+                }}
+                onMouseLeave={() => {
+                    if (isMinified) scheduleCloseFlyout();
+                }}
                 className={cn(
                     'vibe-nav-group-trigger group/nav-item flex w-full items-center justify-between gap-2 rounded-lg font-medium relative overflow-hidden cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors',
                     pad,
+                    MINIFIED_ITEM_CLASSES,
                     active
                         ? cn(
                               'vibe-nav-item-active',
                               activeGroupCls[variant],
                               hasIndicator &&
-                                  'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]',
+                                  'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-nav-indicator',
                           )
                         : inactiveGroupCls[variant],
                 )}
             >
-                <span className="flex items-center gap-3 min-w-0">
+                <span className="flex items-center gap-3 min-w-0 minified:gap-0">
                     {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon w-5 h-5 flex items-center justify-center shrink-0', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
-                    <span className="truncate">{title}</span>
+                    <span className={cn('truncate', icon && 'minified:sr-only')}>{title}</span>
                 </span>
                 <NavChevron
                     open={open}
                     ready={ready}
-                    className={cn('size-3.5', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}
+                    className={cn('size-3.5 minified:hidden!', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}
                 />
             </button>
-            <NavContext.Provider value={{ ...parentCtx, variant, density, indicator, inGroup: true }}>
-                <NavCollapsible id={contentId} open={open} ready={ready} className="vibe-nav-group-content flex flex-col gap-1 pt-1">
+            <NavContext.Provider value={groupCtxValue}>
+                <NavCollapsible id={contentId} open={open} ready={ready} wrapperClassName="minified:hidden!" className="vibe-nav-group-content flex flex-col gap-1 pt-1">
                     {children}
                 </NavCollapsible>
             </NavContext.Provider>
+            {isMinified && flyoutOpen && flyoutPos && typeof document !== 'undefined'
+                ? createPortal(
+                      <NavFlyoutContext.Provider value={true}>
+                          <NavContext.Provider value={groupCtxValue}>
+                              <div
+                                  id={flyoutId}
+                                  ref={flyoutRef}
+                                  onMouseEnter={clearCloseTimer}
+                                  onMouseLeave={scheduleCloseFlyout}
+                                  onClick={(e) => {
+                                      if ((e.target as HTMLElement | null)?.closest('a[href]')) {
+                                          clearCloseTimer();
+                                          setFlyoutOpen(false);
+                                      }
+                                  }}
+                                  style={{ top: flyoutPos.top, left: flyoutPos.left, right: flyoutPos.right }}
+                                  className="vibe-nav-flyout fixed z-99999 min-w-40 w-max max-w-55 p-1.5 rounded-lg bg-popover text-popover-foreground border border-border shadow-xl flex flex-col gap-0.5"
+                              >
+                                  <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border/60 mb-1">
+                                      {title}
+                                  </div>
+                                  {children}
+                              </div>
+                          </NavContext.Provider>
+                      </NavFlyoutContext.Provider>,
+                      document.body,
+                  )
+                : null}
         </div>
     );
 });
@@ -436,6 +600,7 @@ export interface NavItemProps extends React.AnchorHTMLAttributes<HTMLAnchorEleme
 }
 
 const NavPinnedSectionContext = React.createContext(false);
+const NavFlyoutContext = React.createContext(false);
 
 export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(function NavItem(
     {
@@ -452,12 +617,19 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
         renderLink,
         className,
         children,
-        ...props
+        onMouseEnter,
+        onMouseLeave,
+        onFocus,
+        onBlur,
+        onClick,
+        ...restProps
     },
     ref,
 ) {
     const ctx = React.useContext(NavContext);
     const inPinnedSection = React.useContext(NavPinnedSectionContext);
+    const inFlyout = React.useContext(NavFlyoutContext);
+    const isMinified = useSidebarMinified();
     const variant = propVariant ?? ctx.variant;
     const density = propDensity ?? ctx.density;
     const indicator = propIndicator ?? ctx.indicator;
@@ -482,18 +654,83 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
     const resolvedPinId = pinId ?? href ?? labelText;
     const isPinned = resolvedPinId ? pinnedIds.includes(resolvedPinId) : false;
 
+    const showMinifiedTooltip = isMinified && !inGroup && !inFlyout && Boolean(labelText);
+    const tooltipTimerRef = React.useRef<number | null>(null);
+    const [tooltipOpen, setTooltipOpen] = React.useState(false);
+    const [tooltipPos, setTooltipPos] = React.useState<{ top: number; left?: number; right?: number } | null>(null);
+
+    const clearTooltipTimer = React.useCallback(() => {
+        if (tooltipTimerRef.current !== null) {
+            window.clearTimeout(tooltipTimerRef.current);
+            tooltipTimerRef.current = null;
+        }
+    }, []);
+
+    const closeTooltipNow = React.useCallback(() => {
+        clearTooltipTimer();
+        setTooltipOpen(false);
+    }, [clearTooltipTimer]);
+
+    const openTooltip = React.useCallback(
+        (el: HTMLElement) => {
+            clearTooltipTimer();
+            const rect = el.getBoundingClientRect();
+            const top = rect.top + rect.height / 2;
+            if (rect.right + 160 <= window.innerWidth) {
+                setTooltipPos({ top, left: rect.right + 10 });
+            } else {
+                setTooltipPos({ top, right: Math.max(8, window.innerWidth - rect.left + 10) });
+            }
+            setTooltipOpen(true);
+        },
+        [clearTooltipTimer],
+    );
+
+    const scheduleCloseTooltip = React.useCallback(() => {
+        clearTooltipTimer();
+        tooltipTimerRef.current = window.setTimeout(() => {
+            setTooltipOpen(false);
+        }, 120);
+    }, [clearTooltipTimer]);
+
+    React.useEffect(() => {
+        if (!showMinifiedTooltip && tooltipOpen) {
+            closeTooltipNow();
+        }
+    }, [showMinifiedTooltip, tooltipOpen, closeTooltipNow]);
+
+    React.useEffect(() => () => clearTooltipTimer(), [clearTooltipTimer]);
+
+    React.useEffect(() => {
+        if (!tooltipOpen) return;
+        const onKeyDown = (ev: KeyboardEvent) => {
+            if (ev.key === 'Escape') {
+                closeTooltipNow();
+            }
+        };
+        const onScroll = () => {
+            closeTooltipNow();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('scroll', onScroll, true);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('scroll', onScroll, true);
+        };
+    }, [tooltipOpen, closeTooltipNow]);
+
     const activeClasses: Record<NavVariant, string> = {
-        sidebar: 'bg-[var(--nav-active-bg)] text-[var(--nav-active-fg)] font-semibold',
+        sidebar: 'bg-nav-active-bg text-nav-active-fg font-semibold',
         primary: 'bg-primary text-primary-foreground font-semibold shadow-xs',
         subtle: 'bg-muted text-foreground font-semibold',
         line: 'bg-transparent text-foreground font-semibold',
     };
 
     const inactiveClasses: Record<NavVariant, string> = {
-        sidebar: 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+        sidebar: 'text-muted-foreground hover:bg-nav-hover-bg hover:text-nav-hover-fg',
         primary: 'text-muted-foreground hover:bg-primary/10 hover:text-primary',
         subtle: 'text-muted-foreground hover:bg-muted/80 hover:text-foreground',
-        line: 'text-muted-foreground hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-fg)]',
+        line: 'text-muted-foreground hover:bg-nav-hover-bg hover:text-nav-hover-fg',
     };
 
     const isPinnableRow = Boolean(showPin && resolvedPinId);
@@ -506,26 +743,30 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
         `vibe-nav-density-${density}`,
         hasIndicator && 'vibe-nav-indicator',
         pad,
+        !inFlyout && MINIFIED_ITEM_CLASSES,
         active
             ? cn(
                   'vibe-nav-item-active font-semibold',
                   activeClasses[variant],
                   hasIndicator &&
-                      'before:content-[""] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]',
+                      'before:content-[""] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-nav-indicator',
               )
             : inactiveClasses[variant],
         className,
     );
     const linkClass = isPinnableRow
-        ? 'flex-1 min-w-0 flex items-center gap-3 text-inherit cursor-pointer focus-visible:outline-none after:content-[""] after:absolute after:inset-0 after:rounded-[inherit]'
+        ? cn(
+              'flex-1 min-w-0 flex items-center gap-3 text-inherit cursor-pointer focus-visible:outline-none after:content-[""] after:absolute after:inset-0 after:rounded-[inherit]',
+              !inFlyout && 'minified:flex-none! minified:justify-center! minified:gap-0!',
+          )
         : pillClass;
 
     const content = (
         <>
             {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
-            <span className="flex-1 min-w-0 truncate">{children}</span>
+            <span className={cn('flex-1 min-w-0 truncate', !inFlyout && icon && 'minified:sr-only')}>{children}</span>
             {badge ? (
-                <span className="ml-auto flex items-center gap-2 shrink-0">
+                <span className={cn('ml-auto flex items-center gap-2 shrink-0', !inFlyout && 'minified:hidden!')}>
                     <span
                         className={cn(
                             'inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-semibold rounded-sm leading-none',
@@ -539,6 +780,31 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
         </>
     );
 
+    const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (tooltipOpen) closeTooltipNow();
+        onClick?.(e);
+    };
+
+    const handleAnchorMouseEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (showMinifiedTooltip) openTooltip(e.currentTarget);
+        onMouseEnter?.(e);
+    };
+
+    const handleAnchorMouseLeave = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (showMinifiedTooltip) scheduleCloseTooltip();
+        onMouseLeave?.(e);
+    };
+
+    const handleAnchorFocus = (e: React.FocusEvent<HTMLAnchorElement>) => {
+        if (showMinifiedTooltip) openTooltip(e.currentTarget);
+        onFocus?.(e);
+    };
+
+    const handleAnchorBlur = (e: React.FocusEvent<HTMLAnchorElement>) => {
+        if (showMinifiedTooltip) closeTooltipNow();
+        onBlur?.(e);
+    };
+
     const linkElement = renderLink ? (
         <>
             {renderLink({
@@ -549,58 +815,121 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
             })}
         </>
     ) : (
-        <a ref={ref} href={href ?? '#'} aria-current={active ? 'page' : undefined} className={linkClass} {...props}>
+        <a
+            ref={ref}
+            href={href ?? '#'}
+            aria-current={active ? 'page' : undefined}
+            className={linkClass}
+            onClick={handleAnchorClick}
+            onMouseEnter={isPinnableRow ? onMouseEnter : handleAnchorMouseEnter}
+            onMouseLeave={isPinnableRow ? onMouseLeave : handleAnchorMouseLeave}
+            onFocus={isPinnableRow ? onFocus : handleAnchorFocus}
+            onBlur={isPinnableRow ? onBlur : handleAnchorBlur}
+            {...restProps}
+        >
             {content}
         </a>
     );
 
+    const tooltipPortal =
+        showMinifiedTooltip && tooltipOpen && tooltipPos && typeof document !== 'undefined'
+            ? createPortal(
+                  <div
+                      aria-hidden="true"
+                      onMouseEnter={clearTooltipTimer}
+                      onMouseLeave={scheduleCloseTooltip}
+                      style={{ top: tooltipPos.top, left: tooltipPos.left, right: tooltipPos.right }}
+                      className="vibe-nav-tooltip fixed pointer-events-auto z-99999 -translate-y-1/2 px-2.5 py-1.5 rounded-lg bg-popover text-popover-foreground border border-border text-xs font-medium shadow-xl whitespace-nowrap flex items-center gap-1.5"
+                  >
+                      {labelText}
+                  </div>,
+                  document.body,
+              )
+            : null;
+
     if (isPinnableRow) {
         const pinActionText = isPinned ? `${unpinLabel} ${labelText || resolvedPinId}` : `${pinLabel} ${labelText || resolvedPinId}`;
         return (
-            <div className={pillClass}>
-                {linkElement}
-                <button
-                    type="button"
-                    onClick={() => {
-                        togglePin({
-                            id: resolvedPinId,
-                            label: labelText || resolvedPinId,
-                            href,
-                            active,
-                        });
+            <>
+                <div
+                    className={pillClass}
+                    onMouseEnter={(e) => {
+                        if (showMinifiedTooltip) openTooltip(e.currentTarget);
                     }}
-                    aria-pressed={isPinned}
-                    aria-label={pinActionText}
-                    title={isPinned ? unpinLabel : pinLabel}
-                    className={cn(
-                        'vibe-nav-pin-btn group/pin relative z-10 -my-0.5 shrink-0 inline-flex size-6 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all cursor-pointer',
-                        active && variant === 'primary'
-                            ? 'text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/15'
-                            : 'hover:bg-muted text-muted-foreground hover:text-foreground',
-                        isPinned && !inPinnedSection
-                            ? cn('is-pinned opacity-100', !(active && variant === 'primary') && 'text-foreground')
-                            : 'opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 focus-visible:opacity-100',
-                    )}
+                    onMouseLeave={() => {
+                        if (showMinifiedTooltip) scheduleCloseTooltip();
+                    }}
+                    onFocus={(e) => {
+                        if (showMinifiedTooltip) openTooltip(e.currentTarget);
+                    }}
+                    onBlur={(e) => {
+                        if (showMinifiedTooltip && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                            closeTooltipNow();
+                        }
+                    }}
+                    onClick={() => {
+                        if (tooltipOpen) closeTooltipNow();
+                    }}
                 >
-                    {isPinned ? (
-                        <>
-                            {!inPinnedSection ? (
+                    {linkElement}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            togglePin({
+                                id: resolvedPinId,
+                                label: labelText || resolvedPinId,
+                                href,
+                                active,
+                            });
+                        }}
+                        aria-pressed={isPinned}
+                        aria-label={pinActionText}
+                        title={isPinned ? unpinLabel : pinLabel}
+                        className={cn(
+                            'vibe-nav-pin-btn group/pin relative z-10 -my-0.5 shrink-0 inline-flex size-6 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all cursor-pointer',
+                            !inFlyout && 'minified:hidden!',
+                            active && variant === 'primary'
+                                ? 'text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/15'
+                                : 'hover:bg-muted text-muted-foreground hover:text-foreground',
+                            isPinned && !inPinnedSection
+                                ? cn('is-pinned opacity-100', !(active && variant === 'primary') && 'text-foreground')
+                                : 'opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 focus-visible:opacity-100',
+                        )}
+                    >
+                        {isPinned ? (
+                            <>
+                                {!inPinnedSection ? (
+                                    <svg
+                                        className="size-3 pointer-events-none block group-hover/nav-item:hidden group-focus-visible/pin:hidden"
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M19.184 7.805l-2.965-2.967C14.192 2.809 13.18 1.795 12.09 2.035c-1.088.24-1.581 1.586-2.568 4.28L8.854 8.138c-.263.718-.395 1.077-.632 1.355a2.5 2.5 0 0 1-.36.331c-.296.213-.664.315-1.4.518-1.661.458-2.492.687-2.804 1.23-.136.235-.206.502-.204.773.004.627.613 1.236 1.83 2.455l1.415 1.416-4.476 4.48a.75.75 0 1 0 1.079 1.08l4.476-4.48 1.466 1.467c1.225 1.227 1.838 1.84 2.469 1.841.266 0 .527-.069.758-.201.548-.312.778-1.149 1.238-2.821.202-.735.304-1.103.516-1.399.093-.13.201-.248.322-.352.275-.239.632-.373 1.345-.641l1.844-.693c2.664-1.001 3.996-1.501 4.23-2.587.235-1.085-.77-2.092-2.783-4.106Z" />
+                                    </svg>
+                                ) : null}
                                 <svg
-                                    className="size-3 pointer-events-none block group-hover/nav-item:hidden group-focus-visible/pin:hidden"
+                                    className={cn(
+                                        'size-3 pointer-events-none',
+                                        inPinnedSection
+                                            ? 'block'
+                                            : 'hidden group-hover/nav-item:block group-focus-visible/pin:block',
+                                    )}
                                     viewBox="0 0 24 24"
-                                    fill="currentColor"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth={1.5}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
                                     aria-hidden="true"
                                 >
-                                    <path d="M19.184 7.805l-2.965-2.967C14.192 2.809 13.18 1.795 12.09 2.035c-1.088.24-1.581 1.586-2.568 4.28L8.854 8.138c-.263.718-.395 1.077-.632 1.355a2.5 2.5 0 0 1-.36.331c-.296.213-.664.315-1.4.518-1.661.458-2.492.687-2.804 1.23-.136.235-.206.502-.204.773.004.627.613 1.236 1.83 2.455l1.415 1.416-4.476 4.48a.75.75 0 1 0 1.079 1.08l4.476-4.48 1.466 1.467c1.225 1.227 1.838 1.84 2.469 1.841.266 0 .527-.069.758-.201.548-.312.778-1.149 1.238-2.821.202-.735.304-1.103.516-1.399.093-.13.201-.248.322-.352.275-.239.632-.373 1.345-.641l1.844-.693c2.664-1.001 3.996-1.501 4.23-2.587.235-1.085-.77-2.092-2.783-4.106Z" />
+                                    <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
+                                    <path d="M4 4l16 16" />
                                 </svg>
-                            ) : null}
+                            </>
+                        ) : (
                             <svg
-                                className={cn(
-                                    'size-3 pointer-events-none',
-                                    inPinnedSection
-                                        ? 'block'
-                                        : 'hidden group-hover/nav-item:block group-focus-visible/pin:block',
-                                )}
+                                className="size-3 pointer-events-none"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -610,29 +939,51 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
                                 aria-hidden="true"
                             >
                                 <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
-                                <path d="M4 4l16 16" />
                             </svg>
-                        </>
-                    ) : (
-                        <svg
-                            className="size-3 pointer-events-none"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={1.5}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
-                        </svg>
-                    )}
-                </button>
-            </div>
+                        )}
+                    </button>
+                </div>
+                {tooltipPortal}
+            </>
         );
     }
 
-    return linkElement;
+    if (renderLink && showMinifiedTooltip) {
+        return (
+            <>
+                <div
+                    className="w-full"
+                    onMouseEnter={(e) => {
+                        const targetEl = (e.currentTarget.firstElementChild as HTMLElement | null) ?? e.currentTarget;
+                        openTooltip(targetEl);
+                    }}
+                    onMouseLeave={scheduleCloseTooltip}
+                    onFocus={(e) => {
+                        const targetEl = (e.currentTarget.firstElementChild as HTMLElement | null) ?? e.currentTarget;
+                        openTooltip(targetEl);
+                    }}
+                    onBlur={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                            closeTooltipNow();
+                        }
+                    }}
+                    onClick={() => {
+                        if (tooltipOpen) closeTooltipNow();
+                    }}
+                >
+                    {linkElement}
+                </div>
+                {tooltipPortal}
+            </>
+        );
+    }
+
+    return (
+        <>
+            {linkElement}
+            {tooltipPortal}
+        </>
+    );
 });
 
 NavItem.displayName = 'NavItem';
@@ -673,13 +1024,13 @@ export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(functi
     if (entries.length === 0 && !children) return null;
 
     return (
-        <div ref={ref} className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col minified:border-none', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={open}
                 aria-controls={contentId}
                 onClick={() => setOpen((o) => !o)}
-                className="flex items-center justify-between gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
+                className="minified:hidden! flex items-center justify-between gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
             >
                 <span className="flex items-center gap-2 min-w-0">
                     <NavChevron open={open} ready={ready} className="size-3" strokeWidth={1.75} />
@@ -692,7 +1043,7 @@ export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(functi
                 ) : null}
             </button>
             <NavPinnedSectionContext.Provider value={true}>
-                <NavCollapsible id={contentId} open={open} ready={ready} className="vibe-nav-pinned-items flex flex-col gap-1 pt-0.5 pb-1">
+                <NavCollapsible id={contentId} open={open} ready={ready} minifiedExpanded className="vibe-nav-pinned-items flex flex-col gap-1 pt-0.5 pb-1">
                     {children ??
                         entries.map((entry) => (
                             <NavItem
@@ -818,8 +1169,8 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
     };
 
     return (
-        <div ref={ref} className={cn('vibe-nav-history vibe-nav-history-container w-full flex flex-col', className)} {...props}>
-            <div className="flex items-center justify-between gap-2 py-1.5">
+        <div ref={ref} className={cn('vibe-nav-history vibe-nav-history-container w-full flex flex-col minified:border-none', className)} {...props}>
+            <div className="minified:hidden! flex items-center justify-between gap-2 py-1.5">
                 <button
                     type="button"
                     aria-expanded={open}
@@ -858,7 +1209,7 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
                     </button>
                 </div>
             </div>
-            <NavCollapsible id={contentId} open={open} ready={ready} className="flex flex-col gap-0.5 pt-0.5 pb-1">
+            <NavCollapsible id={contentId} open={open} ready={ready} minifiedExpanded className="flex flex-col gap-0.5 pt-0.5 pb-1">
                 {entries.slice(0, limit).map((item) => {
                     const isActive = resolvedCurrentUrl === item.url;
                     return (
@@ -867,6 +1218,21 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
                                 href={item.url}
                                 active={isActive}
                                 density="compact"
+                                icon={
+                                    <svg
+                                        className="size-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth={1.5}
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="M12 6v6l4 2" />
+                                    </svg>
+                                }
                                 className="pe-7"
                                 onClick={(e) => {
                                     if (onSelect) {
@@ -882,7 +1248,7 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
                                 onClick={() => handleRemoveItem(item)}
                                 aria-label={`Remove ${item.title} from history`}
                                 title="Remove from history"
-                                className="vibe-nav-history-delete absolute right-1 inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring opacity-0 pointer-events-none group-hover/hist:opacity-100 group-hover/hist:pointer-events-auto group-focus-within/hist:opacity-100 group-focus-within/hist:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto transition-opacity cursor-pointer"
+                                className="minified:hidden! vibe-nav-history-delete absolute right-1 inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring opacity-0 pointer-events-none group-hover/hist:opacity-100 group-hover/hist:pointer-events-auto group-focus-within/hist:opacity-100 group-focus-within/hist:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto transition-opacity cursor-pointer"
                             >
                                 <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                                     <path d="M18 6 6 18M6 6l12 12" />

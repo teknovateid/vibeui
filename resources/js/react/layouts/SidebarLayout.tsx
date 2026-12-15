@@ -4,6 +4,7 @@ import { Button } from '../components/Button';
 import { Sheet, SheetResizeHandle } from '../components/Sheet';
 import { useResizableSize } from '../hooks/useResizableSize';
 import { useVibeTheme } from '../hooks/useVibeTheme';
+import { SidebarMinifiedContext } from '../lib/sidebar-context';
 
 export interface VibeNavItem {
     id?: string;
@@ -177,7 +178,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
         setCollapsedState(!isCollapsed);
     };
 
-    const { isResizing, startResize, stepResize, minBound, maxBound } = useResizableSize({
+    const { isResizing, isSnapping, startResize, stepResize, minBound, maxBound } = useResizableSize({
         enabled: resizable,
         edge: sidebarPosition,
         size: sidebarWidth,
@@ -194,7 +195,8 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
     });
 
     const renderNavTree = (minified: boolean) => (
-        <div className="vibe-sheet-body flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0">
+        <SidebarMinifiedContext.Provider value={minified}>
+            <div className="vibe-sheet-body flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0">
             <div
                 className={cn(
                     'vibe-sheet-header sidebar-header flex items-center justify-between minified:justify-center minified:px-0 h-(--vibe-header-height,3.5rem) min-h-(--vibe-header-height,3.5rem) px-4 py-0 shrink-0',
@@ -260,16 +262,17 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                     {sidebarFooter}
                 </div>
             ) : null}
-        </div>
+            </div>
+        </SidebarMinifiedContext.Provider>
     );
 
-    const desktopWidth = isHiddenCollapsed ? 0 : isMinified && !isResizing ? minifiedSize : sidebarWidth;
-    const sidebarStateClass = isMinified && !isResizing
+    const desktopWidth = isHiddenCollapsed ? 0 : isMinified ? minifiedSize : sidebarWidth;
+    const sidebarStateClass = isMinified
         ? 'sidebar-state-minified'
         : isHiddenCollapsed
           ? 'sidebar-state-collapsed'
           : 'sidebar-state-expanded';
-    const sheetStateClass = isMinified && !isResizing ? 'is-minified' : isHiddenCollapsed ? 'is-collapsed' : 'is-expanded';
+    const sheetStateClass = isMinified ? 'is-minified' : isHiddenCollapsed ? 'is-collapsed' : 'is-expanded';
     const shellFrameClasses = isFloating
         ? 'shell-frame flex h-dvh w-full overflow-hidden relative md:p-(--vibe-layout-gap,0.75rem) md:pe-0 md:gap-(--vibe-layout-gap,0.75rem) in-[.sidebar-state-collapsed]:md:gap-0'
         : isInset
@@ -312,7 +315,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                         'vibe-sheet vibe-sheet-variant-sidebar vibe-sheet-sidebar vibe-sheet-relative group/sheet sidebar relative hidden md:flex md:shrink-0 md:flex-col z-30',
                         `vibe-sheet-${sidebarPosition}`,
                         sheetStateClass,
-                        !isResizing && 'transition-[width] duration-200',
+                        (!isResizing || isSnapping) && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
                         isHiddenCollapsed || !resizable ? 'overflow-hidden' : 'overflow-visible',
                         sidebarPosition === 'right' && 'order-2',
                         isInset && 'bg-transparent border-r-0',
@@ -323,13 +326,14 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                     )}
                 >
                     <div
-                        style={{ width: isMinified && !isResizing ? minifiedSize : sidebarWidth }}
+                        style={{ width: isMinified ? minifiedSize : sidebarWidth }}
                         className={cn(
                             'h-full flex flex-col min-h-0 overflow-hidden',
+                            (!isResizing || isSnapping) && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
                             isFloating && 'rounded-(--vibe-layout-radius,1.5rem)',
                         )}
                     >
-                        {renderNavTree(isMinified && !isResizing)}
+                        {renderNavTree(isMinified)}
                     </div>
 
                     {resizable && !isHiddenCollapsed ? (
@@ -401,7 +405,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                                     'vibe-header vibe-header-variant-header sticky-header layout-header flex items-center justify-between gap-3 h-(--vibe-header-height,3.5rem) min-h-(--vibe-header-height,3.5rem) py-0 sm:py-0 px-3 sm:px-4 shrink-0',
                                     !isFramed
                                         ? 'border-b border-border/80 bg-background/85 backdrop-blur-md'
-                                        : 'bg-background text-foreground shadow-none border-b-0 md:h-[calc(var(--vibe-header-height,3.5rem)+1px)] md:min-h-[calc(var(--vibe-header-height,3.5rem)+1px)] md:rounded-t-[var(--vibe-layout-radius,1.5rem)] md:border-t md:border-x md:border-[var(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))]',
+                                        : 'bg-background text-foreground shadow-none border-b-0 md:h-[calc(var(--vibe-header-height,3.5rem)+1px)] md:min-h-[calc(var(--vibe-header-height,3.5rem)+1px)] md:rounded-t-(--vibe-layout-radius,1.5rem) md:border-t md:border-x md:border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
                                 )}
                             >
                                 <div className="vibe-header-heading gap-2 flex items-center min-w-0">
@@ -484,21 +488,21 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                             className={cn(
                                 'main-content-wrap p-[clamp(1rem,2vw,var(--vibe-layout-content-padding,1.5rem))] bg-background flex-1 min-w-0 w-full outline-none page-enter',
                                 isFramed &&
-                                    'md:overflow-x-clip md:border-x md:border-[var(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))]',
+                                    'md:overflow-x-clip md:border-x md:border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
                                 mainClassName,
                             )}
                         >
-                            <div className="main-container mx-auto w-full max-w-[var(--vibe-layout-content-max-width,1600px)] 2xl:max-w-[1800px]">
+                            <div className="main-container mx-auto w-full max-w-(--vibe-layout-content-max-width,1600px) 2xl:max-w-[1800px]">
                                 {children}
                             </div>
                         </main>
 
                         {isFramed ? (
                             <div
-                                className="shell-bottom-cap hidden md:block sticky bottom-0 z-40 shrink-0 h-[var(--vibe-layout-radius,1.5rem)] -mt-[var(--vibe-layout-radius,1.5rem)] mx-0 overflow-hidden pointer-events-none"
+                                className="shell-bottom-cap hidden md:block sticky bottom-0 z-40 shrink-0 h-(--vibe-layout-radius,1.5rem) -mt-(--vibe-layout-radius,1.5rem) mx-0 overflow-hidden pointer-events-none"
                                 aria-hidden="true"
                             >
-                                <div className="shell-bottom-ring size-full rounded-b-[var(--vibe-layout-radius,1.5rem)] border-x border-b border-t-0 border-[var(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))] shadow-[0_0_0_var(--vibe-layout-radius,1.5rem)_var(--vibe-shell-bg,color-mix(in_oklab,var(--muted)_45%,var(--background)))]" />
+                                <div className="shell-bottom-ring size-full rounded-b-(--vibe-layout-radius,1.5rem) border-x border-b border-t-0 border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent)) shadow-[0_0_0_var(--vibe-layout-radius,1.5rem)_var(--vibe-shell-bg,color-mix(in_oklab,var(--muted)_45%,var(--background)))]" />
                             </div>
                         ) : null}
                     </div>

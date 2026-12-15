@@ -194,7 +194,15 @@ function VibeChartInner<TType extends ChartType = ChartType>(
     }, [resolvedConfig, zoom]);
 
     React.useEffect(() => {
-        if (loading) return;
+        if (loading) {
+            if (chartRef.current) {
+                chartRef.current.destroy();
+                chartRef.current = null;
+                mountedTypeRef.current = null;
+                mountedAxisRef.current = 'x';
+            }
+            return;
+        }
         const canvas = canvasRef.current;
         if (!canvas) return;
         let cancelled = false;
@@ -206,6 +214,7 @@ function VibeChartInner<TType extends ChartType = ChartType>(
             if (
                 inPlaceOnly &&
                 chartRef.current &&
+                chartRef.current.canvas === canvas &&
                 mountedTypeRef.current === themed.type &&
                 mountedAxisRef.current === nextAxis
             ) {
@@ -234,6 +243,7 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                 syncChartTheme(
                     Boolean(
                         chartRef.current &&
+                            chartRef.current.canvas === canvas &&
                             mountedTypeRef.current === resolvedConfig.type &&
                             mountedAxisRef.current === nextAxis,
                     ),

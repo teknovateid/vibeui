@@ -335,7 +335,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         [controlledMinified, onMinifiedChange],
     );
 
-    const { isResizing, startResize, stepResize, minBound, maxBound } = useResizableSize({
+    const { isResizing, isSnapping, startResize, stepResize, minBound, maxBound } = useResizableSize({
         enabled: resizable,
         edge: position,
         size: customSizePx,
@@ -354,7 +354,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     const hasCompoundSlots = hasSheetLayoutSlots(children);
 
     const resolvedSizeStyle: React.CSSProperties | undefined = (() => {
-        if (isMinified && !isResizing) {
+        if (isMinified) {
             return isHorizontal ? { width: `${minifiedSize}px`, ...style } : { height: `${minifiedSize}px`, ...style };
         }
         if (resizable || typeof size === 'number') {
@@ -531,7 +531,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                 <SheetResizeHandle
                     edge={position}
                     isResizing={isResizing}
-                    valueNow={isMinified && !isResizing ? minifiedSize : customSizePx}
+                    valueNow={isMinified ? minifiedSize : customSizePx}
                     valueMin={minBound}
                     valueMax={maxBound}
                     onStartResize={startResize}
@@ -589,7 +589,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                             !isMinified &&
                             typeof size !== 'number' &&
                             (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                        !isResizing && 'transition-[width,height] duration-300 ease-in-out',
+                        (!isResizing || isSnapping) && 'transition-[width,height] duration-200 ease-out motion-reduce:transition-none',
                         className,
                     )}
                 >

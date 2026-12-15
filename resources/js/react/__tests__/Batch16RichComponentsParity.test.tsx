@@ -127,6 +127,41 @@ describe('Batch 16 Rich Components 100% Blade-to-React Parity', () => {
         );
 
         await waitFor(() => expect(mockChartDestroy).toHaveBeenCalled());
+
+        // Toggling loading={true} then loading={false} must destroy stale chart and bind new instance to the live canvas
+        const destroyCallsBeforeSkeleton = mockChartDestroy.mock.calls.length;
+        rerender(
+            <VibeChart
+                ref={chartRef}
+                type="bar"
+                loading
+                aria-label="Revenue chart"
+                data={{ labels: ['Q1'], datasets: [{ data: [100] }] }}
+                options={{ indexAxis: 'y' }}
+            />,
+        );
+
+        expect(container.querySelector('.vibe-chart-skeleton')).not.toBeNull();
+        expect(mockChartDestroy.mock.calls.length).toBe(destroyCallsBeforeSkeleton + 1);
+        expect(chartRef.current?.getChart()).toBeNull();
+
+        rerender(
+            <VibeChart
+                ref={chartRef}
+                type="bar"
+                loading={false}
+                aria-label="Revenue chart"
+                data={{ labels: ['Q1'], datasets: [{ data: [100] }] }}
+                options={{ indexAxis: 'y' }}
+            />,
+        );
+
+        await waitFor(() => {
+            const liveCanvas = chartRef.current?.getCanvas();
+            expect(liveCanvas).not.toBeNull();
+            expect(liveCanvas?.isConnected).toBe(true);
+            expect(chartRef.current?.getChart()?.canvas).toBe(liveCanvas);
+        });
         expect(VibeChart.displayName).toBe('VibeChart');
     });
 

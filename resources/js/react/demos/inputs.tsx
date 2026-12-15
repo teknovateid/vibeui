@@ -2769,7 +2769,7 @@ export function SwitchGroupDemo() {
                             description="Toggle all optional safeguards in one action"
                         />
                     </div>
-                    <div className="divide-y divide-border/70 [&>*]:py-3 [&>*:last-child]:pb-0">
+                    <div className="divide-y divide-border/70 *:py-3 [&>*:last-child]:pb-0">
                         <Switch labelPlacement="justify" label="Daily Session Audits" description="Alert on unfamiliar logins" defaultChecked />
                         <Switch labelPlacement="justify" label="API Token Creation" description="Notify when keys are created" />
                         <Switch labelPlacement="justify" label="Hardware 2FA (Locked)" description="Managed by organization" defaultChecked disabled />

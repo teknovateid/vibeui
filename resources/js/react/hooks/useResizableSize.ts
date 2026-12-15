@@ -50,14 +50,37 @@ export function useResizableSize({
     desktopOnly = false,
 }: UseResizableSizeOptions) {
     const [isResizing, setIsResizing] = React.useState(false);
+    const [isSnapping, setIsSnapping] = React.useState(false);
     const cleanupRef = React.useRef<(() => void) | null>(null);
+    const snapTimerRef = React.useRef<number | null>(null);
+    const minifiedRef = React.useRef(isMinified);
+    minifiedRef.current = isMinified;
     const isHorizontal = edge === 'left' || edge === 'right';
+
+    const clearSnapTimer = React.useCallback(() => {
+        if (snapTimerRef.current !== null) {
+            window.clearTimeout(snapTimerRef.current);
+            snapTimerRef.current = null;
+        }
+    }, []);
+
+    const triggerSnapTransition = React.useCallback(() => {
+        clearSnapTimer();
+        setIsSnapping(true);
+        if (typeof window !== 'undefined') {
+            snapTimerRef.current = window.setTimeout(() => {
+                snapTimerRef.current = null;
+                setIsSnapping(false);
+            }, 220);
+        }
+    }, [clearSnapTimer]);
 
     React.useEffect(() => {
         return () => {
             cleanupRef.current?.();
+            clearSnapTimer();
         };
-    }, []);
+    }, [clearSnapTimer]);
 
     const computeBounds = React.useCallback(() => {
         const viewportMax =
@@ -75,14 +98,53 @@ export function useResizableSize({
             let nextSize = Math.min(candidate, dynamicMax);
 
             if (behavior === 'minify') {
-                const snapThreshold = minifiedSize + 20;
-                if (nextSize <= snapThreshold) {
-                    onMinifiedChange?.(true);
+                const midpoint = Math.round((effectiveMin + minifiedSize) / 2);
+                const collapseThreshold =
+                    effectiveMin > minifiedSize + 20
+                        ? Math.min(effectiveMin - 16, Math.max(minifiedSize + 20, midpoint))
+                        : minifiedSize + 20;
+                const expandThreshold = Math.min(effectiveMin, collapseThreshold + 12);
+
+                if (!fromDrag) {
+                    if (!minifiedRef.current && candidate < effectiveMin) {
+                        minifiedRef.current = true;
+                        onMinifiedChange?.(true);
+                        triggerSnapTransition();
+                        return;
+                    }
+                    if (minifiedRef.current && candidate > minifiedSize) {
+                        minifiedRef.current = false;
+                        onMinifiedChange?.(false);
+                        onSizeChange(Math.max(effectiveMin, Math.min(candidate, dynamicMax)));
+                        triggerSnapTransition();
+                        return;
+                    }
+                }
+
+                if (!minifiedRef.current) {
+                    if (nextSize <= collapseThreshold) {
+                        minifiedRef.current = true;
+                        onMinifiedChange?.(true);
+                        triggerSnapTransition();
+                        return;
+                    }
+                    nextSize = effectiveMin > 0 ? Math.max(effectiveMin, nextSize) : Math.max(0, nextSize);
+                    if (nextSize > effectiveMin + 8) {
+                        clearSnapTimer();
+                        setIsSnapping(false);
+                    }
+                    onSizeChange(nextSize);
                     return;
                 }
-                nextSize = effectiveMin > 0 ? Math.max(effectiveMin, nextSize) : Math.max(0, nextSize);
-                onMinifiedChange?.(false);
-                onSizeChange(nextSize);
+
+                if (nextSize >= expandThreshold) {
+                    minifiedRef.current = false;
+                    onMinifiedChange?.(false);
+                    onSizeChange(effectiveMin > 0 ? Math.max(effectiveMin, nextSize) : Math.max(0, nextSize));
+                    triggerSnapTransition();
+                    return;
+                }
+
                 return;
             }
 
@@ -99,7 +161,7 @@ export function useResizableSize({
             }
             onSizeChange(nextSize);
         },
-        [behavior, computeBounds, isCollapsed, minifiedSize, onCollapsedChange, onMinifiedChange, onSizeChange],
+        [behavior, clearSnapTimer, computeBounds, isCollapsed, minifiedSize, onCollapsedChange, onMinifiedChange, onSizeChange, triggerSnapTransition],
     );
 
     const startResize = React.useCallback(
@@ -165,6 +227,7 @@ export function useResizableSize({
 
     return {
         isResizing,
+        isSnapping,
         startResize,
         stepResize,
         minBound: effectiveMin,

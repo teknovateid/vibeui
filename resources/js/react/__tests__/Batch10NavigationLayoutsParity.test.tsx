@@ -229,4 +229,178 @@ describe('Batch 10: Nav, Breadcrumb, Pagination, Toc & Layouts parity', () => {
         fireEvent.keyDown(document, { key: 'Escape' });
         expect(screen.queryByRole('menu')).toBeNull();
     });
+
+    it('minifies Nav labels, items, groups, tooltips, and flyouts cleanly inside SidebarLayout behavior="minify"', () => {
+        const homeIcon = (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5V20h-6v-6H9v6H3z" />
+            </svg>
+        );
+        const folderIcon = (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h7l2 2h9v10H3z" />
+            </svg>
+        );
+
+        const { container } = render(
+            <SidebarLayout
+                sidebarId="sb-mini"
+                behavior="minify"
+                collapsible
+                defaultCollapsed
+                brand={<span>Mini Brand</span>}
+                sidebarContent={
+                    <Nav pinnable>
+                        <NavPinned items={[{ id: 'pin-home', label: 'Pinned Home', href: '/home', icon: homeIcon }]} />
+                        <NavLabel collapsible defaultOpen={false} title="Workspace">
+                            <NavItem href="/dashboard" icon={homeIcon} badge="3">
+                                Dashboard
+                            </NavItem>
+                            <NavGroup title="Components" icon={folderIcon}>
+                                <NavItem href="/components/button">Button</NavItem>
+                                <NavItem href="/components/input">Input</NavItem>
+                            </NavGroup>
+                        </NavLabel>
+                        <NavHistory
+                            currentUrl="/recent-1"
+                            items={[{ url: '/recent-1', title: 'Recent Page' }]}
+                        />
+                    </Nav>
+                }
+            >
+                <p>Minified Body</p>
+            </SidebarLayout>,
+        );
+
+        const aside = container.querySelector('aside#sb-mini')!;
+        expect(aside).toHaveClass('is-minified');
+
+        // 1. Headers, pin buttons, chevrons, and inline group submenus carry minified:hidden!
+        const workspaceBtn = aside.querySelector('.vibe-nav-label > button')!;
+        expect(workspaceBtn.className).toContain('minified:hidden!');
+
+        const pinnedBtn = aside.querySelector('.vibe-nav-pinned > button')!;
+        expect(pinnedBtn.className).toContain('minified:hidden!');
+
+        const historyHeader = aside.querySelector('.vibe-nav-history > div')!;
+        expect(historyHeader.className).toContain('minified:hidden!');
+
+        const dashLink = screen.getByRole('link', { name: /Dashboard/ });
+        const dashPill = dashLink.closest('.vibe-nav-item')!;
+        expect(dashLink.querySelector('.minified\\:hidden\\!')).toHaveTextContent('3');
+        const pinBtn = dashPill.querySelector('.vibe-nav-pin-btn')!;
+        expect(pinBtn.className).toContain('minified:hidden!');
+
+        const groupTrigger = screen.getByRole('button', { name: 'Components' });
+        const groupChevron = groupTrigger.querySelector('.vibe-nav-chevron')!;
+        expect(groupChevron.getAttribute('class')).toContain('minified:hidden!');
+
+        const inlineGroupCollapsible = document.getElementById(
+            aside.querySelector('.vibe-nav-group .vibe-nav-collapsible')!.id,
+        )!;
+        expect(inlineGroupCollapsible.className).toContain('minified:hidden!');
+
+        // 2. NavItem pills & NavGroup triggers get 44x44 minified icon classes & sr-only labels
+        for (const cls of ['minified:w-11!', 'minified:h-11!', 'minified:px-0!', 'minified:justify-center!', 'minified:mx-auto!']) {
+            expect(dashPill.className).toContain(cls);
+            expect(groupTrigger.className).toContain(cls);
+        }
+        expect(dashLink.querySelector('span.minified\\:sr-only')).toHaveTextContent('Dashboard');
+        expect(groupTrigger.querySelector('span.minified\\:sr-only')).toHaveTextContent('Components');
+
+        // 3a. Collapsed NavLabel lifts aria-hidden/inert while minified so items stay reachable
+        const workspaceRegion = document.getElementById(workspaceBtn.getAttribute('aria-controls')!)!;
+        expect(workspaceRegion).toHaveAttribute('aria-hidden', 'false');
+        expect(workspaceRegion).not.toHaveAttribute('inert');
+
+        // 4. Hovering a minified NavItem opens floating tooltip in document.body & Escape closes it
+        fireEvent.mouseEnter(dashPill);
+        const tooltip = document.body.querySelector('.vibe-nav-tooltip')!;
+        expect(tooltip).toBeInTheDocument();
+        expect(tooltip).toHaveTextContent('Dashboard');
+        expect(tooltip).toHaveAttribute('aria-hidden', 'true');
+
+        fireEvent.keyDown(window, { key: 'Escape' });
+        expect(document.body.querySelector('.vibe-nav-tooltip')).toBeNull();
+
+        // 5. Clicking/hovering a minified NavGroup opens floating flyout in document.body; Escape & link click close it
+        fireEvent.click(groupTrigger);
+        const flyout = document.body.querySelector('.vibe-nav-flyout')!;
+        expect(flyout).toBeInTheDocument();
+        expect(flyout).toHaveTextContent('Components');
+        const flyoutButtonLink = flyout.querySelector('a[href="/components/button"]')!;
+        expect(flyoutButtonLink).toHaveTextContent('Button');
+
+        fireEvent.keyDown(window, { key: 'Escape' });
+        expect(document.body.querySelector('.vibe-nav-flyout')).toBeNull();
+
+        fireEvent.mouseEnter(groupTrigger);
+        const reopenedFlyout = document.body.querySelector('.vibe-nav-flyout')!;
+        expect(reopenedFlyout).toBeInTheDocument();
+        fireEvent.click(reopenedFlyout.querySelector('a[href="/components/input"]')!);
+        expect(document.body.querySelector('.vibe-nav-flyout')).toBeNull();
+
+        // 3b. Expanding sidebar restores collapsed NavLabel aria-hidden & inert
+        fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+        expect(aside).not.toHaveClass('is-minified');
+        expect(workspaceRegion).toHaveAttribute('aria-hidden', 'true');
+        expect(workspaceRegion).toHaveAttribute('inert');
+    });
+
+    it('snaps SidebarLayout smoothly to minified width live during drag and preserves hysteresis when dragging back open', () => {
+        const { container } = render(
+            <SidebarLayout
+                sidebarId="sb-drag-minify"
+                behavior="minify"
+                collapsible
+                resizable
+                defaultSize={260}
+                minSize={150}
+                minifiedSize={76}
+                brand={<span>Drag Brand</span>}
+            >
+                <p>Body</p>
+            </SidebarLayout>,
+        );
+
+        const aside = container.querySelector('aside#sb-drag-minify') as HTMLElement;
+        const handle = screen.getByRole('separator', { name: 'Resize sidebar' });
+
+        expect(aside).toHaveClass('is-expanded');
+        expect(aside.style.width).toBe('260px');
+
+        // 1. Free drag within expanded range updates width 1:1 with no transition lag
+        fireEvent.mouseDown(handle, { clientX: 260 });
+        fireEvent.mouseMove(window, { clientX: 180 });
+        expect(aside).toHaveClass('is-expanded');
+        expect(aside.style.width).toBe('180px');
+        expect(aside.className).not.toContain('transition-[width]');
+
+        // 2. Dragging across collapse threshold snaps live to minified (76px) with smooth snap transition BEFORE mouseup
+        fireEvent.mouseMove(window, { clientX: 100 });
+        expect(aside).toHaveClass('is-minified');
+        expect(aside.style.width).toBe('76px');
+        expect(aside.className).toContain('transition-[width]');
+
+        // 3. Releasing mouse keeps minified state with zero jump
+        fireEvent.mouseUp(window);
+        expect(aside).toHaveClass('is-minified');
+        expect(aside.style.width).toBe('76px');
+
+        // 4. Starting drag on minified handle does NOT pop wide open; hysteresis holds until expand threshold
+        fireEvent.mouseDown(handle, { clientX: 76 });
+        expect(aside).toHaveClass('is-minified');
+        expect(aside.style.width).toBe('76px');
+
+        fireEvent.mouseMove(window, { clientX: 110 });
+        expect(aside).toHaveClass('is-minified');
+        expect(aside.style.width).toBe('76px');
+
+        // Dragging past expand threshold (125px) snaps smoothly back to expanded live during drag
+        fireEvent.mouseMove(window, { clientX: 160 });
+        expect(aside).toHaveClass('is-expanded');
+        expect(aside.style.width).toBe('160px');
+        expect(aside.className).toContain('transition-[width]');
+        fireEvent.mouseUp(window);
+    });
 });

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { SidebarMinifiedContext } from '../lib/sidebar-context';
 import { Button } from '../components/Button';
 import { Nav, NavGroup, NavItem, NavLabel, NavPinned } from '../components/Nav';
 import { Sheet, SheetResizeHandle } from '../components/Sheet';
@@ -104,7 +105,7 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
     const isMinified = collapsed && behavior === 'minify';
     const isHiddenDesktop = collapsed && behavior === 'collapsible';
 
-    const { isResizing, startResize, stepResize, minBound, maxBound } = useResizableSize({
+    const { isResizing, isSnapping, startResize, stepResize, minBound, maxBound } = useResizableSize({
         enabled: resizable,
         edge: sidebarPosition,
         size: width,
@@ -120,7 +121,7 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
         desktopOnly: true,
     });
 
-    const effectiveMinified = isMinified && !isResizing;
+    const effectiveMinified = isMinified;
     const desktopWidth = isHiddenDesktop ? 0 : effectiveMinified ? minifiedSize : width;
 
     const adaptRenderLink = (item: VibeNavItem) =>
@@ -129,8 +130,9 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
             : undefined;
 
     const renderNavTree = (mini: boolean) => {
-        if (sidebarContent) return sidebarContent;
-        return (
+        const tree = sidebarContent ? (
+            sidebarContent
+        ) : (
             <Nav
                 variant={navVariant}
                 density={navDensity}
@@ -182,6 +184,8 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
                 ))}
             </Nav>
         );
+
+        return <SidebarMinifiedContext.Provider value={mini}>{tree}</SidebarMinifiedContext.Provider>;
     };
 
     const sidebarStateClass = effectiveMinified
@@ -223,7 +227,7 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
                         'vibe-sheet vibe-sheet-variant-sidebar vibe-sheet-sidebar vibe-sheet-relative group/sheet sidebar relative hidden md:flex shrink-0 flex-col bg-sidebar text-sidebar-foreground border-sidebar-border z-30',
                         `vibe-sheet-${sidebarPosition}`,
                         sheetStateClass,
-                        !isResizing && 'transition-[width] duration-200',
+                        (!isResizing || isSnapping) && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
                         isHiddenDesktop || !resizable ? 'overflow-hidden' : 'overflow-visible',
                         sidebarPosition === 'right' ? 'order-2 border-l' : 'border-r',
                         isHiddenDesktop && 'border-0',
@@ -390,7 +394,7 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
                     </header>
 
                     <main id={mainContentId} tabIndex={-1} className={cn('main-content-wrap p-(--vibe-layout-content-padding,1.5rem) flex-1 min-w-0 w-full outline-none page-enter', mainClassName)}>
-                        <div className="main-container mx-auto w-full max-w-[var(--vibe-layout-content-max-width,1600px)] 2xl:max-w-[1800px]">
+                        <div className="main-container mx-auto w-full max-w-(--vibe-layout-content-max-width,1600px) 2xl:max-w-[1800px]">
                             {children}
                         </div>
                     </main>
