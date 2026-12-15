@@ -1,0 +1,73 @@
+name: Publish React Package to npm
+
+on:
+  push:
+    tags:
+      - 'vibeui-v*'
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: 'npm dist-tag (e.g. latest, next, beta)'
+        required: true
+        default: 'latest'
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    name: Verify & Publish @teknovate/vibeui
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+
+      - name: Ensure npm supports Trusted Publishing (OIDC)
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync React package sources
+        run: node packages/vibeui/scripts/sync-from-root.mjs
+
+      - name: Verify TypeScript types
+        run: npx tsc --noEmit
+
+      - name: Run React Vitest suite
+        run: npm run test:react
+
+      - name: Resolve package version & dist-tag
+        id: pkg
+        run: |
+          PKG_NAME=$(node -p "require('./packages/vibeui/package.json').name")
+          PKG_VERSION=$(node -p "require('./packages/vibeui/package.json').version")
+          if [ -n "${{ inputs.dist_tag }}" ]; then
+            DIST_TAG="${{ inputs.dist_tag }}"
+          elif [[ "${PKG_VERSION}" == *-* ]]; then
+            DIST_TAG="next"
+          else
+            DIST_TAG="latest"
+          fi
+          echo "name=${PKG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=${DIST_TAG}" >> "$GITHUB_OUTPUT"
+          if npm view "${PKG_NAME}@${PKG_VERSION}" version >/dev/null 2>&1; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm via Trusted Publishing (OIDC)
+        if: steps.pkg.outputs.already_published != 'true'
+        working-directory: packages/vibeui
+        run: npm publish --provenance --access public --tag "${{ steps.pkg.outputs.dist_tag }}"
