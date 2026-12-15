@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.17.2] - 2026-12-15
+
+### 🚀 Features
+- feat: add GitHub Actions workflow for publishing React package to npm (71e95238)
+
+
 ## [0.17.1] - 2026-12-15
 
 ### 🚀 Features
