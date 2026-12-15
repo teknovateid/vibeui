@@ -2,6 +2,13 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.17.3] - 2026-12-15
+
+### 🚀 Features
+- feat: enhance Skeleton component with loading wrappers and new demos (a8231b56)
+- feat: enhance locale switching and internationalization support in React Docs (aa6c3955)
+
+
 ## [0.17.2] - 2026-12-15
 
 ### 🚀 Features
