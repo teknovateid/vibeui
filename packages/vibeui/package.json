@@ -1,6 +1,6 @@
 {
-    "name": "vibeui",
-    "version": "0.17.0",
+    "name": "@teknovate/vibeui",
+    "version": "0.17.1",
     "description": "Vibe UI React 19 + TypeScript + Tailwind CSS v4 component suite for Laravel Rust, Inertia v3, and Vite Plus applications.",
     "type": "module",
     "license": "MIT",
