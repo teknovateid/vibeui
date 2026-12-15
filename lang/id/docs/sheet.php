@@ -145,13 +145,13 @@ return [
 
     'animations' => [
         'title' => 'Animasi & Mode Terkunci (`animation` / `:dismissible="false"`)',
-        'desc' => 'Default menggunakan `animation="slide"`, dengan opsi `pop`, `bounce`, `pulse`, `wobble`, `shake`, atau `:animation="false"`. Mengatur `:dismissible="false"` memicu efek getar saat klik luar atau tekan Escape.',
+        'desc' => 'Default menggunakan `animation="slide"`, dengan opsi `pop`, `bounce`, `pulse`, `wobble`, `shake`, atau `:animation="false"`. Mengatur `:dismissible="false"` memicu efek pop saat klik luar atau tekan Escape.',
         'preview_title' => 'Preset Animasi & Sheet Non-Dismissible',
         'panel_title' => 'Pratinjau Animasi Sheet',
         'panel_desc' => 'Dibuka menggunakan preset animasi pembuka yang dipilih.',
         'active_label' => 'Animasi aktif',
         'locked_btn' => 'Buka Sheet Wajib (:dismissible="false")',
-        'locked_hint' => 'Klik area backdrop luar atau tekan Escape untuk menguji efek getar penolakan.',
+        'locked_hint' => 'Klik area backdrop luar atau tekan Escape untuk menguji efek pop penolakan.',
         'btn_close' => 'Tutup Sheet',
     ],
 
@@ -208,7 +208,7 @@ return [
             ['showToggle', 'bool', 'false', 'Menampilkan tombol panah toggle di garis tepi panel.'],
             ['defaultState', "'collapsed' | 'expanded' | 'minified' | null", 'Auto (layout)', 'Status tampilan awal (`collapsed` untuk overlay, `expanded` lainnya).'],
             ['closeOnOutsideClick', 'bool | null', 'Auto (layout)', 'Otomatis menutup panel overlay saat klik di luar (`true` kecuali `dismissible="false"`).'],
-            ['dismissible', 'bool | null', 'null', 'Jika `false`, menonaktifkan klik luar/Escape dan memicu animasi getar (`shake`).'],
+            ['dismissible', 'bool | null', 'null', 'Jika `false`, menonaktifkan klik luar/Escape dan memicu animasi `pop`.'],
             ['dismissibleButton', 'bool | null', 'Auto (layout)', 'Menampilkan `<vibe:sheet.close>` otomatis pada header layout overlay `fixed`/`absolute`.'],
             ['backdrop', 'bool | null', 'true (`fixed`)', 'Menampilkan latar overlay gelap transparan dengan efek blur.'],
             ['backdropClass', 'string | null', 'null', 'Class CSS tambahan untuk elemen backdrop overlay.'],

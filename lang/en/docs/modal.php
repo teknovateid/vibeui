@@ -4,7 +4,7 @@ return [
     'title' => 'Modal Dialog',
     'badge' => 'Component',
     'group' => 'Overlay & Dialog',
-    'description' => 'Accessible Top-Layer modal dialog with spring animations, backdrop blur, vertical placement, static shake feedback, LocalStorage persistence, and `$vibe.modal()` control.',
+    'description' => 'Accessible Top-Layer modal dialog with spring animations, backdrop blur, vertical placement, static pop feedback, LocalStorage persistence, and `$vibe.modal()` control.',
 
     'hero_preview' => [
         'title' => 'Modal Showcase',
@@ -74,12 +74,12 @@ return [
     ],
 
     'non_dismissible' => [
-        'title' => 'Static / Non-Dismissible Modal (Shake)',
-        'desc' => 'Pass `:dismissible="false"` to prevent backdrop clicks or the `Escape` key from closing the dialog — both trigger a visual shake rejection cue until an explicit action button is clicked.',
-        'preview_title' => 'Mandatory Confirmation with Shake Feedback',
+        'title' => 'Static / Non-Dismissible Modal (Pop)',
+        'desc' => 'Pass `:dismissible="false"` to prevent backdrop clicks or the `Escape` key from closing the dialog — both trigger a visual pop rejection cue until an explicit action button is clicked.',
+        'preview_title' => 'Mandatory Confirmation with Pop Feedback',
         'btn' => 'Open Static Modal',
         'modal_title' => 'Confirm Permanent Deletion',
-        'modal_desc' => 'Click outside on the backdrop or press Escape to see the non-dismissible shake rejection feedback.',
+        'modal_desc' => 'Click outside on the backdrop or press Escape to see the non-dismissible pop rejection feedback.',
         'btn_cancel' => 'Cancel',
         'btn_confirm' => 'Yes, Delete Now',
     ],
@@ -167,7 +167,7 @@ return [
             ['size', "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full' | null", 'null', 'Shorthand alias that overrides `maxWidth` when supplied.'],
             ['position', "'top' | 'center' | 'bottom'", "'center'", 'Vertical alignment of the dialog within the viewport.'],
             ['variant', "'default' | 'elevated' | 'outline' | 'flat' | 'muted' | 'container' | 'ghost'", "'default'", 'Card surface background, border, and shadow preset (`flat` aliases `muted`).'],
-            ['dismissible', 'bool', 'true', 'Allows closing on backdrop click and `Escape`; shakes instead when `false`.'],
+            ['dismissible', 'bool', 'true', 'Allows closing on backdrop click and `Escape`; pops instead when `false`.'],
             ['dismissibleButton', 'bool', 'true', 'Renders the default top-right close button (`<vibe:modal.close>`).'],
             ['show', 'bool', 'false', 'Opens the modal automatically when initially rendered.'],
             ['persist', 'bool', 'false', 'Persists open/closed status into LocalStorage keyed by `id`.'],

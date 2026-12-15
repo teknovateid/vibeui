@@ -62,6 +62,19 @@
     }
 }
 
+/* Dismiss-blocked pop without opacity fade-out (modal, alert, dialog feedback) */
+@keyframes vibe-dismiss-pop {
+    0%, 100% {
+        transform: scale3d(1, 1, 1);
+    }
+    38% {
+        transform: scale3d(1.035, 1.035, 1);
+    }
+    72% {
+        transform: scale3d(0.988, 0.988, 1);
+    }
+}
+
 /* Pulse Ring / Glow (Denyut cincin berkala - warning, live status) */
 @keyframes vibe-pulse-ring {
     0% {
@@ -209,6 +222,18 @@
     }
 }
 
+@keyframes vibe-sheet-dismiss-pop {
+    0%, 100% {
+        transform: scale3d(1, 1, 1);
+    }
+    40% {
+        transform: scale3d(1.025, 1.025, 1);
+    }
+    75% {
+        transform: scale3d(0.994, 0.994, 1);
+    }
+}
+
 @keyframes vibe-sheet-wobble {
     0%, 100% {
         transform: rotate3d(0, 0, 1, 0deg);
@@ -338,6 +363,15 @@
 
     .animate-vibe-slide-bottom {
         animation: vibe-slide-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Placed after entry presets so blocked-dismiss feedback overrides active entrance classes */
+    .animate-vibe-dismiss-pop {
+        animation: vibe-dismiss-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .vibe-sheet.animate-vibe-dismiss-pop {
+        animation: vibe-sheet-dismiss-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 }
 

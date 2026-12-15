@@ -114,7 +114,7 @@
     vibe:nav:pin-id="{{ $groupId }}" 
     vibe:nav:pin-type="group" 
     vibe:nav:pin-title="{{ $title }}" 
-    class="vibe-nav-group vibe-nav-type-group {{ $active ? 'vibe-nav-group-active ' : '' }}w-full flex flex-col gap-1 relative group/group-wrapper"
+    class="vibe-nav-group vibe-nav-type-group {{ $active ? 'vibe-nav-group-active ' : '' }}w-full flex flex-col relative group/group-wrapper"
 >
     <button 
         @click="open = !open" 
@@ -170,8 +170,8 @@
                 <svg 
                     id="{{ $chevronId }}" 
                     aria-hidden="true"
-                    class="size-3.5 shrink-0 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}" 
-                    :class="ready ? 'transition-transform duration-300' : ''" 
+                    className="vibe-nav-chevron size-3.5 shrink-0 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}" 
+                    :class="{ 'is-ready': ready }" 
                     style="transform: {{ $defaultOpenState ? 'none' : 'rotate(-90deg)' }};" 
                     x-bind:style="`transform: ${open ? 'none' : 'rotate(-90deg)'}`"
                     xmlns="http://www.w3.org/2000/svg" 
@@ -190,13 +190,17 @@
 
     <div 
         id="{{ $gridId }}" 
-        class="grid [&.is-collapsed]:hidden! group-[.is-minified]/sheet:hidden!" 
-        :class="{ 'is-collapsed': typeof state !== 'undefined' && state === 'minified', 'transition-[grid-template-rows] duration-300 ease-in-out': ready }" 
+        class="vibe-nav-collapsible {{ $defaultOpenState ? 'is-open ' : '' }}[&.is-collapsed]:hidden! group-[.is-minified]/sheet:hidden!" 
+        :class="{ 'is-open': open, 'is-ready': ready, 'is-collapsed': typeof state !== 'undefined' && state === 'minified' }" 
+        aria-hidden="{{ $defaultOpenState ? 'false' : 'true' }}"
+        :aria-hidden="open ? 'false' : 'true'"
+        @if(!$defaultOpenState) inert @endif
+        :inert="!open"
         :style="{ gridTemplateRows: open ? '1fr' : '0fr' }"
         style="{{ $defaultOpenState ? 'grid-template-rows: 1fr;' : 'grid-template-rows: 0fr;' }}"
     >
-        <div class="overflow-hidden min-h-0">
-            <div class="vibe-nav-group-content flex flex-col gap-1 mt-1">
+        <div class="vibe-nav-collapsible-inner">
+            <div class="vibe-nav-collapsible-content vibe-nav-group-content flex flex-col gap-1 pt-1">
                 {{ $slot }}
             </div>
         </div>
@@ -227,10 +231,20 @@
                         var grid = document.getElementById('{{ $gridId }}');
                         var chevron = document.getElementById('{{ $chevronId }}');
                         if (saved === false && !{{ $active ? 'true' : 'false' }}) {
-                            if (grid) grid.style.gridTemplateRows = '0fr';
+                            if (grid) {
+                                grid.style.gridTemplateRows = '0fr';
+                                grid.classList.remove('is-open');
+                                grid.setAttribute('aria-hidden', 'true');
+                                grid.setAttribute('inert', '');
+                            }
                             if (chevron) chevron.style.transform = 'rotate(-90deg)';
                         } else if (saved === true) {
-                            if (grid) grid.style.gridTemplateRows = '1fr';
+                            if (grid) {
+                                grid.style.gridTemplateRows = '1fr';
+                                grid.classList.add('is-open');
+                                grid.setAttribute('aria-hidden', 'false');
+                                grid.removeAttribute('inert');
+                            }
                             if (chevron) chevron.style.transform = 'none';
                         }
                     }

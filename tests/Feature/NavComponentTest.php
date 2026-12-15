@@ -120,3 +120,38 @@ test('nav history reserves fixed dimensions across hover states without display-
         ->not->toContain('group-hover/nav-label:hidden')
         ->not->toContain('group-hover/nav-item:inline-flex');
 });
+
+test('collapsible nav sections share smooth grid transitions with inert collapsed state and reduced motion guard', function () {
+    $css = file_get_contents(resource_path('css/vibe/vibe.css'));
+    expect($css)
+        ->toContain('.vibe-nav-collapsible.is-open')
+        ->toContain('.vibe-nav-collapsible.is-ready')
+        ->toContain('.vibe-nav-chevron.is-ready')
+        ->toContain('@media (prefers-reduced-motion: no-preference)');
+
+    $groupClosed = Blade::render('<vibe:nav.group title="Account"><vibe:nav.item href="/profile">Profile</vibe:nav.item></vibe:nav.group>');
+    expect($groupClosed)
+        ->toContain('vibe-nav-collapsible')
+        ->toContain('vibe-nav-collapsible-inner')
+        ->toContain('vibe-nav-collapsible-content')
+        ->toContain('vibe-nav-chevron')
+        ->toContain('aria-hidden="true"')
+        ->toContain('inert')
+        ->not->toContain('vibe-nav-collapsible is-open');
+
+    $groupOpen = Blade::render('<vibe:nav.group title="Account" :open="true"><vibe:nav.item href="/profile">Profile</vibe:nav.item></vibe:nav.group>');
+    expect($groupOpen)
+        ->toContain('vibe-nav-collapsible is-open')
+        ->toContain('aria-hidden="false"');
+
+    $labelHtml = Blade::render('<vibe:nav.label title="Main" :open="false"><vibe:nav.item href="/home">Home</vibe:nav.item></vibe:nav.label>');
+    expect($labelHtml)
+        ->toContain('vibe-nav-collapsible')
+        ->toContain('vibe-nav-chevron')
+        ->not->toContain('vibe-nav-collapsible is-open');
+
+    $pinnedHtml = Blade::render('<vibe:nav.pinned :open="false" />');
+    $historyHtml = Blade::render('<vibe:nav.history :open="false" />');
+    expect($pinnedHtml)->toContain('vibe-nav-collapsible')->not->toContain('vibe-nav-collapsible is-open');
+    expect($historyHtml)->toContain('vibe-nav-collapsible')->not->toContain('vibe-nav-collapsible is-open');
+});

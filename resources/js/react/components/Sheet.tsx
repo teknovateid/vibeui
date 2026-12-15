@@ -268,7 +268,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         }
     }, [customSizePx, effectiveOpen, isMinified, persistStorageKey]);
 
-    const { dialogRef, shaking, requestClose, dialogEventProps } = useDialogController({
+    const { dialogRef, popping, entranceSettled, requestClose, dialogEventProps } = useDialogController({
         open: isFixed ? effectiveOpen : false,
         onOpenChange,
         dismissible: resolvedDismissible,
@@ -682,8 +682,8 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                         !resizable &&
                             typeof size !== 'number' &&
                             (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                        effectiveOpen && slideAnimClass,
-                        shaking && 'animate-vibe-shake',
+                        effectiveOpen && (animation === 'pulse' || !entranceSettled) && slideAnimClass,
+                        popping && 'animate-vibe-dismiss-pop',
                         className,
                     )}
                     {...restProps}

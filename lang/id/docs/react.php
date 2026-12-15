@@ -122,7 +122,7 @@ return [
         'empty' => 'Tampilan data kosong siap pakai lengkap dengan ikon, pesan, dan tombol aksi',
         'dropdown' => 'Menu mengambang aksesibel dengan navigasi panah dan pintasan keyboard',
         'context' => 'Menu konteks klik-kanan yang aman menempel di dalam batas viewport',
-        'modal' => 'Dialog Top-Layer <dialog> native dengan posisi, varian, ukuran, dan efek shake',
+        'modal' => 'Dialog Top-Layer <dialog> native dengan posisi, varian, ukuran, dan efek pop',
         'sheet' => 'Panel laci geser di atas Top-Layer yang dapat berlabuh pada keempat sisi layar',
         'tabs' => 'Panel tab WAI-ARIA dalam varian pill, underline, button, dan sidebar',
         'accordion' => 'Panel akordeon beranimasi mode tunggal atau jamak dengan enam gaya permukaan',

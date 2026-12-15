@@ -836,7 +836,7 @@ textarea:user-invalid {
         transition-timing-function: ease-out, linear;
     }
 
-    .vibe-sheet.vibe-sheet-overlay-gpu:is(.is-expanded, .is-entering, .is-shaking) {
+    .vibe-sheet.vibe-sheet-overlay-gpu:is(.is-expanded, .is-entering, .is-popping, .is-shaking) {
         will-change: transform, opacity;
     }
 
@@ -963,6 +963,58 @@ textarea:user-invalid {
     .vibe-nav-pinned-container a.vibe-nav-pinned-shortcut:hover {
         background-color: var(--muted, #f4f4f5) !important;
         color: var(--foreground, #09090b) !important;
+    }
+
+    /* Smooth Collapsible Nav (Grid track expand/collapse + reduced-motion opt-in) */
+    .vibe-nav-collapsible {
+        display: grid;
+        grid-template-rows: 0fr;
+    }
+
+    .vibe-nav-collapsible.is-open {
+        grid-template-rows: 1fr;
+    }
+
+    .vibe-nav-collapsible:not(.is-open) {
+        pointer-events: none;
+    }
+
+    .is-minified .vibe-nav-collapsible {
+        pointer-events: auto;
+    }
+
+    .vibe-nav-collapsible-inner {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .vibe-nav-collapsible-content {
+        opacity: 0;
+        transform: translate3d(0, -4px, 0);
+    }
+
+    .vibe-nav-collapsible.is-open > .vibe-nav-collapsible-inner > .vibe-nav-collapsible-content,
+    .is-minified .vibe-nav-collapsible > .vibe-nav-collapsible-inner > .vibe-nav-collapsible-content {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .vibe-nav-collapsible.is-ready {
+            transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .vibe-nav-collapsible.is-ready > .vibe-nav-collapsible-inner > .vibe-nav-collapsible-content {
+            transition:
+                opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .vibe-nav-chevron.is-ready {
+            transition:
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                rotate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     }
 
     /* Sticky Header Zero-FOUC & TOC Offset */

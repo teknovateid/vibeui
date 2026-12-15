@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Blade;
 
-test('modal renders with default fade-up animation, selectable presets, and backdrop shake', function () {
+test('modal renders with default fade-up animation, selectable presets, and backdrop pop feedback', function () {
     $html = Blade::render('<vibe:modal id="test-modal">Modal Content</vibe:modal>');
     $noAnimHtml = Blade::render('<vibe:modal id="test-modal-plain" :animation="false">Modal Content</vibe:modal>');
     $shownHtml = Blade::render('<vibe:modal id="test-modal-open" :show="true">Modal Content</vibe:modal>');
 
     expect($html)
         ->toContain('vibe:show="false"')
-        ->toContain('isShaking: false')
+        ->toContain('isPopping: false')
         ->toContain('isEntering: false')
         ->toContain('isClosing: false')
-        ->toContain('triggerShake()')
+        ->toContain('triggerPop()')
         ->toContain('onBackdropClick')
         ->toContain('VibeModalCore')
         ->toContain('@animationend=')
+        ->toContain('animate-vibe-dismiss-pop')
         ->toContain('animate-vibe-shake')
         ->toContain('animate-vibe-fade-up')
         ->toContain('animate-vibe-bounce')
@@ -43,9 +44,15 @@ test('modal renders with default fade-up animation, selectable presets, and back
         ->toContain('dialog.vibe-modal[open]:where(:not(.is-closing))')
         ->toContain('dialog.vibe-modal:is(:not([open]), .is-closing)::backdrop')
         ->toContain('opacity: 0;');
+    $animationCss = file_get_contents(resource_path('css/vibe/animation.css'));
+    expect($animationCss)
+        ->toContain('@keyframes vibe-dismiss-pop')
+        ->toContain('.animate-vibe-dismiss-pop')
+        ->toContain('@keyframes vibe-sheet-dismiss-pop')
+        ->toContain('.vibe-sheet.animate-vibe-dismiss-pop');
 });
 
-test('modal.js handles non-dismissible shake, top-layer exit fallback, and Livewire morph preservation', function () {
+test('modal.js handles non-dismissible pop feedback, top-layer exit fallback, and Livewire morph preservation', function () {
     $nvmNode = glob('/home/fahril/.nvm/versions/node/*/bin/node');
     $nodeBin = $nvmNode ? end($nvmNode) : trim((string) shell_exec('command -v node || echo ""'));
 
@@ -161,7 +168,7 @@ globalThis.window = {
 const { VibeModalCore } = await import(pathToFileURL(process.argv[2]).href);
 assert.equal(dispatchedWindowEvents.includes('vibe-modal-ready'), true);
 
-// 1. Non-dismissible outside click & drag behavior + Escape shake
+// 1. Non-dismissible outside click & drag behavior + Escape pop feedback
 const lockedDialog = makeElement('dialog', {
     id: 'payment-status-modal',
     classes: ['vibe-modal'],
@@ -173,25 +180,27 @@ lockedDialog.showModal = function () { this.setAttribute('open', ''); this._isMo
 lockedDialog.close = function () { this.removeAttribute('open'); this._isModal = false; };
 activeDialogs.push(lockedDialog);
 
-let shakeCount = 0;
+let popCount = 0;
 let dismissCount = 0;
 VibeModalCore.openDialog(lockedDialog, {
     dismissible: false,
     autoFocus: false,
     onDismiss: () => { dismissCount++; },
-    onBlockedDismiss: () => { shakeCount++; },
+    onBlockedDismiss: () => { popCount++; },
 });
 
-// Outside pointerdown + pointerup triggers shake AND directly applies animate-vibe-shake on dialog
+// Outside pointerdown + pointerup triggers pop AND directly applies animate-vibe-dismiss-pop on dialog
 lockedDialog.dispatchEvent({ type: 'pointerdown', clientX: 20, clientY: 20, target: lockedDialog });
 lockedDialog.dispatchEvent({ type: 'pointerup', clientX: 20, clientY: 20, target: lockedDialog });
-assert.equal(shakeCount, 1);
+assert.equal(popCount, 1);
 assert.equal(dismissCount, 0);
 
-const directShakeState = { isShaking: false };
-VibeModalCore.triggerDialogShake(lockedDialog, directShakeState);
-assert.equal(directShakeState.isShaking, true);
-assert.equal(lockedDialog.classList.contains('animate-vibe-shake'), true);
+const directPopState = { isPopping: false };
+assert.equal(VibeModalCore.triggerDialogShake, VibeModalCore.triggerDialogPop);
+VibeModalCore.triggerDialogPop(lockedDialog, directPopState);
+assert.equal(directPopState.isPopping, true);
+assert.equal(lockedDialog.classList.contains('animate-vibe-dismiss-pop'), true);
+assert.equal(lockedDialog.classList.contains('animate-vibe-shake'), false);
 
 // morph.updating preserves x-data on .vibe-modal-root so Alpine state never splits from teleported dialog,
 // and syncs vibe:show only when its server value actually transitions
@@ -216,27 +225,27 @@ hooks['morph.updating'].forEach((fn) => fn({ el: fromRoot, toEl: toRoot }));
 assert.equal(closeCalls, 1);
 assert.equal(reactiveState.open, false);
 
-// Drag starting inside and releasing outside does NOT shake
+// Drag starting inside and releasing outside does NOT pop
 lockedDialog.dispatchEvent({ type: 'pointerdown', clientX: 200, clientY: 200, target: lockedDialog });
 lockedDialog.dispatchEvent({ type: 'pointerup', clientX: 20, clientY: 20, target: lockedDialog });
-assert.equal(shakeCount, 1);
+assert.equal(popCount, 1);
 
-// Click on child element even outside dialog box does NOT shake
+// Click on child element even outside dialog box does NOT pop
 const childEl = makeElement('div');
 lockedDialog.dispatchEvent({ type: 'pointerdown', clientX: 20, clientY: 450, target: childEl });
 lockedDialog.dispatchEvent({ type: 'pointerup', clientX: 20, clientY: 450, target: childEl });
-assert.equal(shakeCount, 1);
+assert.equal(popCount, 1);
 
-// Escape keydown on closedby="none" triggers shake unless an auto popover is open
+// Escape keydown on closedby="none" triggers pop unless an auto popover is open
 for (const { fn } of (docListeners.keydown || [])) {
     fn({ key: 'Escape', defaultPrevented: false });
 }
-assert.equal(shakeCount, 2);
+assert.equal(popCount, 2);
 openAutoPopovers = [makeElement('div')];
 for (const { fn } of (docListeners.keydown || [])) {
     fn({ key: 'Escape', defaultPrevented: false });
 }
-assert.equal(shakeCount, 2);
+assert.equal(popCount, 2);
 openAutoPopovers = [];
 
 // 2. Dismissible light-dismiss fallback when closedBy is missing
@@ -283,11 +292,12 @@ const modalRoot = {
 };
 lockedDialog._x_teleportBack = { closest: (sel) => (sel === '.vibe-modal-root' ? modalRoot : null) };
 
-// morph.updating preserves open attribute on server toEl
+// morph.updating preserves open and animate-vibe-dismiss-pop attributes on server toEl
 const serverToEl = makeElement('dialog', { id: 'payment-status-modal', classes: ['vibe-modal'] });
 assert.equal(serverToEl.hasAttribute('open'), false);
 hooks['morph.updating'].forEach((fn) => fn({ el: lockedDialog, toEl: serverToEl }));
 assert.equal(serverToEl.hasAttribute('open'), true);
+assert.equal(serverToEl.classList.contains('animate-vibe-dismiss-pop'), true);
 
 // Spurious close event during morph is stopped in capture phase
 let childCloseSeen = false;
@@ -415,7 +425,7 @@ test('button renders with pulse and animation when specified', function () {
     expect($shake)->toContain('animate-vibe-shake');
 });
 
-test('sheet renders default slide animation, selectable presets, opt-out, and non-dismissible shake bindings', function () {
+test('sheet renders default slide animation, selectable presets, opt-out, and non-dismissible pop bindings', function () {
     $defaultHtml = Blade::render('<vibe:sheet id="anim-default-sheet">Content</vibe:sheet>');
     $disabledHtml = Blade::render('<vibe:sheet id="anim-disabled-sheet" :animation="false">Content</vibe:sheet>');
     $popHtml = Blade::render('<vibe:sheet id="anim-pop-sheet" position="left" animation="pop" :dismissible="false">Content</vibe:sheet>');
@@ -424,7 +434,8 @@ test('sheet renders default slide animation, selectable presets, opt-out, and no
     expect($defaultHtml)
         ->toContain('sheet-transition-gpu')
         ->toContain('animate-vibe-slide-right')
-        ->toContain('triggerShake()')
+        ->toContain('triggerPop()')
+        ->toContain('animate-vibe-dismiss-pop')
         ->toContain('handleEscape()')
         ->toContain('handleAnimationEnd($event)')
         ->toContain('sheet-right')
@@ -452,7 +463,7 @@ test('sheet renders default slide animation, selectable presets, opt-out, and no
         ->toContain('@media (prefers-reduced-motion: no-preference)');
 });
 
-test('sheet.js supports selectable animations, directional slide classes, and locked shake feedback', function () {
+test('sheet.js supports selectable animations, directional slide classes, and locked pop feedback', function () {
     $nvmNode = glob('/home/fahril/.nvm/versions/node/*/bin/node');
     $nodeBin = $nvmNode ? end($nvmNode) : trim((string) shell_exec('command -v node || echo ""'));
 
@@ -541,21 +552,25 @@ assert.equal(pulseSheet.activeAnimationClass, 'animate-vibe-pulse');
 pulseSheet._setState('collapsed');
 assert.equal(pulseSheet.activeAnimationClass, '');
 
-// Non-dismissible overlay sheet shakes on outside click and Escape without closing
+// Non-dismissible overlay sheet pops on outside click and Escape without closing
 const lockedSheet = createInstance({ id: 'demo-sheet', position: 'right', layout: 'fixed', closeOnOutsideClick: false, state: 'expanded' });
 lockedSheet.lastTriggerTime = 0;
 lockedSheet.handleOutsideClick({ target: { closest: () => null } });
 assert.equal(lockedSheet.state, 'expanded');
-assert.equal(lockedSheet.isShaking, true);
-assert.equal(sheetEl.classList.contains('animate-vibe-shake'), true);
-lockedSheet.handleAnimationEnd({ target: sheetEl, animationName: 'vibe-shake' });
-assert.equal(lockedSheet.isShaking, true); // keeps shake active until its timer finishes
+assert.equal(lockedSheet.isPopping, true);
+assert.equal(sheetEl.classList.contains('animate-vibe-dismiss-pop'), true);
+assert.equal(sheetEl.classList.contains('animate-vibe-shake'), false);
+lockedSheet.handleAnimationEnd({ target: sheetEl, animationName: 'vibe-dismiss-pop' });
+assert.equal(lockedSheet.isPopping, true); // keeps pop active until its timer finishes
+lockedSheet.handleAnimationEnd({ target: sheetEl, animationName: 'vibe-sheet-dismiss-pop' });
+assert.equal(lockedSheet.isPopping, true);
 
-lockedSheet.isShaking = false;
-sheetEl.classList.remove('animate-vibe-shake');
+lockedSheet.isPopping = false;
+sheetEl.classList.remove('animate-vibe-dismiss-pop');
 lockedSheet.handleEscape();
 assert.equal(lockedSheet.state, 'expanded');
-assert.equal(lockedSheet.isShaking, true);
+assert.equal(lockedSheet.isPopping, true);
+assert.equal(sheetEl.classList.contains('animate-vibe-dismiss-pop'), true);
 
 console.log('SHEET_ANIMATION_OK');
 JS;

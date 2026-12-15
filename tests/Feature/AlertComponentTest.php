@@ -11,7 +11,8 @@ test('renders alert component with default animation false', function () {
         ->toContain('id="vibe-alert-container"')
         ->toContain('globalAnimation: false')
         ->toContain('getAnimationClass(alert)')
-        ->toContain('shakeAlert(alert)');
+        ->toContain('popAlert(alert)')
+        ->toContain('animate-vibe-dismiss-pop');
 });
 
 test('renders alert component with custom animation', function () {
@@ -154,6 +155,16 @@ test('react alert docs include confirm-cancel callback chaining section across E
             ->toContain('confirm-cancel-callbacks')
             ->toContain('alert-callbacks');
     }
+});
+
+test('vibeConfirmDelete uses pop animation and popAlert clears entrance animations to prevent double motion', function () {
+    $html = Blade::render('<vibe:alert />');
+
+    expect($html)
+        ->toContain("animation: options.animation !== undefined ? options.animation : 'pop'")
+        ->toContain('alert.isEntering = false;')
+        ->toContain('alert.isPopping = true;')
+        ->toContain("if (alert.isPopping) return '';");
 });
 
 

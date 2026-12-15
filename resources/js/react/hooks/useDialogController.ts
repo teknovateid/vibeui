@@ -24,7 +24,7 @@ export function supportsTopLayerExit(): boolean {
     }
 }
 
-function isPointerOutsideDialog(event: React.PointerEvent<HTMLDialogElement>, dialog: HTMLDialogElement): boolean {
+function isPointerOutsideDialog(event: React.MouseEvent<HTMLDialogElement>, dialog: HTMLDialogElement): boolean {
     if (event.target !== dialog) return false;
     const rect = dialog.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) {
@@ -64,20 +64,48 @@ export function useDialogController({
     const dialogRef = React.useRef<HTMLDialogElement | null>(null);
     const pointerDownOnBackdrop = React.useRef(false);
     const closeTimerRef = React.useRef<number | null>(null);
+    const feedbackTimerRef = React.useRef<number | null>(null);
+    const feedbackRafRef = React.useRef<number | null>(null);
+    const lastPointerActivityAtRef = React.useRef<number>(0);
     const pendingProgrammaticClosesRef = React.useRef(0);
-    const [shaking, setShaking] = React.useState(false);
+    const [popping, setPopping] = React.useState(false);
+    const [entranceSettled, setEntranceSettled] = React.useState(false);
 
     const requestClose = React.useCallback(() => {
         onOpenChange?.(false);
     }, [onOpenChange]);
 
-    const triggerShake = React.useCallback(() => {
-        setShaking(false);
-        requestAnimationFrame(() => {
-            setShaking(true);
-            window.setTimeout(() => setShaking(false), 500);
-        });
+    const clearFeedbackTimers = React.useCallback(() => {
+        if (feedbackRafRef.current !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(feedbackRafRef.current);
+            feedbackRafRef.current = null;
+        }
+        if (feedbackTimerRef.current !== null) {
+            window.clearTimeout(feedbackTimerRef.current);
+            feedbackTimerRef.current = null;
+        }
     }, []);
+
+    const triggerPop = React.useCallback(() => {
+        clearFeedbackTimers();
+        setEntranceSettled(true);
+        setPopping(false);
+        const start = () => {
+            setPopping(true);
+            feedbackTimerRef.current = window.setTimeout(() => {
+                feedbackTimerRef.current = null;
+                setPopping(false);
+            }, 450);
+        };
+        if (typeof requestAnimationFrame === 'function') {
+            feedbackRafRef.current = requestAnimationFrame(() => {
+                feedbackRafRef.current = null;
+                start();
+            });
+        } else {
+            start();
+        }
+    }, [clearFeedbackTimers]);
 
     React.useEffect(() => {
         const dialog = dialogRef.current;
@@ -91,6 +119,7 @@ export function useDialogController({
         if (open) {
             dialog.classList.remove('is-closing');
             if (!dialog.open) {
+                setEntranceSettled(false);
                 dialog.returnValue = '';
                 dialog.showModal();
                 const autoTarget = dialog.querySelector<HTMLElement>('[autofocus], .vibe-alert[tabindex="-1"]');
@@ -98,32 +127,37 @@ export function useDialogController({
                     autoTarget.focus({ preventScroll: true });
                 }
             }
-        } else if (dialog.open) {
-            const rect = dialog.getBoundingClientRect();
-            const cs = typeof window !== 'undefined' ? window.getComputedStyle(dialog) : null;
-            const hasActiveTransition =
-                rect.width > 0 &&
-                Boolean(cs?.transitionDuration && cs.transitionDuration !== '0s');
+        } else {
+            clearFeedbackTimers();
+            setPopping(false);
+            setEntranceSettled(false);
+            if (dialog.open) {
+                const rect = dialog.getBoundingClientRect();
+                const cs = typeof window !== 'undefined' ? window.getComputedStyle(dialog) : null;
+                const hasActiveTransition =
+                    rect.width > 0 &&
+                    Boolean(cs?.transitionDuration && cs.transitionDuration !== '0s');
 
-            if (!supportsTopLayerExit() && hasActiveTransition) {
-                dialog.classList.add('is-closing');
-                closeTimerRef.current = window.setTimeout(() => {
-                    closeTimerRef.current = null;
+                if (!supportsTopLayerExit() && hasActiveTransition) {
+                    dialog.classList.add('is-closing');
+                    closeTimerRef.current = window.setTimeout(() => {
+                        closeTimerRef.current = null;
+                        dialog.classList.remove('is-closing');
+                        if (dialog.open) {
+                            pendingProgrammaticClosesRef.current += 1;
+                            dialog.close();
+                        }
+                    }, 380);
+                } else {
                     dialog.classList.remove('is-closing');
                     if (dialog.open) {
                         pendingProgrammaticClosesRef.current += 1;
                         dialog.close();
                     }
-                }, 380);
-            } else {
-                dialog.classList.remove('is-closing');
-                if (dialog.open) {
-                    pendingProgrammaticClosesRef.current += 1;
-                    dialog.close();
                 }
             }
         }
-    }, [open]);
+    }, [clearFeedbackTimers, open]);
 
     React.useEffect(() => {
         const dialog = dialogRef.current;
@@ -138,21 +172,22 @@ export function useDialogController({
                 if (canEscapeDismiss) {
                     requestClose();
                 } else {
-                    triggerShake();
+                    triggerPop();
                 }
             }
         };
         dialog.addEventListener('keydown', onKeyDown);
         return () => dialog.removeEventListener('keydown', onKeyDown);
-    }, [canEscapeDismiss, open, requestClose, triggerShake]);
+    }, [canEscapeDismiss, open, requestClose, triggerPop]);
 
     React.useEffect(() => {
         return () => {
             if (closeTimerRef.current !== null) {
                 window.clearTimeout(closeTimerRef.current);
             }
+            clearFeedbackTimers();
         };
-    }, []);
+    }, [clearFeedbackTimers]);
 
     const handleCancel = React.useCallback(
         (event: React.SyntheticEvent<HTMLDialogElement>) => {
@@ -166,10 +201,10 @@ export function useDialogController({
             if (canEscapeDismiss) {
                 requestClose();
             } else {
-                triggerShake();
+                triggerPop();
             }
         },
-        [canEscapeDismiss, requestClose, triggerShake],
+        [canEscapeDismiss, requestClose, triggerPop],
     );
 
     const handleClose = React.useCallback(() => {
@@ -187,6 +222,7 @@ export function useDialogController({
     }, [open, requestClose]);
 
     const handlePointerDown = React.useCallback((event: React.PointerEvent<HTMLDialogElement>) => {
+        lastPointerActivityAtRef.current = Date.now();
         const dialog = dialogRef.current;
         pointerDownOnBackdrop.current = Boolean(
             dialog && dialog.open && !dialog.classList.contains('is-closing') && isPointerOutsideDialog(event, dialog),
@@ -195,6 +231,7 @@ export function useDialogController({
 
     const handlePointerUp = React.useCallback(
         (event: React.PointerEvent<HTMLDialogElement>) => {
+            lastPointerActivityAtRef.current = Date.now();
             const dialog = dialogRef.current;
             const startedAndEndedOnBackdrop =
                 pointerDownOnBackdrop.current &&
@@ -205,21 +242,52 @@ export function useDialogController({
             if (dismissible) {
                 requestClose();
             } else {
-                triggerShake();
+                triggerPop();
             }
         },
-        [dismissible, requestClose, triggerShake],
+        [dismissible, requestClose, triggerPop],
+    );
+
+    const handleClick = React.useCallback(
+        (event: React.MouseEvent<HTMLDialogElement>) => {
+            if (Date.now() - lastPointerActivityAtRef.current <= 80) return;
+            const dialog = dialogRef.current;
+            if (!dialog || !dialog.open || dialog.classList.contains('is-closing')) return;
+            if (!isPointerOutsideDialog(event, dialog)) return;
+            if (dismissible) {
+                requestClose();
+            } else {
+                triggerPop();
+            }
+        },
+        [dismissible, requestClose, triggerPop],
+    );
+
+    const handleAnimationEnd = React.useCallback(
+        (event: React.AnimationEvent<HTMLDialogElement>) => {
+            const dialog = dialogRef.current;
+            if (!dialog || event.target !== dialog) return;
+            if ((event.animationName === 'vibe-dismiss-pop' || event.animationName === 'vibe-sheet-dismiss-pop') && popping) {
+                return;
+            }
+            setEntranceSettled(true);
+        },
+        [popping],
     );
 
     return {
         dialogRef,
-        shaking,
+        popping,
+        shaking: popping,
+        entranceSettled,
         requestClose,
         dialogEventProps: {
             onCancel: handleCancel,
             onClose: handleClose,
             onPointerDown: handlePointerDown,
             onPointerUp: handlePointerUp,
+            onClick: handleClick,
+            onAnimationEnd: handleAnimationEnd,
         },
     };
 }

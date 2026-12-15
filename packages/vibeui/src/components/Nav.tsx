@@ -62,6 +62,61 @@ function getNodeText(node: React.ReactNode): string {
     return '';
 }
 
+function useNavMotionReady(): boolean {
+    const [ready, setReady] = React.useState(false);
+    React.useEffect(() => {
+        setReady(true);
+    }, []);
+    return ready;
+}
+
+interface NavChevronProps {
+    open: boolean;
+    ready: boolean;
+    className?: string;
+    strokeWidth?: number;
+}
+
+function NavChevron({ open, ready, className, strokeWidth = 1.5 }: NavChevronProps) {
+    return (
+        <svg
+            className={cn('vibe-nav-chevron shrink-0', ready && 'is-ready', !open && '-rotate-90', className)}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M19 9l-7 6-7-6" />
+        </svg>
+    );
+}
+
+interface NavCollapsibleProps {
+    id: string;
+    open: boolean;
+    ready: boolean;
+    className?: string;
+    children?: React.ReactNode;
+}
+
+function NavCollapsible({ id, open, ready, className, children }: NavCollapsibleProps) {
+    return (
+        <div
+            id={id}
+            aria-hidden={!open}
+            inert={!open ? true : undefined}
+            className={cn('vibe-nav-collapsible', open && 'is-open', ready && 'is-ready')}
+        >
+            <div className="vibe-nav-collapsible-inner">
+                <div className={cn('vibe-nav-collapsible-content', className)}>{children}</div>
+            </div>
+        </div>
+    );
+}
+
 export interface NavProps extends React.HTMLAttributes<HTMLElement> {
     variant?: NavVariant;
     density?: NavDensity;
@@ -187,6 +242,7 @@ export const NavLabel = React.forwardRef<HTMLDivElement, NavLabelProps>(function
     const contentId = React.useId();
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
     const isOpen = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
+    const ready = useNavMotionReady();
 
     if (!collapsible) {
         return (
@@ -212,7 +268,7 @@ export const NavLabel = React.forwardRef<HTMLDivElement, NavLabelProps>(function
     };
 
     return (
-        <div ref={ref} className={cn('vibe-nav-label w-full flex flex-col gap-1 pt-2 first:pt-0', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-label w-full flex flex-col pt-2 first:pt-0', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={isOpen}
@@ -220,21 +276,14 @@ export const NavLabel = React.forwardRef<HTMLDivElement, NavLabelProps>(function
                 onClick={handleClick}
                 className="flex items-center gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
             >
-                <svg
-                    className={cn('size-3 shrink-0 transition-transform duration-200', !isOpen && '-rotate-90')}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M19 9l-7 6-7-6" />
-                </svg>
+                <NavChevron open={isOpen} ready={ready} className="size-3" strokeWidth={1.75} />
                 <span className="truncate">{title ?? children}</span>
             </button>
-            {isOpen && title && children ? <div id={contentId} className="flex flex-col gap-1 pb-1">{children}</div> : null}
+            {title && children ? (
+                <NavCollapsible id={contentId} open={isOpen} ready={ready} className="flex flex-col gap-1 pt-0.5 pb-1">
+                    {children}
+                </NavCollapsible>
+            ) : null}
         </div>
     );
 });
@@ -274,6 +323,7 @@ export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function
     const contentId = React.useId();
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen || active);
     const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
+    const ready = useNavMotionReady();
     const toggleOpen = () => {
         const next = !open;
         if (controlledOpen === undefined) {
@@ -310,7 +360,7 @@ export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function
     return (
         <div
             ref={ref}
-            className={cn('vibe-nav-group vibe-nav-type-group w-full flex flex-col gap-1', active && 'vibe-nav-group-active', className)}
+            className={cn('vibe-nav-group vibe-nav-type-group w-full flex flex-col', active && 'vibe-nav-group-active', className)}
             {...props}
         >
             <button
@@ -335,24 +385,17 @@ export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function
                     {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon w-5 h-5 flex items-center justify-center shrink-0', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
                     <span className="truncate">{title}</span>
                 </span>
-                <svg
-                    className={cn('size-3.5 shrink-0 transition-transform duration-300', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground', !open && '-rotate-90')}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M19 9l-7 6-7-6" />
-                </svg>
+                <NavChevron
+                    open={open}
+                    ready={ready}
+                    className={cn('size-3.5', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}
+                />
             </button>
-            {open ? (
-                <NavContext.Provider value={{ ...parentCtx, variant, density, indicator, inGroup: true }}>
-                    <div id={contentId} className="vibe-nav-group-content flex flex-col gap-1 mt-1">{children}</div>
-                </NavContext.Provider>
-            ) : null}
+            <NavContext.Provider value={{ ...parentCtx, variant, density, indicator, inGroup: true }}>
+                <NavCollapsible id={contentId} open={open} ready={ready} className="vibe-nav-group-content flex flex-col gap-1 pt-1">
+                    {children}
+                </NavCollapsible>
+            </NavContext.Provider>
         </div>
     );
 });
@@ -620,6 +663,7 @@ export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(functi
     const contentId = React.useId();
     const ctx = React.useContext(NavContext);
     const [open, setOpen] = React.useState(defaultOpen);
+    const ready = useNavMotionReady();
     const rawEntries = items ?? ctx.pinnedEntries;
     const entries = React.useMemo(
         () => (resolveEntry ? rawEntries.map((entry) => resolveEntry(entry)) : rawEntries),
@@ -629,7 +673,7 @@ export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(functi
     if (entries.length === 0 && !children) return null;
 
     return (
-        <div ref={ref} className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col gap-1', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={open}
@@ -638,16 +682,7 @@ export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(functi
                 className="flex items-center justify-between gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
             >
                 <span className="flex items-center gap-2 min-w-0">
-                    <svg
-                        className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        aria-hidden="true"
-                    >
-                        <path d="M19 9l-7 6-7-6" />
-                    </svg>
+                    <NavChevron open={open} ready={ready} className="size-3" strokeWidth={1.75} />
                     <span className="truncate">{title}</span>
                 </span>
                 {ctx.maxPin ? (
@@ -656,32 +691,30 @@ export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(functi
                     </span>
                 ) : null}
             </button>
-            {open && (
-                <NavPinnedSectionContext.Provider value={true}>
-                    <div id={contentId} className="vibe-nav-pinned-items flex flex-col gap-1 pb-1">
-                        {children ??
-                            entries.map((entry) => (
-                                <NavItem
-                                    key={entry.id}
-                                    href={entry.href}
-                                    active={entry.active}
-                                    icon={entry.icon}
-                                    pinnable={ctx.pinnable}
-                                    pinId={entry.id}
-                                    renderLink={renderLink}
-                                    onClick={(e) => {
-                                        if (onItemSelect) {
-                                            e.preventDefault();
-                                            onItemSelect(entry);
-                                        }
-                                    }}
-                                >
-                                    {entry.label}
-                                </NavItem>
-                            ))}
-                    </div>
-                </NavPinnedSectionContext.Provider>
-            )}
+            <NavPinnedSectionContext.Provider value={true}>
+                <NavCollapsible id={contentId} open={open} ready={ready} className="vibe-nav-pinned-items flex flex-col gap-1 pt-0.5 pb-1">
+                    {children ??
+                        entries.map((entry) => (
+                            <NavItem
+                                key={entry.id}
+                                href={entry.href}
+                                active={entry.active}
+                                icon={entry.icon}
+                                pinnable={ctx.pinnable}
+                                pinId={entry.id}
+                                renderLink={renderLink}
+                                onClick={(e) => {
+                                    if (onItemSelect) {
+                                        e.preventDefault();
+                                        onItemSelect(entry);
+                                    }
+                                }}
+                            >
+                                {entry.label}
+                            </NavItem>
+                        ))}
+                </NavCollapsible>
+            </NavPinnedSectionContext.Provider>
         </div>
     );
 });
@@ -723,6 +756,7 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
 ) {
     const contentId = React.useId();
     const [open, setOpen] = React.useState(defaultOpen);
+    const ready = useNavMotionReady();
     const [stored, setStored] = React.useState<NavHistoryEntry[]>(() => {
         if (itemsProp) return itemsProp;
         if (typeof window === 'undefined') return [];
@@ -784,7 +818,7 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
     };
 
     return (
-        <div ref={ref} className={cn('vibe-nav-history vibe-nav-history-container w-full flex flex-col gap-1', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-history vibe-nav-history-container w-full flex flex-col', className)} {...props}>
             <div className="flex items-center justify-between gap-2 py-1.5">
                 <button
                     type="button"
@@ -793,16 +827,7 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
                     onClick={() => setOpen((o) => !o)}
                     className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors cursor-pointer select-none min-w-0"
                 >
-                    <svg
-                        className={cn('size-3 shrink-0 transition-transform duration-200', !open && '-rotate-90')}
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        aria-hidden="true"
-                    >
-                        <path d="M19 9l-7 6-7-6" />
-                    </svg>
+                    <NavChevron open={open} ready={ready} className="size-3" strokeWidth={1.75} />
                     <svg
                         className="size-3 shrink-0 opacity-75"
                         viewBox="0 0 24 24"
@@ -833,42 +858,40 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
                     </button>
                 </div>
             </div>
-            {open && (
-                <div id={contentId} className="flex flex-col gap-0.5 pb-1">
-                    {entries.slice(0, limit).map((item) => {
-                        const isActive = resolvedCurrentUrl === item.url;
-                        return (
-                            <div key={item.url} className="group/hist relative flex items-center gap-1 rounded-md">
-                                <NavItem
-                                    href={item.url}
-                                    active={isActive}
-                                    density="compact"
-                                    className="pe-7"
-                                    onClick={(e) => {
-                                        if (onSelect) {
-                                            e.preventDefault();
-                                            onSelect(item);
-                                        }
-                                    }}
-                                >
-                                    {item.title}
-                                </NavItem>
-                                <button
-                                    type="button"
-                                    onClick={() => handleRemoveItem(item)}
-                                    aria-label={`Remove ${item.title} from history`}
-                                    title="Remove from history"
-                                    className="vibe-nav-history-delete absolute right-1 inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring opacity-0 pointer-events-none group-hover/hist:opacity-100 group-hover/hist:pointer-events-auto group-focus-within/hist:opacity-100 group-focus-within/hist:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto transition-opacity cursor-pointer"
-                                >
-                                    <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                                        <path d="M18 6 6 18M6 6l12 12" />
-                                    </svg>
-                                </button>
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
+            <NavCollapsible id={contentId} open={open} ready={ready} className="flex flex-col gap-0.5 pt-0.5 pb-1">
+                {entries.slice(0, limit).map((item) => {
+                    const isActive = resolvedCurrentUrl === item.url;
+                    return (
+                        <div key={item.url} className="group/hist relative flex items-center gap-1 rounded-md">
+                            <NavItem
+                                href={item.url}
+                                active={isActive}
+                                density="compact"
+                                className="pe-7"
+                                onClick={(e) => {
+                                    if (onSelect) {
+                                        e.preventDefault();
+                                        onSelect(item);
+                                    }
+                                }}
+                            >
+                                {item.title}
+                            </NavItem>
+                            <button
+                                type="button"
+                                onClick={() => handleRemoveItem(item)}
+                                aria-label={`Remove ${item.title} from history`}
+                                title="Remove from history"
+                                className="vibe-nav-history-delete absolute right-1 inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring opacity-0 pointer-events-none group-hover/hist:opacity-100 group-hover/hist:pointer-events-auto group-focus-within/hist:opacity-100 group-focus-within/hist:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto transition-opacity cursor-pointer"
+                            >
+                                <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                    <path d="M18 6 6 18M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    );
+                })}
+            </NavCollapsible>
         </div>
     );
 });

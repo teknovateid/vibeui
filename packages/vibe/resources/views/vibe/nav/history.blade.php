@@ -13,7 +13,7 @@
     $itemsId = 'nav-history-items-' . Str::random(6);
 @endphp
 
-<div id="{{ $historyId }}" vibe:nav:history-container style="display: none;" {{ $attributes->twMerge(['class' => 'vibe-nav-history vibe-nav-history-container w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none']) }} x-data="(function() {
+<div id="{{ $historyId }}" vibe:nav:history-container style="display: none;" {{ $attributes->twMerge(['class' => 'vibe-nav-history vibe-nav-history-container w-full flex flex-col group-[.is-minified]/sheet:border-none']) }} x-data="(function() {
     var defaultOpen = {{ $open ? 'true' : 'false' }};
     @if ($persist) try {
              var key = (window.VIBE_PREFIX || 'vibe') + '-nav';
@@ -123,7 +123,7 @@
     {{-- Label / Toggle Header --}}
     <div class="minified:hidden! flex items-center justify-between w-full py-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider group/nav-label select-none">
         <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'" aria-controls="{{ $gridId }}" class="flex items-center gap-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer flex-1 min-w-0">
-            <svg id="{{ $chevronId }}" aria-hidden="true" class="size-3 shrink-0" :class="ready ? 'transition-transform duration-300' : ''" style="transform: {{ $open ? 'none' : 'rotate(-90deg)' }};" x-bind:style="`transform: ${open ? 'none' : 'rotate(-90deg)'}`" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg id="{{ $chevronId }}" aria-hidden="true" class="vibe-nav-chevron size-3 shrink-0" :class="{ 'is-ready': ready }" style="transform: {{ $open ? 'none' : 'rotate(-90deg)' }};" x-bind:style="`transform: ${open ? 'none' : 'rotate(-90deg)'}`" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 9l-7 6-7-6" />
             </svg>
             <span class="whitespace-nowrap truncate">{{ $title }}</span>
@@ -142,9 +142,9 @@
     </div>
 
     {{-- Animated Grid Container --}}
-    <div id="{{ $gridId }}" class="grid group-[.is-minified]/sheet:grid-rows-[1fr]!" :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''" style="grid-template-rows: {{ $open ? '1fr' : '0fr' }};" x-bind:style="`grid-template-rows: ${open ? '1fr' : '0fr'}`">
-        <div class="overflow-hidden group-[.is-minified]/sheet:overflow-visible min-h-0">
-            <div id="{{ $itemsId }}" class="flex flex-col gap-0.5 pb-1"></div>
+    <div id="{{ $gridId }}" class="vibe-nav-collapsible {{ $open ? 'is-open ' : '' }}group-[.is-minified]/sheet:grid-rows-[1fr]!" :class="{ 'is-open': open, 'is-ready': ready }" aria-hidden="{{ $open ? 'false' : 'true' }}" :aria-hidden="(!open && !(typeof state !== 'undefined' && state === 'minified')) ? 'true' : 'false'" @if(!$open) inert @endif :inert="!open && !(typeof state !== 'undefined' && state === 'minified')" style="grid-template-rows: {{ $open ? '1fr' : '0fr' }};" x-bind:style="`grid-template-rows: ${open ? '1fr' : '0fr'}`">
+        <div class="vibe-nav-collapsible-inner group-[.is-minified]/sheet:overflow-visible">
+            <div id="{{ $itemsId }}" class="vibe-nav-collapsible-content flex flex-col gap-0.5 pt-0.5 pb-1"></div>
         </div>
     </div>
 </div>
@@ -319,9 +319,15 @@
                             var chevron = document.getElementById('{{ $chevronId }}');
                             if (saved === false && grid) {
                                 grid.style.gridTemplateRows = '0fr';
+                                grid.classList.remove('is-open');
+                                grid.setAttribute('aria-hidden', 'true');
+                                grid.setAttribute('inert', '');
                                 if (chevron) chevron.style.transform = 'rotate(-90deg)';
                             } else if (saved === true && grid) {
                                 grid.style.gridTemplateRows = '1fr';
+                                grid.classList.add('is-open');
+                                grid.setAttribute('aria-hidden', 'false');
+                                grid.removeAttribute('inert');
                                 if (chevron) chevron.style.transform = 'none';
                             }
                         }

@@ -122,7 +122,7 @@ return [
         'empty' => 'Structured empty state container with icon, message, and CTA action slot',
         'dropdown' => 'Keyboard-accessible dropdown menu with align, compact mode, and shortcuts',
         'context' => 'Right-click context menu clamped safely inside viewport boundaries',
-        'modal' => 'Native Top-Layer <dialog> modal with light dismiss, positions, and shake feedback',
+        'modal' => 'Native Top-Layer <dialog> modal with light dismiss, positions, and pop feedback',
         'sheet' => 'Slide-over Top-Layer dialog panels anchored cleanly to any viewport edge',
         'tabs' => 'Keyboard-navigable tabs in pill, underline, button, and sidebar variants',
         'accordion' => 'Single or multi-panel animated accordion with 6 surface variants',

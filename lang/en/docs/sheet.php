@@ -145,13 +145,13 @@ return [
 
     'animations' => [
         'title' => 'Animations & Locked Mode (`animation` / `:dismissible="false"`)',
-        'desc' => 'Defaults to `animation="slide"`, with optional `pop`, `bounce`, `pulse`, `wobble`, `shake`, or `:animation="false"`. Setting `:dismissible="false"` triggers a shake cue on outside clicks or Escape.',
+        'desc' => 'Defaults to `animation="slide"`, with optional `pop`, `bounce`, `pulse`, `wobble`, `shake`, or `:animation="false"`. Setting `:dismissible="false"` triggers a pop cue on outside clicks or Escape.',
         'preview_title' => 'Animation Presets & Locked Mode',
         'panel_title' => 'Animated Sheet Preview',
         'panel_desc' => 'Opened using the selected entrance animation preset.',
         'active_label' => 'Active animation',
         'locked_btn' => 'Open Locked Sheet (:dismissible="false")',
-        'locked_hint' => 'Click outside on the backdrop or press Escape to test the non-dismissible shake feedback.',
+        'locked_hint' => 'Click outside on the backdrop or press Escape to test the non-dismissible pop feedback.',
         'btn_close' => 'Close Sheet',
     ],
 
@@ -208,7 +208,7 @@ return [
             ['showToggle', 'bool', 'false', 'Renders an edge toggle button synced with expanded/collapsed state.'],
             ['defaultState', "'collapsed' | 'expanded' | 'minified' | null", 'Auto by layout', 'Initial visibility (`collapsed` for overlay layouts, `expanded` otherwise).'],
             ['closeOnOutsideClick', 'bool | null', 'Auto by layout', 'Closes overlay sheets when clicking outside (`true` for overlay unless `dismissible="false"`).'],
-            ['dismissible', 'bool | null', 'null', 'When `false`, disables Escape/outside-click dismissal and triggers shake feedback.'],
+            ['dismissible', 'bool | null', 'null', 'When `false`, disables Escape/outside-click dismissal and triggers pop feedback.'],
             ['dismissibleButton', 'bool | null', 'Auto by layout', 'Auto-renders `<vibe:sheet.close>` inside `fixed`/`absolute` overlay headers.'],
             ['backdrop', 'bool | null', 'true (`fixed`)', 'Renders a dimmed blurred backdrop overlay (`fixed` layout default).'],
             ['backdropClass', 'string | null', 'null', 'Custom CSS classes appended to the backdrop overlay element.'],

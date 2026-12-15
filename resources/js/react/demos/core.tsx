@@ -749,7 +749,7 @@ export function AlertButtonsDemo() {
                         closeOnOutside: false,
                         timeout: false,
                         title: 'Action Required',
-                        message: 'Clicking outside or pressing Esc shakes the dialog instead of closing (closeOnOutside: false).',
+                        message: 'Clicking outside or pressing Esc pops the dialog instead of closing (closeOnOutside: false).',
                     })
                 }
             >

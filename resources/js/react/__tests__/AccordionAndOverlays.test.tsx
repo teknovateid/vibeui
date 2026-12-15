@@ -124,21 +124,27 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
         expect(screen.getByText('Deployed!')).toBeInTheDocument();
     });
 
-    it('defaults Modal to size="2xl" and applies shake feedback when non-dismissible backdrop is clicked', () => {
+    it('defaults Modal to size="2xl" and applies pop feedback when non-dismissible backdrop or Escape is triggered', async () => {
         const onOpenChange = vi.fn();
         render(
-            <Modal open dismissible={false} onOpenChange={onOpenChange} title="Locked Dialog">
+            <Modal open dismissible={false} animation="pop" onOpenChange={onOpenChange} title="Locked Dialog">
                 Body
             </Modal>,
         );
 
         const dialog = document.querySelector('dialog')!;
         expect(dialog.className).toContain('sm:max-w-2xl');
-        expect(dialog.className).toContain('animate-vibe-fade-up');
-        expect(dialog.className).not.toContain('animate-vibe-pop');
+        expect(dialog.className).toContain('animate-vibe-pop');
 
         fireEvent.click(dialog);
         expect(onOpenChange).not.toHaveBeenCalled();
+        await waitFor(() => expect(dialog.className).toContain('animate-vibe-dismiss-pop'));
+        expect(dialog.className).not.toContain('animate-vibe-shake');
+        expect(dialog.className).not.toContain('animate-vibe-pop');
+
+        fireEvent.keyDown(dialog, { key: 'Escape' });
+        expect(onOpenChange).not.toHaveBeenCalled();
+        await waitFor(() => expect(dialog.className).toContain('animate-vibe-dismiss-pop'));
 
         render(
             <Dropdown>
@@ -153,6 +159,71 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
         expect(menuPanel).not.toBeNull();
         expect(menuPanel!.className).toContain('animate-vibe-fade-up');
         expect(menuPanel!.className).not.toContain('animate-vibe-pop');
+    });
+
+    it('keeps Modal default fade-up entrance and applies pop feedback on non-dismissible Sheet and Alert', async () => {
+        const onModalChange = vi.fn();
+        const onSheetChange = vi.fn();
+
+        function AlertLockedHarness() {
+            const { confirm } = useVibeAlert();
+            return (
+                <>
+                    <button type="button" onClick={() => void confirm({ title: 'Locked Confirm', message: 'Cannot backdrop dismiss' })}>
+                        Open Locked Confirm
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => void confirm({ title: 'Animated Confirm', message: 'Pop only on blocked dismiss', animation: 'shake' })}
+                    >
+                        Open Shake Confirm
+                    </button>
+                </>
+            );
+        }
+
+        render(
+            <AlertProvider sound={false}>
+                <Modal open dismissible={false} onOpenChange={onModalChange} title="Default Entrance">
+                    Modal body
+                </Modal>
+                <Sheet open dismissible={false} onOpenChange={onSheetChange} title="Locked Drawer">
+                    Sheet body
+                </Sheet>
+                <AlertLockedHarness />
+            </AlertProvider>,
+        );
+
+        const dialogs = Array.from(document.querySelectorAll('dialog'));
+        const modalDialog = dialogs.find((d) => d.className.includes('vibe-modal-container'))!;
+        const sheetDialog = dialogs.find((d) => d.className.includes('vibe-sheet-fixed'))!;
+
+        expect(modalDialog.className).toContain('animate-vibe-fade-up');
+        expect(modalDialog.className).not.toContain('animate-vibe-pop');
+
+        fireEvent.click(sheetDialog);
+        expect(onSheetChange).not.toHaveBeenCalled();
+        await waitFor(() => expect(sheetDialog.className).toContain('animate-vibe-dismiss-pop'));
+        expect(sheetDialog.className).not.toContain('animate-vibe-shake');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Open Locked Confirm' }));
+        await waitFor(() => expect(screen.getByText('Locked Confirm')).toBeInTheDocument());
+
+        const alertDialog = document.querySelector('dialog[role="alertdialog"][open]') as HTMLDialogElement;
+        fireEvent.click(alertDialog);
+        await waitFor(() => expect(alertDialog.className).toContain('animate-vibe-dismiss-pop'));
+        expect(alertDialog.className).not.toContain('animate-vibe-shake');
+
+        fireEvent.keyDown(alertDialog, { key: 'Escape' });
+        await waitFor(() => expect(screen.queryByText('Locked Confirm')).toBeNull());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Open Shake Confirm' }));
+        await waitFor(() => expect(screen.getByText('Animated Confirm')).toBeInTheDocument());
+        const animatedCard = screen.getByText('Animated Confirm').closest('.isolate') as HTMLElement;
+        expect(animatedCard.className).toContain('animate-vibe-shake');
+        fireEvent.click(alertDialog);
+        await waitFor(() => expect(alertDialog.className).toContain('animate-vibe-dismiss-pop'));
+        expect(animatedCard.className).not.toContain('animate-vibe-shake');
     });
 
     it('renders Todo board columns symmetrically with non-truncated titles and metadata below title', () => {

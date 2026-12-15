@@ -4,7 +4,7 @@ return [
     'title' => 'Modal Dialog',
     'badge' => 'Komponen',
     'group' => 'Overlay & Dialog',
-    'description' => 'Dialog modal Top-Layer yang aksesibel dengan animasi spring, backdrop blur, pengaturan posisi vertikal, efek getar statis, persistensi LocalStorage, dan kontrol `$vibe.modal()`.',
+    'description' => 'Dialog modal Top-Layer yang aksesibel dengan animasi spring, backdrop blur, pengaturan posisi vertikal, efek pop statis, persistensi LocalStorage, dan kontrol `$vibe.modal()`.',
 
     'hero_preview' => [
         'title' => 'Pratinjau Modal',
@@ -74,12 +74,12 @@ return [
     ],
 
     'non_dismissible' => [
-        'title' => 'Modal Statis Non-Dismissible (Efek Getar)',
-        'desc' => 'Tambahkan `:dismissible="false"` agar klik backdrop atau tombol `Escape` tidak menutup modal — keduanya akan memicu efek getar (`shake`) hingga pengguna memilih tombol aksi eksplisit.',
-        'preview_title' => 'Konfirmasi Wajib dengan Efek Getar',
+        'title' => 'Modal Statis Non-Dismissible (Efek Pop)',
+        'desc' => 'Tambahkan `:dismissible="false"` agar klik backdrop atau tombol `Escape` tidak menutup modal — keduanya akan memicu efek `pop` hingga pengguna memilih tombol aksi eksplisit.',
+        'preview_title' => 'Konfirmasi Wajib dengan Efek Pop',
         'btn' => 'Buka Modal Statis',
         'modal_title' => 'Konfirmasi Hapus Permanen',
-        'modal_desc' => 'Klik area luar modal (backdrop) atau tekan tombol Escape untuk melihat umpan balik getar penolakan.',
+        'modal_desc' => 'Klik area luar modal (backdrop) atau tekan tombol Escape untuk melihat umpan balik pop penolakan.',
         'btn_cancel' => 'Batalkan',
         'btn_confirm' => 'Ya, Hapus Sekarang',
     ],
@@ -167,7 +167,7 @@ return [
             ['size', "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full' | null", 'null', 'Alias singkat yang menimpa `maxWidth` jika diisi.'],
             ['position', "'top' | 'center' | 'bottom'", "'center'", 'Perataan vertikal modal di dalam layar.'],
             ['variant', "'default' | 'elevated' | 'outline' | 'flat' | 'muted' | 'container' | 'ghost'", "'default'", 'Preset latar, border, dan bayangan kartu modal (`flat` alias `muted`).'],
-            ['dismissible', 'bool', 'true', 'Mengizinkan penutupan lewat klik backdrop dan `Escape`; bergetar jika `false`.'],
+            ['dismissible', 'bool', 'true', 'Mengizinkan penutupan lewat klik backdrop dan `Escape`; memantul (`pop`) jika `false`.'],
             ['dismissibleButton', 'bool', 'true', 'Menampilkan tombol silang penutup (`<vibe:modal.close>`) di pojok kanan atas.'],
             ['show', 'bool', 'false', 'Langsung membuka dialog modal saat pertama dirender.'],
             ['persist', 'bool', 'false', 'Menyimpan status buka/tutup ke LocalStorage berdasarkan `id`.'],

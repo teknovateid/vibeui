@@ -68,7 +68,7 @@ export function ModalOverviewDemo() {
             </div>
             <div className="flex justify-center">
                 <Button size="xs" variant="ghost" onClick={() => setDismissible((d) => !d)}>
-                    Dismissible: {dismissible ? 'true (light-dismiss + Esc)' : 'false (shake feedback)'}
+                    Dismissible: {dismissible ? 'true (light-dismiss + Esc)' : 'false (pop feedback)'}
                 </Button>
             </div>
             <Modal
@@ -77,7 +77,7 @@ export function ModalOverviewDemo() {
                 position={position}
                 dismissible={dismissible}
                 title={`Modal (${position})`}
-                description={dismissible ? 'Click backdrop or press Escape to close.' : 'Backdrop click shakes the dialog instead of closing.'}
+                description={dismissible ? 'Click backdrop or press Escape to close.' : 'Backdrop click pops the dialog instead of closing.'}
                 footer={
                     <>
                         <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
@@ -159,7 +159,7 @@ export function ModalPositionsDemo() {
                 </Button>
             ))}
             <Button variant="primary" onClick={() => setStaticOpen(true)}>
-                Non-Dismissible (Shake)
+                Non-Dismissible (Pop)
             </Button>
 
             <Modal
@@ -179,7 +179,7 @@ export function ModalPositionsDemo() {
                 dismissible={false}
                 showClose={false}
                 title="Confirm Security Action"
-                description="Clicking backdrop or pressing Escape triggers shake feedback instead of closing."
+                description="Clicking backdrop or pressing Escape triggers pop feedback instead of closing."
                 footer={<Button variant="primary" onClick={() => setStaticOpen(false)}>Acknowledge</Button>}
             >
                 <p className="text-sm text-muted-foreground">Critical confirmations stay anchored until an explicit button is clicked.</p>

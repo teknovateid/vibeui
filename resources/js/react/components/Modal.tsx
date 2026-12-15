@@ -130,7 +130,7 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(function Mo
         }
     }, [onOpenChange, open, persistStorageKey]);
 
-    const { dialogRef, shaking, requestClose, dialogEventProps } = useDialogController({
+    const { dialogRef, popping, entranceSettled, requestClose, dialogEventProps } = useDialogController({
         open,
         onOpenChange,
         dismissible,
@@ -184,8 +184,8 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(function Mo
                     MODAL_POSITIONS[position] ?? MODAL_POSITIONS.center,
                     MODAL_VARIANTS[variant] ?? MODAL_VARIANTS.default,
                     dismissible && 'vibe-modal-dismissible',
-                    open && animation && `animate-vibe-${animation}`,
-                    shaking && 'animate-vibe-shake',
+                    open && animation && (animation === 'pulse' || !entranceSettled) && `animate-vibe-${animation}`,
+                    popping && 'animate-vibe-dismiss-pop',
                     className,
                 )}
                 {...restProps}

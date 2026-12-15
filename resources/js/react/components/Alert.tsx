@@ -525,7 +525,7 @@ export function AlertProvider({
 
     const dismissible = displayAlert?.dismissible ?? true;
     const escapeDismissible = displayType === 'confirm' ? true : dismissible;
-    const { dialogRef, shaking, dialogEventProps } = useDialogController({
+    const { dialogRef, popping, entranceSettled, dialogEventProps } = useDialogController({
         open: isModalOpen,
         onOpenChange: (nextOpen) => {
             if (!nextOpen) settleCurrent(false);
@@ -533,6 +533,11 @@ export function AlertProvider({
         dismissible,
         escapeDismissible,
     });
+    const [cardEntranceSettled, setCardEntranceSettled] = React.useState(false);
+
+    React.useEffect(() => {
+        setCardEntranceSettled(false);
+    }, [activeQueueId]);
 
     React.useEffect(() => {
         if (!isModalOpen || !activeQueueId) return;
@@ -620,8 +625,21 @@ export function AlertProvider({
     const resolvedConfirmVariant =
         resolvedConfirmBtn?.variant ?? (confirmIsDestructive ? 'destructive' : 'primary');
 
+    const showBlockingCardAnimation =
+        !isNonBlockingOpen &&
+        !popping &&
+        Boolean(animClass) &&
+        (displayAlert?.animation === 'pulse' || (!entranceSettled && !cardEntranceSettled));
+
     const alertCard = (
-        <div className={cn('relative w-full isolate', !isNonBlockingOpen && animClass)}>
+        <div
+            onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget && event.animationName !== 'vibe-dismiss-pop') {
+                    setCardEntranceSettled(true);
+                }
+            }}
+            className={cn('relative w-full isolate', showBlockingCardAnimation && animClass)}
+        >
             {effectiveAmbient && displayAlert ? (
                 <div
                     aria-hidden="true"
@@ -764,7 +782,7 @@ export function AlertProvider({
                     'vibe-modal relative w-[calc(100%-2rem)] max-w-88 sm:max-w-md bg-transparent border-0 p-0 shadow-none select-none open:flex flex-col overflow-visible focus:outline-none focus-visible:outline-none',
                     resolveBackdropClasses(displayBlur, displayBlocking),
                     ALERT_DIALOG_POSITIONS[effectivePosition] ?? ALERT_DIALOG_POSITIONS.center,
-                    shaking && 'animate-vibe-shake',
+                    popping && 'animate-vibe-dismiss-pop',
                 )}
             >
                 {displayBlocking ? alertCard : null}

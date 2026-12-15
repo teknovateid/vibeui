@@ -200,7 +200,7 @@ return [
         'col_title' => 'Pilih Metode Verifikasi',
         'col_msg' => 'Tombol aksi ditumpuk vertikal agar lebih nyaman di layar sentuh.',
         'locked_title' => 'Tindakan Diperlukan',
-        'locked_msg' => 'Mengklik luar dialog atau menekan Esc akan menggetarkan alert alih-alih menutupnya (closeOnOutside: false).',
+        'locked_msg' => 'Mengklik luar dialog atau menekan Esc akan memantulkan (`pop`) alert alih-alih menutupnya (closeOnOutside: false).',
     ],
 
     // Example 7: Animations
@@ -337,7 +337,7 @@ return [
             ['secondaryCallback', 'function | string | null', 'null', 'Fungsi/aksi yang dijalankan saat `closeButton` (`secondaryAction`) ditekan.'],
             ['buttonLayout', "'row' | 'col' | null", 'null', 'Mengatur susunan tombol footer sejajar (`"row"`) atau bertumpuk (`"col"`).'],
             ['closeOnOutside', 'bool | null', 'Auto', 'Menimpa aturan tutup lewat klik luar/`Esc` (`true` untuk alert biasa, `false` untuk `confirm`).'],
-            ['animation', "bool | 'auto' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble'", 'Inherit (false)', 'Efek animasi saat muncul atau saat dialog konfirmasi bergetar ketika area luar diklik.'],
+            ['animation', "bool | 'auto' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble'", 'Inherit (false)', 'Efek animasi saat muncul atau saat dialog konfirmasi memantul (`pop`) ketika area luar diklik.'],
             ['id', 'string | null', 'Auto-generated', 'ID unik alert; disarankan jika ingin ditutup lewat `$vibe.alert.close(id)` atau memakai `persist`.'],
             ['persist', "bool | string", 'false', 'Menyimpan state hingga ditutup: `true` (`localStorage`), custom key string, atau `"session"` (`sessionStorage`).'],
         ],

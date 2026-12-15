@@ -24,7 +24,7 @@
     id="{{ $pinnedContainerId }}"
     vibe:nav:pinned-container
     style="display: none;"
-    {{ $attributes->twMerge(['class' => 'vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none']) }}
+    {{ $attributes->twMerge(['class' => 'vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col group-[.is-minified]/sheet:border-none']) }}
     x-data="(function() {
         var defaultOpen = {{ $open ? 'true' : 'false' }};
         @if ($persist) try {
@@ -89,8 +89,8 @@
         <svg
             id="{{ $chevronId }}"
             aria-hidden="true"
-            class="size-3 shrink-0"
-            :class="ready ? 'transition-transform duration-300' : ''"
+            class="vibe-nav-chevron size-3 shrink-0"
+            :class="{ 'is-ready': ready }"
             style="transform: {{ $open ? 'none' : 'rotate(-90deg)' }};"
             x-bind:style="`transform: ${open ? 'none' : 'rotate(-90deg)'}`"
             xmlns="http://www.w3.org/2000/svg"
@@ -118,15 +118,19 @@
     {{-- Animated Container --}}
     <div
         id="{{ $gridId }}"
-        class="grid group-[.is-minified]/sheet:grid-rows-[1fr]!"
-        :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''"
+        class="vibe-nav-collapsible {{ $open ? 'is-open ' : '' }}group-[.is-minified]/sheet:grid-rows-[1fr]!"
+        :class="{ 'is-open': open, 'is-ready': ready }"
+        aria-hidden="{{ $open ? 'false' : 'true' }}"
+        :aria-hidden="(!open && !(typeof state !== 'undefined' && state === 'minified')) ? 'true' : 'false'"
+        @if(!$open) inert @endif
+        :inert="!open && !(typeof state !== 'undefined' && state === 'minified')"
         style="grid-template-rows: {{ $open ? '1fr' : '0fr' }};"
         x-bind:style="`grid-template-rows: ${open ? '1fr' : '0fr'}`"
     >
-        <div class="overflow-hidden group-[.is-minified]/sheet:overflow-visible min-h-0">
+        <div class="vibe-nav-collapsible-inner group-[.is-minified]/sheet:overflow-visible">
             {{-- vibe:nav:pinned-items: digunakan oleh index.blade.php anti-FOUC script
                  untuk meng-inject clone pinned item sebelum Alpine aktif --}}
-            <div vibe:nav:pinned-items class="vibe-nav-pinned-items flex flex-col gap-1 pb-1"></div>
+            <div vibe:nav:pinned-items class="vibe-nav-collapsible-content vibe-nav-pinned-items flex flex-col gap-1 pt-0.5 pb-1"></div>
         </div>
     </div>
 </div>
@@ -156,7 +160,12 @@
             // This ensures Alpine finds DOM already in correct state → no FOUC on expand
             var grid = document.getElementById('{{ $gridId }}');
             var chevron = document.getElementById('{{ $chevronId }}');
-            if (grid) grid.style.gridTemplateRows = savedOpen ? '1fr' : '0fr';
+            if (grid) {
+                grid.style.gridTemplateRows = savedOpen ? '1fr' : '0fr';
+                grid.classList.toggle('is-open', Boolean(savedOpen));
+                grid.setAttribute('aria-hidden', savedOpen ? 'false' : 'true');
+                if (savedOpen) { grid.removeAttribute('inert'); } else { grid.setAttribute('inert', ''); }
+            }
             if (chevron) chevron.style.transform = savedOpen ? 'none' : 'rotate(-90deg)';
         } catch(e) {}
     })();
@@ -168,7 +177,12 @@
         var grid = document.getElementById('{{ $gridId }}');
         var chevron = document.getElementById('{{ $chevronId }}');
         var open = {{ $open ? 'true' : 'false' }};
-        if (grid) grid.style.gridTemplateRows = open ? '1fr' : '0fr';
+        if (grid) {
+            grid.style.gridTemplateRows = open ? '1fr' : '0fr';
+            grid.classList.toggle('is-open', Boolean(open));
+            grid.setAttribute('aria-hidden', open ? 'false' : 'true');
+            if (open) { grid.removeAttribute('inert'); } else { grid.setAttribute('inert', ''); }
+        }
         if (chevron) chevron.style.transform = open ? 'none' : 'rotate(-90deg)';
     })();
 </script>

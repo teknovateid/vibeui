@@ -1,14 +1,14 @@
 /**
  * Vibe UI - Native <dialog> Modal Controller
  * Handles top-layer entry/exit animations (including Firefox/Safari exit fallback),
- * non-dismissible outside-click/Escape shake feedback, light-dismiss fallback,
+ * non-dismissible outside-click/Escape pop feedback, light-dismiss fallback,
  * and preserving open <dialog> modals across Livewire DOM morphs.
  */
 import { extractEventTarget } from './core.js';
 
 const guardedDialogs = new WeakSet();
 const boundDialogs = new WeakSet();
-const shakeTimers = new WeakMap();
+const popTimers = new WeakMap();
 const outsideHandlers = new WeakMap();
 
 let supportsDisplayTransition;
@@ -113,45 +113,51 @@ function getTopmostOpenModalDialog() {
     return null;
 }
 
-export function triggerDialogShake(dialog, state = null) {
+export function triggerDialogPop(dialog, state = null) {
     if (!dialog && !state) return;
 
     const targetState = state || getAlpineData(findModalRoot(dialog));
     const timerKey = dialog || targetState;
 
     if (timerKey) {
-        clearTimeout(shakeTimers.get(timerKey));
+        clearTimeout(popTimers.get(timerKey));
     }
 
-    const applyShake = () => {
+    const applyPop = () => {
         if (targetState) {
-            targetState.isShaking = false;
+            targetState.isPopping = false;
+            if ('isShaking' in targetState) targetState.isShaking = false;
         }
         if (dialog) {
-            dialog.classList.remove('animate-vibe-shake');
+            dialog.classList.remove('animate-vibe-dismiss-pop');
             void dialog.offsetWidth;
         }
         if (targetState) {
-            targetState.isShaking = true;
+            targetState.isPopping = true;
         }
         if (dialog) {
-            dialog.classList.add('animate-vibe-shake');
+            dialog.classList.add('animate-vibe-dismiss-pop');
         }
 
         if (timerKey) {
-            shakeTimers.set(timerKey, setTimeout(() => {
-                if (targetState) targetState.isShaking = false;
-                if (dialog) dialog.classList.remove('animate-vibe-shake');
-            }, 500));
+            popTimers.set(timerKey, setTimeout(() => {
+                if (targetState) {
+                    targetState.isPopping = false;
+                    if ('isShaking' in targetState) targetState.isShaking = false;
+                }
+                if (dialog) dialog.classList.remove('animate-vibe-dismiss-pop');
+            }, 450));
         }
     };
 
     if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(applyShake);
+        requestAnimationFrame(applyPop);
     } else {
-        applyShake();
+        applyPop();
     }
 }
+
+export const triggerDialogShake = triggerDialogPop;
 
 export function bindDialogInteractions(dialog, options = {}) {
     if (!dialog) return;
@@ -174,7 +180,7 @@ export function bindDialogInteractions(dialog, options = {}) {
             if (typeof current.onBlockedDismiss === 'function') {
                 current.onBlockedDismiss();
             } else {
-                triggerDialogShake(dialog);
+                triggerDialogPop(dialog);
             }
             return;
         }
@@ -387,6 +393,9 @@ function setupLivewireModalMorphGuard() {
             if (el.classList.contains('is-closing') && !toEl.classList.contains('is-closing')) {
                 toEl.classList.add('is-closing');
             }
+            if (el.classList.contains('animate-vibe-dismiss-pop') && !toEl.classList.contains('animate-vibe-dismiss-pop')) {
+                toEl.classList.add('animate-vibe-dismiss-pop');
+            }
             if (el.classList.contains('animate-vibe-shake') && !toEl.classList.contains('animate-vibe-shake')) {
                 toEl.classList.add('animate-vibe-shake');
             }
@@ -465,7 +474,7 @@ function initModalRuntime() {
         }
     }, true);
 
-    // Trigger shake on Escape when a non-dismissible dialog uses closedby="none" (which suppresses cancel)
+    // Trigger pop on Escape when a non-dismissible dialog uses closedby="none" (which suppresses cancel)
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || e.defaultPrevented) return;
         if (hasOpenAutoPopover()) return;
@@ -477,7 +486,7 @@ function initModalRuntime() {
         if (handler && handler.dismissible === false && typeof handler.onBlockedDismiss === 'function') {
             handler.onBlockedDismiss();
         } else {
-            triggerDialogShake(topDialog);
+            triggerDialogPop(topDialog);
         }
     });
 
@@ -491,6 +500,7 @@ function initModalRuntime() {
 export const VibeModalCore = {
     supportsTopLayerExit,
     bindDialogInteractions,
+    triggerDialogPop,
     triggerDialogShake,
     openDialog,
     closeDialog,

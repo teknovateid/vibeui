@@ -200,7 +200,7 @@ return [
         'col_title' => 'Choose Verification Method',
         'col_msg' => 'Action buttons stack vertically for touch-friendly primary and cancel choices.',
         'locked_title' => 'Action Required',
-        'locked_msg' => 'Clicking outside or pressing Esc shakes the dialog instead of closing (closeOnOutside: false).',
+        'locked_msg' => 'Clicking outside or pressing Esc pops the dialog instead of closing (closeOnOutside: false).',
     ],
 
     // Example 7: Animations
@@ -337,7 +337,7 @@ return [
             ['secondaryCallback', 'function | string | null', 'null', 'Action executed when `closeButton` (`secondaryAction`) is triggered.'],
             ['buttonLayout', "'row' | 'col' | null", 'null', 'Arranges footer buttons horizontally (`"row"`) or stacked vertically (`"col"`).'],
             ['closeOnOutside', 'bool | null', 'Auto', 'Overrides click-outside and `Esc` dismissal (`true` for standard alerts, `false` for `confirm`).'],
-            ['animation', "bool | 'auto' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble'", 'Inherit (false)', 'Animation effect when opening or when locked confirmation shakes on outside click.'],
+            ['animation', "bool | 'auto' | 'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble'", 'Inherit (false)', 'Animation effect when opening or when locked confirmation pops on outside click.'],
             ['id', 'string | null', 'Auto-generated', 'Explicit alert identifier; recommended when closing via `$vibe.alert.close(id)` or using `persist`.'],
             ['persist', "bool | string", 'false', 'Persists state until dismissed: `true` (`localStorage`), custom key string, or `"session"` (`sessionStorage`).'],
         ],

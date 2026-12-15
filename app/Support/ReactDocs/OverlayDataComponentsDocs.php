@@ -585,7 +585,7 @@ export function StaticConfirmModal() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="primary" onClick={() => setOpen(true)}>Non-Dismissible (Shake)</Button>
+      <Button variant="primary" onClick={() => setOpen(true)}>Non-Dismissible (Pop)</Button>
       <Modal
         open={open}
         onOpenChange={setOpen}
@@ -595,7 +595,7 @@ export function StaticConfirmModal() {
         title="Confirm Security Action"
         footer={<Button variant="primary" onClick={() => setOpen(false)}>Acknowledge</Button>}
       >
-        Click outside to trigger subtle shake animation instead of dismissing accidentally.
+        Click outside to trigger subtle pop animation instead of dismissing accidentally.
       </Modal>
     </>
   );
@@ -2039,7 +2039,7 @@ alert({
   cancelText: 'Action 2',
 });
 
-// Prevent backdrop / Esc dismissal with shake feedback
+// Prevent backdrop / Esc dismissal with pop feedback
 alert({ type: 'warning', closeOnOutside: false, timeout: false, title: 'Action Required', message: 'Click Confirm to continue.' });
 TSX,
                     ],

@@ -53,12 +53,27 @@ describe('Batch 10: Nav, Breadcrumb, Pagination, Toc & Layouts parity', () => {
         const labelBtn = screen.getByRole('button', { name: 'Resources' });
         expect(labelBtn).toHaveAttribute('aria-controls');
         expect(labelBtn).toHaveAttribute('aria-expanded', 'true');
+        const labelRegion = document.getElementById(labelBtn.getAttribute('aria-controls')!)!;
+        expect(labelRegion).toHaveClass('vibe-nav-collapsible', 'is-open', 'is-ready');
+        expect(labelRegion).toHaveAttribute('aria-hidden', 'false');
+        expect(labelRegion).not.toHaveAttribute('inert');
 
         const groupBtn = screen.getByRole('button', { name: 'Admin' });
         expect(groupBtn).toHaveAttribute('aria-controls');
         expect(groupBtn).toHaveAttribute('aria-expanded', 'false');
+        const groupRegion = document.getElementById(groupBtn.getAttribute('aria-controls')!)!;
+        expect(groupRegion).toHaveClass('vibe-nav-collapsible', 'is-ready');
+        expect(groupRegion).not.toHaveClass('is-open');
+        expect(groupRegion).toHaveAttribute('aria-hidden', 'true');
+        expect(groupRegion).toHaveAttribute('inert');
         fireEvent.click(groupBtn);
         expect(onGroupChange).toHaveBeenCalledWith(true);
+
+        fireEvent.click(labelBtn);
+        expect(labelBtn).toHaveAttribute('aria-expanded', 'false');
+        expect(labelRegion).not.toHaveClass('is-open');
+        expect(labelRegion).toHaveAttribute('aria-hidden', 'true');
+        expect(labelRegion).toHaveAttribute('inert');
 
         expect(screen.getByText('2 / 5')).toBeInTheDocument();
         const activeHistLink = screen.getByRole('link', { name: 'Order #1' });
