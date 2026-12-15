@@ -1735,6 +1735,13 @@ tbody tr.vibe-row-drag-deselecting {
     user-select: none;
 }
 
+.vibe-df-dragging,
+.vibe-df-dragging * {
+    cursor: grabbing !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
 @supports (scroll-target-group: auto) {
     .vibe-toc-items {
         scroll-target-group: auto;
