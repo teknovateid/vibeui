@@ -9,23 +9,19 @@ final class FormComponentDocs
      */
     public static function spec(): array
     {
-        $axumValidationCode = <<<'RUST'
-use axum::{http::StatusCode, response::IntoResponse, Json};
-use serde_json::json;
-
-pub async fn validation_error_response() -> impl IntoResponse {
-    (
-        StatusCode::UNPROCESSABLE_ENTITY,
-        Json(json!({
-            "errors": {
-                "email": "The work email must belong to an approved workspace domain.",
-                "company": ["Organization domain is required for SSO."],
-                "items[0][url]": "Provide a valid HTTPS webhook endpoint."
-            }
-        })),
-    )
-}
-RUST;
+        $apiValidationCode = <<<'TS'
+// HTTP 422 Unprocessable Entity JSON payload returned by any REST / Inertia backend
+export const validationErrorResponse = {
+  status: 422,
+  body: {
+    errors: {
+      email: 'The work email must belong to an approved workspace domain.',
+      company: ['Organization domain is required for SSO.'],
+      'items[0][url]': 'Provide a valid HTTPS webhook endpoint.',
+    },
+  },
+};
+TS;
 
         return [
             'route' => 'docs.react.form',
@@ -184,9 +180,9 @@ export function SettingsLayout({ errors, onSubmit }) {
 TSX,
                     'highlights' => [
                         [
-                            'language' => 'rust',
-                            'titleKey' => 'components.form.sections.sections_context.rust_title',
-                            'code' => $axumValidationCode,
+                            'language' => 'ts',
+                            'titleKey' => 'components.form.sections.sections_context.api_422_title',
+                            'code' => $apiValidationCode,
                         ],
                     ],
                 ],

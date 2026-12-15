@@ -8,7 +8,7 @@ import { Sheet } from '../../react/components/Sheet';
 import { useVibeTheme } from '../../react/hooks/useVibeTheme';
 import { SidebarLayout } from '../../react/layouts/SidebarLayout';
 import { cn } from '../../react/lib/cn';
-import type { DocsNavGroupEntry, DocsNavLeafItem, DocsPayload } from '../types';
+import type { DocsNavGroupEntry, DocsNavLeafItem, DocsPayload, LocaleCode } from '../types';
 import { DocsPagination } from './DocsPagination';
 import { DocsSearchModal } from './DocsSearchModal';
 import { DocsToc } from './DocsToc';
@@ -18,11 +18,13 @@ export function ReactDocsShell({
     payload,
     loading,
     onNavigate,
+    onSwitchLocale,
     children,
 }: {
     payload: DocsPayload;
     loading: boolean;
     onNavigate: (url: string) => void;
+    onSwitchLocale: (code: LocaleCode, url: string) => void;
     children: React.ReactNode;
 }) {
     const [searchOpen, setSearchOpen] = React.useState(false);
@@ -337,6 +339,44 @@ export function ReactDocsShell({
                     <span className="absolute top-2 right-2 size-2 bg-red-500 rounded-full ring-2 ring-background" />
                 ) : null}
             </Button>
+
+            {payload.locales.length > 1 ? (
+                <Dropdown>
+                    <DropdownTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`${payload.ui.language}: ${payload.locale.toUpperCase()}`}
+                            className="px-2 text-xs font-semibold text-muted-foreground hover:text-foreground gap-1"
+                        >
+                            <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                            </svg>
+                            <span>{payload.locale.toUpperCase()}</span>
+                        </Button>
+                    </DropdownTrigger>
+                    <DropdownMenu align="end" className="w-36">
+                        {payload.locales.map((loc) => (
+                            <DropdownItem
+                                key={loc.code}
+                                onClick={() => {
+                                    if (loc.code !== payload.locale) {
+                                        onSwitchLocale(loc.code, loc.url);
+                                    }
+                                }}
+                                className={cn(
+                                    'justify-between',
+                                    loc.code === payload.locale && 'font-semibold text-foreground bg-muted/60',
+                                )}
+                            >
+                                <span>{loc.code === 'id' ? 'Indonesia' : 'English'}</span>
+                                <span className="font-mono text-[10px] text-muted-foreground">{loc.label}</span>
+                            </DropdownItem>
+                        ))}
+                    </DropdownMenu>
+                </Dropdown>
+            ) : null}
         </div>
     );
 
@@ -418,6 +458,13 @@ export function ReactDocsShell({
                 headerActions={headerActions}
                 frameOverlays={notificationSheet}
                 showThemeToggle={false}
+                labels={{
+                    openMenu: shellUi?.openMenu,
+                    collapseSidebar: shellUi?.collapseSidebar,
+                    expandSidebar: shellUi?.expandSidebar,
+                    toggleTheme: shellUi?.themeToggle,
+                    resizeSidebar: shellUi?.resizeSidebar,
+                }}
                 collapsible
                 resizable
                 persist
@@ -462,6 +509,7 @@ export function ReactDocsShell({
                     searchModal: payload.ui.searchModal,
                 }}
                 onNavigate={onNavigate}
+                onSwitchLocale={onSwitchLocale}
                 locale={payload.locale}
                 locales={payload.locales}
                 currentPath={payload.path}

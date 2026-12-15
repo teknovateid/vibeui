@@ -67,7 +67,7 @@ return [
             ],
             'server_inertia' => [
                 'title' => 'Server-Side, JSON API & Inertia v3 Mode (`mode="server"`)',
-                'desc' => 'Switch to `mode="server"` with `useDataTableState()` and `onStateChange` to delegate search, sorting, filtering, and pagination cleanly to Laravel/Inertia or Rust/Axum endpoints with loading skeleton rows.',
+                'desc' => 'Switch to `mode="server"` with `useDataTableState()` and `onStateChange` to delegate search, sorting, filtering, and pagination cleanly to REST / JSON API endpoints or Inertia handlers with loading skeleton rows.',
             ],
             'full_spec' => [
                 'title' => 'Full-Spec Enterprise DataTable (All-in-One)',

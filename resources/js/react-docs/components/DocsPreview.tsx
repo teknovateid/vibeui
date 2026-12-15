@@ -22,19 +22,19 @@ function frameHeight(viewport: ViewportSize): number {
     return 880;
 }
 
-function DemoErrorFallback({ demo }: { demo: string }) {
+function DemoErrorFallback({ demo, message }: { demo: string; message?: string }) {
     return (
         <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
-            Failed to render live React demo <code className="font-mono font-semibold">{demo}</code>.
+            {message ?? 'Failed to render live React demo'} <code className="font-mono font-semibold">{demo}</code>.
         </div>
     );
 }
 
 class DemoBoundary extends React.Component<
-    { demo: string; children: React.ReactNode },
+    { demo: string; errorMessage?: string; children: React.ReactNode },
     { hasError: boolean }
 > {
-    constructor(props: { demo: string; children: React.ReactNode }) {
+    constructor(props: { demo: string; errorMessage?: string; children: React.ReactNode }) {
         super(props);
         this.state = { hasError: false };
     }
@@ -51,7 +51,7 @@ class DemoBoundary extends React.Component<
 
     override render() {
         if (this.state.hasError) {
-            return <DemoErrorFallback demo={this.props.demo} />;
+            return <DemoErrorFallback demo={this.props.demo} message={this.props.errorMessage} />;
         }
         return this.props.children;
     }
@@ -400,7 +400,7 @@ export function DocsPreview({
                             <iframe
                                 ref={iframeRef}
                                 src={spec.iframeUrl}
-                                title={spec.title ?? 'Live Layout Preview'}
+                                title={spec.title ?? strings.iframeTitle ?? 'Live Layout Preview'}
                                 loading="lazy"
                                 onLoad={() => syncIframeTheme(canvasTheme)}
                                 className="border-0 block origin-top-left bg-background"
@@ -419,13 +419,14 @@ export function DocsPreview({
                                 centerContent && 'flex flex-col items-center justify-center',
                             )}
                         >
-                            <DemoBoundary demo={spec.demo ?? baseId}>
+                            <DemoBoundary demo={spec.demo ?? baseId} errorMessage={strings.renderError}>
                                 <DemoComponent />
                             </DemoBoundary>
                         </div>
                     ) : (
                         <div className="text-xs text-muted-foreground">
-                            Demo not registered: <code className="font-mono">{spec.demo ?? 'unknown'}</code>
+                            {strings.demoMissing ?? 'Demo not registered:'}{' '}
+                            <code className="font-mono">{spec.demo ?? 'unknown'}</code>
                         </div>
                     )}
                 </div>

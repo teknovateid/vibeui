@@ -30,7 +30,7 @@ return [
                 'title' => 'Two-Column `<FormSection>`, `<FormActions>` & Validation Context',
                 'desc' => 'Structure desktop forms with two-column `<FormSection>` fieldsets and consume scalar or array server validation messages deeply using `useFieldError()` and `useFormStatus()` without manual prop drilling.',
                 'preview_title' => 'Multi-Column Registration & Context Validation',
-                'rust_title' => 'Backend 422 Validation Error Shape (Axum / Laravel)',
+                'api_422_title' => 'HTTP 422 JSON Validation Response',
             ],
             'card_modal' => [
                 'title' => 'Forms Inside `<Modal>` & `<Sheet>` Drawers',

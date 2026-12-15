@@ -67,10 +67,10 @@ return [
             ],
             'server_inertia' => [
                 'title' => 'Mode Server-Side, JSON API & Inertia v3 (`mode="server"`)',
-                'desc' => 'Gunakan `mode="server"` bersama `useDataTableState()` dan `onStateChange` untuk mendelegasikan pencarian, pengurutan, filter, dan paginasi ke handler Laravel/Inertia atau Rust/Axum dengan baris skeleton loading.',
+                'desc' => 'Gunakan `mode="server"` bersama `useDataTableState()` dan `onStateChange` untuk mendelegasikan pencarian, pengurutan, filter, dan paginasi ke endpoint REST / JSON API atau Inertia dengan baris skeleton loading.',
             ],
             'full_spec' => [
-                'title' => 'Full-Spec Enterprise DataTable (All-in-One)',
+                'title' => 'DataTable Enterprise Lengkap (All-in-One)',
                 'desc' => 'Menggabungkan zebra striping, pencarian kolom secondary header, popover filter multi-tipe, sel editable nama & role, ringkasan footer, dock aksi massal dengan konfirmasi, context menu klik kanan, `<Modal>` Detail, dan `<Modal>` Edit tervalidasi.',
             ],
         ],

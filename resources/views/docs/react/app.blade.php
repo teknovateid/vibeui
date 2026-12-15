@@ -10,7 +10,7 @@
         $seoPage = $payload['page'] ?? [];
     @endphp
     <vibe:seo
-        :title="$seoPage['title'] ?? 'React 19 Documentation'"
+        :title="$seoPage['title'] ?? __('docs/react.pages.overview.title')"
         :description="$seoPage['description'] ?? ''"
         :breadcrumbs="$payload['breadcrumbs'] ?? []"
     />

@@ -50,7 +50,7 @@ export function GridListOverviewDemo() {
             badge={<Badge variant="success" className="rounded-full">4 Online</Badge>}
             defaultLayout="list"
         >
-            {['axum-edge', 'inertia-bridge', 'vite-ssr', 'pg-pool'].map((svc) => (
+            {['vibe-edge', 'inertia-bridge', 'vite-ssr', 'pg-pool'].map((svc) => (
                 <Card key={svc} variant="outline">
                     <CardHeader>
                         <CardTitle className="font-mono text-sm">{svc}</CardTitle>
@@ -302,7 +302,7 @@ export function GridListRichEmptyDemo() {
                     <GridListCard
                         variant="default"
                         title="edge-gateway-v4"
-                        description="Zero-downtime Axum container serving ASEAN edge POPs."
+                        description="Zero-downtime edge container serving ASEAN edge POPs."
                         actions={<Badge variant="success" size="xs">Live</Badge>}
                         footer={
                             <>
@@ -330,13 +330,13 @@ export function GridListRichEmptyDemo() {
 }
 
 export function HighlightFeaturesDemo() {
-    const sample = `use axum::{routing::get, Json, Router};\npub fn router() -> Router {\n  Router::new().route("/api/health", get(|| async { Json("ok") }))\n}`;
+    const sample = `export async function GET() {\n  return Response.json({ status: 'ok' });\n}`;
 
     return (
         <Highlight
             code={sample}
-            language="rust"
-            title="src/routes/health.rs"
+            language="ts"
+            title="src/routes/health.ts"
             theme="tokyo-night"
             lineNumbers
             wrap
@@ -365,8 +365,8 @@ export function HighlightCompositionDemo() {
                 code="npx vibeui init && npx vibeui add button table highlight"
             />
             <Highlight
-                language="rust"
-                filename="src/main.rs"
+                language="ts"
+                filename="src/main.ts"
                 badge="Custom Highlighter"
                 theme="dracula"
                 lines

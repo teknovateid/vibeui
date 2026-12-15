@@ -31,6 +31,7 @@ return [
             'variants' => [
                 'title' => 'Variants & Preferences',
                 'desc' => 'Switch between `variant="card"`, `variant="bordered"`, and `variant="minimal"`, and tailor `firstDayOfWeek={0}` (Sunday), `startHour`/`endHour`, `maxEventsPerDay`, `showOutsideDays`, and `weekendTint`.',
+                'bordered_title' => 'variant="bordered" (Sunday first)',
             ],
         ],
         'propGroups' => [

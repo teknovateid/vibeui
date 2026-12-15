@@ -2,7 +2,7 @@
 
 return [
     'textarea' => [
-        'title' => 'Textarea & AI Prompt Composer',
+        'title' => 'Textarea & Komposer Prompt AI',
         'description' => 'Area teks banyak baris (`<Textarea>`) dengan tinggi otomatis CSS `field-sizing: content` + fallback JS dan penghitung huruf, dipadu komposer AI multimodal (`<TextareaPrompt>`) mendukung tempel tangkapan layar clipboard (`Ctrl/Cmd+V`), unggah drag-and-drop, slot header & toolbar kustom, batas berkas, pratinjau zoom `<ImageLightbox>`, input tersembunyi `filesName`, pengiriman `Enter` aman IME, serta tombol hentikan streaming.',
         'hero_preview_title' => 'Pratinjau Unggulan Textarea',
         'usage' => [

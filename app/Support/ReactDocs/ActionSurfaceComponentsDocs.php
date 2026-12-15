@@ -267,7 +267,7 @@ export function ButtonGroups() {
 TSX,
                         'highlights' => [
                             [
-                                'title' => '1. Attached Segmented Bar',
+                                'titleKey' => 'components.button.sections.group.modes.mode_1',
                                 'captionKey' => 'components.button.sections.group.mode_1',
                                 'code' => <<<'TSX'
 <ButtonGroup variant="attached">
@@ -277,7 +277,7 @@ TSX,
 TSX,
                             ],
                             [
-                                'title' => '2. Padded Container & Variants',
+                                'titleKey' => 'components.button.sections.group.modes.mode_2',
                                 'captionKey' => 'components.button.sections.group.mode_2',
                                 'code' => <<<'TSX'
 <ButtonGroup variant="surface" size="md">
@@ -287,7 +287,7 @@ TSX,
 TSX,
                             ],
                             [
-                                'title' => '3. Pill Group (rounded-full)',
+                                'titleKey' => 'components.button.sections.group.modes.mode_3',
                                 'captionKey' => 'components.button.sections.group.mode_3',
                                 'code' => <<<'TSX'
 <ButtonGroup variant="attached" className="rounded-full">
@@ -297,7 +297,7 @@ TSX,
 TSX,
                             ],
                             [
-                                'title' => '4. Vertical Toolbar Stack',
+                                'titleKey' => 'components.button.sections.group.modes.mode_4',
                                 'captionKey' => 'components.button.sections.group.mode_4',
                                 'code' => <<<'TSX'
 <ButtonGroup orientation="vertical" variant="attached" className="w-44">
@@ -413,7 +413,7 @@ export function BadgeHeroPreview() {
     <div className="flex flex-wrap items-center gap-2.5">
       <Badge variant="success" dot dotPulse>Live</Badge>
       <Badge variant="primary" className="rounded-full" prefix="v">2.4.0</Badge>
-      {visible && <Badge variant="secondary" onDismiss={() => setVisible(false)}>Filter: Rust</Badge>}
+      {visible && <Badge variant="secondary" onDismiss={() => setVisible(false)}>Filter: TypeScript</Badge>}
     </div>
   );
 }
@@ -566,7 +566,7 @@ import { useState } from 'react';
 import { Badge } from 'vibeui';
 
 export function DismissibleBadges() {
-  const [tags, setTags] = useState(['React 19', 'Inertia v3', 'Rust Axum']);
+  const [tags, setTags] = useState(['React 19', 'TypeScript', 'Tailwind v4']);
   return (
     <div className="flex flex-wrap gap-2">
       {tags.map((tag) => (
@@ -1287,7 +1287,7 @@ export function ClusterStatusCard() {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>Axum Cluster Node</CardTitle>
+          <CardTitle>Edge Cluster Node</CardTitle>
           <Badge variant="success" dot dotPulse>Healthy</Badge>
         </div>
         <CardDescription>ap-southeast-1</CardDescription>
@@ -1985,7 +1985,7 @@ export function CollapsedBreadcrumb() {
           { label: 'Organization', href: '#org' },
           { label: 'Production Cluster', href: '#cluster' },
           { label: 'Workloads', href: '#workloads' },
-          { label: 'Axum Edge API', current: true },
+          { label: 'Core Edge API', current: true },
         ]}
       />
       <Breadcrumb
@@ -2243,7 +2243,7 @@ import { Card, CardHeader, CardTitle, GridList } from 'vibeui';
 export function GridListHeroPreview() {
   return (
     <GridList title="Active Microservices" badge="4 Online" defaultLayout="list" showSwitcher>
-      <Card><CardHeader><CardTitle>axum-edge</CardTitle></CardHeader></Card>
+      <Card><CardHeader><CardTitle>vibe-edge</CardTitle></CardHeader></Card>
       <Card><CardHeader><CardTitle>inertia-bridge</CardTitle></CardHeader></Card>
     </GridList>
   );
@@ -2260,7 +2260,7 @@ export function BasicGridList() {
   return (
     <GridList title="Repositories">
       <Card><CardContent>vibe-ui</CardContent></Card>
-      <Card><CardContent>axum-kit</CardContent></Card>
+      <Card><CardContent>vibe-kit</CardContent></Card>
     </GridList>
   );
 }
@@ -2543,7 +2543,7 @@ export function EmptyWebhookState() {
       variant="card"
       size="lg"
       title="No Webhook Endpoints Yet"
-      description="Create a signed endpoint to receive real-time Axum billing events."
+      description="Create a signed endpoint to receive real-time webhook billing events."
       action={
         <div className="flex gap-2">
           <Button variant="secondary">CLI Instructions</Button>

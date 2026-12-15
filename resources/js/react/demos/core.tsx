@@ -142,7 +142,7 @@ export function ClipboardVariantsDemo() {
             <Clipboard mode="box" variant="default" value="default box token" label="default" />
             <Clipboard mode="box" variant="field" value="field box token" label="field" />
             <Clipboard mode="box" variant="input" value="input box token" label="input" />
-            <Clipboard mode="box" variant="code" value="cargo run --release" label="code" />
+            <Clipboard mode="box" variant="code" value="npm run dev" label="code" />
             <Clipboard mode="inline" variant="outline" value="outline inline" buttonText="Outline" />
             <Clipboard mode="inline" variant="primary" value="primary inline" buttonText="Primary" />
         </div>
@@ -165,8 +165,8 @@ export function CardOverviewDemo() {
             <CardHeader>
                 <div className="flex items-start justify-between gap-2">
                     <div>
-                        <CardTitle>Axum Cluster Node</CardTitle>
-                        <CardDescription>Zero-allocation Rust worker serving Inertia SSR responses.</CardDescription>
+                        <CardTitle>Edge Cluster Node</CardTitle>
+                        <CardDescription>High-throughput TypeScript worker serving SSR responses.</CardDescription>
                     </div>
                     <Badge variant="success" dot className="rounded-full">Active</Badge>
                 </div>
@@ -282,7 +282,7 @@ export function EmptyOverviewDemo() {
         <Empty
             className="w-full max-w-lg"
             title="No deployments yet"
-            description="Push a commit or run cargo build to deploy your first Laravel Rust service."
+            description="Push a commit or run npm run build to deploy your first React service."
             action={<Button variant="primary">Create Deployment</Button>}
         />
     );
@@ -325,7 +325,7 @@ export function StatOverviewDemo() {
                 value="0.08%"
                 change="-0.03%"
                 trend="down"
-                description="5xx responses across Axum edges"
+                description="5xx responses across API edges"
             />
             <Stat
                 label="Active Sessions"
@@ -435,7 +435,7 @@ export function AlertVariantsDemo() {
     return (
         <div className="space-y-3 w-full max-w-lg">
             <AlertBanner variant="info" appearance="accent-left" title="Info (accent-left)">Inertia partial reloads keep shared state synchronized.</AlertBanner>
-            <AlertBanner variant="success" appearance="subtle" title="Success (subtle)">Cargo release binary compiled cleanly.</AlertBanner>
+            <AlertBanner variant="success" appearance="subtle" title="Success (subtle)">Production bundle compiled cleanly.</AlertBanner>
             <AlertBanner variant="warning" appearance="outline" title="Warning (outline)">Token expires in 48 hours.</AlertBanner>
             <AlertBanner variant="error" appearance="solid" title="Error (solid)">Database connection pool exhausted.</AlertBanner>
         </div>
@@ -876,7 +876,7 @@ export function AlertProgrammaticDemo() {
 }
 
 const ROWS = [
-    { id: 1, service: 'rust-gateway', region: 'ap-southeast-1', latency: '11ms', status: 'Healthy' },
+    { id: 1, service: 'api-gateway', region: 'ap-southeast-1', latency: '11ms', status: 'Healthy' },
     { id: 2, service: 'inertia-ssr', region: 'ap-southeast-1', latency: '14ms', status: 'Healthy' },
     { id: 3, service: 'worker-pdf', region: 'eu-central-1', latency: '42ms', status: 'Degraded' },
     { id: 4, service: 'edge-cache', region: 'us-east-1', latency: '9ms', status: 'Healthy' },
@@ -1019,7 +1019,7 @@ export function BadgeLinksDemo() {
 }
 
 export function BadgeDismissDemo() {
-    const [tags, setTags] = React.useState(['React 19', 'Inertia v3', 'Rust Axum', 'Tailwind v4']);
+    const [tags, setTags] = React.useState(['React 19', 'TypeScript', 'Tailwind v4', 'Vite']);
 
     return (
         <div className="space-y-3">
@@ -1037,7 +1037,7 @@ export function BadgeDismissDemo() {
                 ))}
             </div>
             {tags.length < 4 ? (
-                <Button size="xs" variant="secondary" onClick={() => setTags(['React 19', 'Inertia v3', 'Rust Axum', 'Tailwind v4'])}>
+                <Button size="xs" variant="secondary" onClick={() => setTags(['React 19', 'TypeScript', 'Tailwind v4', 'Vite'])}>
                     Restore Badges
                 </Button>
             ) : null}
@@ -1217,10 +1217,10 @@ export function CardCompositionDemo() {
         <Card className="w-full max-w-md mx-auto">
             <CardHeader>
                 <div className="flex items-center justify-between gap-2">
-                    <CardTitle>Axum Cluster Node</CardTitle>
+                    <CardTitle>Edge Cluster Node</CardTitle>
                     <Badge variant="success" dot dotPulse>Healthy</Badge>
                 </div>
-                <CardDescription>ap-southeast-1 · Rust 2024 Release Binary</CardDescription>
+                <CardDescription>ap-southeast-1 · TypeScript 5 Edge Worker</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
                 <CardAlert variant="info" appearance="subtle" title="SSR Warmup Active" description="Zero cold starts detected across 4 workers." />
@@ -1305,7 +1305,7 @@ export function EmptyCustomDemo() {
             variant="card"
             size="lg"
             title="No Webhook Endpoints Yet"
-            description="Create a signed endpoint to receive real-time billing events from Axum."
+            description="Create a signed endpoint to receive real-time billing webhook events."
             icon={
                 <svg className="size-7 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
@@ -1338,7 +1338,7 @@ export function AlertPromiseDemo() {
                         const ok = await alert({
                             type: 'success',
                             title: 'Deployment Complete',
-                            message: 'All 4 Axum nodes passed health checks.',
+                            message: 'All 4 edge worker nodes passed health checks.',
                             confirmText: 'Nice!',
                         });
                         setResult(`alert() resolved: ${String(ok)}`);
@@ -1594,8 +1594,8 @@ export function TableSortableDemo() {
 export function TableSelectionDemo() {
     const [selectedKeys, setSelectedKeys] = React.useState<string[]>(['srv-1']);
     const items = [
-        { id: 'srv-1', name: 'axum-edge-01', role: 'Primary Gateway', cpu: '42%' },
-        { id: 'srv-2', name: 'axum-edge-02', role: 'Failover Node', cpu: '19%' },
+        { id: 'srv-1', name: 'edge-node-01', role: 'Primary Gateway', cpu: '42%' },
+        { id: 'srv-2', name: 'edge-node-02', role: 'Failover Node', cpu: '19%' },
         { id: 'srv-3', name: 'queue-worker-01', role: 'Background Jobs', cpu: '64%' },
     ];
 

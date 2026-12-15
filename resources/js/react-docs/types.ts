@@ -248,6 +248,30 @@ export interface DocsLayoutDemoPage {
     sampleCardTitle: string;
     sampleCardDesc: string;
     description: string;
+    demoStrings?: {
+        overview?: string;
+        projects?: string;
+        billing?: string;
+        settings?: string;
+        workspace?: string;
+        resources?: string;
+        api_keys?: string;
+        audit_logs?: string;
+        badge_new?: string;
+        test_toast?: string;
+        toast_tested?: string;
+        active_view_label?: string;
+        active_view_badge?: string;
+        layout_shell_label?: string;
+        mobile_drawer_label?: string;
+        mobile_drawer_value?: string;
+        deploy?: string;
+        deploy_toast?: string;
+        new_release?: string;
+        header_action_toast?: string;
+        classic_demo?: string;
+        react_demo?: string;
+    };
     options: Array<{
         slug: 'sidebar' | 'sidebar-classic' | 'topbar';
         title: string;
@@ -289,6 +313,9 @@ export interface DocsUiStrings {
         theme_auto: string;
         theme_light: string;
         theme_dark: string;
+        renderError?: string;
+        demoMissing?: string;
+        iframeTitle?: string;
     };
     openLiveDemo: string;
     tocTitle: string;
@@ -306,6 +333,7 @@ export interface DocsUiStrings {
         themeToggle: string;
         collapseSidebar: string;
         expandSidebar: string;
+        resizeSidebar?: string;
         pinned?: string;
         pin?: string;
         unpin?: string;
@@ -320,6 +348,11 @@ export interface DocsUiStrings {
     searchModal?: {
         title: string;
         clear: string;
+        filterAria?: string;
+        pin?: string;
+        unpin?: string;
+        tagReset?: string;
+        tagTheme?: string;
         emptyDesc: string;
         emptyHint: string;
         clearHistoryToast: string;

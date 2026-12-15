@@ -31,6 +31,7 @@ return [
             'variants' => [
                 'title' => 'Varian & Preferensi Kisi',
                 'desc' => 'Pilih gaya `variant="card"`, `variant="bordered"`, atau `variant="minimal"`, serta sesuaikan `firstDayOfWeek={0}` (Minggu), `startHour`/`endHour`, `maxEventsPerDay`, `showOutsideDays`, dan `weekendTint`.',
+                'bordered_title' => 'variant="bordered" (Minggu pertama)',
             ],
         ],
         'propGroups' => [

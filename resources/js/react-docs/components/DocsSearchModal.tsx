@@ -50,6 +50,7 @@ export function DocsSearchModal({
     entries,
     strings,
     onNavigate,
+    onSwitchLocale,
     locale,
     locales = [],
     currentPath,
@@ -60,6 +61,7 @@ export function DocsSearchModal({
     entries: DocsSearchEntry[];
     strings: Pick<DocsUiStrings, 'searchPlaceholder' | 'searchEmptyTitle' | 'searchModal'>;
     onNavigate: (url: string) => void;
+    onSwitchLocale?: (code: LocaleCode, url: string) => void;
     locale?: LocaleCode;
     locales?: DocsLocaleOption[];
     currentPath?: string;
@@ -129,7 +131,7 @@ export function DocsSearchModal({
                 label: actionsStrings?.themeTitle ?? 'Toggle Dark / Light Mode',
                 description: actionsStrings?.themeSubtitle ?? 'Switch between Dark Mode and Light Mode',
                 groupLabel: modalStrings?.categories.action ?? 'Action',
-                tag: '⌘J',
+                tag: modalStrings?.tagTheme ?? '⌘J',
                 onSelect: () => {
                     onToggleTheme();
                     closeAndReset();
@@ -147,7 +149,11 @@ export function DocsSearchModal({
                 tag: targetLocale.label,
                 onSelect: () => {
                     closeAndReset();
-                    onNavigate(targetLocale.url);
+                    if (onSwitchLocale) {
+                        onSwitchLocale(targetLocale.code, targetLocale.url);
+                    } else {
+                        onNavigate(targetLocale.url);
+                    }
                 },
             });
         }
@@ -177,7 +183,7 @@ export function DocsSearchModal({
             label: actionsStrings?.clearHistoryTitle ?? 'Clear All Browsing History',
             description: actionsStrings?.clearHistorySubtitle ?? 'Remove page visit history from local storage',
             groupLabel: modalStrings?.categories.action ?? 'Action',
-            tag: 'Reset',
+            tag: modalStrings?.tagReset ?? 'Reset',
             onSelect: () => {
                 setRecentUrls([]);
                 writeStoredList(RECENT_STORAGE_KEY, []);
@@ -186,7 +192,7 @@ export function DocsSearchModal({
         });
 
         return list;
-    }, [modalStrings, locales, locale, onToggleTheme, onNavigate, closeAndReset]);
+    }, [modalStrings, locales, locale, onToggleTheme, onNavigate, onSwitchLocale, closeAndReset]);
 
     const filtered = React.useMemo<ResolvedSearchItem[]>(() => {
         const q = query.trim().toLowerCase();
@@ -359,7 +365,7 @@ export function DocsSearchModal({
                     <div
                         className="flex items-center gap-1 px-4 sm:px-5 py-2 border-t border-border/60 overflow-x-auto scrollbar bg-card text-xs select-none"
                         role="tablist"
-                        aria-label="Search category filters"
+                        aria-label={modalStrings?.filterAria ?? 'Search category filters'}
                     >
                         {FILTER_ORDER.map((mode) => {
                             const active = filter === mode;
@@ -509,8 +515,16 @@ export function DocsSearchModal({
                                                     e.stopPropagation();
                                                     togglePin(item.url!);
                                                 }}
-                                                aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
-                                                title={isPinned ? 'Unpin' : 'Pin'}
+                                                aria-label={
+                                                    isPinned
+                                                        ? (modalStrings?.unpin ? modalStrings.unpin.replace(':label', item.label) : `Unpin ${item.label}`)
+                                                        : (modalStrings?.pin ? modalStrings.pin.replace(':label', item.label) : `Pin ${item.label}`)
+                                                }
+                                                title={
+                                                    isPinned
+                                                        ? (modalStrings?.unpin ? modalStrings.unpin.replace(':label', item.label) : 'Unpin')
+                                                        : (modalStrings?.pin ? modalStrings.pin.replace(':label', item.label) : 'Pin')
+                                                }
                                                 className={cn(
                                                     'size-7 shrink-0 rounded-lg items-center justify-center transition-colors cursor-pointer',
                                                     isPinned

@@ -555,8 +555,8 @@ export function InputFileSizesDemo() {
 }
 
 const RUNTIME_OPTIONS: VibeSelectOption[] = [
-    { value: 'rust-axum', label: 'Laravel Rust + Axum', description: 'Zero-GC backend with Tera shell' },
-    { value: 'vite-plus', label: 'Vite Plus (vp dev)', description: 'Fast React 19 bundler & typechecker' },
+    { value: 'react-vite', label: 'React 19 + Vite', description: 'Modern SPA & SSR build pipeline' },
+    { value: 'nextjs', label: 'Next.js App Router', description: 'Full-stack React Server & Client components' },
     { value: 'inertia-v3', label: 'Inertia v3 Protocol', description: 'Shared props & validation binding' },
     { value: 'tailwind-v4', label: 'Tailwind CSS v4', description: 'OKLCH design tokens & layers' },
 ];
@@ -587,7 +587,7 @@ export function SelectVariantsDemo() {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full max-w-3xl">
             {INPUT_VARIANTS.map((v) => (
-                <Select key={v} variant={v} label={`variant="${v}"`} options={RUNTIME_OPTIONS} defaultValue="rust-axum" />
+                <Select key={v} variant={v} label={`variant="${v}"`} options={RUNTIME_OPTIONS} defaultValue="react-vite" />
             ))}
         </div>
     );
@@ -882,7 +882,7 @@ export function RangeSizesDemo() {
 }
 
 const DYNAMIC_HERO_SCHEMA: DynamicFormFieldSchema[] = [
-    { name: 'skill', label: 'Skill Name', placeholder: 'TypeScript, Rust, React...', required: true },
+    { name: 'skill', label: 'Skill Name', placeholder: 'TypeScript, React, Tailwind...', required: true },
     {
         name: 'level',
         label: 'Proficiency',
@@ -1785,7 +1785,7 @@ export function InputGenerateModesDemo() {
             <InputGenerate label="Product SKU Number" generator="pattern" pattern="PRD-####-@@" defaultValue="PRD-4821-XK" />
             <InputGenerate label="License Activation Serial" generator="random" length={12} chunk={4} separator="-" defaultValue="A9F2-K7P4-M3R8" />
             <InputGenerate label="Idempotency Request Key (UUID v4)" generator="uuid" uppercase={false} defaultValue="550e8400-e29b-41d4-a716-446655440000" />
-            <InputGenerate label="URL Slug" generator="slug" defaultValue="vibe-rust-release" />
+            <InputGenerate label="URL Slug" generator="slug" defaultValue="vibe-react-release" />
         </div>
     );
 }
@@ -1881,7 +1881,7 @@ export function InputMultipleLimitsDemo() {
                 min={1}
                 allowDuplicates={false}
                 info="Up to 4 items may be added; duplicates are rejected automatically."
-                defaultValue={['Rust', 'React', 'vibeui']}
+                defaultValue={['TypeScript', 'React', 'vibeui']}
             />
             <InputMultiple
                 label="Tech Stack Serialization (postFormat='json')"
@@ -2034,8 +2034,8 @@ export function InputFileFormTestDemo() {
 }
 
 const GROUPED_SELECT_OPTIONS: VibeSelectOption[] = [
-    { value: 'axum', label: 'Axum Web', description: 'Async Rust HTTP router', group: 'Backend' },
-    { value: 'sqlx', label: 'SQLx Postgres', description: 'Compile-time checked queries', group: 'Backend' },
+    { value: 'vite', label: 'Vite', description: 'Fast frontend build tool', group: 'Tooling' },
+    { value: 'postgres', label: 'PostgreSQL', description: 'Relational SQL datastore', group: 'Backend' },
     { value: 'react', label: 'React 19', description: 'Inertia v3 SPA runtime', group: 'Frontend' },
     { value: 'legacy', label: 'Legacy Engine (Deprecated)', group: 'Frontend', disabled: true },
 ];
@@ -2129,7 +2129,7 @@ export function SelectSearchableDemo() {
 }
 
 export function SelectGroupingDemo() {
-    const [val, setVal] = React.useState<string | string[]>('axum');
+    const [val, setVal] = React.useState<string | string[]>('vite');
     return (
         <div className="w-full max-w-sm">
             <Select
@@ -2145,10 +2145,10 @@ export function SelectGroupingDemo() {
                     <SelectOption value="react" description="Declarative UI Library">React 19</SelectOption>
                     <SelectOption value="svelte" description="Compiler-driven UI">Svelte</SelectOption>
                 </SelectGroup>
-                <SelectGroup label="Backend">
-                    <SelectOption value="axum" description="Async Rust HTTP router">Axum Web</SelectOption>
+                <SelectGroup label="Backend & Build">
+                    <SelectOption value="vite" description="Fast frontend build tool">Vite</SelectOption>
                     <SelectOption value="laravel" description="The PHP Framework for Web Artisans">Laravel</SelectOption>
-                    <SelectOption value="sqlx" description="Compile-time checked queries">SQLx Postgres</SelectOption>
+                    <SelectOption value="postgres" description="Relational SQL datastore">PostgreSQL</SelectOption>
                 </SelectGroup>
             </Select>
         </div>
@@ -2238,7 +2238,7 @@ export function SelectMultiBasicDemo() {
                     { value: 'laravel', label: 'Laravel' },
                     { value: 'react', label: 'React' },
                     { value: 'tailwind', label: 'Tailwind CSS' },
-                    { value: 'rust', label: 'Rust' },
+                    { value: 'typescript', label: 'TypeScript' },
                 ]}
             />
         </div>
@@ -2534,7 +2534,7 @@ export function SelectFormTestDemo() {
                         { value: 'laravel', label: 'Laravel Framework' },
                         { value: 'react', label: 'React 19' },
                         { value: 'tailwind', label: 'Tailwind CSS' },
-                        { value: 'rust', label: 'Rust / Axum' },
+                        { value: 'typescript', label: 'TypeScript / Vite' },
                     ]}
                 />
             </div>

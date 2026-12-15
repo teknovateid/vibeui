@@ -46,7 +46,7 @@ class FoundationsDocs
             [
                 'slug' => 'sidebar',
                 'title' => 'SidebarLayout',
-                'badge' => 'Inset / Responsive Sheet',
+                'badge' => __('docs/react.pages.layouts.badge_sidebar'),
                 'description' => __('docs/react.nav.layouts'),
                 'iframeUrl' => route('docs.react.layouts.demo', ['style' => 'sidebar', 'embed' => 1], false),
                 'liveDemoUrl' => route('docs.react.layouts.demo', ['style' => 'sidebar'], false),
@@ -54,15 +54,15 @@ class FoundationsDocs
                 'code' => self::sidebarUsageSnippet(),
                 'codeTabs' => [
                     [
-                        'label' => 'Usage (AppShell.tsx)',
+                        'label' => __('docs/react.pages.layouts.tab_usage', ['file' => 'AppShell.tsx']),
                         'language' => 'tsx',
-                        'filename' => 'resources/js/layouts/AppShell.tsx',
+                        'filename' => 'src/layouts/AppShell.tsx',
                         'code' => self::sidebarUsageSnippet(),
                     ],
                     [
-                        'label' => 'Source (SidebarLayout.tsx)',
+                        'label' => __('docs/react.pages.layouts.tab_source', ['file' => 'SidebarLayout.tsx']),
                         'language' => 'tsx',
-                        'filename' => 'resources/js/react/layouts/SidebarLayout.tsx',
+                        'filename' => 'src/layouts/SidebarLayout.tsx',
                         'code' => $sidebarSource,
                     ],
                 ],
@@ -70,7 +70,7 @@ class FoundationsDocs
             [
                 'slug' => 'sidebar-classic',
                 'title' => 'SidebarClassicLayout',
-                'badge' => 'Flush Line Nav',
+                'badge' => __('docs/react.pages.layouts.badge_classic'),
                 'description' => __('docs/react.pages.layouts.demo_classic_desc'),
                 'iframeUrl' => route('docs.react.layouts.demo', ['style' => 'sidebar-classic', 'embed' => 1], false),
                 'liveDemoUrl' => route('docs.react.layouts.demo', ['style' => 'sidebar-classic'], false),
@@ -78,15 +78,15 @@ class FoundationsDocs
                 'code' => self::sidebarClassicUsageSnippet(),
                 'codeTabs' => [
                     [
-                        'label' => 'Usage (ClassicShell.tsx)',
+                        'label' => __('docs/react.pages.layouts.tab_usage', ['file' => 'ClassicShell.tsx']),
                         'language' => 'tsx',
-                        'filename' => 'resources/js/layouts/ClassicShell.tsx',
+                        'filename' => 'src/layouts/ClassicShell.tsx',
                         'code' => self::sidebarClassicUsageSnippet(),
                     ],
                     [
-                        'label' => 'Source (SidebarClassicLayout.tsx)',
+                        'label' => __('docs/react.pages.layouts.tab_source', ['file' => 'SidebarClassicLayout.tsx']),
                         'language' => 'tsx',
-                        'filename' => 'resources/js/react/layouts/SidebarClassicLayout.tsx',
+                        'filename' => 'src/layouts/SidebarClassicLayout.tsx',
                         'code' => $sidebarClassicSource,
                     ],
                 ],
@@ -94,7 +94,7 @@ class FoundationsDocs
             [
                 'slug' => 'topbar',
                 'title' => 'TopbarLayout',
-                'badge' => 'Sticky Glass Bar',
+                'badge' => __('docs/react.pages.layouts.badge_topbar'),
                 'description' => __('docs/react.pages.layouts.demo_desc'),
                 'iframeUrl' => route('docs.react.layouts.demo', ['style' => 'topbar', 'embed' => 1], false),
                 'liveDemoUrl' => route('docs.react.layouts.demo', ['style' => 'topbar'], false),
@@ -102,15 +102,15 @@ class FoundationsDocs
                 'code' => self::topbarUsageSnippet(),
                 'codeTabs' => [
                     [
-                        'label' => 'Usage (MarketingShell.tsx)',
+                        'label' => __('docs/react.pages.layouts.tab_usage', ['file' => 'MarketingShell.tsx']),
                         'language' => 'tsx',
-                        'filename' => 'resources/js/layouts/MarketingShell.tsx',
+                        'filename' => 'src/layouts/MarketingShell.tsx',
                         'code' => self::topbarUsageSnippet(),
                     ],
                     [
-                        'label' => 'Source (TopbarLayout.tsx)',
+                        'label' => __('docs/react.pages.layouts.tab_source', ['file' => 'TopbarLayout.tsx']),
                         'language' => 'tsx',
-                        'filename' => 'resources/js/react/layouts/TopbarLayout.tsx',
+                        'filename' => 'src/layouts/TopbarLayout.tsx',
                         'code' => $topbarSource,
                     ],
                 ],
@@ -296,7 +296,7 @@ BASH;
 }
 CSS;
 
-        $teraHtml = <<<'HTML'
+        $rootHtml = <<<'HTML'
 <!doctype html>
 <html lang="en">
 <head>
@@ -316,10 +316,9 @@ CSS;
       document.documentElement.classList.toggle('light', !dark);
     })();
   </script>
-  {% block head %}{% endblock %}
 </head>
 <body class="bg-background text-foreground antialiased">
-  {% block body %}{% endblock %}
+  <div id="root"></div>
 </body>
 </html>
 HTML;
@@ -355,14 +354,14 @@ import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, Car
 
 export function FirstVibePage() {
   const toast = useVibeToast();
-  const [project, setProject] = useState('axum-billing');
+  const [project, setProject] = useState('acme-billing');
   const [mode, setMode] = useState('npm');
 
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
         <CardTitle>First Vibe UI Screen</CardTitle>
-        <CardDescription>Zero PHP runtime required — React 19 + Tailwind CSS v4 ready.</CardDescription>
+        <CardDescription>React 19 + Tailwind CSS v4 ready out of the box.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Input label="App Slug" value={project} onChange={(e) => setProject(e.currentTarget.value)} prefix="vibe/" />
@@ -377,7 +376,7 @@ export function FirstVibePage() {
         />
       </CardContent>
       <CardFooter className="justify-end gap-2">
-        <Button variant="secondary" onClick={() => setProject('axum-billing')}>Reset</Button>
+        <Button variant="secondary" onClick={() => setProject('acme-billing')}>Reset</Button>
         <Button variant="primary" onClick={() => toast.success(`Initialized ${project} via ${mode.toUpperCase()} mode`)}>
           Verify Setup
         </Button>
@@ -388,9 +387,9 @@ export function FirstVibePage() {
 TSX;
 
         $verifyCmd = <<<'BASH'
-# Typecheck + Vite Plus diagnostics + SSR bundle check
+# Typecheck + production / SSR bundle check
 npx tsc --noEmit
-npm run build:ssr
+npm run build
 BASH;
 
         return [
@@ -457,9 +456,9 @@ BASH;
                         ],
                         [
                             'language' => 'html',
-                            'title' => 'resources/views/app.html (Tera)',
+                            'title' => 'index.html',
                             'lineNumbers' => true,
-                            'code' => $teraHtml,
+                            'code' => $rootHtml,
                         ],
                     ],
                 ],
@@ -516,20 +515,17 @@ BASH;
     {
         $treeCode = <<<'PLAINTEXT'
 project-root/
-├── src/                        # Rust Axum handlers, extractors, Inertia props
-├── resources/
-│   ├── css/
+├── server/                     # Optional backend API (Express, Hono, Go, Laravel, etc.)
+├── src/
+│   ├── styles/
 │   │   ├── app.css             # Tailwind v4 + @import "vibeui/styles.css"
 │   │   └── vibe/               # Optional copied stylesheets (via npx vibeui init)
-│   ├── js/
-│   │   ├── app.tsx             # ToastProvider + AlertProvider wrapping Inertia <App>
-│   │   ├── ssr.tsx             # SSR entrypoint using renderToString()
-│   │   ├── components/
-│   │   │   └── vibe/           # Editable TSX components (when copied via npx vibeui add)
-│   │   ├── layouts/            # Custom AppShell wrappers using SidebarLayout / TopbarLayout
-│   │   └── pages/              # Inertia route pages
-│   └── views/
-│       └── app.html            # Tera root HTML template + anti-FOUC dark-mode script
+│   ├── components/
+│   │   └── vibe/               # Editable TSX components (when copied via npx vibeui add)
+│   ├── layouts/                # Custom AppShell wrappers using SidebarLayout / TopbarLayout
+│   ├── pages/                  # App routes or views
+│   └── main.tsx                # ToastProvider + AlertProvider wrapping root <App />
+├── index.html                  # Root HTML template + anti-FOUC dark-mode script
 ├── .agents/
 │   └── skills/vibeui-react/    # Optional AI agent rules & API reference
 ├── package.json
@@ -598,7 +594,7 @@ JSON;
             'hero' => [
                 'badge' => __('docs/react.pages.badge'),
                 'badgeVariant' => 'primary',
-                'secondaryBadge' => 'Structure',
+                'secondaryBadge' => __('docs/react.pages.directories.secondary_badge'),
                 'group' => __('docs/react.groups.get_started'),
                 'title' => __('docs/react.pages.directories.title'),
                 'description' => __('docs/react.pages.directories.description'),
@@ -675,14 +671,14 @@ JSON;
                     ],
                 ],
                 [
-                    'id' => 'tera-localization',
-                    'title' => __('docs/react.pages.directories.tera_title'),
-                    'description' => __('docs/react.pages.directories.tera_desc'),
+                    'id' => 'i18n-flash',
+                    'title' => __('docs/react.pages.directories.i18n_title'),
+                    'description' => __('docs/react.pages.directories.i18n_desc'),
                     'divider' => true,
                     'highlights' => [
                         [
                             'language' => 'tsx',
-                            'title' => __('docs/react.pages.directories.tera_code_title'),
+                            'title' => __('docs/react.pages.directories.i18n_code_title'),
                             'lineNumbers' => true,
                             'code' => $i18nSnippet,
                         ],
@@ -749,7 +745,7 @@ export function SurfaceAnatomy() {
           </div>
         </CardHeader>
         <CardContent>
-          <Input label="API Endpoint" defaultValue="https://rust.vibe.test/api" />
+          <Input label="API Endpoint" defaultValue="https://api.vibe.test/v1" />
         </CardContent>
         <CardFooter className="justify-end gap-2">
           <Button variant="secondary">Cancel</Button>
@@ -819,7 +815,7 @@ CSS;
             'hero' => [
                 'badge' => __('docs/react.pages.badge'),
                 'badgeVariant' => 'primary',
-                'secondaryBadge' => 'CSS Tokens',
+                'secondaryBadge' => __('docs/react.pages.design_system.secondary_badge'),
                 'group' => __('docs/react.groups.get_started'),
                 'title' => __('docs/react.pages.design_system.title'),
                 'description' => __('docs/react.pages.design_system.description'),
@@ -856,14 +852,14 @@ CSS;
                             'heading' => __('docs/react.pages.design_system.solid_title'),
                             'caption' => __('docs/react.pages.design_system.solid_desc'),
                             'language' => 'tsx',
-                            'title' => 'Solid Formula Pattern',
+                            'title' => __('docs/react.pages.design_system.solid_code_title'),
                             'code' => $solidFormulaCode,
                         ],
                         [
                             'heading' => __('docs/react.pages.design_system.soft_title'),
                             'caption' => __('docs/react.pages.design_system.soft_desc'),
                             'language' => 'tsx',
-                            'title' => 'Soft Tinted Pattern',
+                            'title' => __('docs/react.pages.design_system.soft_code_title'),
                             'code' => $softFormulaCode,
                         ],
                     ],
@@ -1257,7 +1253,7 @@ TSX;
                     'highlights' => [
                         [
                             'language' => 'html',
-                            'title' => 'resources/views/app.html (<head>)',
+                            'title' => 'index.html (<head>)',
                             'lineNumbers' => true,
                             'code' => $foucCode,
                         ],
@@ -1318,7 +1314,7 @@ export function InertiaShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarLayout
-      brand={<span className="font-bold">Acme Rust</span>}
+      brand={<span className="font-bold">Acme Studio</span>}
       groups={groups}
       renderLink={(item, className) => (
         <Link href={item.href} aria-current={item.active ? 'page' : undefined} className={className}>
@@ -1385,7 +1381,7 @@ TSX;
                     'highlights' => [
                         [
                             'language' => 'tsx',
-                            'title' => 'Inertia v3 <Link> Adapter',
+                            'title' => __('docs/react.pages.layouts.inertia_code_title'),
                             'lineNumbers' => true,
                             'code' => $inertiaLinkCode,
                         ],
@@ -1397,7 +1393,7 @@ TSX;
                     'description' => __('docs/react.pages.layouts.custom_desc'),
                     'divider' => true,
                     'demo' => 'layout-custom',
-                    'previewTitle' => 'Header + Nav + NavGroup Composition',
+                    'previewTitle' => __('docs/react.pages.layouts.custom_preview_title'),
                     'code' => $customShellCode,
                 ],
                 [
@@ -1458,11 +1454,11 @@ TSX;
 # Frontend UI Stack (React 19 + TypeScript + Vibe UI)
 
 1. Import components from `vibeui` (`import { Button, Input, Modal, Table, VibeForm } from 'vibeui'`).
-2. NEVER output PHP, Blade (`<vibe:*>`), Composer, Artisan, or Livewire (`wire:model`) code in React/Rust views.
+2. NEVER output PHP, Blade (`<vibe:*>`), Composer, Artisan, or Livewire (`wire:model`) code in React / TypeScript views.
 3. NEVER use a `pill` prop on `<Button>` or `<Input>` — use `className="rounded-full"`.
 4. Always use `variant="secondary"` for supporting/non-critical action `<Button>`s; reserve `outline` strictly for showcase galleries.
-5. Pass `normalizeInertiaError(errors, 'field')` for Inertia validation errors inside `<VibeForm>`.
-6. Keep browser APIs inside `useEffect` (`typeof window !== 'undefined'`) so SSR (`npm run build:ssr`) passes with zero hydration mismatches.
+5. Pass `normalizeInertiaError(errors, 'field')` for structured server validation errors inside `<VibeForm>`.
+6. Keep browser APIs inside `useEffect` (`typeof window !== 'undefined'`) so SSR (`build`) succeeds with zero hydration mismatches.
 MARKDOWN;
 
         $cliInspect = <<<'BASH'
@@ -1481,7 +1477,7 @@ BASH;
             'hero' => [
                 'badge' => __('docs/react.pages.badge'),
                 'badgeVariant' => 'primary',
-                'secondaryBadge' => 'AI & Skills',
+                'secondaryBadge' => __('docs/react.pages.ai.secondary_badge'),
                 'group' => __('docs/react.groups.get_started'),
                 'title' => __('docs/react.pages.ai.title'),
                 'description' => __('docs/react.pages.ai.description'),

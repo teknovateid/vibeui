@@ -26,6 +26,12 @@ return [
                 'mode_2' => 'Wraps spaced buttons inside a surface track (`default`, `outline`, `surface`, `ghost`):',
                 'mode_3' => 'Applies pill rounding across either padded tracks or attached ends:',
                 'mode_4' => 'Stacks actions vertically for side toolbars or menus (`orientation="vertical"`):',
+                'modes' => [
+                    'mode_1' => '1. Attached Segmented Bar',
+                    'mode_2' => '2. Padded Container & Variants',
+                    'mode_3' => '3. Pill Group (rounded-full)',
+                    'mode_4' => '4. Vertical Toolbar Stack',
+                ],
             ],
             'resource_actions' => [
                 'title' => 'Resource CRUD Actions (`<ButtonShow>`, `<ButtonEdit>`, `<ButtonDelete>`)',

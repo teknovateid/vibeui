@@ -562,4 +562,96 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
             width: 330,
         });
     });
+
+    it('switches locale from Quick Search modal and header language dropdown without calling /_payload?path=/locale/...', async () => {
+        const enPayload = makeOverviewPayload();
+        const baseOverview = enPayload.page as DocsFoundationPage;
+        const idPayload: DocsPayload = {
+            ...enPayload,
+            locale: 'id',
+            page: {
+                ...baseOverview,
+                title: 'Ringkasan Vibe UI React (ID)',
+                hero: {
+                    ...baseOverview.hero,
+                    title: 'Ringkasan Vibe UI React (ID)',
+                },
+            },
+        };
+
+        const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes('/locale/id')) {
+                return new Response('', { status: 200 });
+            }
+            return new Response(JSON.stringify(idPayload), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+
+        render(<ReactDocsApp initialPayload={enPayload} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Open documentation search' }));
+        const modal = screen.getByRole('dialog');
+        fireEvent.click(within(modal).getByRole('button', { name: /Switch Language/i }));
+
+        await waitFor(() => {
+            expect(screen.getByRole('heading', { level: 1, name: 'Ringkasan Vibe UI React (ID)' })).toBeInTheDocument();
+        });
+
+        const calledUrls = fetchMock.mock.calls.map(([req]) => String(req));
+        expect(calledUrls.some((u) => u === '/locale/id')).toBe(true);
+        expect(calledUrls.some((u) => u.includes('%2Flocale%2Fid'))).toBe(false);
+
+        // Header language dropdown is also available cleanly
+        const headerLangBtn = screen.getByRole('button', { name: 'Language: ID' });
+        expect(headerLangBtn).toBeInTheDocument();
+    });
+
+    it('renders Indonesian localized strings in LayoutDemoPage when demoStrings are provided', () => {
+        const overviewPayload = makeOverviewPayload();
+        const layoutDemoPayloadId: DocsPayload = {
+            ...overviewPayload,
+            locale: 'id',
+            page: {
+                kind: 'layout-demo',
+                key: 'layout-demo',
+                style: 'topbar',
+                embed: false,
+                title: 'Demo Tata Letak — TopbarLayout',
+                heading: 'Demo Pengalih Tata Letak',
+                subtitle: 'Pratinjau topbar',
+                switchHint: 'Pilih tata letak',
+                backToDocsLabel: 'Kembali ke Dokumentasi',
+                docsUrl: '/docs/react/layouts',
+                sampleCardTitle: 'Shell React Terisolasi',
+                sampleCardDesc: 'Dirender dengan TopbarLayout.',
+                description: 'Demo tata letak React',
+                demoStrings: {
+                    overview: 'Ringkasan',
+                    projects: 'Proyek',
+                    billing: 'Penagihan',
+                    settings: 'Pengaturan',
+                    test_toast: 'Uji Toast',
+                    deploy: 'Terbitkan',
+                    active_view_label: 'Tampilan Aktif',
+                    active_view_badge: 'Interaktif',
+                    layout_shell_label: 'Shell Tata Letak',
+                    mobile_drawer_label: 'Drawer Seluler',
+                    mobile_drawer_value: '<dialog> Native',
+                },
+                options: [
+                    { slug: 'sidebar', title: 'SidebarLayout', url: '/docs/react/layouts/demo/sidebar' },
+                    { slug: 'topbar', title: 'TopbarLayout', url: '/docs/react/layouts/demo/topbar' },
+                ],
+            },
+        };
+
+        render(<ReactDocsApp initialPayload={layoutDemoPayloadId} />);
+        expect(screen.getByRole('button', { name: 'Uji Toast' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Terbitkan' })).toBeInTheDocument();
+        expect(screen.getByText('Tampilan Aktif')).toBeInTheDocument();
+    });
 });

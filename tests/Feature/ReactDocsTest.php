@@ -453,3 +453,31 @@ test('all react translation files maintain 100% EN/ID key parity and vibeui CLI 
         expect($bladeSlugs)->toContain($bladeRoute);
     }
 });
+
+test('all react docs payloads in en and id locales exclude rust, axum, tera, cargo, and vite plus framing', function () {
+    $catalog = DocsCatalog::react();
+    $forbiddenPattern = '/\b(rust|axum|tera|cargo|vite plus)\b/i';
+
+    foreach (['en', 'id'] as $locale) {
+        app()->setLocale($locale);
+
+        foreach ($catalog as $entry) {
+            $payload = ReactDocsPayload::forRoute($entry['route']);
+            $encoded = json_encode($payload['page'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+            expect($encoded)->not->toMatch(
+                $forbiddenPattern,
+                "Unexpected Rust-stack reference found on {$entry['route']} ({$locale})"
+            );
+        }
+
+        foreach (['sidebar', 'sidebar-classic', 'topbar'] as $style) {
+            $demoPayload = ReactDocsPayload::forRoute('docs.react.layouts.demo', $style);
+            expect($demoPayload['page']['demoStrings'])->toBeArray()->not->toBeEmpty();
+            $encodedDemo = json_encode($demoPayload['page'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            expect($encodedDemo)->not->toMatch($forbiddenPattern);
+        }
+    }
+
+    app()->setLocale('en');
+});

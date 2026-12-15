@@ -1,26 +1,26 @@
 ---
 name: vibeui-react
 description: >-
-  Guide for building React 19, TypeScript, Inertia v3, and Tailwind CSS v4
-  interfaces with Vibe UI React (vibeui), tailored for
-  Laravel for Rust (Axum + Tera + Vite Plus) and standalone React frontends.
+  Guide for building React 19, TypeScript, and Tailwind CSS v4
+  interfaces with Vibe UI React (vibeui), compatible with
+  Vite, Next.js, Inertia, and any REST/JSON API frontend.
   Use when installing via npm, configuring theme tokens, building forms with
-  useForm/Inertia errors, modals, sheets, toasts, charts, or UI layouts.
+  useForm/validation errors, modals, sheets, toasts, charts, or UI layouts.
 ---
 
 # Vibe UI React (`vibeui`)
 
-Use this skill whenever working on the **React + TypeScript** frontend (including Laravel for Rust `laravel-rust` + Inertia v3 + Vite Plus apps).
+Use this skill whenever working on a **React + TypeScript** frontend (including Vite, Next.js, Inertia, or standalone React apps).
 
 ## Critical Stack Differences (Important)
 
-1. **Zero PHP, Composer, Artisan, Blade, or Livewire** — Never suggest `composer require`, `php artisan vibe:*`, `<vibe:*>` Blade tags, or Livewire `wire:model` in a Rust/React codebase. Install cleanly with **npm / npx**:
+1. **Zero PHP, Composer, Artisan, Blade, or Livewire** — Never suggest `composer require`, `php artisan vibe:*`, `<vibe:*>` Blade tags, or Livewire `wire:model` in a React/TypeScript codebase. Install cleanly with **npm / npx**:
    - Package install: `npm install vibeui clsx tailwind-merge`
    - Optional CLI copy mode: `npx vibeui init` and `npx vibeui add <components|all>`
 2. **Excluded Blade/Livewire Features** — `Editor`, `FilePond`, and PHP starter `Auth` scaffolding belong solely to `/docs/blade/*` and are **not** included in `vibeui`. Use `<InputFile>` with Inertia props or `DataTable` / `<Table>` from `vibeui` instead.
 3. **Never pass a `pill` prop** on `<Button>` or `<Input>` — use Tailwind utility `className="rounded-full"`. Use `variant="secondary"` (never `variant="outline"`) for less-important / supporting React buttons.
-4. **Strict TypeScript (`tsc --noEmit` / `vp check`)** — Keep all props strictly typed (no implicit `any`, no suppressed warnings), and preserve SSR safety (`typeof window !== 'undefined'`, DOM/storage inside `useEffect`) so `npm run build:ssr` / Vite Plus SSR builds succeed cleanly.
-5. **Dual Dark Mode Sync (`useVibeTheme`)** — Vibe UI CSS matches both `<html class="dark">` and `<meta name="color-scheme" content="dark">` (used by Tera `app.html` shells). Use `useVibeTheme()` to toggle both cleanly without FOUC.
+4. **Strict TypeScript (`tsc --noEmit`)** — Keep all props strictly typed (no implicit `any`, no suppressed warnings), and preserve SSR safety (`typeof window !== 'undefined'`, DOM/storage inside `useEffect`) so SSR/production builds succeed cleanly.
+5. **Dual Dark Mode Sync (`useVibeTheme`)** — Vibe UI CSS matches both `<html class="dark">` and `<meta name="color-scheme" content="dark">` (in your root HTML shell). Use `useVibeTheme()` to toggle both cleanly without FOUC.
 6. **Accessible Top-Layer Overlays & MWG Compliance**:
    - `<Modal>` and `<Sheet>` use native `<dialog>.showModal()`, `closedby="any"|"none"` + `pointerdown`/`pointerup` light-dismiss fallback, and reset `returnValue` before opening.
    - `<ToastProvider>` renders `[popover="manual"]` in the Top Layer, pauses dismissal timers on hover/focus, includes explicit dismiss buttons, and exposes `useInertiaFlashToast(flash)`.

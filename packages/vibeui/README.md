@@ -1,6 +1,6 @@
 # `vibeui`
 
-React 19 + TypeScript + Tailwind CSS v4 component suite for **Laravel for Rust + Inertia v3 + Vite Plus** applications (zero PHP, Composer, or Livewire dependencies).
+React 19 + TypeScript + Tailwind CSS v4 component suite for **Vite, Next.js, Inertia, and standalone React** applications (zero PHP, Composer, or Livewire dependencies).
 
 ## Installation
 

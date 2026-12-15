@@ -1115,7 +1115,7 @@ export function BreadcrumbCollapseDemo() {
                     { label: 'Organization', href: '#org' },
                     { label: 'Production Cluster', href: '#cluster' },
                     { label: 'Workloads', href: '#workloads' },
-                    { label: 'Axum Edge API', current: true },
+                    { label: 'Core Edge API', current: true },
                 ]}
             />
             <Breadcrumb

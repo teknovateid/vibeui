@@ -26,6 +26,12 @@ return [
                 'mode_2' => 'Membungkus tombol berjarak di dalam track berbingkai (`default`, `outline`, `surface`, `ghost`):',
                 'mode_3' => 'Menerapkan sudut pill pada container berjarak maupun bilah menyatu:',
                 'mode_4' => 'Menyusun tombol secara vertikal untuk sidebar atau bilah menu (`orientation="vertical"`):',
+                'modes' => [
+                    'mode_1' => '1. Bilah Segmen Menyatu',
+                    'mode_2' => '2. Wadah Berjarak & Varian',
+                    'mode_3' => '3. Grup Pill (rounded-full)',
+                    'mode_4' => '4. Tumpukan Toolbar Vertikal',
+                ],
             ],
             'resource_actions' => [
                 'title' => 'Tombol Aksi CRUD (`<ButtonShow>`, `<ButtonEdit>`, `<ButtonDelete>`)',

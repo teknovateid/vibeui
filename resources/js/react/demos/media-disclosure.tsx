@@ -428,7 +428,7 @@ export function AccordionOptionsDemo() {
 /* -------------------------------------------------------------------------- */
 
 const STEPS: StepperStepItem[] = [
-    { title: 'Workspace', description: 'Configure Rust crate & Vite Plus' },
+    { title: 'Workspace', description: 'Configure npm package & Vite' },
     { title: 'Schema', description: 'Define Inertia props & validation' },
     { title: 'Deploy', description: 'Verify SSR & ship bundle' },
 ];

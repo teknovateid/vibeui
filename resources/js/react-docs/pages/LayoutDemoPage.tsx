@@ -2,22 +2,34 @@ import * as React from 'react';
 import { Badge } from '../../react/components/Badge';
 import { Button } from '../../react/components/Button';
 import { Card } from '../../react/components/Card';
+import { Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '../../react/components/Dropdown';
 import { Stat } from '../../react/components/Stat';
 import { useVibeToast } from '../../react/components/Toast';
 import { SidebarLayout, type VibeNavGroup, type VibeNavItem } from '../../react/layouts/SidebarLayout';
 import { SidebarClassicLayout } from '../../react/layouts/SidebarClassicLayout';
 import { TopbarLayout } from '../../react/layouts/TopbarLayout';
-import type { DocsLayoutDemoPage } from '../types';
+import { cn } from '../../react/lib/cn';
+import type { DocsLayoutDemoPage, DocsLocaleOption, DocsUiStrings, LocaleCode } from '../types';
 
 export function LayoutDemoPage({
     page,
+    locale,
+    locales = [],
+    ui,
     onNavigate,
+    onSwitchLocale,
 }: {
     page: DocsLayoutDemoPage;
+    locale?: LocaleCode;
+    locales?: DocsLocaleOption[];
+    ui?: DocsUiStrings;
     onNavigate: (url: string) => void;
+    onSwitchLocale?: (code: LocaleCode, url: string) => void;
 }) {
     const toast = useVibeToast();
     const [activeSection, setActiveSection] = React.useState<'overview' | 'projects' | 'billing' | 'settings'>('overview');
+    const ds = page.demoStrings;
+    const layoutName = page.style === 'topbar' ? 'TopbarLayout' : page.style === 'sidebar-classic' ? 'SidebarClassicLayout' : 'SidebarLayout';
 
     const brand = (
         <div className="flex items-center gap-2">
@@ -29,25 +41,34 @@ export function LayoutDemoPage({
     );
 
     const topbarItems: VibeNavItem[] = [
-        { label: 'Overview', href: '#overview', active: activeSection === 'overview' },
-        { label: 'Projects', href: '#projects', active: activeSection === 'projects', badge: '12' },
-        { label: 'Billing', href: '#billing', active: activeSection === 'billing' },
-        { label: 'Settings', href: '#settings', active: activeSection === 'settings' },
+        { label: ds?.overview ?? 'Overview', href: '#overview', active: activeSection === 'overview' },
+        { label: ds?.projects ?? 'Projects', href: '#projects', active: activeSection === 'projects', badge: '12' },
+        { label: ds?.billing ?? 'Billing', href: '#billing', active: activeSection === 'billing' },
+        { label: ds?.settings ?? 'Settings', href: '#settings', active: activeSection === 'settings' },
     ];
 
     const sidebarGroups: VibeNavGroup[] = [
         {
-            label: 'Workspace',
+            label: ds?.workspace ?? 'Workspace',
             items: topbarItems,
         },
         {
-            label: 'Resources',
+            label: ds?.resources ?? 'Resources',
             items: [
-                { label: 'API Keys', href: '#settings' },
-                { label: 'Audit Logs', href: '#overview', badge: 'New' },
+                { label: ds?.api_keys ?? 'API Keys', href: '#settings' },
+                { label: ds?.audit_logs ?? 'Audit Logs', href: '#overview', badge: ds?.badge_new ?? 'New' },
             ],
         },
     ];
+
+    const activeSectionLabel =
+        activeSection === 'projects'
+            ? (ds?.projects ?? 'Projects')
+            : activeSection === 'billing'
+              ? (ds?.billing ?? 'Billing')
+              : activeSection === 'settings'
+                ? (ds?.settings ?? 'Settings')
+                : (ds?.overview ?? 'Overview');
 
     const renderDemoLink = (item: VibeNavItem, className: string) => (
         <a
@@ -88,11 +109,43 @@ export function LayoutDemoPage({
                     <Button
                         variant="secondary"
                         onClick={() =>
-                            toast.success(`Tested interactive action inside ${page.style === 'topbar' ? 'TopbarLayout' : page.style === 'sidebar-classic' ? 'SidebarClassicLayout' : 'SidebarLayout'}`)
+                            toast.success(
+                                ds?.toast_tested
+                                    ? ds.toast_tested.replace(':layout', layoutName)
+                                    : `Tested interactive action inside ${layoutName}`,
+                            )
                         }
                     >
-                        Test Toast
+                        {ds?.test_toast ?? 'Test Toast'}
                     </Button>
+                    {!page.embed && locales.length > 1 && onSwitchLocale && locale ? (
+                        <Dropdown>
+                            <DropdownTrigger asChild>
+                                <Button variant="secondary" size="sm" aria-label={`${ui?.language ?? 'Language'}: ${locale.toUpperCase()}`}>
+                                    {locale.toUpperCase()}
+                                </Button>
+                            </DropdownTrigger>
+                            <DropdownMenu align="end" className="w-36">
+                                {locales.map((loc) => (
+                                    <DropdownItem
+                                        key={loc.code}
+                                        onClick={() => {
+                                            if (loc.code !== locale) {
+                                                onSwitchLocale(loc.code, loc.url);
+                                            }
+                                        }}
+                                        className={cn(
+                                            'justify-between',
+                                            loc.code === locale && 'font-semibold text-foreground bg-muted/60',
+                                        )}
+                                    >
+                                        <span>{loc.code === 'id' ? 'Indonesia' : 'English'}</span>
+                                        <span className="font-mono text-[10px] text-muted-foreground">{loc.label}</span>
+                                    </DropdownItem>
+                                ))}
+                            </DropdownMenu>
+                        </Dropdown>
+                    ) : null}
                     {!page.embed ? (
                         <Button
                             variant="secondary"
@@ -132,9 +185,9 @@ export function LayoutDemoPage({
             </Card>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Stat label="Active View" value={activeSection} trend="up" change="Interactive" />
-                <Stat label="Layout Shell" value={page.style === 'topbar' ? 'TopbarLayout' : page.style === 'sidebar-classic' ? 'SidebarClassicLayout' : 'SidebarLayout'} />
-                <Stat label="Mobile Drawer" value="Native <dialog>" />
+                <Stat label={ds?.active_view_label ?? 'Active View'} value={activeSectionLabel} trend="up" change={ds?.active_view_badge ?? 'Interactive'} />
+                <Stat label={ds?.layout_shell_label ?? 'Layout Shell'} value={layoutName} />
+                <Stat label={ds?.mobile_drawer_label ?? 'Mobile Drawer'} value={ds?.mobile_drawer_value ?? 'Native <dialog>'} />
             </div>
 
             <Card className="p-6 space-y-2">
@@ -144,6 +197,16 @@ export function LayoutDemoPage({
         </div>
     );
 
+    const sidebarLabels = ui?.shell
+        ? {
+              openMenu: ui.shell.openMenu,
+              collapseSidebar: ui.shell.collapseSidebar,
+              expandSidebar: ui.shell.expandSidebar,
+              toggleTheme: ui.shell.themeToggle,
+              resizeSidebar: ui.shell.resizeSidebar,
+          }
+        : undefined;
+
     if (page.style === 'topbar') {
         return (
             <TopbarLayout
@@ -151,8 +214,8 @@ export function LayoutDemoPage({
                 items={topbarItems}
                 renderLink={renderDemoLink}
                 actions={
-                    <Button size="xs" variant="primary" onClick={() => toast.info('Deploy action from TopbarLayout')}>
-                        Deploy
+                    <Button size="xs" variant="primary" onClick={() => toast.info(ds?.deploy_toast ?? 'Deploy action from TopbarLayout')}>
+                        {ds?.deploy ?? 'Deploy'}
                     </Button>
                 }
             >
@@ -168,17 +231,28 @@ export function LayoutDemoPage({
                 brand={brand}
                 groups={sidebarGroups}
                 renderLink={renderDemoLink}
+                labels={sidebarLabels}
                 collapsible
                 resizable
                 persist
                 headerActions={
-                    <Button size="xs" variant="secondary" onClick={() => toast.info('Action triggered from SidebarClassicLayout header')}>
-                        New Release
+                    <Button
+                        size="xs"
+                        variant="secondary"
+                        onClick={() =>
+                            toast.info(
+                                ds?.header_action_toast
+                                    ? ds.header_action_toast.replace(':layout', 'SidebarClassicLayout')
+                                    : 'Action triggered from SidebarClassicLayout header',
+                            )
+                        }
+                    >
+                        {ds?.new_release ?? 'New Release'}
                     </Button>
                 }
                 sidebarFooter={
                     <div className="text-xs text-muted-foreground flex items-center justify-between">
-                        <span>Classic Shell Demo</span>
+                        <span>{ds?.classic_demo ?? 'Classic Shell Demo'}</span>
                         <Badge variant="outline" size="xs" className="font-mono">
                             v19
                         </Badge>
@@ -196,17 +270,28 @@ export function LayoutDemoPage({
             brand={brand}
             groups={sidebarGroups}
             renderLink={renderDemoLink}
+            labels={sidebarLabels}
             collapsible
             resizable
             persist
             headerActions={
-                <Button size="xs" variant="secondary" onClick={() => toast.info('Action triggered from SidebarLayout header')}>
-                    New Release
+                <Button
+                    size="xs"
+                    variant="secondary"
+                    onClick={() =>
+                        toast.info(
+                            ds?.header_action_toast
+                                ? ds.header_action_toast.replace(':layout', 'SidebarLayout')
+                                : 'Action triggered from SidebarLayout header',
+                        )
+                    }
+                >
+                    {ds?.new_release ?? 'New Release'}
                 </Button>
             }
             sidebarFooter={
                 <div className="text-xs text-muted-foreground flex items-center justify-between">
-                    <span>React Shell Demo</span>
+                    <span>{ds?.react_demo ?? 'React Shell Demo'}</span>
                     <Badge variant="outline" size="xs" className="font-mono">
                         v19
                     </Badge>

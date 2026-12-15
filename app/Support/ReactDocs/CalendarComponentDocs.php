@@ -141,7 +141,7 @@ TSX,
                     'center' => false,
                     'previews' => [
                         [
-                            'title' => 'variant="bordered" (Sunday first)',
+                            'titleKey' => 'components.calendar.sections.variants.bordered_title',
                             'center' => false,
                             'demo' => 'calendar-bordered',
                             'code' => '<Calendar events={events} variant="bordered" firstDayOfWeek={0} maxEventsPerDay={2} />',

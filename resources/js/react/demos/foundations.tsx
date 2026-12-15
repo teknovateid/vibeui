@@ -55,7 +55,7 @@ export function ThemingDemo() {
             </div>
             <AlertBanner variant="info" title="Dual Dark-Mode Sync">
                 Toggles both <code className="font-mono">.dark</code> (Tailwind class strategy) and{' '}
-                <code className="font-mono">meta[name="color-scheme"]</code> (Laravel Rust Tera shell).
+                <code className="font-mono">meta[name="color-scheme"]</code> (native browser chrome).
             </AlertBanner>
         </div>
     );
@@ -202,14 +202,14 @@ export function ShortcutDemo() {
 
 export function InstallationQuickDemo() {
     const toast = useVibeToast();
-    const [project, setProject] = React.useState('axum-billing');
+    const [project, setProject] = React.useState('acme-billing');
     const [mode, setMode] = React.useState('npm');
 
     return (
         <Card className="w-full max-w-md mx-auto">
             <CardHeader>
                 <CardTitle>First Vibe UI Screen</CardTitle>
-                <CardDescription>Zero PHP runtime required — React 19 + Tailwind CSS v4 ready.</CardDescription>
+                <CardDescription>React 19 + Tailwind CSS v4 ready out of the box.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <Input
@@ -229,7 +229,7 @@ export function InstallationQuickDemo() {
                 />
             </CardContent>
             <CardFooter className="justify-end gap-2">
-                <Button variant="secondary" onClick={() => setProject('axum-billing')}>
+                <Button variant="secondary" onClick={() => setProject('acme-billing')}>
                     Reset
                 </Button>
                 <Button
@@ -304,7 +304,7 @@ export function DesignSystemSurfacesDemo() {
                     <CardDescription>Uses --card, --card-foreground, and --border tokens automatically.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                    <Input label="API Endpoint" defaultValue="https://rust.vibe.test/api" />
+                    <Input label="API Endpoint" defaultValue="https://api.vibe.test/v1" />
                 </CardContent>
                 <CardFooter className="justify-end gap-2">
                     <Button variant="secondary">Cancel</Button>

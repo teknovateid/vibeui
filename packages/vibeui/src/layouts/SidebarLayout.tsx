@@ -58,6 +58,13 @@ export interface SidebarLayoutProps {
     onCollapsedChange?: (collapsed: boolean) => void;
     containerMaxWidth?: string;
     showThemeToggle?: boolean;
+    labels?: {
+        openMenu?: string;
+        collapseSidebar?: string;
+        expandSidebar?: string;
+        toggleTheme?: string;
+        resizeSidebar?: string;
+    };
     renderLink?: (item: VibeNavItem, className: string) => React.ReactNode;
     className?: string;
     mainClassName?: string;
@@ -110,6 +117,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
         onCollapsedChange,
         containerMaxWidth = '1600px',
         showThemeToggle = true,
+        labels,
         renderLink = DefaultNavLink,
         className,
         mainClassName,
@@ -345,7 +353,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                             valueMax={maxBound}
                             onStartResize={startResize}
                             onStepResize={stepResize}
-                            label="Resize sidebar"
+                            label={labels?.resizeSidebar ?? 'Resize sidebar'}
                         />
                     ) : null}
                 </aside>
@@ -414,7 +422,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                                         size="icon-md"
                                         className="md:hidden text-muted-foreground hover:text-foreground transition-colors shrink-0"
                                         onClick={() => setMobileOpen(true)}
-                                        aria-label="Open navigation menu"
+                                        aria-label={labels?.openMenu ?? 'Open navigation menu'}
                                         aria-expanded={mobileOpen}
                                         aria-controls={`${drawerId}-mobile`}
                                     >
@@ -430,7 +438,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                                             size="icon-md"
                                             className="hidden md:inline-flex text-muted-foreground hover:text-foreground transition-colors shrink-0"
                                             onClick={toggleCollapsed}
-                                            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                                            aria-label={isCollapsed ? (labels?.expandSidebar ?? 'Expand sidebar') : (labels?.collapseSidebar ?? 'Collapse sidebar')}
                                             aria-expanded={!isCollapsed}
                                             aria-controls={drawerId}
                                         >
@@ -464,7 +472,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                                             size="icon-sm"
                                             className="text-muted-foreground hover:text-foreground"
                                             onClick={toggle}
-                                            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                                            aria-label={labels?.toggleTheme ?? (isDark ? 'Switch to light mode' : 'Switch to dark mode')}
                                         >
                                             {isDark ? (
                                                 <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">

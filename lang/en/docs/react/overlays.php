@@ -671,7 +671,7 @@ return [
             'basic_usage' => ['title' => 'Basic Usage & Auto Shell Detection', 'desc' => 'Render clean inline code snippets with one-click copy support and automatic CLI language badge detection.'],
             'line_numbers' => ['title' => 'Line Numbers, Titles & Language Badges', 'desc' => 'Show aligned non-selectable gutter line numbers alongside custom file headers and badges (`lineNumbers`, `title`, `badge`).'],
             'variants' => ['title' => 'Curated Editor Themes', 'desc' => 'Dedicated interactive previews for `vibe`, `github-dark`, `github-light`, `dracula`, `tokyo-night`, and `nord` themes (plus `one-dark` and `monokai`).'],
-            'features' => ['title' => 'Word Wrapping & Scrollable Max-Height', 'desc' => 'Handle wide Rust/TSX code lines gracefully via `wrap` and constrained `maxHeight` containers.'],
+            'features' => ['title' => 'Word Wrapping & Scrollable Max-Height', 'desc' => 'Handle wide TypeScript/TSX code lines gracefully via `wrap` and constrained `maxHeight` containers.'],
             'composition' => ['title' => 'Terminal Chrome, Icon Mode, Headerless & Custom Highlighter', 'desc' => 'Combine `lang="bash"` + `icon="terminal"` + `copyMode="icon"`, plug a safe custom `highlighter` token formatter, or hide the top bar cleanly with `header={false}`.'],
         ],
         'props' => [

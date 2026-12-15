@@ -30,7 +30,7 @@ return [
                 'title' => 'Tata Letak 2-Kolom `<FormSection>`, `<FormActions>` & Konteks Validasi',
                 'desc' => 'Susun form desktop dua kolom menggunakan `<FormSection>` dan baca pesan validasi skalar atau array dari server tanpa perlu meneruskan prop `error` secara manual.',
                 'preview_title' => 'Tata Letak Multi-Kolom & Validasi Konteks',
-                'rust_title' => 'Format Respon Galat 422 Backend (Axum / Laravel)',
+                'api_422_title' => 'Respons Validasi JSON HTTP 422',
             ],
             'card_modal' => [
                 'title' => 'Formulir di Dalam `<Modal>` & Laci `<Sheet>`',

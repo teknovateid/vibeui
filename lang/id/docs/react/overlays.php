@@ -671,7 +671,7 @@ return [
             'basic_usage' => ['title' => 'Penggunaan Dasar & Deteksi Shell', 'desc' => 'Render cuplikan kode dengan tombol salin satu klik dan deteksi otomatis lencana perintah CLI.'],
             'line_numbers' => ['title' => 'Nomor Baris, Tajuk Berkas & Lencana Bahasa', 'desc' => 'Tampilkan kolom nomor baris rapi yang tidak ikut tersalin bersama header berkas dan badge (`lineNumbers`, `title`, `badge`).'],
             'variants' => ['title' => 'Pilihan Tema Editor Terkurasi', 'desc' => 'Pratinjau terpisah untuk tema `vibe`, `github-dark`, `github-light`, `dracula`, `tokyo-night`, dan `nord` (termasuk `one-dark` & `monokai`).'],
-            'features' => ['title' => 'Pembungkus Kata & Gulir Max-Height', 'desc' => 'Atasi baris kode Rust/TSX panjang memakai `wrap` serta kontainer tinggi tetap berfitur scroll.'],
+            'features' => ['title' => 'Pembungkus Kata & Gulir Max-Height', 'desc' => 'Atasi baris kode TypeScript/TSX panjang memakai `wrap` serta kontainer tinggi tetap berfitur scroll.'],
             'composition' => ['title' => 'Tampilan Terminal, Mode Ikon, Tanpa Header & Penyorot Kustom', 'desc' => 'Gabungkan `lang="bash"` + `icon="terminal"` + `copyMode="icon"`, terapkan fungsi `highlighter` kustom yang aman, atau sembunyikan bilah atas lewat `header={false}`.'],
         ],
         'props' => [

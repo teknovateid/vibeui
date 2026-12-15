@@ -2385,7 +2385,7 @@ export function ToastOverview() {
     <div className="flex flex-wrap gap-2">
       <Button variant="primary" onClick={() => toast.success('Invoice sent to customer', 'Email Queued')}>Success</Button>
       <Button variant="secondary" onClick={() => toast.warning('Quota reached 85%')}>Warning</Button>
-      <Button variant="destructive" onClick={() => toast.error('Axum handler returned 500')}>Error</Button>
+      <Button variant="destructive" onClick={() => toast.error('API handler returned 500')}>Error</Button>
     </div>
   );
 }
@@ -2726,8 +2726,8 @@ export function SelectableTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        <TableRow value="srv-1"><TableCell><input type="checkbox" /></TableCell><TableCell>axum-edge-01</TableCell></TableRow>
-        <TableRow value="srv-2"><TableCell><input type="checkbox" /></TableCell><TableCell>axum-edge-02</TableCell></TableRow>
+        <TableRow value="srv-1"><TableCell><input type="checkbox" /></TableCell><TableCell>edge-node-01</TableCell></TableRow>
+        <TableRow value="srv-2"><TableCell><input type="checkbox" /></TableCell><TableCell>edge-node-02</TableCell></TableRow>
       </TableBody>
     </Table>
   );
@@ -2954,9 +2954,9 @@ import { Highlight } from 'vibeui';
 export function WrappedScrollableHighlight() {
   return (
     <Highlight
-      code="use axum::{routing::get, Router};"
-      language="rust"
-      title="src/routes/health.rs"
+      code="export async function GET() { return Response.json({ ok: true }); }"
+      language="ts"
+      title="src/routes/health.ts"
       theme="tokyo-night"
       lineNumbers
       wrap
@@ -3216,7 +3216,7 @@ import { useState } from 'react';
 import { Button, ShowList, ShowModal, type ShowFieldItem } from 'vibeui';
 
 const fields: ShowFieldItem[] = [
-  { label: 'Service', value: 'vibe-axum-worker', mono: true },
+  { label: 'Service', value: 'vibe-edge-worker', mono: true },
   { label: 'Status', value: 'Healthy', badge: true },
 ];
 

@@ -414,7 +414,7 @@ export function SliderOptionsDemo() {
         <Slider cols={2} gap="sm" variant="card" controls="hover" loop={false} label="Hover-only controls multi-column track">
             <div className="rounded-lg bg-muted/40 p-6 text-center text-sm font-medium">Slide 1 · Edge Caching</div>
             <div className="rounded-lg bg-muted/40 p-6 text-center text-sm font-medium">Slide 2 · Instant Purge</div>
-            <div className="rounded-lg bg-muted/40 p-6 text-center text-sm font-medium">Slide 3 · Rust Workers</div>
+            <div className="rounded-lg bg-muted/40 p-6 text-center text-sm font-medium">Slide 3 · Edge Workers</div>
         </Slider>
     );
 }

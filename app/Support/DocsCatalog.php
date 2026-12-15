@@ -116,7 +116,7 @@ class DocsCatalog
     public static function react(): array
     {
         return [
-            // Get Started (React / Laravel Rust)
+            // Get Started (React)
             ['route' => 'docs.react.index', 'label_key' => 'docs/react.nav.overview', 'desc_key' => 'docs/react.search.overview', 'group' => 'get_started', 'tag' => 'React 19'],
             ['route' => 'docs.react.installation', 'label_key' => 'docs/react.nav.installation', 'desc_key' => 'docs/react.search.installation', 'group' => 'get_started', 'tag' => 'npm / npx'],
             ['route' => 'docs.react.directories', 'label_key' => 'docs/react.nav.directories', 'desc_key' => 'docs/react.search.directories', 'group' => 'get_started', 'tag' => 'Structure'],

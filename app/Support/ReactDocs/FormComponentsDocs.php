@@ -1753,7 +1753,7 @@ import { InputMultiple } from 'vibeui';
 export function MultipleLimitsAndFormats() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <InputMultiple label="Favorite Tags (Max 4)" max={4} min={1} allowDuplicates={false} defaultValue={['Rust', 'React', 'vibeui']} />
+      <InputMultiple label="Favorite Tags (Max 4)" max={4} min={1} allowDuplicates={false} defaultValue={['TypeScript', 'React', 'vibeui']} />
       <InputMultiple label="Tech Stack (JSON POST)" postFormat="json" clearable defaultValue={['laravel', 'react', 'typescript']} />
     </div>
   );
@@ -2212,8 +2212,8 @@ export function SelectGrouping() {
         <SelectOption value="vue" description="Progressive Framework">Vue.js</SelectOption>
         <SelectOption value="react" description="Declarative UI Library">React 19</SelectOption>
       </SelectGroup>
-      <SelectGroup label="Backend">
-        <SelectOption value="axum" description="Async Rust HTTP router">Axum Web</SelectOption>
+      <SelectGroup label="Backend & Build">
+        <SelectOption value="vite" description="Fast frontend build tool">Vite</SelectOption>
         <SelectOption value="laravel" description="The PHP Framework for Web Artisans">Laravel</SelectOption>
       </SelectGroup>
     </Select>
@@ -2377,7 +2377,7 @@ export function BasicMultiSelect() {
       <SelectOption value="php">PHP</SelectOption>
       <SelectOption value="laravel">Laravel</SelectOption>
       <SelectOption value="react">React</SelectOption>
-      <SelectOption value="rust">Rust</SelectOption>
+      <SelectOption value="typescript">TypeScript</SelectOption>
     </Select>
   );
 }
@@ -4229,48 +4229,35 @@ export function ProfileInlineForm({ user }: { user: { id: number; name: string; 
 TSX,
                             ],
                             [
-                                'id' => 'axum',
+                                'id' => 'api',
                                 'labelKey' => 'components.editable.sections.backend.tab_handler',
                                 'captionKey' => 'components.editable.sections.backend.handler_desc',
                                 'titleKey' => 'components.editable.sections.backend.handler_title',
-                                'language' => 'rust',
+                                'language' => 'ts',
                                 'lineNumbers' => true,
                                 'maxHeight' => '380px',
-                                'code' => <<<'RUST'
-use axum::{extract::Path, http::StatusCode, Json};
-use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+                                'code' => <<<'TS'
+// Example PATCH /api/projects/:id handler (Next.js / Hono / Express compatible)
+export async function PATCH(req: Request, context: { params: { id: string } }) {
+  const payload = await req.json() as { title?: string; status?: string; price?: number };
 
-#[derive(Deserialize)]
-pub struct UpdateItemPayload {
-    pub title: Option<String>,
-    pub status: Option<String>,
-    pub price: Option<f64>,
+  if (payload.title !== undefined && payload.title.trim().length < 3) {
+    return Response.json(
+      {
+        message: 'Validation failed.',
+        errors: { title: ['Title must be at least 3 characters.'] },
+      },
+      { status: 422 },
+    );
+  }
+
+  return Response.json({
+    success: true,
+    id: Number(context.params.id),
+    message: `Item #${context.params.id} updated successfully.`,
+  });
 }
-
-pub async fn update_item(
-    Path(id): Path<i64>,
-    Json(payload): Json<UpdateItemPayload>,
-) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    if let Some(ref title) = payload.title {
-        if title.trim().len() < 3 {
-            return Err((
-                StatusCode::UNPROCESSABLE_ENTITY,
-                Json(json!({
-                    "message": "Validation failed.",
-                    "errors": { "title": ["Title must be at least 3 characters."] }
-                })),
-            ));
-        }
-    }
-
-    Ok(Json(json!({
-        "success": true,
-        "id": id,
-        "message": format!("Item #{id} updated successfully."),
-    })))
-}
-RUST,
+TS,
                             ],
                             [
                                 'id' => 'contract-types',
@@ -4614,7 +4601,7 @@ export function DynamicOverview() {
       min={1}
       max={5}
       fields={[
-        { name: 'skill', label: 'Skill Name', placeholder: 'TypeScript, Rust, React...', required: true },
+        { name: 'skill', label: 'Skill Name', placeholder: 'TypeScript, React, Tailwind...', required: true },
         {
           name: 'level',
           label: 'Proficiency',
