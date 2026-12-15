@@ -9,7 +9,7 @@
     $defaultOpenState = $active || $open ? true : false;
 @endphp
 
-<div {{ $attributes->twMerge(['class' => trim('vibe-nav-label ' . ($pinnedContainer ? 'vibe-nav-pinned-container ' : '') . 'w-full flex flex-col gap-1 group-[.is-minified]/sheet:border-none')]) }} @if ($pinnedContainer) vibe:nav:pinned-container style="display: none;" @endif x-data="{
+<div {{ $attributes->twMerge(['class' => trim('vibe-nav-label ' . ($pinnedContainer ? 'vibe-nav-pinned-container ' : '') . 'w-full flex flex-col group-[.is-minified]/sheet:border-none')]) }} @if ($pinnedContainer) vibe:nav:pinned-container style="display: none;" @endif x-data="{
     open: {{ $defaultOpenState ? 'true' : 'false' }},
     ready: false,
     init() {
@@ -66,7 +66,7 @@
                 </div>
             @endif
 
-            <svg id="{{ $chevronId }}" aria-hidden="true" class="size-3 shrink-0" :class="ready ? 'transition-transform duration-300' : ''" style="transform: {{ $defaultOpenState ? 'none' : 'rotate(-90deg)' }};" x-bind:style="`transform: ${open ? 'none' : 'rotate(-90deg)'}`" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg id="{{ $chevronId }}" aria-hidden="true" class="vibe-nav-chevron size-3 shrink-0" :class="{ 'is-ready': ready }" style="transform: {{ $defaultOpenState ? 'none' : 'rotate(-90deg)' }};" x-bind:style="`transform: ${open ? 'none' : 'rotate(-90deg)'}`" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 9l-7 6-7-6" />
             </svg>
         </div>
@@ -79,9 +79,9 @@
     </button>
 
     <!-- Animated Container -->
-    <div id="{{ $gridId }}" class="grid group-[.is-minified]/sheet:grid-rows-[1fr]!" :class="ready ? 'transition-[grid-template-rows] duration-300 ease-in-out' : ''" :style="{ gridTemplateRows: open ? '1fr' : '0fr' }" style="{{ $defaultOpenState ? 'grid-template-rows: 1fr;' : 'grid-template-rows: 0fr;' }}">
-        <div class="overflow-hidden group-[.is-minified]/sheet:overflow-visible min-h-0">
-            <div @if ($pinnedContainer) vibe:nav:pinned-items @endif class="{{ $pinnedContainer ? 'vibe-nav-pinned-items ' : '' }}flex flex-col gap-1 pb-1">
+    <div id="{{ $gridId }}" class="vibe-nav-collapsible {{ $defaultOpenState ? 'is-open ' : '' }}group-[.is-minified]/sheet:grid-rows-[1fr]!" :class="{ 'is-open': open, 'is-ready': ready }" aria-hidden="{{ $defaultOpenState ? 'false' : 'true' }}" :aria-hidden="(!open && !(typeof state !== 'undefined' && state === 'minified')) ? 'true' : 'false'" @if(!$defaultOpenState) inert @endif :inert="!open && !(typeof state !== 'undefined' && state === 'minified')" :style="{ gridTemplateRows: open ? '1fr' : '0fr' }" style="{{ $defaultOpenState ? 'grid-template-rows: 1fr;' : 'grid-template-rows: 0fr;' }}">
+        <div class="vibe-nav-collapsible-inner group-[.is-minified]/sheet:overflow-visible">
+            <div @if ($pinnedContainer) vibe:nav:pinned-items @endif class="{{ $pinnedContainer ? 'vibe-nav-pinned-items ' : '' }}vibe-nav-collapsible-content flex flex-col gap-1 pt-0.5 pb-1">
                 {{ $slot }}
             </div>
         </div>
@@ -112,7 +112,12 @@
 
                 var grid = document.getElementById('{{ $gridId }}');
                 var chevron = document.getElementById('{{ $chevronId }}');
-                if (grid) grid.style.gridTemplateRows = savedOpen ? '1fr' : '0fr';
+                if (grid) {
+                    grid.style.gridTemplateRows = savedOpen ? '1fr' : '0fr';
+                    grid.classList.toggle('is-open', Boolean(savedOpen));
+                    grid.setAttribute('aria-hidden', savedOpen ? 'false' : 'true');
+                    if (savedOpen) { grid.removeAttribute('inert'); } else { grid.setAttribute('inert', ''); }
+                }
                 if (chevron) {
                     chevron.style.transform = savedOpen ? 'none' : 'rotate(-90deg)';
                 }

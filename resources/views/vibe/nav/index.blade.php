@@ -193,7 +193,12 @@
                     if (clone.getAttribute('vibe:nav:pin-type') === 'group' || clone.classList.contains('vibe-nav-type-group')) {
                         let grid = clone.querySelector('[id^="nav-group-grid"]');
                         let chevron = clone.querySelector('[id^="nav-group-chevron"]');
-                        if (grid) grid.style.gridTemplateRows = '0fr';
+                        if (grid) {
+                            grid.style.gridTemplateRows = '0fr';
+                            grid.classList.remove('is-open');
+                            grid.setAttribute('aria-hidden', 'true');
+                            grid.setAttribute('inert', '');
+                        }
                         if (chevron) chevron.style.transform = 'rotate(-90deg)';
                     }
 

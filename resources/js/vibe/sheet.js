@@ -14,14 +14,14 @@ export function vibeSheet(config = {}) {
         isResizing: false,
         isExpanding: false,
         isEntering: false,
-        isShaking: false,
+        isPopping: false,
         isInitialized: false,
         lastTriggerTime: 0,
         startSize: 0,
         startPos: 0,
         _expandTimer: null,
         _enterTimer: null,
-        _shakeTimer: null,
+        _popTimer: null,
         _previousFocus: null,
         minifiedSize: 80,
         minSize: 0,
@@ -60,8 +60,8 @@ export function vibeSheet(config = {}) {
 
         get activeAnimationClass() {
             const classes = [];
-            if (this.isShaking) {
-                classes.push('animate-vibe-shake');
+            if (this.isPopping) {
+                classes.push('animate-vibe-dismiss-pop');
             }
             const anim = this.normalizedAnimation;
             if (this.state !== 'collapsed' && anim === 'pulse') {
@@ -99,40 +99,40 @@ export function vibeSheet(config = {}) {
             }, 800);
         },
 
-        triggerShake() {
+        triggerPop() {
             if (this.state === 'collapsed') return;
             clearTimeout(this._enterTimer);
-            clearTimeout(this._shakeTimer);
+            clearTimeout(this._popTimer);
             this.isEntering = false;
-            this.isShaking = false;
+            this.isPopping = false;
             const sheetEl = this.getSheetElement();
             if (sheetEl) {
-                sheetEl.classList.remove('animate-vibe-shake');
+                sheetEl.classList.remove('animate-vibe-dismiss-pop');
                 void sheetEl.offsetWidth;
             }
-            const applyShake = () => {
-                this.isShaking = true;
+            const applyPop = () => {
+                this.isPopping = true;
                 if (sheetEl) {
-                    sheetEl.classList.add('animate-vibe-shake');
+                    sheetEl.classList.add('animate-vibe-dismiss-pop');
                 }
-                this._shakeTimer = setTimeout(() => {
-                    this.isShaking = false;
+                this._popTimer = setTimeout(() => {
+                    this.isPopping = false;
                     if (sheetEl) {
-                        sheetEl.classList.remove('animate-vibe-shake');
+                        sheetEl.classList.remove('animate-vibe-dismiss-pop');
                     }
-                }, 500);
+                }, 450);
             };
             if (typeof requestAnimationFrame === 'function') {
-                requestAnimationFrame(applyShake);
+                requestAnimationFrame(applyPop);
             } else {
-                applyShake();
+                applyPop();
             }
         },
 
         handleAnimationEnd(event) {
             const sheetEl = this.getSheetElement();
             if (!event || (sheetEl && event.target !== sheetEl)) return;
-            if ((event.animationName === 'vibe-shake' || event.animationName === 'vibe-sheet-shake') && this.isShaking) return;
+            if ((event.animationName === 'vibe-dismiss-pop' || event.animationName === 'vibe-sheet-dismiss-pop') && this.isPopping) return;
             clearTimeout(this._enterTimer);
             this.isEntering = false;
         },
@@ -219,10 +219,10 @@ export function vibeSheet(config = {}) {
                 } else if (value === 'collapsed') {
                     clearTimeout(this._expandTimer);
                     clearTimeout(this._enterTimer);
-                    clearTimeout(this._shakeTimer);
+                    clearTimeout(this._popTimer);
                     this.isExpanding = false;
                     this.isEntering = false;
-                    this.isShaking = false;
+                    this.isPopping = false;
                     if (isOverlay && this._previousFocus && this._previousFocus.isConnected && typeof this._previousFocus.focus === 'function') {
                         const targetFocus = this._previousFocus;
                         this._previousFocus = null;
@@ -254,7 +254,7 @@ export function vibeSheet(config = {}) {
                 this.$cleanup(() => {
                     clearTimeout(this._expandTimer);
                     clearTimeout(this._enterTimer);
-                    clearTimeout(this._shakeTimer);
+                    clearTimeout(this._popTimer);
                     if (this._onWindowResize) {
                         window.removeEventListener('resize', this._onWindowResize);
                     }
@@ -476,7 +476,7 @@ export function vibeSheet(config = {}) {
             if (event && event.target && event.target.closest('dialog, [role=dialog], [role=alertdialog], [vibe\\:sheet\\:ignore], [vibe\\:portal], .vibe-sheet-ignore, .vibe-modal, .vibe-dropdown-menu, .vibe-select-dropdown, #vibe-alert-container, .flatpickr-calendar')) return;
             if (!this.closeOnOutsideClick) {
                 if (this.behavior !== 'static' && (this.layout === 'fixed' || this.layout === 'absolute')) {
-                    this.triggerShake();
+                    this.triggerPop();
                 }
                 return;
             }
@@ -495,7 +495,7 @@ export function vibeSheet(config = {}) {
             if (this.closeOnOutsideClick) {
                 this.close();
             } else if (this.layout === 'fixed' || this.layout === 'absolute') {
-                this.triggerShake();
+                this.triggerPop();
             }
         }
     };
