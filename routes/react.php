@@ -41,6 +41,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/layouts', $renderReactDocs)->name('layouts');
     Route::get('/ai', $renderReactDocs)->name('ai');
     Route::get('/shortcut', $renderReactDocs)->name('shortcut');
+    Route::get('/sound', $renderReactDocs)->name('sound');
     Route::get('/form', $renderReactDocs)->name('form');
 
     Route::prefix('input')->name('input.')->group(function () use ($renderReactDocs) {

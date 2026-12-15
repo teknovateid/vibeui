@@ -710,4 +710,56 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
             vi.useRealTimers();
         }
     });
+
+    it('renders Sound & Audio foundation page with interactive preset channel switcher and MP3 demos', () => {
+        const base = makeOverviewPayload();
+        const payload = {
+            ...base,
+            route: 'docs.react.sound',
+            path: '/docs/react/sound',
+            page: {
+                kind: 'foundation' as const,
+                key: 'sound',
+                title: 'Sound & Audio Feedback',
+                description: 'Web Audio presets and bundled MP3 assets.',
+                hero: {
+                    badge: 'Foundation',
+                    badgeVariant: 'primary' as const,
+                    secondaryBadge: 'playAudioFeedback()',
+                    group: 'Get Started',
+                    title: 'Sound & Audio Feedback',
+                    description: 'Web Audio presets and bundled MP3 assets.',
+                },
+                sections: [
+                    {
+                        id: 'presets',
+                        title: 'Web Audio Presets',
+                        description: 'Audition chime, pop, and beep presets.',
+                        divider: false,
+                        demo: 'sound-presets',
+                        code: "playAudioFeedback('chime', { channel: 'toast' });",
+                    },
+                    {
+                        id: 'assets',
+                        title: 'Bundled MP3 / WAV Assets',
+                        description: 'Default MP3 playback.',
+                        divider: true,
+                        demo: 'sound-assets',
+                        code: 'DEFAULT_TOAST_SOUNDS.success',
+                    },
+                ],
+            },
+        };
+
+        render(<ReactDocsApp initialPayload={payload} />);
+
+        expect(screen.getByRole('button', { name: 'chime' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'pop' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'beep' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Toast MP3 (Success)' })).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'alert channel' }));
+        fireEvent.click(screen.getByRole('button', { name: 'chime' }));
+        expect(screen.getByText('chime · alert')).toBeInTheDocument();
+    });
 });

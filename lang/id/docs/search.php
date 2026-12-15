@@ -119,6 +119,10 @@ return [
             'title' => 'Keyboard Shortcuts',
             'subtitle' => 'Edit resources/js/vibe/shortcut.js untuk tambah/hapus shortcut, VibeShortcut.add(), dan atribut Blade',
         ],
+        'sound' => [
+            'title' => 'Suara & Umpan Balik Audio',
+            'subtitle' => 'Preset Web Audio hangat (chime, pop, beep), aset MP3/WAV bawaan, dan konfigurasi config/vibe.php',
+        ],
         'form' => [
             'title' => 'Form',
             'subtitle' => 'Container form, validasi, dan handling input',

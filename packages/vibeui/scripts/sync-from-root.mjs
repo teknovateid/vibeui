@@ -28,6 +28,25 @@ fs.copyFileSync(
     path.join(repoRoot, 'resources', 'js', 'react', 'index.ts'),
     path.join(srcTarget, 'index.ts'),
 );
+fs.copyFileSync(
+    path.join(repoRoot, 'resources', 'js', 'react', 'config.ts'),
+    path.join(srcTarget, 'config.ts'),
+);
+
+// Keep @teknovate/vibeui self-contained by bundling the shared Vibe sound engine
+const sharedSoundJs = path.join(repoRoot, 'resources', 'js', 'vibe', 'sound.js');
+const sharedSoundDts = path.join(repoRoot, 'resources', 'js', 'vibe', 'sound.d.ts');
+if (fs.existsSync(sharedSoundJs)) {
+    fs.copyFileSync(sharedSoundJs, path.join(srcTarget, 'lib', 'sound-engine.js'));
+}
+if (fs.existsSync(sharedSoundDts)) {
+    fs.copyFileSync(sharedSoundDts, path.join(srcTarget, 'lib', 'sound-engine.d.ts'));
+}
+const syncedSoundTs = path.join(srcTarget, 'lib', 'sound.ts');
+if (fs.existsSync(syncedSoundTs)) {
+    const content = fs.readFileSync(syncedSoundTs, 'utf-8').replace("'../../vibe/sound.js'", "'./sound-engine.js'");
+    fs.writeFileSync(syncedSoundTs, content, 'utf-8');
+}
 
 const rootSoundsDir = path.join(repoRoot, 'public', 'vibe', 'sounds');
 if (fs.existsSync(rootSoundsDir)) {

@@ -498,6 +498,7 @@ final class ReactDocsPayload
             ['route' => 'docs.react.theming', 'icon' => 'theming', 'label' => __('docs/react.nav.theming')],
             ['route' => 'docs.react.ai', 'icon' => 'ai', 'label' => __('docs/react.nav.ai')],
             ['route' => 'docs.react.shortcut', 'icon' => 'shortcut', 'label' => __('docs/react.nav.shortcut')],
+            ['route' => 'docs.react.sound', 'icon' => 'sound', 'label' => __('docs/react.nav.sound')],
         ];
 
         $mapUrl = static fn (array $item): array => [

@@ -4,6 +4,20 @@
  * dialog fallbacks, scroll utilities, and accessible form error syncing.
  */
 
+import {
+    DEFAULT_ALERT_SOUNDS,
+    DEFAULT_TOAST_SOUNDS,
+    SOUND_PRESETS,
+    getSoundPresets,
+    isAudioUrl,
+    playAudioFeedback,
+    preloadAudioFeedback,
+    registerSound,
+    registerSounds,
+    resolveAudioFeedback,
+    unregisterSound,
+} from './sound.js';
+
 const getPrefix = () => (typeof window !== 'undefined' && window.VIBE_PREFIX) || 'vibe';
 
 export function extractEventTarget(detail) {
@@ -123,282 +137,19 @@ export const VibeStorage = {
     },
 };
 
-const DISABLED_SOUND_TOKENS = new Set(['false', '0', 'none', 'null', 'off']);
-const WEB_AUDIO_PRESETS = new Set(['auto', 'chime', 'pop', 'beep']);
-const audioElementCache = new Map();
-
-function getCachedAudio(url) {
-    if (typeof Audio !== 'function' || !url) return null;
-    let audio = audioElementCache.get(url);
-    if (!audio) {
-        audio = new Audio(url);
-        audio.preload = 'auto';
-        try { audio.load(); } catch {}
-        audioElementCache.set(url, audio);
-    }
-    return audio;
-}
-
-export function preloadAudioFeedback(soundConfig) {
-    if (typeof Audio !== 'function' || !soundConfig) return;
-    const entries = typeof soundConfig === 'object' && !Array.isArray(soundConfig)
-        ? Object.values(soundConfig)
-        : [soundConfig];
-
-    for (const entry of entries) {
-        const token = normalizeSoundToken(entry);
-        if (typeof token === 'string' && isAudioUrl(token)) {
-            getCachedAudio(token);
-        }
-    }
-}
-
-export function isAudioUrl(value) {
-    if (typeof value !== 'string') return false;
-    const trimmed = value.trim();
-    if (!trimmed) return false;
-    if (/^(https?:\/\/|\/|\.\/|\.\.\/|data:audio\/|blob:)/i.test(trimmed)) return true;
-    return /\.(mp3|wav|ogg|oga|m4a|aac|flac|webm)(\?.*)?$/i.test(trimmed);
-}
-
-function normalizeSoundToken(value) {
-    if (value === null || value === false || value === undefined || value === 0) return false;
-    if (value === true || value === 1) return true;
-    if (typeof value !== 'string') return false;
-
-    const trimmed = value.trim();
-    const lower = trimmed.toLowerCase();
-    if (!trimmed || DISABLED_SOUND_TOKENS.has(lower)) return false;
-    if (lower === 'true' || lower === '1' || lower === 'on') return true;
-    if (WEB_AUDIO_PRESETS.has(lower)) return lower;
-    return trimmed;
-}
-
-export function resolveAudioFeedback(explicitSound, globalSound, type = 'info') {
-    const normalizedType = typeof type === 'string' && type.trim() ? type.trim().toLowerCase() : 'info';
-
-    if (explicitSound !== undefined) {
-        return normalizeSoundToken(explicitSound);
-    }
-
-    if (globalSound && typeof globalSound === 'object' && !Array.isArray(globalSound)) {
-        let candidate;
-        if (Object.prototype.hasOwnProperty.call(globalSound, normalizedType)) {
-            candidate = globalSound[normalizedType];
-        } else if (
-            (normalizedType === 'danger' || normalizedType === 'destructive') &&
-            Object.prototype.hasOwnProperty.call(globalSound, 'error')
-        ) {
-            candidate = globalSound.error;
-        } else if (Object.prototype.hasOwnProperty.call(globalSound, 'default')) {
-            candidate = globalSound.default;
-        }
-        return normalizeSoundToken(candidate);
-    }
-
-    return normalizeSoundToken(globalSound);
-}
-
-const VIBE_SOUND_PATCHES = {
-    chime: {
-        cutoff: 3200,
-        notes: [
-            { delay: 0, freq: 698.46, duration: 0.34, gain: 0.72, harmonic: 2, harmonicGain: 0.16 },
-            { delay: 0.065, freq: 880, duration: 0.38, gain: 0.76, harmonic: 2, harmonicGain: 0.14 },
-            { delay: 0.13, freq: 1046.5, duration: 0.46, gain: 0.68, harmonic: 2, harmonicGain: 0.12 },
-        ],
-    },
-    pop: {
-        cutoff: 2200,
-        notes: [
-            { delay: 0, freq: 190, endFreq: 130, duration: 0.055, gain: 0.55 },
-            { delay: 0.006, freq: 340, endFreq: 540, duration: 0.075, gain: 0.85, harmonic: 2, harmonicGain: 0.08 },
-        ],
-    },
-    beep: {
-        cutoff: 2400,
-        notes: [{ delay: 0, freq: 659.25, duration: 0.14, gain: 0.75, harmonic: 2, harmonicGain: 0.12 }],
-    },
-    success: {
-        cutoff: 3000,
-        notes: [
-            { delay: 0, freq: 587.33, duration: 0.24, gain: 0.72, harmonic: 2, harmonicGain: 0.15 },
-            { delay: 0.075, freq: 880, duration: 0.38, gain: 0.8, harmonic: 2, harmonicGain: 0.14 },
-        ],
-    },
-    error: {
-        cutoff: 1200,
-        notes: [
-            { delay: 0, freq: 311.13, endFreq: 285, duration: 0.15, gain: 0.72, type: 'triangle', harmonic: 0.5, harmonicGain: 0.45 },
-            { delay: 0.1, freq: 261.63, endFreq: 235, duration: 0.22, gain: 0.68, type: 'triangle', harmonic: 0.5, harmonicGain: 0.45 },
-        ],
-    },
-    warning: {
-        cutoff: 1700,
-        notes: [
-            { delay: 0, freq: 440, endFreq: 415, duration: 0.15, gain: 0.7, harmonic: 2, harmonicGain: 0.12 },
-            { delay: 0.115, freq: 392, endFreq: 370, duration: 0.21, gain: 0.66, harmonic: 2, harmonicGain: 0.1 },
-        ],
-    },
-    confirm: {
-        cutoff: 2600,
-        notes: [
-            { delay: 0, freq: 392, duration: 0.2, gain: 0.7, harmonic: 2, harmonicGain: 0.12 },
-            { delay: 0.085, freq: 587.33, duration: 0.3, gain: 0.74, harmonic: 2, harmonicGain: 0.14 },
-        ],
-    },
-    info: {
-        cutoff: 2500,
-        notes: [
-            { delay: 0, freq: 659.25, duration: 0.18, gain: 0.62, harmonic: 2, harmonicGain: 0.12 },
-            { delay: 0.08, freq: 987.77, duration: 0.26, gain: 0.56, harmonic: 2, harmonicGain: 0.1 },
-        ],
-    },
+export {
+    DEFAULT_ALERT_SOUNDS,
+    DEFAULT_TOAST_SOUNDS,
+    SOUND_PRESETS,
+    getSoundPresets,
+    isAudioUrl,
+    playAudioFeedback,
+    preloadAudioFeedback,
+    registerSound,
+    registerSounds,
+    resolveAudioFeedback,
+    unregisterSound,
 };
-
-function resolveSynthPatch(preset, notifType) {
-    if (preset === 'chime' || preset === 'pop' || preset === 'beep') {
-        return VIBE_SOUND_PATCHES[preset];
-    }
-    const mappedType = notifType === 'danger' || notifType === 'destructive' ? 'error' : notifType;
-    return VIBE_SOUND_PATCHES[mappedType] || VIBE_SOUND_PATCHES.info;
-}
-
-function scheduleTone(ctx, dest, startTime, startFreq, endFreq, duration, volume, type = 'sine') {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(dest);
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(startFreq, startTime);
-    if (endFreq !== startFreq && typeof osc.frequency.exponentialRampToValueAtTime === 'function') {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
-    }
-
-    const attack = Math.min(0.008, duration * 0.2);
-    const peak = Math.max(0.0002, volume);
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(peak, startTime + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.01);
-    return osc;
-}
-
-function renderSynthPatch(ctx, patch, masterVol) {
-    const now = (ctx.currentTime ?? 0) + 0.005;
-    let filter = null;
-    let dest = ctx.destination;
-
-    if (typeof ctx.createBiquadFilter === 'function') {
-        filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(patch.cutoff, now);
-        filter.Q.setValueAtTime(0.6, now);
-        filter.connect(ctx.destination);
-        dest = filter;
-    }
-
-    let lastOsc = null;
-    let latestEnd = -1;
-
-    for (const note of patch.notes) {
-        const t = now + note.delay;
-        const noteVol = masterVol * (note.gain ?? 0.75);
-        const mainOsc = scheduleTone(
-            ctx,
-            dest,
-            t,
-            note.freq,
-            note.endFreq ?? note.freq,
-            note.duration,
-            noteVol,
-            note.type ?? 'sine',
-        );
-        const noteEnd = t + note.duration;
-        if (noteEnd > latestEnd) {
-            latestEnd = noteEnd;
-            lastOsc = mainOsc;
-        }
-
-        if (note.harmonic) {
-            const hFreq = note.freq * note.harmonic;
-            const hEnd = (note.endFreq ?? note.freq) * note.harmonic;
-            scheduleTone(
-                ctx,
-                dest,
-                t,
-                hFreq,
-                hEnd,
-                note.duration * 0.65,
-                noteVol * (note.harmonicGain ?? 0.14),
-                'sine',
-            );
-        }
-    }
-
-    if (filter && lastOsc) {
-        const activeFilter = filter;
-        lastOsc.onended = () => {
-            try { activeFilter.disconnect(); } catch {}
-        };
-    }
-}
-
-export function playAudioFeedback(sound, options = {}) {
-    const normalized = normalizeSoundToken(sound);
-    if (!normalized) return;
-
-    if (typeof normalized === 'string' && isAudioUrl(normalized)) {
-        try {
-            const cached = getCachedAudio(normalized);
-            const player = cached && (cached.paused || cached.ended) ? cached : new Audio(normalized);
-            if (player === cached) {
-                try { player.currentTime = 0; } catch {}
-            }
-            const p = player.play();
-            if (p !== undefined) {
-                p.catch((e) => {
-                    if (e?.name !== 'NotAllowedError') {
-                        console.warn('Audio play failed:', e);
-                    }
-                });
-            }
-        } catch (e) {
-            console.warn('Audio play failed:', e);
-        }
-        return;
-    }
-
-    try {
-        const userActivation = typeof navigator !== 'undefined' ? navigator.userActivation : null;
-        if (userActivation && !userActivation.hasBeenActive && !userActivation.isActive) {
-            return;
-        }
-
-        if (!window.vibeAudioContext || window.vibeAudioContext.state === 'closed') {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) window.vibeAudioContext = new AudioCtx();
-        }
-        const ctx = window.vibeAudioContext;
-        if (!ctx) return;
-
-        const preset = typeof normalized === 'string' ? normalized : 'auto';
-        const notifType = typeof options.type === 'string' ? options.type.toLowerCase() : 'info';
-        const masterVol = options.channel === 'toast' ? 0.15 : 0.21;
-        const patch = resolveSynthPatch(preset, notifType);
-
-        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-            ctx.resume().then(() => renderSynthPatch(ctx, patch, masterVol)).catch(() => {});
-        } else {
-            renderSynthPatch(ctx, patch, masterVol);
-        }
-    } catch (e) {
-        console.warn('Web Audio API error:', e);
-    }
-}
 
 export function decodeHtml(str) {
     if (!str || typeof str !== 'string' || !str.includes('&')) return str || '';
@@ -2694,6 +2445,10 @@ export const VibeCore = {
     playAudio: playAudioFeedback,
     preloadAudio: preloadAudioFeedback,
     resolveAudio: resolveAudioFeedback,
+    registerSound,
+    registerSounds,
+    unregisterSound,
+    getSoundPresets,
     isAudioUrl,
     decodeHtml,
     sanitizeHtmlFragment,
@@ -2719,6 +2474,16 @@ export const VibeCore = {
 if (typeof window !== 'undefined') {
     window.VibeCore = VibeCore;
     window.VibeClipboard = VibeClipboard;
+    window.VibeSound = {
+        play: playAudioFeedback,
+        preload: preloadAudioFeedback,
+        resolve: resolveAudioFeedback,
+        register: registerSound,
+        registerAll: registerSounds,
+        unregister: unregisterSound,
+        presets: getSoundPresets,
+        isAudioUrl,
+    };
     initClipboardCommands();
     initButtonAnimations();
     initFormA11y();

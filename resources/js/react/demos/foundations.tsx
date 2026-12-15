@@ -11,6 +11,8 @@ import {
     CardHeader,
     CardTitle,
     Checkbox,
+    DEFAULT_ALERT_SOUNDS,
+    DEFAULT_TOAST_SOUNDS,
     FormActions,
     Header,
     Input,
@@ -25,6 +27,8 @@ import {
     formatShortcutKeys,
     isApplePlatform,
     parseShortcutCombo,
+    playAudioFeedback,
+    useVibeAlert,
     useVibeShortcut,
     useVibeTheme,
     useVibeToast,
@@ -572,6 +576,159 @@ export function ShortcutFormatDemo() {
                     <span>{JSON.stringify(parsed)}</span>
                 </div>
             </div>
+        </div>
+    );
+}
+
+const SYNTH_PRESETS: Array<{ token: string; type: string; label: string }> = [
+    { token: 'chime', type: 'info', label: 'chime' },
+    { token: 'pop', type: 'info', label: 'pop' },
+    { token: 'beep', type: 'info', label: 'beep' },
+    { token: 'auto', type: 'success', label: 'auto (success)' },
+    { token: 'auto', type: 'info', label: 'auto (info)' },
+    { token: 'auto', type: 'warning', label: 'auto (warning)' },
+    { token: 'auto', type: 'confirm', label: 'auto (confirm)' },
+    { token: 'auto', type: 'error', label: 'auto (error)' },
+];
+
+export function SoundPresetsDemo() {
+    const [channel, setChannel] = React.useState<'toast' | 'alert'>('toast');
+    const [lastPlayed, setLastPlayed] = React.useState('Click a preset to audition');
+    const toast = useVibeToast();
+
+    const triggerPreset = (item: (typeof SYNTH_PRESETS)[number]) => {
+        playAudioFeedback(item.token, { type: item.type, channel });
+        setLastPlayed(`${item.label} · ${channel}`);
+    };
+
+    return (
+        <div className="w-full max-w-2xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+                <ButtonGroup>
+                    {(['toast', 'alert'] as const).map((ch) => (
+                        <Button
+                            key={ch}
+                            variant={channel === ch ? 'primary' : 'secondary'}
+                            onClick={() => setChannel(ch)}
+                            className="capitalize"
+                        >
+                            {ch} channel
+                        </Button>
+                    ))}
+                </ButtonGroup>
+                <Badge variant="secondary" className="rounded-full font-mono text-xs">
+                    {lastPlayed}
+                </Badge>
+            </div>
+            <div className="space-y-3">
+                <div className="space-y-1.5">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                        Presets
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {SYNTH_PRESETS.filter((item) => item.token !== 'auto').map((item) => (
+                            <Button
+                                key={item.label}
+                                variant="secondary"
+                                onClick={() => triggerPreset(item)}
+                            >
+                                {item.label}
+                            </Button>
+                        ))}
+                        <Button
+                            variant="primary"
+                            onClick={() =>
+                                toast.toast({
+                                    type: 'success',
+                                    sound: 'chime',
+                                    title: 'Chime Toast',
+                                    message: 'Warm Fmaj9 Web Audio chime played with zero asset fetch.',
+                                })
+                            }
+                        >
+                            Toast + Chime
+                        </Button>
+                    </div>
+                </div>
+                <div className="space-y-1.5">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                        Auto by Type
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {SYNTH_PRESETS.filter((item) => item.token === 'auto').map((item) => (
+                            <Button
+                                key={item.label}
+                                variant="secondary"
+                                onClick={() => triggerPreset(item)}
+                            >
+                                {item.label}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function SoundAssetsDemo() {
+    const { alert } = useVibeAlert();
+    const toast = useVibeToast();
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button
+                variant="primary"
+                onClick={() =>
+                    toast.toast({
+                        type: 'success',
+                        sound: DEFAULT_TOAST_SOUNDS.success,
+                        title: 'Default MP3 (Success)',
+                        message: DEFAULT_TOAST_SOUNDS.success,
+                    })
+                }
+            >
+                Toast MP3 (Success)
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    void alert({
+                        type: 'confirm',
+                        sound: DEFAULT_ALERT_SOUNDS.confirm,
+                        title: 'Confirm MP3 Asset',
+                        message: DEFAULT_ALERT_SOUNDS.confirm,
+                    })
+                }
+            >
+                Alert MP3 (Confirm)
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    toast.toast({
+                        type: 'info',
+                        sound: '/vibe/sounds/mixkit-software-interface-remove-2576.wav',
+                        title: 'Custom WAV Asset',
+                        message: 'Plays /vibe/sounds/mixkit-software-interface-remove-2576.wav.',
+                    })
+                }
+            >
+                Custom WAV
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    toast.toast({
+                        type: 'info',
+                        sound: false,
+                        title: 'Muted Notification',
+                        message: 'Silenced cleanly with sound: false.',
+                    })
+                }
+            >
+                Muted (false)
+            </Button>
         </div>
     );
 }

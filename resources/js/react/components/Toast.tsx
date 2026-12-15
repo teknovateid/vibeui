@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { getVibeConfig } from '../config';
 import { cn } from '../lib/cn';
 import {
     DEFAULT_TOAST_SOUNDS,
@@ -318,12 +319,12 @@ function resolveToastAnimClass(animation: ToastProviderProps['animation']): stri
 }
 
 export function ToastProvider({
-    position = 'bottom-right',
-    timeout = 2800,
-    max = 3,
+    position = getVibeConfig().toast.position,
+    timeout = getVibeConfig().toast.timeout,
+    max = getVibeConfig().toast.max,
     dedupMs = 1500,
     compact = true,
-    sound = DEFAULT_TOAST_SOUNDS,
+    sound = getVibeConfig().sounds.toast,
     animation = true,
     children,
 }: ToastProviderProps) {

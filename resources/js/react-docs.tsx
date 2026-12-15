@@ -3,8 +3,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import hljs from 'highlight.js';
 import {
     AlertProvider,
-    DEFAULT_ALERT_SOUNDS,
-    DEFAULT_TOAST_SOUNDS,
     ToastProvider,
     registerVibeHighlightEngine,
 } from './react';
@@ -73,8 +71,8 @@ export function mountReactDemos() {
         }
         root.render(
             <React.StrictMode>
-                <ToastProvider position="top-right" sound={DEFAULT_TOAST_SOUNDS}>
-                    <AlertProvider sound={DEFAULT_ALERT_SOUNDS}>
+                <ToastProvider>
+                    <AlertProvider>
                         <DemoComponent />
                     </AlertProvider>
                 </ToastProvider>

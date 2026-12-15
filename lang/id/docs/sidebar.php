@@ -24,6 +24,7 @@ return [
         'appearance' => 'Tampilan & Tema',
         'mcp' => 'AI & MCP Server',
         'shortcut' => 'Keyboard Shortcuts',
+        'sound' => 'Suara & Audio',
         'form' => 'Form',
         'input' => 'Input',
         'input_group' => [

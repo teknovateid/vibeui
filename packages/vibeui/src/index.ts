@@ -222,8 +222,35 @@ export {
     type AlertBannerProps,
 } from './components/Alert';
 export {
+    configureVibe,
+    defaultVibeConfig,
+    defineVibeConfig,
+    getVibeConfig,
+    resetVibeConfig,
+    type VibeAlertDefaults,
+    type VibeReactConfig,
+    type VibeReactConfigInput,
+    type VibeSoundConfig,
+    type VibeToastDefaults,
+} from './config';
+export {
     DEFAULT_ALERT_SOUNDS,
     DEFAULT_TOAST_SOUNDS,
+    SOUND_PRESETS,
+    getSoundPresets,
+    isAudioUrl,
+    playAudioFeedback,
+    preloadAudioFeedback,
+    registerSound,
+    registerSounds,
+    resolveAudioFeedback,
+    unregisterSound,
+    type PlayAudioOptions,
+    type SoundDefinition,
+    type SoundRenderContext,
+    type SoundRenderer,
+    type SynthNote,
+    type SynthPatch,
     type VibeSoundSetting,
 } from './lib/sound';
 export {

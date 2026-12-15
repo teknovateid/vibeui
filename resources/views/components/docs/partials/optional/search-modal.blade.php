@@ -110,6 +110,16 @@
             'icon' => 'terminal',
             'keywords' => 'shortcut shortcuts keyboard hotkey pintasan shortcut.js VibeShortcut SHORTCUT_DEFINITIONS vibe:shortcut f1 mod+k',
         ],
+        [
+            'id' => 'menu-sound',
+            'title' => __('docs/sidebar.nav.sound') ?: __('docs/search.menu_items.sound.title'),
+            'subtitle' => __('docs/search.menu_items.sound.subtitle'),
+            'category' => $catMenu,
+            'section' => $navSections['start'],
+            'url' => route('docs.sound.index'),
+            'icon' => 'terminal',
+            'keywords' => 'sound audio chime pop beep mp3 wav web audio AudioContext vibe/sounds config/vibe playAudio',
+        ],
 
         // Authentication
         [

@@ -1,7 +1,7 @@
 import * as React from 'react';
+import { getVibeConfig } from '../config';
 import { cn } from '../lib/cn';
 import {
-    DEFAULT_ALERT_SOUNDS,
     playAudioFeedback,
     preloadAudioFeedback,
     resolveAudioFeedback,
@@ -238,12 +238,12 @@ export interface AlertProviderProps {
 }
 
 export function AlertProvider({
-    position = 'center',
+    position = getVibeConfig().alert.position,
     align = 'center',
     timeout = false,
-    sound = DEFAULT_ALERT_SOUNDS,
-    blur = true,
-    ambient = true,
+    sound = getVibeConfig().sounds.alert,
+    blur = getVibeConfig().alert.blur,
+    ambient = getVibeConfig().alert.ambient,
     closeOnOutside,
     persist = false,
     animation = false,

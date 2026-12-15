@@ -44,7 +44,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
 test('all react catalog routes render 200 in en and id locales as pure React SPA payloads without translation leaks or Livewire bloat', function () {
     $catalog = DocsCatalog::react();
 
-    expect(count($catalog))->toBe(65);
+    expect(count($catalog))->toBe(66);
 
     foreach (['en', 'id'] as $locale) {
         foreach ($catalog as $entry) {
@@ -489,6 +489,21 @@ test('react skeleton docs include load-more, infinite-scroll, and modal loading 
         $sectionIds = array_column($payload['page']['sections'], 'id');
 
         expect($sectionIds)->toContain('variants', 'toggle', 'load-more', 'infinite-scroll', 'modal-loading');
+    }
+
+    app()->setLocale('en');
+});
+
+test('react sound docs page renders presets, assets, configuration, and api reference in EN and ID', function () {
+    foreach (['en', 'id'] as $locale) {
+        app()->setLocale($locale);
+        $payload = ReactDocsPayload::forRoute('docs.react.sound');
+        $sectionIds = array_column($payload['page']['sections'], 'id');
+
+        expect($payload['page']['kind'])->toBe('foundation')
+            ->and($sectionIds)->toBe(['presets', 'assets', 'provider-config', 'custom-code', 'api-reference'])
+            ->and($payload['page']['sections'][0]['demo'])->toBe('sound-presets')
+            ->and($payload['page']['sections'][1]['demo'])->toBe('sound-assets');
     }
 
     app()->setLocale('en');

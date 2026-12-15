@@ -151,7 +151,8 @@ test('all docs navigation menus and search modal include typography and catalog 
         $normalized = str_replace(['\\\\/', '\\/'], '/', view($view)->render());
         expect($normalized)->toContain($expectedUrl)
             ->toContain(route('docs.mcp.index'))
-            ->toContain(route('docs.shortcut.index'));
+            ->toContain(route('docs.shortcut.index'))
+            ->toContain(route('docs.sound.index'));
     }
 });
 
@@ -383,6 +384,7 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
         'docs.layouts.index',
         'docs.mcp.index',
         'docs.shortcut.index',
+        'docs.sound.index',
     ];
 
     foreach ($checkedBladeRoutes as $routeName) {
@@ -404,5 +406,20 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
         $payload = json_decode($m[1] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
         expect($payload['page']['callout'] ?? null)->toBeNull();
         expect($payload['page']['sections'][0]['divider'] ?? false)->toBeFalse();
+    }
+
+    $enSound = require lang_path('en/docs/sound.php');
+    $idSound = require lang_path('id/docs/sound.php');
+    expect(array_keys(\Illuminate\Support\Arr::dot($enSound)))
+        ->toBe(array_keys(\Illuminate\Support\Arr::dot($idSound)));
+
+    foreach (['en', 'id'] as $locale) {
+        $soundResp = $this->withSession(['locale' => $locale])->get(route('docs.sound.index'));
+        $soundResp->assertStatus(200)
+            ->assertSee('id="presets"', false)
+            ->assertSee('id="assets"', false)
+            ->assertSee('id="configuration"', false)
+            ->assertSee('id="api-reference"', false)
+            ->assertSee('alert-toast-success.mp3', false);
     }
 });

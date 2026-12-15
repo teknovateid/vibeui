@@ -24,6 +24,7 @@ class FoundationsDocs
         'docs.react.layouts' => 'layouts',
         'docs.react.ai' => 'ai',
         'docs.react.shortcut' => 'shortcut',
+        'docs.react.sound' => 'sound',
     ];
 
     public static function keyForRoute(?string $routeName): ?string
@@ -133,6 +134,7 @@ class FoundationsDocs
             'layouts' => self::layouts(),
             'ai' => self::ai(),
             'shortcut' => self::shortcut(),
+            'sound' => self::sound(),
             default => abort(404),
         };
     }
@@ -1682,6 +1684,203 @@ TSX;
                             'title' => __('docs/react.pages.shortcut.helpers_title'),
                             'headers' => __('docs/react.pages.shortcut.helpers_headers'),
                             'items' => __('docs/react.pages.shortcut.helpers_rows'),
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function sound(): array
+    {
+        $presetsCode = <<<'TSX'
+import { Button, playAudioFeedback, useVibeToast } from 'vibeui';
+
+export function SoundPresetsExample() {
+  const toast = useVibeToast();
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="secondary" onClick={() => playAudioFeedback('chime', { channel: 'toast' })}>
+        chime
+      </Button>
+      <Button variant="secondary" onClick={() => playAudioFeedback('pop', { channel: 'toast' })}>
+        pop
+      </Button>
+      <Button variant="secondary" onClick={() => playAudioFeedback('beep', { channel: 'toast' })}>
+        beep
+      </Button>
+      <Button
+        variant="primary"
+        onClick={() => toast.toast({ type: 'success', sound: 'chime', title: 'Saved', message: 'Warm chime played.' })}
+      >
+        Toast + Chime
+      </Button>
+    </div>
+  );
+}
+TSX;
+
+        $assetsCode = <<<'TSX'
+import { DEFAULT_ALERT_SOUNDS, DEFAULT_TOAST_SOUNDS, useVibeAlert, useVibeToast } from 'vibeui';
+
+export function SoundAssetsExample() {
+  const { alert } = useVibeAlert();
+  const toast = useVibeToast();
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button onClick={() => toast.toast({ type: 'success', sound: DEFAULT_TOAST_SOUNDS.success, message: 'MP3 Toast' })}>
+        Default MP3
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => void alert({ type: 'confirm', sound: DEFAULT_ALERT_SOUNDS.confirm, title: 'Confirm?' })}
+      >
+        Confirm MP3
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => toast.toast({ type: 'info', sound: '/vibe/sounds/mixkit-software-interface-remove-2576.wav', message: 'WAV' })}
+      >
+        Custom WAV
+      </Button>
+    </div>
+  );
+}
+TSX;
+
+        $providerCode = <<<'TSX'
+import {
+  AlertProvider,
+  DEFAULT_ALERT_SOUNDS,
+  DEFAULT_TOAST_SOUNDS,
+  ToastProvider,
+} from 'vibeui';
+
+export function AppProviders({ children }: { children: React.ReactNode }) {
+  return (
+    <ToastProvider position="top-right" sound={DEFAULT_TOAST_SOUNDS}>
+      <AlertProvider sound={DEFAULT_ALERT_SOUNDS}>
+        {children}
+      </AlertProvider>
+    </ToastProvider>
+  );
+}
+
+// Or customize per notification type / mute globally:
+// <ToastProvider sound={{ success: 'chime', error: 'auto', info: false }} />
+TSX;
+
+        $customCode = <<<'TSX'
+import { playAudioFeedback, registerSound, useVibeToast } from 'vibeui';
+
+// 1. Declarative multi-note patch
+registerSound('coin', {
+  cutoff: 3600,
+  notes: [
+    { delay: 0, freq: 987.77, duration: 0.12, gain: 0.8 },
+    { delay: 0.08, freq: 1318.51, duration: 0.28, gain: 0.85, harmonic: 2 },
+  ],
+});
+
+// 2. Raw Web Audio synthesizer callback
+registerSound('soft-ping', (ctx, { volume, scheduleTone }) => {
+  scheduleTone(ctx.currentTime + 0.005, 523.25, 783.99, 0.18, volume);
+});
+
+export function PaymentButton() {
+  const toast = useVibeToast();
+  return (
+    <button onClick={() => toast.toast({ type: 'success', sound: 'coin', title: 'Paid' })}>
+      Complete Payment
+    </button>
+  );
+}
+TSX;
+
+        return [
+            'kind' => 'foundation',
+            'key' => 'sound',
+            'title' => __('docs/react.pages.sound.title'),
+            'description' => __('docs/react.pages.sound.description'),
+            'hero' => [
+                'badge' => __('docs/react.pages.badge'),
+                'badgeVariant' => 'primary',
+                'secondaryBadge' => 'playAudioFeedback()',
+                'group' => __('docs/react.groups.get_started'),
+                'title' => __('docs/react.pages.sound.title'),
+                'description' => __('docs/react.pages.sound.description'),
+            ],
+            'callout' => [
+                'variant' => 'info',
+                'title' => __('docs/react.pages.sound.callout_title'),
+                'body' => __('docs/react.pages.sound.callout_body'),
+            ],
+            'sections' => [
+                [
+                    'id' => 'presets',
+                    'title' => __('docs/react.pages.sound.presets_title'),
+                    'description' => __('docs/react.pages.sound.presets_desc'),
+                    'divider' => false,
+                    'demo' => 'sound-presets',
+                    'code' => $presetsCode,
+                ],
+                [
+                    'id' => 'assets',
+                    'title' => __('docs/react.pages.sound.assets_title'),
+                    'description' => __('docs/react.pages.sound.assets_desc'),
+                    'divider' => true,
+                    'demo' => 'sound-assets',
+                    'code' => $assetsCode,
+                ],
+                [
+                    'id' => 'provider-config',
+                    'title' => __('docs/react.pages.sound.config_title'),
+                    'description' => __('docs/react.pages.sound.config_desc'),
+                    'divider' => true,
+                    'highlights' => [
+                        [
+                            'language' => 'tsx',
+                            'title' => __('docs/react.pages.sound.config_code_title'),
+                            'lineNumbers' => true,
+                            'code' => $providerCode,
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'custom-code',
+                    'title' => __('docs/react.pages.sound.custom_title'),
+                    'description' => __('docs/react.pages.sound.custom_desc'),
+                    'divider' => true,
+                    'highlights' => [
+                        [
+                            'language' => 'tsx',
+                            'title' => __('docs/react.pages.sound.custom_code_title'),
+                            'lineNumbers' => true,
+                            'code' => $customCode,
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'api-reference',
+                    'title' => __('docs/react.pages.sound.api_title'),
+                    'description' => __('docs/react.pages.sound.api_desc'),
+                    'divider' => true,
+                    'tables' => [
+                        [
+                            'id' => 'sound-exports',
+                            'title' => __('docs/react.pages.sound.exports_title'),
+                            'headers' => __('docs/react.pages.sound.exports_headers'),
+                            'items' => __('docs/react.pages.sound.exports_rows'),
+                        ],
+                        [
+                            'id' => 'sound-options',
+                            'title' => __('docs/react.pages.sound.options_title'),
+                            'items' => __('docs/react.pages.sound.options_rows'),
                         ],
                     ],
                 ],

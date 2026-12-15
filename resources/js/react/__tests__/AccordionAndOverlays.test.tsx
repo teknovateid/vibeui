@@ -13,10 +13,13 @@ import {
     Sheet,
     ToastProvider,
     Todo,
+    configureVibe,
+    getVibeConfig,
+    resetVibeConfig,
     useVibeAlert,
     useVibeToast,
 } from '..';
-import { playAudioFeedback } from '../lib/sound';
+import { playAudioFeedback, registerSound, unregisterSound } from '../lib/sound';
 
 describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', () => {
     it('renders Accordion with heading button triggers, Blade active card ring, hidden=until-found, and beforematch', () => {
@@ -765,14 +768,14 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
             oscillators.length = 0;
             filters.length = 0;
             playAudioFeedback('pop', { type: 'info', channel: 'alert' });
-            expect(filters[0].freq).toBe(2200);
+            expect(filters[0].freq).toBe(2600);
             expect(oscillators.some((o) => o.freqs[0] === 340 && o.ramps[0] === 540)).toBe(true);
 
-            // Beep & Auto Error mute harsh high frequencies (1200Hz cutoff for error)
+            // Beep & Auto Error mute harsh high frequencies (1650Hz cutoff for error)
             oscillators.length = 0;
             filters.length = 0;
             playAudioFeedback('auto', { type: 'error', channel: 'toast' });
-            expect(filters[0].freq).toBe(1200);
+            expect(filters[0].freq).toBe(1650);
 
             // Suspended AudioContext defers note scheduling until resume() resolves
             oscillators.length = 0;
@@ -781,10 +784,140 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
             expect(ctxRef.current!.resume).toHaveBeenCalled();
             expect(oscillators).toHaveLength(0);
             await waitFor(() => expect(oscillators).toHaveLength(2));
+
+            // Custom sound registration via patch definition and custom AudioContext callback
+            oscillators.length = 0;
+            registerSound('coin', {
+                cutoff: 3600,
+                notes: [
+                    { delay: 0, freq: 987.77, duration: 0.12, gain: 0.8 },
+                    { delay: 0.08, freq: 1318.51, duration: 0.25, gain: 0.85 },
+                ],
+            });
+            playAudioFeedback('coin', { channel: 'toast' });
+            expect(oscillators.some((o) => o.freqs[0] === 987.77)).toBe(true);
+            expect(oscillators.some((o) => o.freqs[0] === 1318.51)).toBe(true);
+
+            let customCbCalled = false;
+            registerSound('custom-synth', (_ctx, { scheduleTone, volume }) => {
+                customCbCalled = true;
+                scheduleTone(0, 520, 780, 0.12, volume);
+            });
+            playAudioFeedback('custom-synth', { channel: 'alert' });
+            expect(customCbCalled).toBe(true);
+            expect(unregisterSound('coin')).toBe(true);
+            expect(unregisterSound('custom-synth')).toBe(true);
         } finally {
             if (ctxRef.current) {
                 ctxRef.current.state = 'closed';
             }
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('applies configureVibe global defaults to ToastProvider and AlertProvider without explicit props', async () => {
+        const scheduledFreqs: number[] = [];
+
+        class MockAudioContext {
+            state: AudioContextState = 'running';
+            currentTime = 0;
+            destination = {};
+            resume = vi.fn().mockResolvedValue(undefined);
+            createDynamicsCompressor() {
+                return {
+                    threshold: { setValueAtTime: vi.fn() },
+                    knee: { setValueAtTime: vi.fn() },
+                    ratio: { setValueAtTime: vi.fn() },
+                    attack: { setValueAtTime: vi.fn() },
+                    release: { setValueAtTime: vi.fn() },
+                    connect: vi.fn(),
+                };
+            }
+            createBiquadFilter() {
+                return {
+                    type: 'lowpass',
+                    frequency: { setValueAtTime: vi.fn() },
+                    Q: { setValueAtTime: vi.fn() },
+                    connect: vi.fn(),
+                };
+            }
+            createGain() {
+                return {
+                    gain: {
+                        setValueAtTime: vi.fn(),
+                        linearRampToValueAtTime: vi.fn(),
+                        exponentialRampToValueAtTime: vi.fn(),
+                    },
+                    connect: vi.fn(),
+                };
+            }
+            createOscillator() {
+                return {
+                    type: 'sine' as OscillatorType,
+                    frequency: {
+                        setValueAtTime: (freq: number) => scheduledFreqs.push(freq),
+                        exponentialRampToValueAtTime: vi.fn(),
+                    },
+                    connect: vi.fn(),
+                    start: vi.fn(),
+                    stop: vi.fn(),
+                };
+            }
+        }
+
+        vi.stubGlobal('AudioContext', MockAudioContext);
+
+        configureVibe({
+            toast: { position: 'bottom-left', timeout: 3000 },
+            alert: { position: 'top-left', blur: false },
+            sounds: {
+                toast: 'coin-config',
+                alert: 'pop',
+            },
+            customSounds: {
+                'coin-config': {
+                    notes: [{ delay: 0, freq: 1174.66, duration: 0.14, gain: 0.85 }],
+                },
+            },
+        });
+
+        expect(getVibeConfig().toast.position).toBe('bottom-left');
+        expect(getVibeConfig().sounds.toast).toBe('coin-config');
+        expect(getVibeConfig().alert.blur).toBe(false);
+
+        function DemoTrigger() {
+            const toast = useVibeToast();
+            const alert = useVibeAlert();
+            return (
+                <>
+                    <button type="button" onClick={() => toast.success('Saved')}>
+                        Trigger Toast
+                    </button>
+                    <button type="button" onClick={() => alert.info('Heads up')}>
+                        Trigger Alert
+                    </button>
+                </>
+            );
+        }
+
+        try {
+            render(
+                <ToastProvider>
+                    <AlertProvider>
+                        <DemoTrigger />
+                    </AlertProvider>
+                </ToastProvider>,
+            );
+
+            fireEvent.click(screen.getByText('Trigger Toast'));
+            expect(scheduledFreqs).toContain(1174.66);
+
+            scheduledFreqs.length = 0;
+            fireEvent.click(screen.getByText('Trigger Alert'));
+            expect(scheduledFreqs.length).toBeGreaterThan(0);
+        } finally {
+            unregisterSound('coin-config');
+            resetVibeConfig();
             vi.unstubAllGlobals();
         }
     });
