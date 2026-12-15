@@ -32,19 +32,25 @@ TS;
                 'titleKey' => 'components.form.hero_preview_title',
                 'demo' => 'form-demo',
                 'code' => <<<'TSX'
-import { Button, Input, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Input, VibeForm, useVibeToast } from 'vibeui';
 
 export function AjaxProfileForm() {
   const toast = useVibeToast();
   return (
     <VibeForm
-      status
+      ajax
+      action="/docs/react/form"
+      method="POST"
+      status="toast"
+      delay={0}
       className="space-y-4 max-w-md mx-auto"
-      onSubmit={(e) => { e.preventDefault(); toast.success('Saved!'); }}
+      onSuccess={(data) => toast.success(data?.message ?? 'Saved on server!')}
     >
-      <Input name="full_name" label="Full Name" placeholder="Alex Morgan" required />
-      <Input type="email" name="email" label="Work Email" placeholder="alex@company.com" required />
-      <Button type="submit" variant="primary">Save Profile</Button>
+      <Input name="hero_name" label="Full Name" placeholder="Alex Morgan" required />
+      <Input type="email" name="hero_email" label="Work Email" placeholder="alex@company.com" required />
+      <FormActions>
+        <Button type="submit" variant="primary">Save & Inspect Server Data</Button>
+      </FormActions>
     </VibeForm>
   );
 }
@@ -77,17 +83,160 @@ import { Button, FormActions, Input, Textarea, VibeForm } from 'vibeui';
 
 export function SimpleContactForm() {
   return (
-    <VibeForm action="/contact" method="POST" className="space-y-4">
+    <VibeForm ajax action="/docs/react/form" method="POST" status="toast" className="space-y-4">
       <Input name="full_name" label="Full Name" placeholder="Alex Morgan" required />
       <Input name="email" type="email" label="Work Email" placeholder="alex@company.com" required />
       <Textarea name="message" label="Message" placeholder="Write your inquiry..." />
       <FormActions>
+        <Button type="reset" variant="secondary">Reset</Button>
         <Button type="submit" variant="primary">Send Message</Button>
       </FormActions>
     </VibeForm>
   );
 }
 TSX,
+                ],
+                [
+                    'id' => 'all-components',
+                    'titleKey' => 'components.form.sections.all_components.title',
+                    'descKey' => 'components.form.sections.all_components.desc',
+                    'previews' => [
+                        [
+                            'id' => 'all-inputs',
+                            'titleKey' => 'components.form.sections.all_components.inputs_preview',
+                            'center' => false,
+                            'demo' => 'form-all-inputs',
+                            'code' => <<<'TSX'
+import {
+  Button,
+  FormActions,
+  Input,
+  InputCurrency,
+  InputGenerate,
+  InputMultiple,
+  InputNumber,
+  InputOtp,
+  InputPhone,
+  InputQuantity,
+  Textarea,
+  TextareaPrompt,
+  VibeForm,
+} from 'vibeui';
+
+export function AllInputsForm() {
+  return (
+    <VibeForm ajax action="/docs/react/form" method="POST" status="toast" onSuccess={(data) => console.log(data)}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input name="full_name" label="Full Name" defaultValue="Alex Morgan" required />
+        <InputPhone name="phone" label="Phone Number" defaultValue="+62 812-3456-7890" />
+        <InputCurrency name="budget" label="Project Budget" prefix="Rp" defaultValue={12500000} />
+        <InputNumber name="seats" label="Team Seats" defaultValue={15} min={1} max={500} />
+        <InputQuantity name="quantity" label="License Quantity" defaultValue={3} min={1} max={99} />
+        <InputGenerate name="access_code" label="Access Code" generator="random" defaultValue="VIBE-2026" />
+        <InputOtp name="verification_otp" label="Verification OTP" length={6} defaultValue="482910" />
+        <InputMultiple name="tags" label="Tech Stack Tags" postFormat="array" defaultValue={['React', 'TypeScript']} />
+        <Textarea name="summary" label="Project Summary" rows={2} />
+        <TextareaPrompt name="ai_prompt" label="AI Prompt Composer" rows={2} />
+      </div>
+      <FormActions>
+        <Button type="reset" variant="secondary">Reset</Button>
+        <Button type="submit" variant="primary">Submit & Inspect Server Data</Button>
+      </FormActions>
+    </VibeForm>
+  );
+}
+TSX,
+                        ],
+                        [
+                            'id' => 'all-selection',
+                            'titleKey' => 'components.form.sections.all_components.selection_preview',
+                            'center' => false,
+                            'demo' => 'form-all-selection',
+                            'code' => <<<'TSX'
+import {
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  DateTime,
+  FormActions,
+  Radio,
+  RadioGroup,
+  Range,
+  Select,
+  SelectRemote,
+  Switch,
+  VibeForm,
+} from 'vibeui';
+
+export function SelectionScheduleForm() {
+  return (
+    <VibeForm ajax action="/docs/react/form" method="POST" status="toast" onSuccess={(data) => console.log(data)}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Select name="department" label="Department" defaultValue="engineering" options={[
+          { value: 'engineering', label: 'Engineering' },
+          { value: 'design', label: 'Product Design' },
+        ]} />
+        <Select name="skills" label="Skills" multiple defaultValue={['react', 'laravel']} options={[
+          { value: 'react', label: 'React' },
+          { value: 'laravel', label: 'Laravel' },
+        ]} />
+        <SelectRemote name="assignee_id" label="Assignee" api="/docs/react/select/api" defaultValue="13" initialLabel="Alanna Schimmel" clearable />
+        <DateTime name="launch_date" label="Launch Date" defaultValue="2026-12-20" clearable />
+        <DateTime type="range" startName="sprint_start" endName="sprint_end" label="Sprint Window" defaultValue={['2026-12-16', '2026-12-23']} />
+        <CheckboxGroup label="Channels" orientation="horizontal">
+          <Checkbox name="channels[]" value="email" label="Email" defaultChecked />
+          <Checkbox name="channels[]" value="slack" label="Slack" defaultChecked />
+        </CheckboxGroup>
+        <RadioGroup name="priority" label="Priority" defaultValue="high" orientation="horizontal">
+          <Radio value="low" label="Low" />
+          <Radio value="high" label="High" />
+        </RadioGroup>
+        <Switch name="publish_now" value="1" label="Publish Immediately" defaultChecked />
+        <Range name="confidence_score" label="Confidence Score" min={0} max={100} step={5} defaultValue={80} showValue valueSuffix="%" />
+      </div>
+      <FormActions>
+        <Button type="submit" variant="primary">Submit & Inspect Server Data</Button>
+      </FormActions>
+    </VibeForm>
+  );
+}
+TSX,
+                        ],
+                        [
+                            'id' => 'all-rich-media',
+                            'titleKey' => 'components.form.sections.all_components.rich_media_preview',
+                            'center' => false,
+                            'demo' => 'form-all-rich-media',
+                            'code' => <<<'TSX'
+import { Button, DynamicForm, Editor, Filepond, FormActions, InputFile, VibeForm } from 'vibeui';
+
+export function RichMediaRepeaterForm() {
+  return (
+    <VibeForm ajax encType="multipart/form-data" action="/docs/react/form" method="POST" status="toast" onSuccess={(data) => console.log(data)}>
+      <InputFile name="cover_image" label="Cover Image" accept="image/*" />
+      <Filepond name="attachments" label="Attachments" multiple maxFiles={3} maxFileSize="5MB" />
+      <Editor name="article_html" label="Rich Content" height={200} defaultValue="<p>Formatted HTML content</p>" />
+      <DynamicForm
+        name="milestones"
+        label="Project Milestones"
+        variant="card"
+        min={1}
+        max={4}
+        fields={[
+          { name: 'title', label: 'Milestone', placeholder: 'Phase 1 Launch' },
+          { name: 'owner', label: 'Owner', placeholder: 'Alex Morgan' },
+        ]}
+        defaultItems={[{ id: 'm-1', title: 'Core Release', owner: 'Alex Morgan' }]}
+      />
+      <FormActions>
+        <Button type="submit" variant="primary">Submit & Inspect Server Data</Button>
+      </FormActions>
+    </VibeForm>
+  );
+}
+TSX,
+                        ],
+                    ],
                 ],
                 [
                     'id' => 'session-storage',

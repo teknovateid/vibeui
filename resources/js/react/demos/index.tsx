@@ -248,8 +248,11 @@ import {
     SwitchVariantsDemo,
 } from './inputs';
 import {
-    FormCardModalDemo,
+    FormAllInputsDemo,
+    FormAllRichMediaDemo,
+    FormAllSelectionDemo,
     FormBasicUsageDemo,
+    FormCardModalDemo,
     FormDemo,
     FormLocalStorageDemo,
     FormNotificationsConfirmDemo,
@@ -520,6 +523,9 @@ export const REACT_DEMO_REGISTRY: Record<string, React.ComponentType> = {
     'form-sections': FormSectionsDemo,
     'form-card-modal': FormCardModalDemo,
     'form-notifications-confirm': FormNotificationsConfirmDemo,
+    'form-all-inputs': FormAllInputsDemo,
+    'form-all-selection': FormAllSelectionDemo,
+    'form-all-rich-media': FormAllRichMediaDemo,
 
     'button-overview': ButtonOverviewDemo,
     'button-variants': ButtonVariantsDemo,

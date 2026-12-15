@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FormController;
 use App\Http\Controllers\SelectController;
 use App\Support\ReactDocsPayload;
 use Illuminate\Http\Request;
@@ -43,6 +44,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/shortcut', $renderReactDocs)->name('shortcut');
     Route::get('/sound', $renderReactDocs)->name('sound');
     Route::get('/form', $renderReactDocs)->name('form');
+    Route::post('/form', [FormController::class, 'store'])->name('form.store');
 
     Route::prefix('input')->name('input.')->group(function () use ($renderReactDocs) {
         Route::get('/', $renderReactDocs)->defaults('pageKey', 'input')->name('index');

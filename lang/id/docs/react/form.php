@@ -11,8 +11,15 @@ return [
         'sections' => [
             'basic_usage' => [
                 'title' => 'Penggunaan Dasar',
-                'desc' => 'Gunakan `<VibeForm>` sebagai wadah `<form>` semantik terstruktur yang memadukan kontrol Vibe UI dan barisan tombol aksi.',
+                'desc' => 'Gunakan `<VibeForm>` sebagai wadah `<form>` semantik terstruktur yang memadukan kontrol Vibe UI dan barisan tombol aksi untuk mengirim payload ke server.',
                 'preview_title' => 'Formulir Kontak Sederhana',
+            ],
+            'all_components' => [
+                'title' => 'Seluruh Komponen Vibe dalam Form (Uji Payload Lengkap)',
+                'desc' => 'Seluruh komponen input Vibe UI otomatis terserialisasi ke dalam `FormData` di dalam `<VibeForm ajax>`—mulai dari input khusus (`InputOtp`, `InputCurrency`, `InputPhone`, `InputMultiple`), `Select` & `SelectRemote`, kontrol pilihan, `Range`, `DateTime`, hingga `InputFile`, `Filepond`, `Editor`, dan `DynamicForm`. Klik Submit pada tiap form untuk melihat modal data yang diterima server.',
+                'inputs_preview' => '1. Input Khusus & Textarea (`Input`, `OTP`, `Currency`, `Phone`, `Multiple`, `Prompt`)',
+                'selection_preview' => '2. `Select`, `SelectRemote`, Pilihan, `Range` & `DateTime`',
+                'rich_media_preview' => '3. Unggah Berkas (`InputFile`, `Filepond`), `Editor` & `DynamicForm`',
             ],
             'session_storage' => [
                 'title' => 'Penyimpanan Draf di Session Storage (`storageType="session"`)',

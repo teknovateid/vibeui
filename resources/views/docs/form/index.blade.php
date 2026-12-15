@@ -377,6 +377,273 @@ BLADE;
         </vibe:preview>
     </x-docs.ui.section>
 
+    {{-- 5b. All Vibe Components in Form (Complete Server Payload) --}}
+    @php
+        $allInputsSnippet = <<<'BLADE'
+<vibe:form action="{{ route('docs.form.store') }}" method="POST" class="space-y-4">
+    @csrf
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <vibe:input name="showcase_full_name" label="Full Name (Input)" value="Alex Morgan" required />
+        <vibe:input.phone name="showcase_phone" label="Phone Number" value="+62 812-3456-7890" />
+        <vibe:input.currency name="showcase_budget" label="Project Budget" prefix="Rp" value="12500000" />
+        <vibe:input.number name="showcase_seats" label="Team Seats" value="15" :min="1" :max="500" />
+        <vibe:input.quantity name="showcase_quantity" label="License Quantity" :value="3" :min="1" :max="99" />
+        <vibe:input.generate name="showcase_code" label="Access Code" generator="random" value="VIBE-2026" />
+        <vibe:input.otp name="showcase_otp" label="Verification OTP" :length="6" />
+        <vibe:input.multiple name="showcase_tags" label="Tech Stack Tags" post-format="array" :value="['Laravel', 'Alpine', 'Tailwind']" />
+        <div class="md:col-span-2">
+            <vibe:textarea name="showcase_summary" label="Project Summary" rows="2" value="Complete Blade form payload test." />
+        </div>
+        <div class="md:col-span-2">
+            <vibe:textarea.prompt name="showcase_prompt" label="AI Prompt Composer" rows="2" placeholder="Ask AI to summarize payload..." />
+        </div>
+    </div>
+    <div class="flex items-center justify-end gap-2 pt-2">
+        <vibe:button type="reset" variant="secondary">Reset</vibe:button>
+        <vibe:button type="submit" variant="primary">Submit & Inspect Server Data</vibe:button>
+    </div>
+</vibe:form>
+BLADE;
+
+        $allSelectionSnippet = <<<'BLADE'
+<vibe:form action="{{ route('docs.form.store') }}" method="POST" class="space-y-4">
+    @csrf
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <vibe:select name="showcase_department" label="Department (Select)" value="engineering" :options="['engineering' => 'Engineering', 'design' => 'Product Design', 'ops' => 'Operations']" />
+        <vibe:select name="showcase_skills" label="Skills (Multi Select)" multiple :value="['laravel', 'tailwind']" :options="['laravel' => 'Laravel', 'livewire' => 'Livewire', 'react' => 'React', 'tailwind' => 'Tailwind CSS']" />
+        <vibe:select.remote name="showcase_assignee_id" label="Assignee (Select Remote API)" :api="route('docs.select.api')" value="13" initial-label="Alanna Schimmel" keyboard clearable />
+        <vibe:date-time name="showcase_launch_date" label="Launch Date (DateTime)" value="2026-12-20" />
+        <div class="md:col-span-2">
+            <vibe:date-time type="range" start-name="showcase_sprint_start" end-name="showcase_sprint_end" label="Sprint Window (DateTime Range)" />
+        </div>
+        <vibe:checkbox.group label="Notification Channels" orientation="horizontal">
+            <vibe:checkbox name="showcase_channels[]" value="email" label="Email" checked />
+            <vibe:checkbox name="showcase_channels[]" value="slack" label="Slack" checked />
+            <vibe:checkbox name="showcase_channels[]" value="webhook" label="Webhook" />
+        </vibe:checkbox.group>
+        <vibe:radio.group name="showcase_priority" label="Priority Level" orientation="horizontal">
+            <vibe:radio name="showcase_priority" value="low" label="Low" />
+            <vibe:radio name="showcase_priority" value="medium" label="Medium" />
+            <vibe:radio name="showcase_priority" value="high" label="High" checked />
+        </vibe:radio.group>
+        <vibe:switch name="showcase_publish_now" value="1" label="Publish Immediately" :checked="true" />
+        <vibe:range name="showcase_confidence" label="Confidence Score" :min="0" :max="100" :step="5" :value="80" :show-value="true" value-suffix="%" />
+    </div>
+    <div class="flex items-center justify-end gap-2 pt-2">
+        <vibe:button type="reset" variant="secondary">Reset</vibe:button>
+        <vibe:button type="submit" variant="primary">Submit & Inspect Server Data</vibe:button>
+    </div>
+</vibe:form>
+BLADE;
+
+        $allRichMediaSnippet = <<<'BLADE'
+<vibe:form action="{{ route('docs.form.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+    @csrf
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <vibe:input.file name="showcase_cover" label="Cover Image (Input File)" accept="image/*" />
+        <vibe:filepond name="showcase_attachment" label="Supporting Document (Filepond)" max-file-size="5MB" />
+    </div>
+    <vibe:editor name="showcase_article_html" label="Rich Content (Editor)" :height="220" value="<p>Formatted <strong>HTML content</strong> posted to Laravel.</p>" />
+    <vibe:dynamic-form name="showcase_members" label="Project Milestones (Dynamic Form)" min="1" max="4" variant="card" :allow-reorder="true" :allow-duplicate="true">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <vibe:input name="member_name" label="Member Name" placeholder="Alex Morgan" />
+            <vibe:select name="role" label="Role" :options="['lead' => 'Lead', 'dev' => 'Developer', 'qa' => 'QA']" />
+            <vibe:select.remote name="supervisor_id" label="Supervisor" :api="route('docs.select.api')" keyboard clearable />
+        </div>
+    </vibe:dynamic-form>
+    <div class="flex items-center justify-end gap-2 pt-2">
+        <vibe:button type="reset" variant="secondary">Reset</vibe:button>
+        <vibe:button type="submit" variant="primary">Submit & Inspect Server Data</vibe:button>
+    </div>
+</vibe:form>
+BLADE;
+
+        $modalSheetSnippet = <<<'BLADE'
+<vibe:button variant="primary" @click="$vibe.modal('demo-integration-modal').open()">
+    Open Modal Form
+</vibe:button>
+<vibe:button variant="secondary" @click="$vibe.sheet('demo-integration-sheet').open()">
+    Open Sheet Form
+</vibe:button>
+
+<vibe:modal id="demo-integration-modal" maxWidth="md">
+    <vibe:form id="demo-integration-modal-form" :save-to-storage="true" action="{{ route('docs.form.store') }}" method="POST" onSuccess="$vibe.modal('demo-integration-modal').close()">
+        @csrf
+        <vibe:modal.header>Create Workspace</vibe:modal.header>
+        <vibe:modal.content class="space-y-4">
+            <vibe:input name="modal_workspace" label="Workspace Name" value="Core Infrastructure" required />
+            <vibe:select name="modal_region" label="Region" value="sg" :options="['sg' => 'Singapore', 'id' => 'Jakarta', 'us' => 'US East']" />
+        </vibe:modal.content>
+        <vibe:modal.footer>
+            <vibe:button type="submit" variant="primary">Save & Inspect Server Data</vibe:button>
+        </vibe:modal.footer>
+    </vibe:form>
+</vibe:modal>
+BLADE;
+    @endphp
+    <x-docs.ui.section
+        id="komponen-form-vibe"
+        :title="__('docs/form.all_components.title')"
+        :description="__('docs/form.all_components.desc')"
+        divider
+    >
+        <div class="space-y-6">
+            <vibe:preview :title="__('docs/form.all_components.inputs_preview')" :code="$allInputsSnippet" :center="false">
+                <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-3xl mx-auto p-2 sm:p-4 space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <vibe:input name="showcase_full_name" label="Full Name (Input)" value="Alex Morgan" required />
+                        <vibe:input.phone name="showcase_phone" label="Phone Number (Input Phone)" value="+62 812-3456-7890" />
+                        <vibe:input.currency name="showcase_budget" label="Project Budget (Input Currency)" prefix="Rp" value="12500000" />
+                        <vibe:input.number name="showcase_seats" label="Team Seats (Input Number)" value="15" :min="1" :max="500" />
+                        <vibe:input.quantity name="showcase_quantity" label="License Quantity (Input Quantity)" :value="3" :min="1" :max="99" />
+                        <vibe:input.generate name="showcase_code" label="Access Code (Input Generate)" generator="random" value="VIBE-2026" />
+                        <vibe:input.otp name="showcase_otp" label="Verification OTP (Input OTP)" :length="6" value="482910" />
+                        <vibe:input.multiple name="showcase_tags" label="Tech Stack Tags (Input Multiple)" post-format="array" :value="['Laravel', 'Alpine', 'Tailwind']" />
+                        <div class="md:col-span-2">
+                            <vibe:textarea name="showcase_summary" label="Project Summary (Textarea)" rows="2" value="Complete Vibe UI Blade form payload submission test." />
+                        </div>
+                        <div class="md:col-span-2">
+                            <vibe:textarea.prompt name="showcase_prompt" label="AI Prompt Composer (Textarea Prompt)" rows="2" placeholder="Ask AI to summarize payload..." value="Summarize all submitted fields concisely." />
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <vibe:button type="reset" variant="secondary">{{ __('docs/form.all_components.reset_btn') }}</vibe:button>
+                        <vibe:button type="submit" variant="primary">{{ __('docs/form.all_components.submit_btn') }}</vibe:button>
+                    </div>
+                </vibe:form>
+            </vibe:preview>
+
+            <vibe:preview :title="__('docs/form.all_components.selection_preview')" :code="$allSelectionSnippet" :center="false">
+                <vibe:form action="{{ route('docs.form.store') }}" method="POST" class="w-full max-w-3xl mx-auto p-2 sm:p-4 space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <vibe:select
+                            name="showcase_department"
+                            label="Department (Select)"
+                            value="engineering"
+                            :options="['engineering' => 'Engineering', 'design' => 'Product Design', 'ops' => 'Operations']"
+                        />
+                        <vibe:select
+                            name="showcase_skills"
+                            label="Skills (Multi Select)"
+                            multiple
+                            :value="['laravel', 'tailwind']"
+                            :options="['laravel' => 'Laravel', 'livewire' => 'Livewire', 'react' => 'React', 'tailwind' => 'Tailwind CSS']"
+                        />
+                        <vibe:select.remote
+                            name="showcase_assignee_id"
+                            label="Assignee (Select Remote API)"
+                            placeholder="Search user from server..."
+                            :api="route('docs.select.api')"
+                            value="13"
+                            initial-label="Alanna Schimmel"
+                            keyboard
+                            clearable
+                        />
+                        <vibe:date-time
+                            name="showcase_launch_date"
+                            label="Launch Date (DateTime)"
+                            value="2026-12-20"
+                        />
+                        <div class="md:col-span-2">
+                            <vibe:date-time
+                                type="range"
+                                start-name="showcase_sprint_start"
+                                end-name="showcase_sprint_end"
+                                label="Sprint Window (DateTime Range)"
+                                :value="['2026-12-16', '2026-12-23']"
+                            />
+                        </div>
+                        <vibe:checkbox.group label="Notification Channels (Checkbox Group)" orientation="horizontal">
+                            <vibe:checkbox name="showcase_channels[]" value="email" label="Email" checked />
+                            <vibe:checkbox name="showcase_channels[]" value="slack" label="Slack" checked />
+                            <vibe:checkbox name="showcase_channels[]" value="webhook" label="Webhook" />
+                        </vibe:checkbox.group>
+                        <vibe:radio.group name="showcase_priority" label="Priority Level (Radio Group)" orientation="horizontal">
+                            <vibe:radio name="showcase_priority" value="low" label="Low" />
+                            <vibe:radio name="showcase_priority" value="medium" label="Medium" />
+                            <vibe:radio name="showcase_priority" value="high" label="High" checked />
+                        </vibe:radio.group>
+                        <div class="flex items-center pt-1">
+                            <vibe:switch
+                                name="showcase_publish_now"
+                                value="1"
+                                label="Publish Immediately (Switch)"
+                                description="Make this release visible right after server confirmation."
+                                :checked="true"
+                            />
+                        </div>
+                        <vibe:range
+                            name="showcase_confidence"
+                            label="Confidence Score (Range)"
+                            :min="0"
+                            :max="100"
+                            :step="5"
+                            :value="80"
+                            :show-value="true"
+                            value-suffix="%"
+                        />
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <vibe:button type="reset" variant="secondary">{{ __('docs/form.all_components.reset_btn') }}</vibe:button>
+                        <vibe:button type="submit" variant="primary">{{ __('docs/form.all_components.submit_btn') }}</vibe:button>
+                    </div>
+                </vibe:form>
+            </vibe:preview>
+
+            <vibe:preview :title="__('docs/form.all_components.rich_media_preview')" :code="$allRichMediaSnippet" :center="false">
+                <vibe:form action="{{ route('docs.form.store') }}" method="POST" enctype="multipart/form-data" class="w-full max-w-3xl mx-auto p-2 sm:p-4 space-y-5">
+                    @csrf
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <vibe:input.file name="showcase_cover" label="Cover Image (Input File)" accept="image/*" />
+                        <vibe:filepond name="showcase_attachment" label="Supporting Document (Filepond)" max-file-size="5MB" />
+                    </div>
+
+                    <vibe:editor
+                        name="showcase_article_html"
+                        label="Rich Content (Editor)"
+                        :height="220"
+                        value="<p>Formatted <strong>HTML content</strong> posted directly to Laravel <code>FormController::store</code>.</p>"
+                    />
+
+                    <vibe:dynamic-form
+                        name="showcase_members"
+                        label="Project Milestones & Team (Dynamic Form)"
+                        min="1"
+                        max="4"
+                        variant="card"
+                        :allow-reorder="true"
+                        :allow-duplicate="true"
+                    >
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <vibe:input name="member_name" label="Member Name" placeholder="Alex Morgan" value="Alex Morgan" />
+                            <vibe:select
+                                name="role"
+                                label="Role"
+                                value="lead"
+                                :options="['lead' => 'Project Lead', 'dev' => 'Developer', 'qa' => 'QA Engineer']"
+                            />
+                            <vibe:select.remote
+                                name="supervisor_id"
+                                label="Supervisor (Remote)"
+                                placeholder="Search supervisor..."
+                                :api="route('docs.select.api')"
+                                keyboard
+                                clearable
+                            />
+                        </div>
+                    </vibe:dynamic-form>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <vibe:button type="reset" variant="secondary">{{ __('docs/form.all_components.reset_btn') }}</vibe:button>
+                        <vibe:button type="submit" variant="primary">{{ __('docs/form.all_components.submit_btn') }}</vibe:button>
+                    </div>
+                </vibe:form>
+            </vibe:preview>
+        </div>
+    </x-docs.ui.section>
+
     {{-- 6. Modal & Sheet Awareness --}}
     <x-docs.ui.section
         id="integrasi-modal-sheet"
@@ -384,6 +651,57 @@ BLADE;
         :description="__('docs/form.modal_sheet.desc')"
         divider
     >
+        <vibe:preview :title="__('docs/form.modal_sheet.preview_title')" :code="$modalSheetSnippet">
+            <div class="flex flex-wrap items-center justify-center gap-3 p-4">
+                <vibe:button type="button" variant="primary" @click="$vibe.modal('demo-integration-modal').open()">
+                    {{ __('docs/form.modal_sheet.open_modal_btn') }}
+                </vibe:button>
+                <vibe:button type="button" variant="secondary" @click="$vibe.sheet('demo-integration-sheet').open()">
+                    {{ __('docs/form.modal_sheet.open_sheet_btn') }}
+                </vibe:button>
+
+                <vibe:modal id="demo-integration-modal" maxWidth="md">
+                    <vibe:form id="demo-integration-modal-form" :save-to-storage="true" action="{{ route('docs.form.store') }}" method="POST" onSuccess="$vibe.modal('demo-integration-modal').close()">
+                        @csrf
+                        <vibe:modal.header>{{ __('docs/form.modal_sheet.modal_title') }}</vibe:modal.header>
+                        <vibe:modal.content class="space-y-4">
+                            <vibe:input name="modal_workspace" label="Workspace Name" value="Core Infrastructure" required />
+                            <vibe:select
+                                name="modal_region"
+                                label="Region"
+                                value="sg"
+                                :options="['sg' => 'Singapore', 'id' => 'Jakarta', 'us' => 'US East']"
+                            />
+                        </vibe:modal.content>
+                        <vibe:modal.footer class="justify-end gap-2">
+                            <vibe:button type="button" variant="secondary" @click="$vibe.modal('demo-integration-modal').close()">
+                                {{ __('docs/form.card_form.cancel_btn') }}
+                            </vibe:button>
+                            <vibe:button type="submit" variant="primary">
+                                {{ __('docs/form.modal_sheet.modal_submit_btn') }}
+                            </vibe:button>
+                        </vibe:modal.footer>
+                    </vibe:form>
+                </vibe:modal>
+
+                <vibe:sheet id="demo-integration-sheet" class="panel-sheet" position="right" layout="fixed" behavior="collapsible" defaultState="collapsed" :closeOnOutsideClick="true" :defaultSize="400">
+                    <vibe:form id="demo-integration-sheet-form" :save-to-storage="true" action="{{ route('docs.form.store') }}" method="POST" onSuccess="$vibe.sheet('demo-integration-sheet').close()">
+                        @csrf
+                        <vibe:sheet.header>
+                            <p class="font-semibold text-foreground">{{ __('docs/form.modal_sheet.sheet_title') }}</p>
+                        </vibe:sheet.header>
+                        <vibe:sheet.content class="space-y-3">
+                            <vibe:input name="sheet_topic" label="Topic" value="Release Sign-off" required />
+                            <vibe:textarea name="sheet_notes" label="Notes" rows="3" value="Ready for production deployment." />
+                        </vibe:sheet.content>
+                        <vibe:sheet.footer>
+                            <vibe:button type="submit" variant="primary" class="w-full">{{ __('docs/form.modal_sheet.sheet_submit_btn') }}</vibe:button>
+                        </vibe:sheet.footer>
+                    </vibe:form>
+                </vibe:sheet>
+            </div>
+        </vibe:preview>
+
         <vibe:card class="space-y-3">
             <div class="flex items-center gap-3">
                 <span class="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">

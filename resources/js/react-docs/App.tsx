@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { AlertProvider } from '../react/components/Alert';
 import { ToastProvider } from '../react/components/Toast';
+import { FormServerPayloadModal } from './components/FormServerPayloadModal';
 import { ReactDocsShell } from './components/ReactDocsShell';
 import { ComponentPage } from './pages/ComponentPage';
 import { FoundationPage } from './pages/FoundationPage';
@@ -214,6 +215,7 @@ export function ReactDocsApp({ initialPayload }: { initialPayload: DocsPayload }
                 >
                     {pageContent}
                 </ReactDocsShell>
+                <FormServerPayloadModal locale={payload.locale} />
             </AlertProvider>
         </ToastProvider>
     );

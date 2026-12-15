@@ -11,8 +11,15 @@ return [
         'sections' => [
             'basic_usage' => [
                 'title' => 'Basic Usage',
-                'desc' => 'Use `<VibeForm>` as a structured semantic `<form>` container pairing Vibe UI controls and aligned actions.',
+                'desc' => 'Use `<VibeForm>` as a structured semantic `<form>` container pairing Vibe UI controls and aligned actions that submit directly to your server endpoint.',
                 'preview_title' => 'Simple Contact Form',
+            ],
+            'all_components' => [
+                'title' => 'All Vibe Components in Form (Complete Payload)',
+                'desc' => 'Every Vibe UI form input serializes automatically into standard `FormData` inside `<VibeForm ajax>`—including specialized inputs (`InputOtp`, `InputCurrency`, `InputPhone`, `InputMultiple`), `Select` & `SelectRemote`, choice controls, `Range`, `DateTime`, `InputFile`, `Filepond`, `Editor`, and `DynamicForm`. Submit any form below to inspect the exact parsed server payload in the response modal.',
+                'inputs_preview' => '1. Specialized Inputs & Textareas (`Input`, `OTP`, `Currency`, `Phone`, `Multiple`, `Prompt`)',
+                'selection_preview' => '2. Select, `SelectRemote`, Choices, `Range` & `DateTime`',
+                'rich_media_preview' => '3. File Uploads (`InputFile`, `Filepond`), Rich `Editor` & `DynamicForm`',
             ],
             'session_storage' => [
                 'title' => 'Draft Persistence in Session Storage (`storageType="session"`)',

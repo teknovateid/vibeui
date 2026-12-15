@@ -762,4 +762,103 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         fireEvent.click(screen.getByRole('button', { name: 'chime' }));
         expect(screen.getByText('chime · alert')).toBeInTheDocument();
     });
+
+    it('renders all Vibe form component showcase demos and opens FormServerPayloadModal on submit', async () => {
+        const mockServerResponse = {
+            success: true,
+            message: 'Formulir berhasil diposting ke FormController!',
+            submitted_data: {
+                full_name: 'Alex Morgan',
+                budget: '12500000',
+                department: 'engineering',
+            },
+            submitted_at: '06:50:00 16 Dec 2026',
+        };
+        const fetchMock = vi.fn().mockResolvedValue(
+            new Response(JSON.stringify(mockServerResponse), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            }),
+        );
+        vi.stubGlobal('fetch', fetchMock);
+
+        try {
+            const base = makeOverviewPayload();
+            const payload = {
+                ...base,
+                path: '/docs/react/form',
+                route: 'docs.react.form',
+                page: {
+                    kind: 'component' as const,
+                    key: 'form',
+                    route: 'docs.react.form',
+                    groupKey: 'forms',
+                    title: 'Form',
+                    description: 'Form submission showcase',
+                    hero: {
+                        badge: 'Component',
+                        badgeVariant: 'primary' as const,
+                        secondaryBadge: '<VibeForm>',
+                        group: 'Forms',
+                        title: 'Form',
+                        description: 'Form submission showcase',
+                    },
+                    sections: [
+                        {
+                            id: 'all-components',
+                            title: 'All Vibe Components in Form',
+                            description: 'Complete form controls.',
+                            previews: [
+                                {
+                                    id: 'all-inputs',
+                                    title: 'Specialized Inputs & Textareas',
+                                    demo: 'form-all-inputs',
+                                    code: '<VibeForm />',
+                                },
+                                {
+                                    id: 'all-selection',
+                                    title: 'Select, SelectRemote, Choices, Range & DateTime',
+                                    demo: 'form-all-selection',
+                                    code: '<VibeForm />',
+                                },
+                                {
+                                    id: 'all-rich-media',
+                                    title: 'File Uploads, Editor & DynamicForm',
+                                    demo: 'form-all-rich-media',
+                                    code: '<VibeForm />',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            };
+
+            render(<ReactDocsApp initialPayload={payload} />);
+
+            expect(screen.getByText('Full Name (Input)')).toBeInTheDocument();
+            expect(screen.getByText('Assignee (SelectRemote API)')).toBeInTheDocument();
+            expect(screen.getByText('Rich Content (Editor)')).toBeInTheDocument();
+            expect(screen.getByText('Project Milestones (DynamicForm)')).toBeInTheDocument();
+
+            const submitButtons = screen.getAllByRole('button', { name: /Submit & Inspect Server Data/i });
+            expect(submitButtons.length).toBe(3);
+
+            fireEvent.click(submitButtons[0]);
+
+            await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+            expect(fetchMock).toHaveBeenCalledWith(
+                '/docs/react/form',
+                expect.objectContaining({ method: 'POST' }),
+            );
+
+            await waitFor(() => expect(screen.getByText('Server Payload Received')).toBeInTheDocument());
+            expect(screen.getByText('06:50:00 16 Dec 2026')).toBeInTheDocument();
+
+            fireEvent.click(screen.getByRole('tab', { name: 'Table View' }));
+            expect(screen.getByText('full_name')).toBeInTheDocument();
+            expect(screen.getByText('12500000')).toBeInTheDocument();
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
 });

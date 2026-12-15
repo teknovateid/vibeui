@@ -107,10 +107,28 @@ return [
         'cancel_btn' => 'Cancel',
     ],
 
+    // Section 5b: All Vibe Components in Form
+    'all_components' => [
+        'title' => 'All Vibe Components in Form (Complete Server Payload)',
+        'desc' => 'Every Vibe UI Blade input serializes directly into `FormController::store` via `<vibe:form>`—including specialized inputs (`vibe:input.otp`, `currency`, `phone`, `multiple`), `vibe:select` & `vibe:select.remote`, choices, `vibe:range`, `vibe:date-time`, `vibe:input.file`, `vibe:filepond`, `vibe:editor`, and `vibe:dynamic-form`. Click Submit on any section below to inspect the received server payload.',
+        'inputs_preview' => '1. Specialized Inputs & Textareas (Input, OTP, Currency, Phone, Multiple, Prompt)',
+        'selection_preview' => '2. Select, Select Remote, Choices, Range & DateTime',
+        'rich_media_preview' => '3. File Uploads (Input File, Filepond), Rich Editor & Dynamic Form',
+        'reset_btn' => 'Reset',
+        'submit_btn' => 'Submit & Inspect Server Data',
+    ],
+
     // Section 6: Modal & Sheet Awareness
     'modal_sheet' => [
         'title' => 'Modal & Sheet Integration',
         'desc' => '`<vibe:form>` listens automatically to `open-modal` and `open-sheet` events so drafts restore cleanly whenever a dialog or slide-out sheet opens.',
+        'preview_title' => 'Interactive Modal & Sheet Form Submission',
+        'open_modal_btn' => 'Open Modal Form',
+        'open_sheet_btn' => 'Open Sheet Form',
+        'modal_title' => 'Create Workspace (Modal Form)',
+        'modal_submit_btn' => 'Save & Inspect Server Data',
+        'sheet_title' => 'Quick Feedback (Sheet Form)',
+        'sheet_submit_btn' => 'Send & Inspect Server Data',
         'card_title' => 'Automatic Window Events Support',
         'card_subtitle' => 'Compatible with Livewire resets and dynamic modal dialogs.',
         'card_desc' => 'When `<vibe:form>` is placed inside `<vibe:modal>` or `<vibe:sheet>`, it detects browser `open-modal` and `open-sheet` events to restore user draft values even after Livewire re-renders.',

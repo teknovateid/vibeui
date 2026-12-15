@@ -107,10 +107,28 @@ return [
         'cancel_btn' => 'Batal',
     ],
 
+    // Section 5b: All Vibe Components in Form
+    'all_components' => [
+        'title' => 'Seluruh Komponen Vibe dalam Form (Uji Payload Server)',
+        'desc' => 'Seluruh komponen input Blade Vibe UI langsung terserialisasi menuju `FormController::store` di dalam `<vibe:form>`—mencakup input khusus (`vibe:input.otp`, `currency`, `phone`, `multiple`), `vibe:select` & `vibe:select.remote`, kontrol pilihan, `vibe:range`, `vibe:date-time`, `vibe:input.file`, `vibe:filepond`, `vibe:editor`, dan `vibe:dynamic-form`. Klik Submit pada tiap formulir untuk membuka modal data yang diterima server.',
+        'inputs_preview' => '1. Input Khusus & Textarea (Input, OTP, Currency, Phone, Multiple, Prompt)',
+        'selection_preview' => '2. Select, Select Remote, Pilihan, Range & DateTime',
+        'rich_media_preview' => '3. Unggah Berkas (Input File, Filepond), Editor & Dynamic Form',
+        'reset_btn' => 'Reset',
+        'submit_btn' => 'Kirim & Lihat Data Server',
+    ],
+
     // Section 6: Modal & Sheet Awareness
     'modal_sheet' => [
         'title' => 'Integrasi dengan Modal & Sheet',
         'desc' => 'Komponen `<vibe:form>` mendengarkan event `open-modal` dan `open-sheet` secara otomatis sehingga draf formulir terisi kembali saat dialog atau drawer geser dibuka.',
+        'preview_title' => 'Pratinjau Kirim Form dari Modal & Sheet',
+        'open_modal_btn' => 'Buka Form Modal',
+        'open_sheet_btn' => 'Buka Form Sheet',
+        'modal_title' => 'Buat Workspace (Form Modal)',
+        'modal_submit_btn' => 'Simpan & Lihat Data Server',
+        'sheet_title' => 'Catatan Cepat (Form Sheet)',
+        'sheet_submit_btn' => 'Kirim & Lihat Data Server',
         'card_title' => 'Dukungan Otomatis Window Events',
         'card_subtitle' => 'Kompatibel dengan reset Livewire dan dialog modal dinamis.',
         'card_desc' => 'Saat `<vibe:form>` disematkan di dalam `<vibe:modal>` atau `<vibe:sheet>`, event browser `open-modal` dan `open-sheet` otomatis memulihkan nilai draf meski komponen Livewire merender ulang.',
