@@ -16,6 +16,7 @@ import {
     useVibeAlert,
     useVibeToast,
 } from '..';
+import { playAudioFeedback } from '../lib/sound';
 
 describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', () => {
     it('renders Accordion with heading button triggers, Blade active card ring, hidden=until-found, and beforematch', () => {
@@ -659,6 +660,132 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
             expect(document.querySelector('dialog[open]')).not.toBeNull();
         } finally {
             HTMLDialogElement.prototype.close = origClose;
+        }
+    });
+
+    it('synthesizes warm lowpass-filtered multi-harmonic presets and waits for suspended AudioContext resume before scheduling', async () => {
+        const filters: Array<{ type: string; freq: number; disconnected: boolean }> = [];
+        const oscillators: Array<{ type: string; freqs: number[]; ramps: number[]; onended: (() => void) | null }> = [];
+        const gains: Array<{ peaks: number[] }> = [];
+
+        class MockAudioContext {
+            state = 'running';
+            currentTime = 1.0;
+            destination = {};
+            resume = vi.fn(async () => {
+                this.state = 'running';
+            });
+            createBiquadFilter = vi.fn(() => {
+                const entry = { type: 'lowpass', freq: 0, disconnected: false };
+                filters.push(entry);
+                return {
+                    type: 'lowpass',
+                    frequency: {
+                        setValueAtTime: vi.fn((val: number) => {
+                            entry.freq = val;
+                        }),
+                    },
+                    Q: { setValueAtTime: vi.fn() },
+                    connect: vi.fn(),
+                    disconnect: vi.fn(() => {
+                        entry.disconnected = true;
+                    }),
+                };
+            });
+            createOscillator = vi.fn(() => {
+                const entry = { type: 'sine', freqs: [] as number[], ramps: [] as number[], onended: null as (() => void) | null };
+                oscillators.push(entry);
+                return {
+                    set type(v: string) {
+                        entry.type = v;
+                    },
+                    get type() {
+                        return entry.type;
+                    },
+                    frequency: {
+                        setValueAtTime: vi.fn((val: number) => {
+                            entry.freqs.push(val);
+                        }),
+                        exponentialRampToValueAtTime: vi.fn((val: number) => {
+                            entry.ramps.push(val);
+                        }),
+                    },
+                    connect: vi.fn(),
+                    start: vi.fn(),
+                    stop: vi.fn(),
+                    set onended(fn: (() => void) | null) {
+                        entry.onended = fn;
+                    },
+                    get onended() {
+                        return entry.onended;
+                    },
+                };
+            });
+            createGain = vi.fn(() => {
+                const entry = { peaks: [] as number[] };
+                gains.push(entry);
+                return {
+                    gain: {
+                        setValueAtTime: vi.fn(),
+                        linearRampToValueAtTime: vi.fn((val: number) => {
+                            entry.peaks.push(val);
+                        }),
+                        exponentialRampToValueAtTime: vi.fn(),
+                    },
+                    connect: vi.fn(),
+                };
+            });
+        }
+
+        const ctxRef: { current: MockAudioContext | null } = { current: null };
+        vi.stubGlobal(
+            'AudioContext',
+            class TrackedMockAudioContext extends MockAudioContext {
+                constructor() {
+                    super();
+                    ctxRef.current = this;
+                }
+            },
+        );
+
+        try {
+            // Chime uses 3 notes * (fundamental + harmonic) = 6 warm filtered oscillators & 3200Hz lowpass
+            playAudioFeedback('chime', { type: 'info', channel: 'toast' });
+            expect(filters).toHaveLength(1);
+            expect(filters[0].freq).toBe(3200);
+            expect(oscillators).toHaveLength(6);
+            expect(oscillators[0].freqs[0]).toBeCloseTo(698.46, 1);
+            expect(oscillators[1].freqs[0]).toBeCloseTo(698.46 * 2, 1);
+
+            // Last scheduled voice cleans up the shared BiquadFilter on ended
+            oscillators[4].onended?.();
+            expect(filters[0].disconnected).toBe(true);
+
+            // Pop applies upward droplet lift + sub thump with lowpass warmth
+            oscillators.length = 0;
+            filters.length = 0;
+            playAudioFeedback('pop', { type: 'info', channel: 'alert' });
+            expect(filters[0].freq).toBe(2200);
+            expect(oscillators.some((o) => o.freqs[0] === 340 && o.ramps[0] === 540)).toBe(true);
+
+            // Beep & Auto Error mute harsh high frequencies (1200Hz cutoff for error)
+            oscillators.length = 0;
+            filters.length = 0;
+            playAudioFeedback('auto', { type: 'error', channel: 'toast' });
+            expect(filters[0].freq).toBe(1200);
+
+            // Suspended AudioContext defers note scheduling until resume() resolves
+            oscillators.length = 0;
+            ctxRef.current!.state = 'suspended';
+            playAudioFeedback('beep', { type: 'info', channel: 'toast' });
+            expect(ctxRef.current!.resume).toHaveBeenCalled();
+            expect(oscillators).toHaveLength(0);
+            await waitFor(() => expect(oscillators).toHaveLength(2));
+        } finally {
+            if (ctxRef.current) {
+                ctxRef.current.state = 'closed';
+            }
+            vi.unstubAllGlobals();
         }
     });
 });

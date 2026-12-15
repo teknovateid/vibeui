@@ -69,32 +69,190 @@ function getCachedAudio(url: string): HTMLAudioElement | null {
     return audio;
 }
 
-function scheduleTone(
+interface SynthNote {
+    delay: number;
+    freq: number;
+    endFreq?: number;
+    duration: number;
+    gain?: number;
+    type?: OscillatorType;
+    harmonic?: number;
+    harmonicGain?: number;
+}
+
+interface SynthPatch {
+    cutoff: number;
+    notes: readonly SynthNote[];
+}
+
+const SOUND_PATCHES: Record<string, SynthPatch> = {
+    // Warm Fmaj9 three-note crystalline glass chime
+    chime: {
+        cutoff: 3200,
+        notes: [
+            { delay: 0, freq: 698.46, duration: 0.34, gain: 0.72, harmonic: 2, harmonicGain: 0.16 },
+            { delay: 0.065, freq: 880, duration: 0.38, gain: 0.76, harmonic: 2, harmonicGain: 0.14 },
+            { delay: 0.13, freq: 1046.5, duration: 0.46, gain: 0.68, harmonic: 2, harmonicGain: 0.12 },
+        ],
+    },
+    // Soft tactile droplet pop: damped thump + gentle upward lift
+    pop: {
+        cutoff: 2200,
+        notes: [
+            { delay: 0, freq: 190, endFreq: 130, duration: 0.055, gain: 0.55 },
+            { delay: 0.006, freq: 340, endFreq: 540, duration: 0.075, gain: 0.85, harmonic: 2, harmonicGain: 0.08 },
+        ],
+    },
+    // Polite restrained studio tone
+    beep: {
+        cutoff: 2400,
+        notes: [{ delay: 0, freq: 659.25, duration: 0.14, gain: 0.75, harmonic: 2, harmonicGain: 0.12 }],
+    },
+    // Uplifting warm D5 -> A5 chime
+    success: {
+        cutoff: 3000,
+        notes: [
+            { delay: 0, freq: 587.33, duration: 0.24, gain: 0.72, harmonic: 2, harmonicGain: 0.15 },
+            { delay: 0.075, freq: 880, duration: 0.38, gain: 0.8, harmonic: 2, harmonicGain: 0.14 },
+        ],
+    },
+    // Warm muted wood-thump Eb4 -> C4
+    error: {
+        cutoff: 1200,
+        notes: [
+            { delay: 0, freq: 311.13, endFreq: 285, duration: 0.15, gain: 0.72, type: 'triangle', harmonic: 0.5, harmonicGain: 0.45 },
+            { delay: 0.1, freq: 261.63, endFreq: 235, duration: 0.22, gain: 0.68, type: 'triangle', harmonic: 0.5, harmonicGain: 0.45 },
+        ],
+    },
+    // Gentle two-tap wooden alert A4 -> G4
+    warning: {
+        cutoff: 1700,
+        notes: [
+            { delay: 0, freq: 440, endFreq: 415, duration: 0.15, gain: 0.7, harmonic: 2, harmonicGain: 0.12 },
+            { delay: 0.115, freq: 392, endFreq: 370, duration: 0.21, gain: 0.66, harmonic: 2, harmonicGain: 0.1 },
+        ],
+    },
+    // Open polite G4 -> D5 prompt
+    confirm: {
+        cutoff: 2600,
+        notes: [
+            { delay: 0, freq: 392, duration: 0.2, gain: 0.7, harmonic: 2, harmonicGain: 0.12 },
+            { delay: 0.085, freq: 587.33, duration: 0.3, gain: 0.74, harmonic: 2, harmonicGain: 0.14 },
+        ],
+    },
+    // Airy translucent E5 -> B5 droplet
+    info: {
+        cutoff: 2500,
+        notes: [
+            { delay: 0, freq: 659.25, duration: 0.18, gain: 0.62, harmonic: 2, harmonicGain: 0.12 },
+            { delay: 0.08, freq: 987.77, duration: 0.26, gain: 0.56, harmonic: 2, harmonicGain: 0.1 },
+        ],
+    },
+};
+
+function resolveSynthPatch(preset: string, notifType: string): SynthPatch {
+    if (preset === 'chime' || preset === 'pop' || preset === 'beep') {
+        return SOUND_PATCHES[preset];
+    }
+    const mappedType =
+        notifType === 'danger' || notifType === 'destructive' ? 'error' : notifType;
+    return SOUND_PATCHES[mappedType] ?? SOUND_PATCHES.info;
+}
+
+function scheduleOscillatorVoice(
     ctx: AudioContext,
+    dest: AudioNode,
     startTime: number,
     startFreq: number,
     endFreq: number,
     duration: number,
     volume: number,
     type: OscillatorType = 'sine',
-) {
+): OscillatorNode {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(dest);
 
     osc.type = type;
     osc.frequency.setValueAtTime(startFreq, startTime);
-    if (endFreq !== startFreq) {
-        osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+    if (endFreq !== startFreq && typeof osc.frequency.exponentialRampToValueAtTime === 'function') {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
     }
 
-    gain.gain.setValueAtTime(0.001, startTime);
-    gain.gain.linearRampToValueAtTime(volume, startTime + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    const attack = Math.min(0.008, duration * 0.2);
+    const peak = Math.max(0.0002, volume);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peak, startTime + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
     osc.start(startTime);
-    osc.stop(startTime + duration);
+    osc.stop(startTime + duration + 0.01);
+    return osc;
+}
+
+function renderSynthPatch(ctx: AudioContext, patch: SynthPatch, masterVol: number): void {
+    const now = (ctx.currentTime ?? 0) + 0.005;
+    let filter: BiquadFilterNode | null = null;
+    let dest: AudioNode = ctx.destination;
+
+    if (typeof ctx.createBiquadFilter === 'function') {
+        filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(patch.cutoff, now);
+        filter.Q.setValueAtTime(0.6, now);
+        filter.connect(ctx.destination);
+        dest = filter;
+    }
+
+    let lastOsc: OscillatorNode | null = null;
+    let latestEnd = -1;
+
+    for (const note of patch.notes) {
+        const t = now + note.delay;
+        const noteVol = masterVol * (note.gain ?? 0.75);
+        const mainOsc = scheduleOscillatorVoice(
+            ctx,
+            dest,
+            t,
+            note.freq,
+            note.endFreq ?? note.freq,
+            note.duration,
+            noteVol,
+            note.type ?? 'sine',
+        );
+        const noteEnd = t + note.duration;
+        if (noteEnd > latestEnd) {
+            latestEnd = noteEnd;
+            lastOsc = mainOsc;
+        }
+
+        if (note.harmonic) {
+            const hFreq = note.freq * note.harmonic;
+            const hEnd = (note.endFreq ?? note.freq) * note.harmonic;
+            scheduleOscillatorVoice(
+                ctx,
+                dest,
+                t,
+                hFreq,
+                hEnd,
+                note.duration * 0.65,
+                noteVol * (note.harmonicGain ?? 0.14),
+                'sine',
+            );
+        }
+    }
+
+    if (filter && lastOsc) {
+        const activeFilter = filter;
+        lastOsc.onended = () => {
+            try {
+                activeFilter.disconnect();
+            } catch {
+                // Ignore disconnect errors after context teardown
+            }
+        };
+    }
 }
 
 function playWebAudioTone(preset: string, options: PlayAudioOptions): void {
@@ -119,34 +277,20 @@ function playWebAudioTone(preset: string, options: PlayAudioOptions): void {
         }
         const ctx = sharedAudioContext;
         if (!ctx) return;
-        if (ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
-        }
 
-        const now = ctx.currentTime;
         const notifType = typeof options.type === 'string' ? options.type.toLowerCase() : 'info';
-        const vol = options.channel === 'toast' ? 0.18 : 0.24;
+        const masterVol = options.channel === 'toast' ? 0.15 : 0.21;
+        const patch = resolveSynthPatch(preset, notifType);
 
-        if (preset === 'pop') {
-            scheduleTone(ctx, now, 620, 260, 0.08, vol);
-        } else if (preset === 'chime') {
-            scheduleTone(ctx, now, 587.33, 587.33, 0.09, vol);
-            scheduleTone(ctx, now + 0.08, 880, 880, 0.14, vol * 0.9);
-        } else if (preset === 'beep') {
-            scheduleTone(ctx, now, 800, 300, 0.12, vol);
-        } else if (notifType === 'success') {
-            scheduleTone(ctx, now, 523.25, 523.25, 0.08, vol);
-            scheduleTone(ctx, now + 0.075, 783.99, 783.99, 0.14, vol);
-        } else if (notifType === 'error' || notifType === 'danger' || notifType === 'destructive') {
-            scheduleTone(ctx, now, 320, 240, 0.1, vol, 'triangle');
-            scheduleTone(ctx, now + 0.11, 240, 190, 0.14, vol, 'triangle');
-        } else if (notifType === 'warning') {
-            scheduleTone(ctx, now, 520, 440, 0.09, vol);
-            scheduleTone(ctx, now + 0.11, 520, 440, 0.11, vol * 0.9);
-        } else if (notifType === 'confirm') {
-            scheduleTone(ctx, now, 440, 587.33, 0.13, vol);
+        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+            void ctx
+                .resume()
+                .then(() => {
+                    renderSynthPatch(ctx, patch, masterVol);
+                })
+                .catch(() => {});
         } else {
-            scheduleTone(ctx, now, 800, 300, 0.12, vol);
+            renderSynthPatch(ctx, patch, masterVol);
         }
     } catch {
         // Ignore audio playback blocks in restricted environments
