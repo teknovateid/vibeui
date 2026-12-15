@@ -566,6 +566,10 @@ return [
                 'title' => 'Entry Keyframe Animations (`animation`) & Audio Chimes (`sound`)',
                 'desc' => 'Customize global or per-toast motion (`fade-up`, `pop`, `bounce`, `pulse`, `shake`, `wobble`, or `false`) alongside Web Audio chimes or per-toast muting (`sound: false`).',
             ],
+            'actions' => [
+                'title' => 'Custom Actions & Undo Buttons',
+                'desc' => 'Attach `action`, `cancel`, or `actions` (`onClick`, `href`, `variant`, `dismissOnClick`) so users can undo actions, retry failed jobs, or navigate directly from a notification.',
+            ],
             'options' => [
                 'title' => 'Viewport Positions, Sticky Toasts & Inertia Flash Bridge',
                 'desc' => 'Override `position` or sticky `timeout: 0` per toast and sync server flash payloads automatically.',
@@ -589,7 +593,7 @@ return [
                 'headers' => ['Export / Type', 'Signature / Shape', 'Behavior'],
                 'items' => [
                     'useVibeToast' => 'Dispatches typed notifications (`success`, `error`, `warning`, `info`, `loading`, `update`, `promise`, `dismiss`) anywhere inside `<ToastProvider>`.',
-                    'ToastInput' => 'Per-toast configuration overriding `position`, `timeout`, `progress`, `progressLabel`, `animation`, `sound`, and custom `icon`.',
+                    'ToastInput' => 'Per-toast configuration overriding `position`, `timeout`, `progress`, `progressLabel`, `animation`, `sound`, `icon`, `action`, `cancel`, `actions`, and `dismissible`.',
                     'ToastPromiseMessages' => 'Template object mapping `loading`, `success`, and `error` messages or formatters passed to `toast.promise()`.',
                     'useInertiaFlashToast' => 'Automatically fires toasts for Inertia flash keys `toast_success`, `toast_error`, `toast_warning`, and `toast_info`.',
                 ],

@@ -138,6 +138,74 @@ describe('Batch 12: Alert, Toast & Shortcut React parity', () => {
         }
     });
 
+    it('supports ToastProvider custom actions, Undo callback context, safe href filtering, dismissOnClick, dismissible=false, and Actions available announcement', () => {
+        const ariaNotifyMock = vi.fn();
+        (document as Document & { ariaNotify?: unknown }).ariaNotify = ariaNotifyMock;
+        const onUndo = vi.fn();
+        const onKeep = vi.fn();
+
+        let toastCtrl!: ReturnType<typeof useVibeToast>;
+        function Harness() {
+            toastCtrl = useVibeToast();
+            return null;
+        }
+
+        try {
+            render(
+                <ToastProvider>
+                    <Harness />
+                </ToastProvider>,
+            );
+
+            act(() => {
+                toastCtrl.success('Item archived', {
+                    action: { label: 'Undo', onClick: onUndo },
+                    cancel: 'Dismiss',
+                });
+            });
+
+            expect(ariaNotifyMock).toHaveBeenCalledWith('Item archived. Actions available', { priority: 'normal' });
+            const actionsRow = document.querySelector('.vibe-toast-actions') as HTMLElement;
+            expect(actionsRow).not.toBeNull();
+            const undoBtn = screen.getByRole('button', { name: 'Undo', hidden: true });
+            const dismissBtn = screen.getByRole('button', { name: 'Dismiss', hidden: true });
+            expect(actionsRow).toContainElement(undoBtn);
+            expect(actionsRow).toContainElement(dismissBtn);
+
+            fireEvent.click(undoBtn);
+            expect(onUndo).toHaveBeenCalledTimes(1);
+            expect(onUndo.mock.calls[0][0]).toEqual(
+                expect.objectContaining({
+                    id: expect.any(String),
+                    dismiss: expect.any(Function),
+                    update: expect.any(Function),
+                }),
+            );
+            expect(document.querySelectorAll('.vibe-toast')).toHaveLength(0);
+
+            act(() => {
+                toastCtrl.info('Unsafe link test', {
+                    dismissible: false,
+                    actions: [
+                        { label: 'Open', href: 'javascript:alert(1)' },
+                        { label: 'Keep', dismissOnClick: false, onClick: onKeep },
+                    ],
+                });
+            });
+
+            expect(document.querySelectorAll('.vibe-toast-close')).toHaveLength(0);
+            const openBtn = screen.getByRole('button', { name: 'Open', hidden: true });
+            expect(openBtn.tagName).toBe('BUTTON');
+
+            const keepBtn = screen.getByRole('button', { name: 'Keep', hidden: true });
+            fireEvent.click(keepBtn);
+            expect(onKeep).toHaveBeenCalledTimes(1);
+            expect(document.querySelectorAll('.vibe-toast')).toHaveLength(1);
+        } finally {
+            delete (document as Document & { ariaNotify?: unknown }).ariaNotify;
+        }
+    });
+
     it('supports ShortcutModal forwardRef, F1/? toggle, search filter autoFocus, altCombo, unavailable badge, onRun, and Escape record cancel', () => {
         const ref = React.createRef<HTMLDialogElement>();
         const onRunSave = vi.fn();

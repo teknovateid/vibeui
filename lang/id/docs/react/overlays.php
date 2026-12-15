@@ -566,6 +566,10 @@ return [
                 'title' => 'Animasi Keyframe Masuk (`animation`) & Umpan Balik Suara (`sound`)',
                 'desc' => 'Atur animasi global maupun per toast (`fade-up`, `pop`, `bounce`, `pulse`, `shake`, `wobble`, atau `false`) bersama efek suara Web Audio atau senyap (`sound: false`).',
             ],
+            'actions' => [
+                'title' => 'Tombol Aksi Kustom & Undo',
+                'desc' => 'Tambahkan `action`, `cancel`, atau `actions` (`onClick`, `href`, `variant`, `dismissOnClick`) untuk membatalkan aksi (`Undo`), mencoba ulang, atau membuka tautan langsung dari notifikasi.',
+            ],
             'options' => [
                 'title' => 'Posisi Layar, Toast Menetap & Jembatan Flash Inertia',
                 'desc' => 'Sesuaikan tepi letak atau `timeout: 0` per notifikasi serta tangkap payload flash redirect Inertia otomatis.',
@@ -589,7 +593,7 @@ return [
                 'headers' => ['Ekspor / Tipe', 'Signature / Bentuk', 'Perilaku'],
                 'items' => [
                     'useVibeToast' => 'Mengirim notifikasi (`success`, `error`, `warning`, `info`, `loading`, `update`, `promise`, `dismiss`) dari komponen mana saja di dalam `<ToastProvider>`.',
-                    'ToastInput' => 'Opsi per toast untuk menimpa sudut `position`, `timeout`, `progress`, `progressLabel`, `animation`, `sound`, atau `icon`.',
+                    'ToastInput' => 'Opsi per toast untuk menimpa sudut `position`, `timeout`, `progress`, `progressLabel`, `animation`, `sound`, `icon`, `action`, `cancel`, `actions`, dan `dismissible`.',
                     'ToastPromiseMessages' => 'Objek templat pesan/formatter `loading`, `success`, dan `error` bagi `toast.promise()`.',
                     'useInertiaFlashToast' => 'Otomatis memunculkan toast untuk flash key `toast_success`, `toast_error`, `toast_warning`, dan `toast_info`.',
                 ],

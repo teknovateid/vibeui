@@ -7,4 +7,5 @@ return [
     'warning' => 'Warning',
     'info' => 'Info',
     'loading' => 'Loading',
+    'actions_available' => 'Actions available',
 ];

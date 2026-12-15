@@ -25,6 +25,7 @@
         globalPosition: @js($position),
         globalSound: @js(\Teknovate\VibeUi\Vibe::resolveSound('toast', $sound)),
         globalAnimation: @js($animation),
+        actionsLabel: @js(__('vibe/toast.actions_available')),
         isCompact: {{ $isCompact ? 'true' : 'false' }},
         maxToasts: {{ $maxToasts }},
         dedupMs: {{ $dedupWindow }},
@@ -81,13 +82,13 @@
         },
 
         icons: {
-            success: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m8.5 12.5 2 2 5-5' /></svg>`,
-            error: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
-            danger: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
-            destructive: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
-            warning: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><path d='M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z' /><path d='M12 8v5M12 16h.01' /></svg>`,
-            info: `<svg aria-hidden='true' class='size-4' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='M12 7v6M12 16h.01' /></svg>`,
-            loading: `<svg class='size-4 animate-spin' fill='none' viewBox='0 0 24 24' aria-hidden='true'><circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='3'></circle><path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'></path></svg>`
+            success: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m8.5 12.5 2 2 5-5' /></svg>`,
+            error: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
+            danger: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
+            destructive: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
+            warning: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><path d='M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z' /><path d='M12 8v5M12 16h.01' /></svg>`,
+            info: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='M12 7v6M12 16h.01' /></svg>`,
+            loading: `<svg class='size-4.5 animate-spin' fill='none' viewBox='0 0 24 24' aria-hidden='true'><circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='3'></circle><path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'></path></svg>`
         },
 
         getActivePosition() {
@@ -230,10 +231,71 @@
             return '';
         },
 
+        isSafeHref(h) {
+            return typeof h === 'string' && h.trim() !== '' && !/^\s*(javascript|data|vbscript):/i.test(h);
+        },
+
+        actionClass(btn) {
+            const base = 'vibe-toast-action inline-flex items-center justify-center gap-1.5 min-h-7.5 px-3 rounded-lg text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none';
+            const variants = {
+                secondary: 'bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80',
+                primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
+                destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+                ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            };
+            const variantCls = variants[btn && btn.variant] || variants.secondary;
+            return `${base} ${variantCls}${btn && btn.className ? ' ' + btn.className : ''}`;
+        },
+
+        normalizeActions(raw) {
+            if (!raw || typeof raw !== 'object') return [];
+            const list = [];
+            const push = (entry, isCancel = false) => {
+                if (!entry || list.length >= 3) return;
+                if (typeof entry === 'string') {
+                    const label = this.cleanText(entry);
+                    if (label) list.push({ label, variant: isCancel ? 'ghost' : 'secondary' });
+                    return;
+                }
+                if (typeof entry !== 'object') return;
+                const label = this.cleanText(entry.label ?? entry.text);
+                if (!label) return;
+                list.push({ ...entry, label, variant: entry.variant || (isCancel ? 'ghost' : 'secondary') });
+            };
+            if (Array.isArray(raw.actions)) raw.actions.forEach(a => push(a, false));
+            if (raw.action) push(raw.action, false);
+            if (raw.cancel) push(raw.cancel, true);
+            return list;
+        },
+
+        runAction(toast, btn, event) {
+            if (!toast || !btn || btn.disabled) return;
+            const ctx = {
+                id: toast.id,
+                dismiss: () => this.dismissByUser(toast.id),
+                update: (patch) => this.update(toast.id, typeof patch === 'string' ? { message: patch } : patch),
+            };
+            const handler = btn.onClick ?? btn.action;
+            try {
+                if (typeof handler === 'function') handler(ctx, event);
+                else if (typeof handler === 'string' && handler.trim() && window.VibeCore?.evalCallback) window.VibeCore.evalCallback(handler);
+                if (btn.event) {
+                    const detail = btn.payload !== undefined ? btn.payload : { id: toast.id };
+                    window.dispatchEvent(new CustomEvent(btn.event, { detail }));
+                    window.Livewire?.dispatch?.(btn.event, detail);
+                }
+            } catch (e) { console.error('Toast action failed:', e); }
+            if (btn.dismissOnClick !== false) this.dismissByUser(toast.id);
+        },
+
         announceToast(item) {
             if (!item || item.type === 'loading') return;
-            const text = [item.title, item.message].filter(Boolean).join('. ');
-            if (!text || typeof document === 'undefined' || typeof document.ariaNotify !== 'function') return;
+            let text = [item.title, item.message].filter(Boolean).join('. ');
+            if (!text) return;
+            if (item.actions && item.actions.length) {
+                text += '. ' + this.actionsLabel;
+            }
+            if (typeof document === 'undefined' || typeof document.ariaNotify !== 'function') return;
             try {
                 const priority = (item.type === 'error' || item.type === 'danger' || item.type === 'destructive') ? 'high' : 'normal';
                 document.ariaNotify(text, { priority });
@@ -253,14 +315,17 @@
 
             let id = normalized.id || (Date.now() + Math.random().toString(36).slice(2, 11));
             let type = normalized.type || 'info';
+            let actions = this.normalizeActions(normalized);
             let s = this.resolveItemSound(type, normalized.sound);
-            let timeout = this.resolveTimeout(type, normalized.timeout);
+            let timeout = (normalized.timeout === undefined && actions.length > 0 && type !== 'loading')
+                ? Math.max(5000, {{ $timeoutMs }})
+                : this.resolveTimeout(type, normalized.timeout);
             let progress = this.normalizeProgress(normalized.progress);
 
             let anim = normalized.animation !== undefined ? normalized.animation : this.globalAnimation;
             if (anim === 'false' || anim === '0' || anim === '') anim = false;
 
-            let item = { ...normalized, id, type, timeout, progress, timer: null, hover: false, sound: s, animation: anim };
+            let item = { ...normalized, id, type, timeout, progress, actions, dismissible: normalized.dismissible !== false, timer: null, hover: false, sound: s, animation: anim };
 
             this.toasts.unshift(item);
             this.startTimer(item);
@@ -299,9 +364,15 @@
                 nextMessage = `${nextMessage.slice(0, 112).trimEnd()}...`;
             }
 
+            const nextActions = (patch.action !== undefined || patch.actions !== undefined || patch.cancel !== undefined)
+                ? this.normalizeActions(patch)
+                : (current.actions || []);
+
             const nextTimeout = patch.timeout !== undefined
                 ? this.resolveTimeout(nextType, patch.timeout)
-                : (typeChanged ? this.resolveTimeout(nextType, undefined) : current.timeout);
+                : (typeChanged
+                    ? (nextActions.length > 0 && nextType !== 'loading' ? Math.max(5000, {{ $timeoutMs }}) : this.resolveTimeout(nextType, undefined))
+                    : current.timeout);
 
             const nextProgress = patch.progress !== undefined
                 ? this.normalizeProgress(patch.progress)
@@ -316,6 +387,7 @@
             if (nextAnim === 'false' || nextAnim === '0' || nextAnim === '') nextAnim = false;
 
             const nextIcon = patch.icon !== undefined ? patch.icon : (typeChanged ? undefined : current.icon);
+            const nextDismissible = patch.dismissible !== undefined ? patch.dismissible !== false : (current.dismissible !== false);
 
             const updated = {
                 ...current,
@@ -326,6 +398,8 @@
                 message: nextMessage,
                 timeout: nextTimeout,
                 progress: nextProgress,
+                actions: nextActions,
+                dismissible: nextDismissible,
                 sound: nextSound,
                 animation: nextAnim,
                 icon: nextIcon,
@@ -500,10 +574,11 @@
 
         getExpandedOffset(index) {
             let offset = 0;
-            const gap = 8;
+            const gap = 10;
             for (let i = 0; i < index; i++) {
                 let t = this.toasts[i];
-                let h = (t && this.heights[t.id]) ? this.heights[t.id] : (t && t.title ? 66 : 46);
+                let fallbackH = (t && t.title ? 82 : 60) + (t && t.actions && t.actions.length ? 42 : 0);
+                let h = (t && this.heights[t.id]) ? this.heights[t.id] : fallbackH;
                 offset += h + gap;
             }
             return offset;
@@ -582,7 +657,7 @@
     @endif
 
     <div
-        class="relative w-full sm:w-85 flex flex-col items-center pointer-events-none"
+        class="relative w-full sm:w-100 flex flex-col items-center pointer-events-none"
         @mouseenter="onMouseEnter()"
         @mouseleave="onMouseLeave()"
         @focusin="onFocusIn()"
@@ -614,34 +689,34 @@
                 x-transition:leave="transition-all ease-in duration-150"
                 x-transition:leave-start="opacity-100 translate-y-0"
                 x-transition:leave-end="opacity-0 translate-y-2"
-                class="vibe-toast absolute left-0 right-0 px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden"
+                class="vibe-toast absolute left-0 right-0 p-4 backdrop-blur-md pointer-events-auto flex gap-3.5 overflow-hidden"
                 :class="[
                     typeClasses[toast.type] || typeClasses.info,
-                    toast.title ? 'items-start' : 'items-center',
+                    (toast.title || (toast.actions && toast.actions.length)) ? 'items-start' : 'items-center',
                     getActivePosition().includes('top') ? 'top-0 origin-top' : 'bottom-0 origin-bottom',
                     getAnimationClass(toast)
                 ]"
                 :style="`transform: ${getTransform(index)}; z-index: ${50 - index}; opacity: ${index > 2 && !expanded ? 0 : 1}; transition-property: transform, opacity; transition-duration: 250ms;`"
             >
                 <!-- Ikon Status -->
-                <div class="vibe-toast-icon shrink-0 size-7 rounded-lg flex items-center justify-center" :class="[iconClasses[toast.type] || iconClasses.info, toast.title ? 'mt-0.5' : '']">
+                <div class="vibe-toast-icon shrink-0 size-9 rounded-xl flex items-center justify-center ring-1 ring-inset ring-current/15" :class="[iconClasses[toast.type] || iconClasses.info, (toast.title || (toast.actions && toast.actions.length)) ? 'mt-0.5' : '']">
                     <span x-html="toast.icon || icons[toast.type] || icons.info"></span>
                 </div>
 
                 <!-- Konten Ringkas -->
                 <div class="flex-1 flex flex-col min-w-0">
                     <div class="flex items-center justify-between gap-2 min-w-0" x-show="toast.title">
-                        <h4 class="text-[13px] font-semibold leading-snug text-foreground truncate" x-text="toast.title"></h4>
+                        <h4 class="text-sm font-semibold leading-snug text-foreground truncate" x-text="toast.title"></h4>
                         <span
                             x-show="typeof toast.progress === 'number'"
                             class="text-[11px] font-medium tabular-nums text-muted-foreground shrink-0"
                             x-text="`${toast.progress}%`"
                         ></span>
                     </div>
-                    <div class="flex items-start justify-between gap-2 min-w-0" :class="toast.title ? 'mt-0.5' : ''">
+                    <div class="flex items-start justify-between gap-2 min-w-0" :class="toast.title ? 'mt-1' : ''">
                         <p
-                            class="leading-snug line-clamp-2 min-w-0 flex-1"
-                            :class="toast.title ? 'text-xs text-muted-foreground' : 'text-[13px] font-medium text-foreground'"
+                            class="leading-relaxed line-clamp-3 min-w-0 flex-1"
+                            :class="toast.title ? 'text-[13px] text-muted-foreground' : 'text-sm font-medium text-foreground'"
                             x-text="toast.message"
                         ></p>
                         <span
@@ -659,11 +734,24 @@
                             :aria-label="toast.progressLabel || toast.title || toast.message || '{{ __('vibe/toast.loading') }}'"
                         ></progress>
                     </template>
+                    <div class="vibe-toast-actions" x-show="toast.actions && toast.actions.length">
+                        <template x-for="(btn, bi) in (toast.actions || [])" :key="bi">
+                            <span class="contents">
+                                <template x-if="isSafeHref(btn.href)">
+                                    <a :href="btn.href" :target="btn.target || null" :rel="btn.target === '_blank' ? 'noopener noreferrer' : null" :class="actionClass(btn)" @click="runAction(toast, btn, $event)" x-text="btn.label"></a>
+                                </template>
+                                <template x-if="!isSafeHref(btn.href)">
+                                    <button type="button" :disabled="btn.disabled" :class="actionClass(btn)" @click="runAction(toast, btn, $event)" x-text="btn.label"></button>
+                                </template>
+                            </span>
+                        </template>
+                    </div>
                 </div>
 
                 <!-- Tombol Close -->
                 <button
                     type="button"
+                    x-show="toast.dismissible !== false"
                     @click="dismissByUser(toast.id)"
                     aria-label="{{ __('vibe/toast.close') }}"
                     class="vibe-toast-close shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center text-muted-foreground/60 hover:text-foreground p-1 -mr-1 rounded-lg hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

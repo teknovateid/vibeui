@@ -1283,6 +1283,50 @@ export function RichAccordionHeaders() {
 TSX,
                     ],
                     [
+                        'id' => 'actions',
+                        'titleKey' => 'components.toast.sections.actions.title',
+                        'descKey' => 'components.toast.sections.actions.desc',
+                        'demo' => 'toast-actions',
+                        'code' => <<<'TSX'
+import { Button, useVibeToast } from 'vibeui';
+
+export function ToastActionsExample() {
+  const toast = useVibeToast();
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast.success('Archived Q4-Roadmap.md cleanly.', {
+            title: 'Document Archived',
+            keepTitle: true,
+            action: { label: 'Undo', onClick: () => toast.info('Restored.') },
+          })
+        }
+      >
+        Archive + Undo
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast.info('Invited to Core Design.', {
+            title: 'Team Invitation',
+            actions: [
+              { label: 'View Docs', href: '#toast-api-hooks' },
+              { label: 'Accept', variant: 'primary', onClick: () => toast.success('Accepted!') },
+            ],
+          })
+        }
+      >
+        Multi Actions
+      </Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'options',
                         'titleKey' => 'components.accordion.sections.options.title',
                         'descKey' => 'components.accordion.sections.options.desc',
@@ -2448,6 +2492,50 @@ export function CustomSoundAndMotion() {
 TSX,
                     ],
                     [
+                        'id' => 'actions',
+                        'titleKey' => 'components.toast.sections.actions.title',
+                        'descKey' => 'components.toast.sections.actions.desc',
+                        'demo' => 'toast-actions',
+                        'code' => <<<'TSX'
+import { Button, useVibeToast } from 'vibeui';
+
+export function ToastActionsExample() {
+  const toast = useVibeToast();
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast.success('Archived Q4-Roadmap.md cleanly.', {
+            title: 'Document Archived',
+            keepTitle: true,
+            action: { label: 'Undo', onClick: () => toast.info('Restored.') },
+          })
+        }
+      >
+        Archive + Undo
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast.info('Invited to Core Design.', {
+            title: 'Team Invitation',
+            actions: [
+              { label: 'View Docs', href: '#toast-api-hooks' },
+              { label: 'Accept', variant: 'primary', onClick: () => toast.success('Accepted!') },
+            ],
+          })
+        }
+      >
+        Multi Actions
+      </Button>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'options',
                         'titleKey' => 'components.toast.sections.options.title',
                         'descKey' => 'components.toast.sections.options.desc',
@@ -2514,7 +2602,7 @@ TSX,
                         'headersKey' => 'components.toast.propGroups.hooks.headers',
                         'items' => [
                             ['useVibeToast()', '{ toast, success, error, warning, info, loading, update, promise, dismiss }', 'components.toast.propGroups.hooks.items.useVibeToast'],
-                            ['ToastInput', '{ id?, type?, title?, message, timeout?, position?, progress?, progressLabel?, sound?, animation?, icon? }', 'components.toast.propGroups.hooks.items.ToastInput'],
+                            ['ToastInput', '{ id?, type?, title?, message, timeout?, position?, progress?, progressLabel?, sound?, animation?, icon?, action?, cancel?, actions?, dismissible? }', 'components.toast.propGroups.hooks.items.ToastInput'],
                             ['ToastPromiseMessages', '{ loading, success, error }', 'components.toast.propGroups.hooks.items.ToastPromiseMessages'],
                             ['useInertiaFlashToast(flash)', '(flash?: InertiaFlashPayload | null) => void', 'components.toast.propGroups.hooks.items.useInertiaFlashToast'],
                         ],
@@ -3005,6 +3093,50 @@ import { QrCode } from 'vibeui';
 
 export function QrExportActions() {
   return <QrCode value="https://vibeui.teknovate.co.id/docs/react" size={160} downloadable copyable label="Download SVG/PNG or Copy" />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'actions',
+                        'titleKey' => 'components.toast.sections.actions.title',
+                        'descKey' => 'components.toast.sections.actions.desc',
+                        'demo' => 'toast-actions',
+                        'code' => <<<'TSX'
+import { Button, useVibeToast } from 'vibeui';
+
+export function ToastActionsExample() {
+  const toast = useVibeToast();
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast.success('Archived Q4-Roadmap.md cleanly.', {
+            title: 'Document Archived',
+            keepTitle: true,
+            action: { label: 'Undo', onClick: () => toast.info('Restored.') },
+          })
+        }
+      >
+        Archive + Undo
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast.info('Invited to Core Design.', {
+            title: 'Team Invitation',
+            actions: [
+              { label: 'View Docs', href: '#toast-api-hooks' },
+              { label: 'Accept', variant: 'primary', onClick: () => toast.success('Accepted!') },
+            ],
+          })
+        }
+      >
+        Multi Actions
+      </Button>
+    </div>
+  );
 }
 TSX,
                     ],

@@ -687,6 +687,72 @@ export function ToastOptionsDemo() {
     );
 }
 
+export function ToastActionsDemo() {
+    const toast = useVibeToast();
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    toast.success('Archived Q4-Roadmap.md cleanly.', {
+                        title: 'Document Archived',
+                        keepTitle: true,
+                        action: {
+                            label: 'Undo',
+                            onClick: () => toast.info('Q4-Roadmap.md restored.'),
+                        },
+                    })
+                }
+            >
+                Archive + Undo
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    toast.error('Failed to sync metrics snapshot.', {
+                        title: 'Sync Failed',
+                        action: {
+                            label: 'Retry',
+                            variant: 'primary',
+                            onClick: () =>
+                                void toast.promise(
+                                    new Promise<void>((resolve) => window.setTimeout(resolve, 1000)),
+                                    {
+                                        loading: 'Retrying upload...',
+                                        success: 'Metrics synced.',
+                                        error: 'Retry failed',
+                                    },
+                                ),
+                        },
+                        cancel: 'Dismiss',
+                    })
+                }
+            >
+                Retry + Cancel
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    toast.info('Invited to Core Design workspace.', {
+                        title: 'Team Invitation',
+                        actions: [
+                            { label: 'View Docs', href: '#toast-api-hooks' },
+                            {
+                                label: 'Accept',
+                                variant: 'primary',
+                                onClick: () => toast.success('Invitation accepted.'),
+                            },
+                        ],
+                    })
+                }
+            >
+                Multi Actions
+            </Button>
+        </div>
+    );
+}
+
 export function DropdownOverviewDemo() {
     const [lastAction, setLastAction] = React.useState('None selected');
 

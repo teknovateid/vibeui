@@ -491,6 +491,99 @@
         </vibe:preview>
     </x-docs.ui.section>
 
+    {{-- 4b. Custom Actions & Undo Buttons --}}
+    <x-docs.ui.section
+        id="aksi-toast"
+        :title="__('docs/toast.actions.title')"
+        :description="__('docs/toast.actions.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/toast.actions.preview_title')">
+            <vibe:preview.code>
+// Undo action
+$vibe.toast.success('{{ __('docs/toast.actions.archived_msg') }}', {
+    title: '{{ __('docs/toast.actions.archived_title') }}',
+    keepTitle: true,
+    action: {
+        label: '{{ __('docs/toast.actions.undo_btn') }}',
+        onClick: () => $vibe.toast.info('{{ __('docs/toast.actions.restored_msg') }}'),
+    },
+});
+
+// Retry + Cancel buttons
+$vibe.toast.error('{{ __('docs/toast.actions.fail_msg') }}', {
+    title: '{{ __('docs/toast.actions.fail_title') }}',
+    action: {
+        label: '{{ __('docs/toast.actions.retry_btn') }}',
+        variant: 'primary',
+        onClick: () => $vibe.toast.promise(new Promise(r => setTimeout(r, 1200)), {
+            loading: '{{ __('docs/toast.actions.retry_loading') }}',
+            success: '{{ __('docs/toast.actions.retry_success') }}',
+            error: '{{ __('docs/toast.actions.retry_fail') }}',
+        }),
+    },
+    cancel: '{{ __('docs/toast.actions.dismiss_btn') }}',
+});
+
+// Multiple actions with safe link & Livewire dispatch example
+$vibe.toast.info('{{ __('docs/toast.actions.invite_msg') }}', {
+    title: '{{ __('docs/toast.actions.invite_title') }}',
+    actions: [
+        { label: '{{ __('docs/toast.actions.view_btn') }}', href: '#api-reference' },
+        { label: '{{ __('docs/toast.actions.accept_btn') }}', variant: 'primary', onClick: () => $vibe.toast.success('{{ __('docs/toast.actions.accepted_msg') }}') },
+    ],
+});
+// From Livewire PHP:
+// $this->dispatch('toast', ['type' => 'success', 'message' => 'Item deleted', 'action' => ['label' => 'Undo', 'event' => 'restore-post', 'payload' => ['id' => $post->id]]]);
+            </vibe:preview.code>
+            @php
+                $actionDemos = [
+                    'archivedTitle' => __('docs/toast.actions.archived_title'),
+                    'archivedMsg' => __('docs/toast.actions.archived_msg'),
+                    'undoBtn' => __('docs/toast.actions.undo_btn'),
+                    'restoredMsg' => __('docs/toast.actions.restored_msg'),
+                    'failTitle' => __('docs/toast.actions.fail_title'),
+                    'failMsg' => __('docs/toast.actions.fail_msg'),
+                    'retryBtn' => __('docs/toast.actions.retry_btn'),
+                    'retryLoading' => __('docs/toast.actions.retry_loading'),
+                    'retrySuccess' => __('docs/toast.actions.retry_success'),
+                    'retryFail' => __('docs/toast.actions.retry_fail'),
+                    'dismissBtn' => __('docs/toast.actions.dismiss_btn'),
+                    'inviteTitle' => __('docs/toast.actions.invite_title'),
+                    'inviteMsg' => __('docs/toast.actions.invite_msg'),
+                    'viewBtn' => __('docs/toast.actions.view_btn'),
+                    'acceptBtn' => __('docs/toast.actions.accept_btn'),
+                    'acceptedMsg' => __('docs/toast.actions.accepted_msg'),
+                ];
+            @endphp
+            <div x-data="{ t: {{ \Illuminate\Support\Js::from($actionDemos) }} }" class="flex flex-wrap items-center justify-center gap-3">
+                <vibe:button
+                    :x-data="false"
+                    variant="secondary"
+                    @click="$vibe.toast.success(t.archivedMsg, { title: t.archivedTitle, keepTitle: true, action: { label: t.undoBtn, onClick: () => $vibe.toast.info(t.restoredMsg) } })"
+                >
+                    {{ __('docs/toast.actions.trigger_undo_btn') }}
+                </vibe:button>
+
+                <vibe:button
+                    :x-data="false"
+                    variant="secondary"
+                    @click="$vibe.toast.error(t.failMsg, { title: t.failTitle, action: { label: t.retryBtn, variant: 'primary', onClick: () => $vibe.toast.promise(new Promise(r => setTimeout(r, 1200)), { loading: t.retryLoading, success: t.retrySuccess, error: t.retryFail }) }, cancel: t.dismissBtn })"
+                >
+                    {{ __('docs/toast.actions.trigger_retry_btn') }}
+                </vibe:button>
+
+                <vibe:button
+                    :x-data="false"
+                    variant="secondary"
+                    @click="$vibe.toast.info(t.inviteMsg, { title: t.inviteTitle, actions: [{ label: t.viewBtn, href: '#api-reference' }, { label: t.acceptBtn, variant: 'primary', onClick: () => $vibe.toast.success(t.acceptedMsg) }] })"
+                >
+                    {{ __('docs/toast.actions.trigger_multi_btn') }}
+                </vibe:button>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
     {{-- 5. Invocation Methods (1-Column Highlight Blocks) --}}
     <x-docs.ui.section
         id="metode-integrasi"

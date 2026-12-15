@@ -18,6 +18,32 @@ export type ToastPosition =
     | 'bottom-center';
 
 export type ToastAnimation = boolean | 'auto' | 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'shake' | 'wobble';
+export type ToastActionVariant = 'secondary' | 'primary' | 'destructive' | 'ghost';
+
+export interface ToastActionContext {
+    id: string;
+    dismiss: () => void;
+    update: (patch: Partial<ToastInput> | string) => void;
+}
+
+export interface ToastAction {
+    label?: string;
+    text?: string;
+    variant?: ToastActionVariant;
+    href?: string;
+    target?: string;
+    icon?: React.ReactNode;
+    disabled?: boolean;
+    dismissOnClick?: boolean;
+    className?: string;
+    onClick?: (context: ToastActionContext) => void;
+    action?: ((context: ToastActionContext) => void) | string;
+}
+
+interface NormalizedToastAction extends ToastAction {
+    label: string;
+    variant: ToastActionVariant;
+}
 
 export interface ToastInput {
     id?: string;
@@ -33,6 +59,10 @@ export interface ToastInput {
     sound?: VibeSoundSetting;
     animation?: ToastAnimation;
     icon?: React.ReactNode;
+    action?: ToastAction | string;
+    cancel?: ToastAction | string;
+    actions?: ToastAction[];
+    dismissible?: boolean;
 }
 
 interface ToastItem {
@@ -47,6 +77,8 @@ interface ToastItem {
     progressLabel?: string;
     animation?: ToastAnimation;
     icon?: React.ReactNode;
+    actions: NormalizedToastAction[];
+    dismissible: boolean;
 }
 
 export interface ToastPromiseHandle {
@@ -155,16 +187,59 @@ const REDUNDANT_TITLES = new Set([
     'access restricted',
 ]);
 
+const TOAST_ACTION_BASE =
+    'vibe-toast-action inline-flex items-center justify-center gap-1.5 min-h-7.5 px-3 rounded-lg text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none';
+
+const TOAST_ACTION_VARIANTS: Record<ToastActionVariant, string> = {
+    secondary: 'bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80',
+    primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
+    destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+    ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+};
+
+function isSafeToastHref(href: unknown): href is string {
+    return typeof href === 'string' && href.trim() !== '' && !/^\s*(javascript|data|vbscript):/i.test(href);
+}
+
+function normalizeToastActions(input: Partial<ToastInput>): NormalizedToastAction[] {
+    const result: NormalizedToastAction[] = [];
+    const push = (entry: ToastAction | string | undefined, isCancel = false) => {
+        if (!entry || result.length >= 3) return;
+        if (typeof entry === 'string') {
+            const label = cleanToastText(entry);
+            if (label) {
+                result.push({ label, variant: isCancel ? 'ghost' : 'secondary' });
+            }
+            return;
+        }
+        const label = cleanToastText(entry.label ?? entry.text);
+        if (!label) return;
+        result.push({
+            ...entry,
+            label,
+            variant: entry.variant ?? (isCancel ? 'ghost' : 'secondary'),
+        });
+    };
+
+    if (Array.isArray(input.actions)) {
+        input.actions.forEach((a) => push(a, false));
+    }
+    if (input.action) push(input.action, false);
+    if (input.cancel) push(input.cancel, true);
+    return result;
+}
+
 function cleanToastText(val: unknown): string {
     return typeof val === 'string' ? val.replace(/\s+/g, ' ').trim() : '';
 }
 
-function announceToast(title: string | undefined, message: string, type: ToastType): void {
+function announceToast(title: string | undefined, message: string, type: ToastType, hasActions = false): void {
     if (type === 'loading' || typeof document === 'undefined') return;
     const doc = document as Document & { ariaNotify?: (text: string, options?: { priority?: 'normal' | 'high' }) => void };
     if (typeof doc.ariaNotify !== 'function') return;
-    const text = [title, message].filter(Boolean).join('. ');
-    if (!text) return;
+    const baseText = [title, message].filter(Boolean).join('. ');
+    if (!baseText) return;
+    const text = hasActions ? `${baseText}. Actions available` : baseText;
     try {
         const priority = type === 'error' || type === 'danger' || type === 'destructive' ? 'high' : 'normal';
         doc.ariaNotify(text, { priority });
@@ -176,7 +251,7 @@ function announceToast(title: string | undefined, message: string, type: ToastTy
 function ToastGlyph({ type }: { type: ToastType }) {
     if (type === 'loading') {
         return (
-            <svg className="size-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <svg className="size-4.5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
             </svg>
@@ -184,7 +259,7 @@ function ToastGlyph({ type }: { type: ToastType }) {
     }
     if (type === 'success') {
         return (
-            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg className="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
                 <path d="m8.5 12.5 2 2 5-5" />
             </svg>
@@ -192,7 +267,7 @@ function ToastGlyph({ type }: { type: ToastType }) {
     }
     if (type === 'error' || type === 'danger' || type === 'destructive') {
         return (
-            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg className="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
                 <path d="m14.5 9.5-5 5m0-5 5 5" />
             </svg>
@@ -200,14 +275,14 @@ function ToastGlyph({ type }: { type: ToastType }) {
     }
     if (type === 'warning') {
         return (
-            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg className="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z" />
                 <path d="M12 8v5M12 16h.01" />
             </svg>
         );
     }
     return (
-        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg className="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 7v6M12 16h.01" />
         </svg>
@@ -357,8 +432,13 @@ export function ToastProvider({
                     nextType,
                     patch.keepTitle,
                 );
+                const nextHasActions =
+                    (patch.action !== undefined || patch.actions !== undefined || patch.cancel !== undefined
+                        ? normalizeToastActions(patch)
+                        : matched.actions
+                    ).length > 0;
                 if (nextType !== 'loading' && (nextType !== matched.type || nextNormalized.title !== matched.title || nextNormalized.message !== matched.message)) {
-                    announceToast(nextNormalized.title, nextNormalized.message, nextType);
+                    announceToast(nextNormalized.title, nextNormalized.message, nextType, nextHasActions);
                 }
             }
 
@@ -377,13 +457,17 @@ export function ToastProvider({
                         nextType,
                         patch.keepTitle,
                     );
+                    const nextActions =
+                        patch.action !== undefined || patch.actions !== undefined || patch.cancel !== undefined
+                            ? normalizeToastActions(patch)
+                            : current.actions;
                     const nextDuration =
                         patch.timeout === false
                             ? 0
                             : typeof patch.timeout === 'number'
                               ? patch.timeout
                               : nextType !== current.type
-                                ? (nextType === 'loading' ? 0 : timeout)
+                                ? (nextType === 'loading' ? 0 : nextActions.length > 0 ? Math.max(5000, timeout) : timeout)
                                 : current.timeout;
                     const updated: ToastItem = {
                         ...current,
@@ -402,6 +486,8 @@ export function ToastProvider({
                         progressLabel: patch.progressLabel !== undefined ? patch.progressLabel : current.progressLabel,
                         animation: patch.animation !== undefined ? patch.animation : current.animation,
                         icon: patch.icon !== undefined ? patch.icon : current.icon,
+                        actions: nextActions,
+                        dismissible: patch.dismissible !== undefined ? patch.dismissible !== false : current.dismissible,
                     };
                     if (!paused) {
                         scheduleTimer(updated);
@@ -448,6 +534,7 @@ export function ToastProvider({
             }
 
             const id = payload.id ?? `toast-${now}-${Math.random().toString(36).slice(2, 7)}`;
+            const actions = normalizeToastActions(payload);
             const duration =
                 payload.timeout === false
                     ? 0
@@ -455,7 +542,9 @@ export function ToastProvider({
                       ? payload.timeout
                       : type === 'loading'
                         ? 0
-                        : timeout;
+                        : actions.length > 0
+                          ? Math.max(5000, timeout)
+                          : timeout;
 
             const item: ToastItem = {
                 id,
@@ -469,6 +558,8 @@ export function ToastProvider({
                 progressLabel: payload.progressLabel,
                 animation: payload.animation,
                 icon: payload.icon,
+                actions,
+                dismissible: payload.dismissible !== false,
             };
 
             const evictedIds: string[] = [];
@@ -509,7 +600,7 @@ export function ToastProvider({
                     playAudioFeedback(resolvedSound, { type, channel: 'toast' });
                 }
             }
-            announceToast(normTitle, normMessage, type);
+            announceToast(normTitle, normMessage, type, actions.length > 0);
             if (!paused) {
                 scheduleTimer(item);
             }
@@ -650,8 +741,9 @@ export function ToastProvider({
             let offset = 0;
             for (let i = 0; i < index; i++) {
                 const t = toasts[i];
-                const h = (t && heights[t.id]) ? heights[t.id] : t?.title ? 66 : 46;
-                offset += h + 8;
+                const fallbackH = (t?.title ? 82 : 60) + (t?.actions.length ? 42 : 0);
+                const h = t && heights[t.id] ? heights[t.id] : fallbackH;
+                offset += h + 10;
             }
             return `translateY(${isTopStack ? offset : -offset}px) scale(1)`;
         }
@@ -689,6 +781,26 @@ export function ToastProvider({
         [removeToast],
     );
 
+    const runAction = React.useCallback(
+        (id: string, action: NormalizedToastAction) => {
+            if (action.disabled) return;
+            const handler = action.onClick ?? (typeof action.action === 'function' ? action.action : undefined);
+            try {
+                handler?.({
+                    id,
+                    dismiss: () => dismissByUser(id),
+                    update: (patch) => update(id, patch),
+                });
+            } catch (err) {
+                console.error('Toast action failed:', err);
+            }
+            if (action.dismissOnClick !== false) {
+                dismissByUser(id);
+            }
+        },
+        [dismissByUser, update],
+    );
+
     return (
         <ToastContext.Provider value={ctxValue}>
             {children}
@@ -706,7 +818,7 @@ export function ToastProvider({
                 )}
             >
                 <div
-                    className="relative w-full sm:w-85 flex flex-col items-center pointer-events-none"
+                    className="relative w-full sm:w-100 flex flex-col items-center pointer-events-none"
                     onMouseEnter={handlePause}
                     onMouseLeave={handleResume}
                     onFocus={(event) => {
@@ -733,6 +845,7 @@ export function ToastProvider({
                             providerAnimation={animation}
                             onMeasureHeight={measureToastHeight}
                             onDismissByUser={dismissByUser}
+                            onAction={runAction}
                         />
                     ))}
                 </div>
@@ -750,6 +863,7 @@ interface ToastRowProps {
     providerAnimation: ToastAnimation;
     onMeasureHeight: (id: string, height: number) => void;
     onDismissByUser: (id: string) => void;
+    onAction: (id: string, action: NormalizedToastAction) => void;
 }
 
 function ToastRow({
@@ -761,6 +875,7 @@ function ToastRow({
     providerAnimation,
     onMeasureHeight,
     onDismissByUser,
+    onAction,
 }: ToastRowProps) {
     const rowRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -774,7 +889,7 @@ function ToastRow({
         });
         ro.observe(el);
         return () => ro.disconnect();
-    }, [item.id, item.message, item.title, item.progress, onMeasureHeight]);
+    }, [item.id, item.message, item.title, item.progress, item.actions.length, onMeasureHeight]);
 
     return (
         <div
@@ -797,18 +912,18 @@ function ToastRow({
                 transitionDuration: '250ms',
             }}
             className={cn(
-                'vibe-toast absolute left-0 right-0 px-3.5 py-2.5 backdrop-blur-md shadow-lg pointer-events-auto flex gap-2.5 overflow-hidden',
+                'vibe-toast absolute left-0 right-0 p-4 backdrop-blur-md pointer-events-auto flex gap-3.5 overflow-hidden',
                 resolveToastAnimClass(item.animation ?? providerAnimation),
                 TYPE_CLASSES[item.type] ?? TYPE_CLASSES.info,
-                item.title ? 'items-start' : 'items-center',
+                item.title || item.actions.length > 0 ? 'items-start' : 'items-center',
                 isTopStack ? 'top-0 origin-top' : 'bottom-0 origin-bottom',
             )}
         >
             <div
                 className={cn(
-                    'vibe-toast-icon shrink-0 size-7 rounded-lg flex items-center justify-center',
+                    'vibe-toast-icon shrink-0 size-9 rounded-xl flex items-center justify-center ring-1 ring-inset ring-current/15',
                     ICON_CLASSES[item.type] ?? ICON_CLASSES.info,
-                    item.title && 'mt-0.5',
+                    (item.title || item.actions.length > 0) && 'mt-0.5',
                 )}
             >
                 {item.icon ?? <ToastGlyph type={item.type} />}
@@ -817,7 +932,7 @@ function ToastRow({
             <div className="flex-1 flex flex-col min-w-0">
                 {item.title ? (
                     <div className="flex items-center justify-between gap-2 min-w-0">
-                        <h4 className="text-[13px] font-semibold leading-snug text-foreground truncate">
+                        <h4 className="text-sm font-semibold leading-snug text-foreground truncate">
                             {item.title}
                         </h4>
                         {typeof item.progress === 'number' ? (
@@ -827,11 +942,11 @@ function ToastRow({
                         ) : null}
                     </div>
                 ) : null}
-                <div className={cn('flex items-start justify-between gap-2 min-w-0', item.title && 'mt-0.5')}>
+                <div className={cn('flex items-start justify-between gap-2 min-w-0', item.title && 'mt-1')}>
                     <p
                         className={cn(
-                            'leading-snug line-clamp-2 min-w-0 flex-1',
-                            item.title ? 'text-xs text-muted-foreground' : 'text-[13px] font-medium text-foreground',
+                            'leading-relaxed line-clamp-3 min-w-0 flex-1',
+                            item.title ? 'text-[13px] text-muted-foreground' : 'text-sm font-medium text-foreground',
                         )}
                     >
                         {item.message}
@@ -850,18 +965,58 @@ function ToastRow({
                         aria-label={item.progressLabel ?? item.title ?? item.message ?? 'Loading'}
                     />
                 ) : null}
+                {item.actions.length > 0 ? (
+                    <div className="vibe-toast-actions">
+                        {item.actions.map((act, bi) => {
+                            const actionClasses = cn(
+                                TOAST_ACTION_BASE,
+                                TOAST_ACTION_VARIANTS[act.variant] ?? TOAST_ACTION_VARIANTS.secondary,
+                                act.className,
+                            );
+                            if (isSafeToastHref(act.href)) {
+                                return (
+                                    <a
+                                        key={bi}
+                                        href={act.href}
+                                        target={act.target}
+                                        rel={act.target === '_blank' ? 'noopener noreferrer' : undefined}
+                                        className={actionClasses}
+                                        onClick={() => onAction(item.id, act)}
+                                    >
+                                        {act.icon}
+                                        {act.label}
+                                    </a>
+                                );
+                            }
+                            return (
+                                <button
+                                    key={bi}
+                                    type="button"
+                                    disabled={act.disabled}
+                                    className={actionClasses}
+                                    onClick={() => onAction(item.id, act)}
+                                >
+                                    {act.icon}
+                                    {act.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                ) : null}
             </div>
 
-            <button
-                type="button"
-                onClick={() => onDismissByUser(item.id)}
-                aria-label="Close"
-                className="vibe-toast-close shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center text-muted-foreground/60 hover:text-foreground p-1 -mr-1 rounded-lg hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-                <svg className="size-3.5" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 5L5 19M19 19L5 5" />
-                </svg>
-            </button>
+            {item.dismissible ? (
+                <button
+                    type="button"
+                    onClick={() => onDismissByUser(item.id)}
+                    aria-label="Close"
+                    className="vibe-toast-close shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center text-muted-foreground/60 hover:text-foreground p-1 -mr-1 rounded-lg hover:bg-muted transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    <svg className="size-3.5" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 5L5 19M19 19L5 5" />
+                    </svg>
+                </button>
+            ) : null}
         </div>
     );
 }

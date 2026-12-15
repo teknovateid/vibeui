@@ -166,8 +166,28 @@ JS;
     try {
         file_put_contents($tmpFile, $harness);
         $out = shell_exec(escapeshellarg($nodeBin) . ' ' . escapeshellarg($tmpFile) . ' 2>&1');
-        expect((string) $out)->toContain('TOAST_RUNTIME_OK');
+        expect($out)->toContain('TOAST_RUNTIME_OK');
     } finally {
         @unlink($tmpFile);
     }
+});
+
+test('blade toast renders custom action buttons, safe href checks, roomy spacing, and action announcement label', function () {
+    $html = Blade::render('<vibe:toast />');
+
+    expect($html)
+        ->toContain('normalizeActions(raw)')
+        ->toContain('runAction(toast, btn, $event)')
+        ->toContain('vibe-toast-actions')
+        ->toContain('x-text="btn.label"')
+        ->toContain('isSafeHref(btn.href)')
+        ->toContain('Math.max(5000,')
+        ->toContain('actionsLabel:')
+        ->toContain('sm:w-100')
+        ->toContain('size-9 rounded-xl');
+
+    $css = file_get_contents(resource_path('css/vibe/vibe.css'));
+    expect($css)
+        ->toContain('.vibe-toast-actions')
+        ->toContain('.vibe-toast');
 });

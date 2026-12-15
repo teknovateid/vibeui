@@ -69,7 +69,7 @@ test('toast renders manual popover top-layer container, clears ua inset centerin
         ->toContain("'top-right': 'top-0 left-0 right-0 bottom-auto sm:left-auto sm:right-0'")
         ->toContain('w-full sm:w-fit')
         ->toContain('py-0 px-3.5 sm:px-0')
-        ->toContain('w-full sm:w-85')
+        ->toContain('w-full sm:w-100')
         ->toContain('role="region"')
         ->toContain('role="status"')
         ->toContain('aria-live="polite"')
