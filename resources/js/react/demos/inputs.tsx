@@ -903,7 +903,10 @@ export function DynamicFormOverviewDemo() {
             min={1}
             max={5}
             fields={DYNAMIC_HERO_SCHEMA}
-            defaultItems={[{ id: 'skill-1', skill: 'React 19', level: 'senior' }]}
+            defaultItems={[
+                { id: 'skill-1', skill: 'React 19', level: 'senior' },
+                { id: 'skill-2', skill: 'TypeScript', level: 'mid' },
+            ]}
             allowReorder
             allowDuplicate
         />

@@ -169,6 +169,148 @@ describe('Batch 9: Editable, DynamicForm & Show parity', () => {
         expect(screen.getByText('Limit reached')).toBeInTheDocument();
     });
 
+    it('reorders DynamicForm rows via pointer drag in card and table variants, guards interactive controls, and cancels on Escape', () => {
+        const originalRect = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function () {
+            if (this instanceof HTMLElement && this.hasAttribute('data-df-row-id')) {
+                const siblings = Array.from(this.parentElement?.children ?? []).filter(
+                    (el): el is HTMLElement => el instanceof HTMLElement && el.hasAttribute('data-df-row-id'),
+                );
+                const rowIdx = siblings.indexOf(this);
+                const top = Math.max(0, rowIdx) * 100;
+                return {
+                    top,
+                    bottom: top + 80,
+                    left: 0,
+                    right: 400,
+                    width: 400,
+                    height: 80,
+                    x: 0,
+                    y: top,
+                    toJSON: () => ({}),
+                } as DOMRect;
+            }
+            return originalRect.call(this);
+        };
+
+        const dispatchPointer = (
+            target: EventTarget,
+            type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel',
+            { pointerId = 1, clientX = 0, clientY = 0, button = 0 } = {},
+        ) => {
+            const ev = new MouseEvent(type, {
+                bubbles: true,
+                cancelable: true,
+                clientX,
+                clientY,
+                button,
+            });
+            Object.defineProperty(ev, 'pointerId', { value: pointerId, configurable: true });
+            Object.defineProperty(ev, 'pointerType', { value: 'mouse', configurable: true });
+            target.dispatchEvent(ev);
+        };
+
+        try {
+            const onCardChange = vi.fn();
+            const { container } = render(
+                <DynamicForm
+                    name="skills"
+                    allowReorder
+                    fields={[{ name: 'skill', label: 'Skill' }]}
+                    defaultItems={[
+                        { id: 'row-a', skill: 'React 19' },
+                        { id: 'row-b', skill: 'TypeScript' },
+                    ]}
+                    onItemsChange={onCardChange}
+                />,
+            );
+
+            // Card rows must not rely on native HTML5 draggable attribute
+            const getCardRows = () =>
+                Array.from(container.querySelectorAll<HTMLElement>('[data-df-row-id]'));
+            expect(getCardRows()[0]).not.toHaveAttribute('draggable');
+
+            // 1. Drag row 0 down past row 1 midpoint
+            const firstHandle = getCardRows()[0].querySelector('.vibe-drag-handle') as HTMLElement;
+            act(() => {
+                dispatchPointer(firstHandle, 'pointerdown', { clientY: 20 });
+                dispatchPointer(window, 'pointermove', { clientY: 160 });
+            });
+            expect(document.documentElement.classList.contains('vibe-df-dragging')).toBe(true);
+            expect(getCardRows()[0].style.transform).toContain('140px');
+
+            act(() => {
+                dispatchPointer(window, 'pointerup', { clientY: 160 });
+            });
+            expect(document.documentElement.classList.contains('vibe-df-dragging')).toBe(false);
+            expect(getCardRows().map((el) => el.dataset.dfRowId)).toEqual(['row-b', 'row-a']);
+            expect(onCardChange).toHaveBeenLastCalledWith([
+                { id: 'row-b', skill: 'TypeScript' },
+                { id: 'row-a', skill: 'React 19' },
+            ]);
+            expect(screen.getByText('Moved row to position 2 of 2.')).toBeInTheDocument();
+
+            // 2. Drag row 1 up back to position 0
+            const secondHandle = getCardRows()[1].querySelector('.vibe-drag-handle') as HTMLElement;
+            act(() => {
+                dispatchPointer(secondHandle, 'pointerdown', { clientY: 120 });
+                dispatchPointer(window, 'pointermove', { clientY: 10 });
+                dispatchPointer(window, 'pointerup', { clientY: 10 });
+            });
+            expect(getCardRows().map((el) => el.dataset.dfRowId)).toEqual(['row-a', 'row-b']);
+
+            // 3. Pressing Escape cancels an active drag without reordering
+            const resetHandle = getCardRows()[0].querySelector('.vibe-drag-handle') as HTMLElement;
+            act(() => {
+                dispatchPointer(resetHandle, 'pointerdown', { clientY: 20 });
+                dispatchPointer(window, 'pointermove', { clientY: 160 });
+            });
+            expect(document.documentElement.classList.contains('vibe-df-dragging')).toBe(true);
+            act(() => {
+                window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+                dispatchPointer(window, 'pointerup', { clientY: 160 });
+            });
+            expect(document.documentElement.classList.contains('vibe-df-dragging')).toBe(false);
+            expect(getCardRows().map((el) => el.dataset.dfRowId)).toEqual(['row-a', 'row-b']);
+
+            // 4. Interactive <input> elements must not start row dragging
+            const firstInput = getCardRows()[0].querySelector('input') as HTMLInputElement;
+            act(() => {
+                dispatchPointer(firstInput, 'pointerdown', { clientY: 20 });
+                dispatchPointer(window, 'pointermove', { clientY: 160 });
+                dispatchPointer(window, 'pointerup', { clientY: 160 });
+            });
+            expect(document.documentElement.classList.contains('vibe-df-dragging')).toBe(false);
+            expect(getCardRows().map((el) => el.dataset.dfRowId)).toEqual(['row-a', 'row-b']);
+
+            // 5. Table variant drag via .vibe-drag-handle also reorders rows
+            const table = render(
+                <DynamicForm
+                    name="table_skills"
+                    variant="table"
+                    allowReorder
+                    fields={[{ name: 'skill', label: 'Skill' }]}
+                    defaultItems={[
+                        { id: 't-1', skill: 'Alpha' },
+                        { id: 't-2', skill: 'Beta' },
+                    ]}
+                />,
+            );
+            const getTableRows = () =>
+                Array.from(table.container.querySelectorAll<HTMLElement>('[data-df-row-id]'));
+            const tableHandle = getTableRows()[0].querySelector('.vibe-drag-handle') as HTMLElement;
+            act(() => {
+                dispatchPointer(tableHandle, 'pointerdown', { clientY: 20 });
+                dispatchPointer(window, 'pointermove', { clientY: 160 });
+                dispatchPointer(window, 'pointerup', { clientY: 160 });
+            });
+            expect(getTableRows().map((el) => el.dataset.dfRowId)).toEqual(['t-2', 't-1']);
+        } finally {
+            Element.prototype.getBoundingClientRect = originalRect;
+            document.documentElement.classList.remove('vibe-df-dragging');
+        }
+    });
+
     it('aligns Show, ShowEach, ShowList, and ShowModal safety, refs, semantic list empty state, and AbortController cleanup', async () => {
         const showRef = React.createRef<HTMLElement>();
         const listRef = React.createRef<HTMLDListElement>();

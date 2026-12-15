@@ -288,9 +288,9 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                 'layout-root layout-sidebar layout-group-panel',
                 isInset ? 'shell-inset' : isFloating ? 'shell-floating' : 'shell-flush',
                 sidebarStateClass,
-                'flex h-dvh overflow-hidden overflow-clip w-full text-foreground',
+                'flex h-dvh overflow-clip w-full text-foreground',
                 isFramed
-                    ? 'bg-background md:bg-[var(--vibe-shell-bg,color-mix(in_oklab,var(--muted)_45%,var(--background)))]'
+                    ? 'bg-background md:bg-(--vibe-shell-bg,color-mix(in_oklab,var(--muted)_45%,var(--background)))'
                     : 'bg-background',
                 className,
             )}
@@ -317,7 +317,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                         sidebarPosition === 'right' && 'order-2',
                         isInset && 'bg-transparent border-r-0',
                         isFloating &&
-                            'bg-sidebar border border-sidebar-border rounded-[var(--vibe-layout-radius,1.5rem)] shadow-xs',
+                            'bg-sidebar border border-sidebar-border rounded-(--vibe-layout-radius,1.5rem) shadow-xs',
                         shell === 'flush' && (sidebarPosition === 'right' ? 'border-l border-sidebar-border bg-sidebar' : 'border-r border-sidebar-border bg-sidebar'),
                         isHiddenCollapsed && 'md:border-0',
                     )}
@@ -326,7 +326,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                         style={{ width: isMinified && !isResizing ? minifiedSize : sidebarWidth }}
                         className={cn(
                             'h-full flex flex-col min-h-0 overflow-hidden',
-                            isFloating && 'rounded-[var(--vibe-layout-radius,1.5rem)]',
+                            isFloating && 'rounded-(--vibe-layout-radius,1.5rem)',
                         )}
                     >
                         {renderNavTree(isMinified && !isResizing)}
@@ -386,14 +386,14 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                         className={cn(
                             'main-shell flex flex-col flex-auto shrink-0 min-w-0 w-full bg-background',
                             isFramed &&
-                                'md:my-0 md:rounded-[var(--vibe-layout-radius,1.5rem)] md:shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.03)] md:overflow-visible',
+                                'md:my-0 md:rounded-(--vibe-layout-radius,1.5rem) md:shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.03)] md:overflow-visible',
                         )}
                     >
                         <div
                             className={cn(
                                 'sticky-header-container shell-top-cap sticky top-0 z-40',
                                 isFramed &&
-                                    'md:mx-0 md:bg-[var(--vibe-shell-bg,color-mix(in_oklab,var(--muted)_45%,var(--background)))]',
+                                    'md:mx-0 md:bg-(--vibe-shell-bg,color-mix(in_oklab,var(--muted)_45%,var(--background)))',
                             )}
                         >
                             <header

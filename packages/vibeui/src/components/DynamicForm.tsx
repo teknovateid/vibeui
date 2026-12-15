@@ -118,6 +118,9 @@ export interface DynamicFormRowProps {
     draggable?: boolean;
     isDragged?: boolean;
     isDragOver?: boolean;
+    dragOffsetY?: number;
+    dropIndicator?: 'before' | 'after' | null;
+    onDragHandlePointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
     onDragStart?: (e: React.DragEvent<HTMLDivElement>) => void;
     onDragEnd?: () => void;
     onDragOver?: (e: React.DragEvent<HTMLDivElement>) => void;
@@ -148,6 +151,9 @@ export const DynamicFormRow = React.forwardRef<HTMLDivElement, DynamicFormRowPro
         draggable = false,
         isDragged = false,
         isDragOver = false,
+        dragOffsetY = 0,
+        dropIndicator = null,
+        onDragHandlePointerDown,
         onDragStart,
         onDragEnd,
         onDragOver,
@@ -165,6 +171,7 @@ export const DynamicFormRow = React.forwardRef<HTMLDivElement, DynamicFormRowPro
 
     const gripElement = showGrip ? (
         <span
+            onPointerDown={allowReorder ? onDragHandlePointerDown : undefined}
             className={cn(
                 'vibe-drag-handle text-muted-foreground/60 hover:text-foreground cursor-grab active:cursor-grabbing select-none touch-none transition-opacity p-0.5 rounded',
                 dragHandle === 'hover' && 'opacity-100 md:opacity-0 md:group-hover/df-row:opacity-100 md:group-focus-within/df-row:opacity-100',
@@ -271,21 +278,29 @@ export const DynamicFormRow = React.forwardRef<HTMLDivElement, DynamicFormRowPro
         </div>
     );
 
+    const dragTransformStyle = isDragged
+        ? { transform: `translate3d(0, ${dragOffsetY}px, 0) scale(1.01)` }
+        : undefined;
+
     if (variant === 'table') {
         return (
             <div
                 ref={ref}
                 data-df-row-id={rowId}
-                draggable={draggable}
+                draggable={draggable || undefined}
                 onDragStart={onDragStart}
                 onDragEnd={onDragEnd}
                 onDragOver={onDragOver}
                 onDragLeave={onDragLeave}
                 onDrop={onDrop}
+                style={dragTransformStyle}
                 className={cn(
                     VARIANT_CLASSES.table,
-                    isDragged && 'opacity-45',
-                    isDragOver && 'ring-2 ring-primary/40 bg-primary/5',
+                    'relative',
+                    isDragged && 'transition-none z-20 shadow-lg opacity-95 ring-2 ring-primary/40 bg-card',
+                    isDragOver && !dropIndicator && 'ring-2 ring-primary/40 bg-primary/5',
+                    dropIndicator === 'before' && 'before:content-[""] before:absolute before:inset-x-2 before:-top-0.5 before:h-0.5 before:rounded-full before:bg-primary before:pointer-events-none',
+                    dropIndicator === 'after' && 'after:content-[""] after:absolute after:inset-x-2 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary after:pointer-events-none',
                 )}
             >
                 <div className="flex items-center gap-2 shrink-0 sm:self-center">
@@ -305,21 +320,27 @@ export const DynamicFormRow = React.forwardRef<HTMLDivElement, DynamicFormRowPro
         <div
             ref={ref}
             data-df-row-id={rowId}
-            draggable={draggable}
+            draggable={draggable || undefined}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
             onDragOver={onDragOver}
             onDragLeave={onDragLeave}
             onDrop={onDrop}
+            style={dragTransformStyle}
             className={cn(
                 VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.card,
-                isDragged && 'opacity-45',
-                isDragOver && 'ring-2 ring-primary/40 border-primary',
+                'relative',
+                isDragged && 'transition-none z-20 shadow-lg opacity-95 ring-2 ring-primary/40',
+                isDragOver && !dropIndicator && 'ring-2 ring-primary/40 border-primary',
+                dropIndicator === 'before' && 'before:content-[""] before:absolute before:inset-x-1 before:-top-2 before:h-0.5 before:rounded-full before:bg-primary before:pointer-events-none',
+                dropIndicator === 'after' && 'after:content-[""] after:absolute after:inset-x-1 after:-bottom-2 after:h-0.5 after:rounded-full after:bg-primary after:pointer-events-none',
             )}
         >
             <div
+                onPointerDown={allowReorder ? onDragHandlePointerDown : undefined}
                 className={cn(
                     'flex items-center justify-between gap-2 select-none group/header',
+                    allowReorder && 'cursor-grab active:cursor-grabbing',
                     isCard
                         ? cn('px-4 py-2.5 bg-muted/40 border-b border-border/60 rounded-t-[inherit]', collapsed && 'rounded-[inherit] border-b-0')
                         : 'pb-2 mb-3 border-b border-border/50',
@@ -457,6 +478,7 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
         [createItem, activeFields],
     );
 
+    const containerRef = React.useRef<HTMLDivElement | null>(null);
     const nextCounterRef = React.useRef(100);
     const [uncontrolled, setUncontrolled] = React.useState<DynamicFormItem[]>(() => {
         if (defaultItems) return defaultItems;
@@ -464,12 +486,18 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
         return Array.from({ length: targetCount }, (_, i) => buildBlankItem(`${reactId}-${i}`));
     });
     const [collapsedIds, setCollapsedIds] = React.useState<Record<string, boolean>>({});
-    const [dragIdx, setDragIdx] = React.useState<number | null>(null);
-    const [overIdx, setOverIdx] = React.useState<number | null>(null);
+    const [dragState, setDragState] = React.useState<{
+        activeId: string;
+        fromIdx: number;
+        targetIdx: number;
+        offsetY: number;
+    } | null>(null);
     const [statusMessage, setStatusMessage] = React.useState('');
     const pendingFocusRef = React.useRef<{ itemId: string; direction: -1 | 1 } | null>(null);
 
     const current = items !== undefined ? items : uncontrolled;
+    const currentRef = React.useRef(current);
+    currentRef.current = current;
 
     React.useLayoutEffect(() => {
         const pending = pendingFocusRef.current;
@@ -498,8 +526,24 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
         if (items === undefined) setUncontrolled(next);
         onItemsChange?.(next);
     };
+    const commitRef = React.useRef(commit);
+    commitRef.current = commit;
 
-    const nextId = () => `${reactId}-${nextCounterRef.current++}`;
+    const nextId = () => {
+        let candidate = `${reactId}-${nextCounterRef.current++}`;
+        while (currentRef.current.some((item) => item.id === candidate)) {
+            candidate = `${reactId}-${nextCounterRef.current++}`;
+        }
+        return candidate;
+    };
+
+    const activeDragRef = React.useRef<{ cleanup: () => void } | null>(null);
+
+    React.useEffect(() => {
+        return () => {
+            activeDragRef.current?.cleanup();
+        };
+    }, []);
 
     const handleAdd = () => {
         if (max !== undefined && current.length >= max) return;
@@ -529,12 +573,134 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
     };
 
     const handleDropRow = (fromIdx: number, toIdx: number) => {
-        if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
-        const copy = current.slice();
+        const latest = currentRef.current;
+        if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= latest.length || toIdx >= latest.length) return;
+        const copy = latest.slice();
         const [moved] = copy.splice(fromIdx, 1);
         copy.splice(toIdx, 0, moved);
-        commit(copy);
+        commitRef.current(copy);
         setStatusMessage(`Moved row to position ${toIdx + 1} of ${copy.length}.`);
+    };
+
+    const startPointerDrag = (e: React.PointerEvent<HTMLElement>, itemId: string, fromIdx: number) => {
+        if (!allowReorder || currentRef.current.length < 2) return;
+        if (e.button > 0) return;
+        if (activeDragRef.current !== null) return;
+
+        const targetEl = e.target as HTMLElement | null;
+        if (
+            targetEl
+            && !targetEl.closest('.vibe-drag-handle')
+            && targetEl.closest('button, a, input, select, textarea, label, [contenteditable], [role="button"]')
+        ) {
+            return;
+        }
+
+        const container = containerRef.current;
+        if (!container) return;
+
+        const rowEls = Array.from(container.querySelectorAll<HTMLElement>(':scope > [data-df-row-id]'));
+        if (rowEls.length < 2) return;
+
+        e.preventDefault();
+
+        const pointerId = e.pointerId;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startScrollY = window.scrollY || 0;
+        const captureEl = e.currentTarget;
+        const snapshots = rowEls.map((el) => {
+            const rect = el.getBoundingClientRect();
+            const top = rect.top + startScrollY;
+            return {
+                id: el.dataset.dfRowId ?? '',
+                midY: top + rect.height / 2,
+            };
+        });
+
+        try {
+            captureEl.setPointerCapture?.(pointerId);
+        } catch {
+            // Synthetic events in tests may not map to an active native pointer
+        }
+
+        let started = false;
+        let targetIdx = fromIdx;
+
+        const teardown = () => {
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+            window.removeEventListener('pointercancel', onPointerCancel);
+            window.removeEventListener('keydown', onKeyDown);
+            document.documentElement.classList.remove('vibe-df-dragging');
+            try {
+                if (captureEl.hasPointerCapture?.(pointerId)) {
+                    captureEl.releasePointerCapture(pointerId);
+                }
+            } catch {
+                // Ignore if pointer capture was already released
+            }
+            activeDragRef.current = null;
+            setDragState(null);
+        };
+
+        const computeTargetIdx = (offsetY: number, fallbackClientY: number) => {
+            const origin = snapshots[fromIdx];
+            const draggedMidY = origin ? origin.midY + offsetY : fallbackClientY + (window.scrollY || 0);
+            let slot = 0;
+            for (let i = 0; i < snapshots.length; i++) {
+                if (i !== fromIdx && snapshots[i].midY < draggedMidY) {
+                    slot++;
+                }
+            }
+            return slot;
+        };
+
+        const onPointerMove = (ev: PointerEvent) => {
+            if (ev.pointerId !== pointerId) return;
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            if (!started) {
+                if (Math.hypot(dx, dy) < 4) return;
+                started = true;
+                document.documentElement.classList.add('vibe-df-dragging');
+            }
+            const offsetY = dy + ((window.scrollY || 0) - startScrollY);
+            targetIdx = computeTargetIdx(offsetY, ev.clientY);
+            setDragState({
+                activeId: itemId,
+                fromIdx,
+                targetIdx,
+                offsetY,
+            });
+        };
+
+        const onPointerUp = (ev: PointerEvent) => {
+            if (ev.pointerId !== pointerId) return;
+            const shouldDrop = started && targetIdx !== fromIdx;
+            const dropTo = targetIdx;
+            teardown();
+            if (shouldDrop) {
+                handleDropRow(fromIdx, dropTo);
+            }
+        };
+
+        const onPointerCancel = (ev: PointerEvent) => {
+            if (ev.pointerId !== pointerId) return;
+            teardown();
+        };
+
+        const onKeyDown = (ev: KeyboardEvent) => {
+            if (ev.key !== 'Escape') return;
+            ev.preventDefault();
+            teardown();
+        };
+
+        activeDragRef.current = { cleanup: teardown };
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerCancel);
+        window.addEventListener('keydown', onKeyDown);
     };
 
     const handleRemove = async (idx: number) => {
@@ -714,7 +880,7 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
                     />
                 </div>
             ) : (
-                <div className={cn('vibe-dynamic-form-container w-full', variant === 'table' ? 'vibe-dynamic-form-table rounded-xl border border-border bg-card' : 'space-y-3')}>
+                <div ref={containerRef} className={cn('vibe-dynamic-form-container w-full', variant === 'table' ? 'vibe-dynamic-form-table rounded-xl border border-border bg-card' : 'space-y-3')}>
                     {variant === 'table' && !renderItem ? (
                         <div className="hidden sm:flex items-center gap-3 px-4 py-2 bg-muted/40 border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                             <span className="w-12 shrink-0">#</span>
@@ -727,7 +893,13 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
                         </div>
                     ) : null}
 
-                    {current.map((item, idx) => (
+                    {current.map((item, idx) => {
+                        const isDraggedRow = dragState?.activeId === item.id;
+                        const dropIndicator =
+                            dragState && dragState.targetIdx !== dragState.fromIdx && dragState.targetIdx === idx
+                                ? (dragState.targetIdx > dragState.fromIdx ? 'after' : 'before')
+                                : null;
+                        return (
                         <DynamicFormRow
                             key={item.id}
                             rowId={item.id}
@@ -745,31 +917,10 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
                             allowDuplicate={allowDuplicate}
                             canRemove={current.length > min}
                             canAddMore={canAddMore}
-                            draggable={allowReorder}
-                            isDragged={dragIdx === idx}
-                            isDragOver={overIdx === idx}
-                            onDragStart={(e) => {
-                                e.dataTransfer.setData('text/plain', String(idx));
-                                e.dataTransfer.effectAllowed = 'move';
-                                setDragIdx(idx);
-                            }}
-                            onDragEnd={() => {
-                                setDragIdx(null);
-                                setOverIdx(null);
-                            }}
-                            onDragOver={(e) => {
-                                if (!allowReorder || dragIdx === null || dragIdx === idx) return;
-                                e.preventDefault();
-                                setOverIdx(idx);
-                            }}
-                            onDragLeave={() => setOverIdx(null)}
-                            onDrop={(e) => {
-                                e.preventDefault();
-                                const from = dragIdx ?? Number.parseInt(e.dataTransfer.getData('text/plain'), 10);
-                                setDragIdx(null);
-                                setOverIdx(null);
-                                if (Number.isFinite(from)) handleDropRow(from, idx);
-                            }}
+                            isDragged={isDraggedRow}
+                            dragOffsetY={isDraggedRow ? dragState.offsetY : 0}
+                            dropIndicator={dropIndicator}
+                            onDragHandlePointerDown={(e) => startPointerDrag(e, item.id, idx)}
                             onMoveUp={() => handleMove(idx, -1)}
                             onMoveDown={() => handleMove(idx, 1)}
                             onDuplicate={() => handleDuplicate(idx)}
@@ -804,7 +955,8 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
                                 </div>
                             )}
                         </DynamicFormRow>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
 
