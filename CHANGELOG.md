@@ -2,6 +2,17 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.17.1] - 2026-12-15
+
+### 🚀 Features
+- feat: enhance resizable sidebar functionality with snapping behavior (81934d23)
+- feat: implement pointer drag-and-drop for DynamicForm rows with visual indicators (8d52c67c)
+- feat(toast): add custom action buttons and improve toast functionality (094c605f)
+
+### ⚡ Performance & Refactoring
+- refactor(nav): enhance collapsible sections with inert state and smooth transitions (19972574)
+
+
 ## [0.17.0] - 2026-12-14
 
 ### 🚀 Features
