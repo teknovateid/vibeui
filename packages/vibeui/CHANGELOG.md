@@ -2,6 +2,14 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.17.4] - 2026-12-15
+
+### 🚀 Features
+- feat: add new form demos and server payload handling in React and Blade documentation (61f6cacb)
+- feat: add Vibe sound configuration and sound management system (7d960115)
+- feat: implement synthesizer for audio feedback with customizable sound patches (d0a3cbf8)
+
+
 ## [0.17.3] - 2026-12-15
 
 ### 🚀 Features
