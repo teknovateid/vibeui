@@ -1687,6 +1687,13 @@ tbody tr.vibe-row-drag-deselecting {
 }
 
 /* Accessible Surface-Aware Skeleton Placeholder */
+@layer components {
+    .vibe-skeleton-fit {
+        inline-size: fit-content;
+        max-inline-size: 100%;
+    }
+}
+
 .vibe-skeleton {
     --vibe-skeleton-tone: color-mix(in oklab, var(--foreground) 10%, var(--card));
     --vibe-skeleton-highlight: color-mix(in oklab, var(--foreground) 4%, var(--card));

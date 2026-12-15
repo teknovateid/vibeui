@@ -632,19 +632,35 @@ return [
     ],
     'skeleton' => [
         'title' => 'Skeleton',
-        'description' => 'Content placeholder shimmers matching Vibe UI headings, multi-line copy, avatars, rectangular canvases, cards, and buttons.',
-        'usage' => ['desc' => 'Render `<Skeleton />` with preset `variant` shapes (`variant="text"`, `lines={1}`, `animated={true}` by default).'],
+        'description' => 'Content placeholder shimmers matching Vibe UI headings, multi-line copy, avatars, rectangular canvases, cards, buttons, and exact-size in-place wrappers (`loading`).',
+        'usage' => ['desc' => 'Render standalone `<Skeleton />` presets (`variant="text"`, `lines={1}`) OR pass `loading={isLoading}` around real components (`<Skeleton loading={loading}><Avatar /></Skeleton>`) so placeholder bounds match 100% with zero layout shift.'],
         'sections' => [
             'variants' => ['title' => 'Preset Geometric Shapes', 'desc' => 'Available in `text`, `avatar`, `circle`, `button`, `rect`, and `card` proportions.'],
-            'toggle' => ['title' => 'Interactive Loading-to-Content Transition', 'desc' => 'Simulate transitioning smoothly between animated and static `Skeleton` blocks into real loaded Cards.'],
+            'toggle' => ['title' => 'In-Place Loading Wrapper (`loading` + Zero Layout Shift)', 'desc' => 'Wrap real Vibe UI elements (`Avatar`, `Badge`, `CardTitle`, `CardDescription`) inside `<Skeleton loading={!ready}>` so width, height, and padding match 100% before and after data arrives.'],
+            'load_more' => [
+                'title' => 'Load More Button (Append List Data)',
+                'desc' => 'Reuse one row component with `<Skeleton loading={loading}>` for trailing batches while keeping loaded rows interactive and announcing progress in a persistent `role="status"` live region.',
+            ],
+            'infinite_scroll' => [
+                'title' => 'Infinite Scroll (Auto-Append on Scroll)',
+                'desc' => 'Observe a bottom sentinel with `IntersectionObserver` inside a scrollable list and append exact-height `<Skeleton loading>` rows automatically while scrolling.',
+            ],
+            'modal_loading' => [
+                'title' => 'Modal Async Loading (`<Modal>` + `<Skeleton loading>`)',
+                'desc' => 'Open `<Modal>` immediately wrapping the real profile layout in `<Skeleton loading={loading}>` so every avatar, badge, metric card, and paragraph keeps identical pixel dimensions.',
+            ],
         ],
         'props' => [
             'variant' => 'Preset loading placeholder geometry matching Vibe UI component silhouettes.',
-            'lines' => 'Renders stacked multi-line text placeholders (last line automatically narrows to 75%).',
-            'width' => 'Explicit CSS width string overriding the variant default width.',
-            'height' => 'Explicit CSS height string overriding the variant default height.',
-            'animated' => 'Applies Tailwind `animate-pulse` shimmer when `true`.',
-            'className' => 'Additional Tailwind utility classes (e.g. radius or margin adjustments).',
+            'lines' => 'Renders stacked multi-line text placeholders (last line automatically narrows to 67%).',
+            'width' => 'Explicit CSS width string overriding default box or wrapper width.',
+            'height' => 'Explicit CSS height string overriding default box or wrapper height.',
+            'rounded' => 'Tailwind border-radius utility class overriding the variant default (`rounded-full`, `rounded-xl`, etc.).',
+            'animated' => 'Applies subtle shimmer animation (`vibe-skeleton-animated`) when `true`.',
+            'loading' => 'Controls skeleton visibility (`true` default); when wrapping `children`, overlays exact child bounds (`inert` + `aria-hidden="true"` on hidden content) without unmounting.',
+            'label' => 'Accessible status label enabling `role="status"` and `aria-busy="true"` directly on the skeleton container.',
+            'children' => 'Real UI element(s) whose rendered pixel dimensions form the skeleton box when `loading` is `true`.',
+            'className' => 'Additional Tailwind utility classes (e.g. `w-full`, size, radius, or spacing adjustments).',
         ],
     ],
     'empty' => [

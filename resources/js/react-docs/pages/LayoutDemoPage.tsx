@@ -2,29 +2,21 @@ import * as React from 'react';
 import { Badge } from '../../react/components/Badge';
 import { Button } from '../../react/components/Button';
 import { Card } from '../../react/components/Card';
-import { Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '../../react/components/Dropdown';
 import { Stat } from '../../react/components/Stat';
 import { useVibeToast } from '../../react/components/Toast';
 import { SidebarLayout, type VibeNavGroup, type VibeNavItem } from '../../react/layouts/SidebarLayout';
 import { SidebarClassicLayout } from '../../react/layouts/SidebarClassicLayout';
 import { TopbarLayout } from '../../react/layouts/TopbarLayout';
-import { cn } from '../../react/lib/cn';
-import type { DocsLayoutDemoPage, DocsLocaleOption, DocsUiStrings, LocaleCode } from '../types';
+import type { DocsLayoutDemoPage, DocsUiStrings } from '../types';
 
 export function LayoutDemoPage({
     page,
-    locale,
-    locales = [],
     ui,
     onNavigate,
-    onSwitchLocale,
 }: {
     page: DocsLayoutDemoPage;
-    locale?: LocaleCode;
-    locales?: DocsLocaleOption[];
     ui?: DocsUiStrings;
     onNavigate: (url: string) => void;
-    onSwitchLocale?: (code: LocaleCode, url: string) => void;
 }) {
     const toast = useVibeToast();
     const [activeSection, setActiveSection] = React.useState<'overview' | 'projects' | 'billing' | 'settings'>('overview');
@@ -118,34 +110,6 @@ export function LayoutDemoPage({
                     >
                         {ds?.test_toast ?? 'Test Toast'}
                     </Button>
-                    {!page.embed && locales.length > 1 && onSwitchLocale && locale ? (
-                        <Dropdown>
-                            <DropdownTrigger asChild>
-                                <Button variant="secondary" size="sm" aria-label={`${ui?.language ?? 'Language'}: ${locale.toUpperCase()}`}>
-                                    {locale.toUpperCase()}
-                                </Button>
-                            </DropdownTrigger>
-                            <DropdownMenu align="end" className="w-36">
-                                {locales.map((loc) => (
-                                    <DropdownItem
-                                        key={loc.code}
-                                        onClick={() => {
-                                            if (loc.code !== locale) {
-                                                onSwitchLocale(loc.code, loc.url);
-                                            }
-                                        }}
-                                        className={cn(
-                                            'justify-between',
-                                            loc.code === locale && 'font-semibold text-foreground bg-muted/60',
-                                        )}
-                                    >
-                                        <span>{loc.code === 'id' ? 'Indonesia' : 'English'}</span>
-                                        <span className="font-mono text-[10px] text-muted-foreground">{loc.label}</span>
-                                    </DropdownItem>
-                                ))}
-                            </DropdownMenu>
-                        </Dropdown>
-                    ) : null}
                     {!page.embed ? (
                         <Button
                             variant="secondary"

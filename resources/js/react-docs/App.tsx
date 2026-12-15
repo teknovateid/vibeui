@@ -171,11 +171,8 @@ export function ReactDocsApp({ initialPayload }: { initialPayload: DocsPayload }
                 <AlertProvider sound={alertSound}>
                     <LayoutDemoPage
                         page={payload.page}
-                        locale={payload.locale}
-                        locales={payload.locales}
                         ui={payload.ui}
                         onNavigate={(url) => void loadPath(url, true)}
-                        onSwitchLocale={(code, url) => void switchLocale(code, url)}
                     />
                 </AlertProvider>
             </ToastProvider>

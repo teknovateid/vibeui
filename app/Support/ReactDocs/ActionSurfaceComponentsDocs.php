@@ -2443,15 +2443,201 @@ TSX,
                         'demo' => 'skeleton-toggle',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, Card, CardHeader, CardTitle, Skeleton } from 'vibeui';
+import { Avatar, Badge, Button, Card, CardDescription, CardHeader, CardTitle, Skeleton } from 'vibeui';
 
-export function AsyncSkeletonSwitch() {
+export function InPlaceSkeletonCard() {
   const [ready, setReady] = useState(false);
+
+  return (
+    <div className="space-y-4">
+      <Button variant="secondary" onClick={() => setReady((r) => !r)}>
+        {ready ? 'Reset to Loading' : 'Simulate Data Loaded'}
+      </Button>
+      <Card>
+        <CardHeader className="border-b-0 pb-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Skeleton loading={!ready} variant="avatar" className="shrink-0">
+                <Avatar name="Edge Telemetry" size="md" />
+              </Skeleton>
+              <div className="min-w-0 flex flex-col gap-1">
+                <Skeleton loading={!ready}><CardTitle>Telemetry Report Ready</CardTitle></Skeleton>
+                <Skeleton loading={!ready}><CardDescription>Loaded cleanly with zero layout shift.</CardDescription></Skeleton>
+              </div>
+            </div>
+            <Skeleton loading={!ready} rounded="rounded-full" className="shrink-0">
+              <Badge variant="success" dot className="rounded-full">Live</Badge>
+            </Skeleton>
+          </div>
+        </CardHeader>
+      </Card>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'load-more',
+                        'titleKey' => 'components.skeleton.sections.load_more.title',
+                        'descKey' => 'components.skeleton.sections.load_more.desc',
+                        'demo' => 'skeleton-load-more',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Avatar, Badge, Button, Skeleton } from 'vibeui';
+
+interface FeedItem { id: number; title: string; meta: string; status: string }
+const PLACEHOLDER: FeedItem = { id: 0, title: 'Deployment #1042 — edge-cluster-1', meta: '2m ago · 18ms p95', status: 'Healthy' };
+
+function FeedRow({ item, loading = false }: { item: FeedItem; loading?: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <Skeleton loading={loading} variant="avatar" className="shrink-0">
+          <Avatar name={`Node ${item.id}`} size="sm" />
+        </Skeleton>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <Skeleton loading={loading}><p className="text-xs font-medium truncate">{item.title}</p></Skeleton>
+          <Skeleton loading={loading}><p className="text-[11px] text-muted-foreground truncate">{item.meta}</p></Skeleton>
+        </div>
+      </div>
+      <Skeleton loading={loading} rounded="rounded-full" className="shrink-0">
+        <Badge variant="success" size="xs" className="rounded-full">{item.status}</Badge>
+      </Skeleton>
+    </div>
+  );
+}
+
+export function LoadMoreFeed({ fetchPage }: { fetchPage: (page: number) => Promise<FeedItem[]> }) {
+  const [items, setItems] = useState<FeedItem[]>([PLACEHOLDER]);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+
+  const loadMore = async () => {
+    setLoading(true);
+    const next = await fetchPage(page + 1);
+    setItems((prev) => [...prev, ...next]);
+    setPage((p) => p + 1);
+    setLoading(false);
+  };
+
   return (
     <div className="space-y-3">
-      <Button size="xs" variant="secondary" onClick={() => setReady((v) => !v)}>Toggle Loaded</Button>
-      {ready ? <Card><CardHeader><CardTitle>Report Ready</CardTitle></CardHeader></Card> : <Skeleton variant="rect" height="68px" />}
+      <p role="status" className="sr-only">
+        {loading ? 'Loading more items...' : `Showing ${items.length} items`}
+      </p>
+      <div aria-busy={loading} className="space-y-2">
+        {items.map((item) => <FeedRow key={item.id} item={item} />)}
+        {loading ? (
+          <div className="space-y-2">
+            <FeedRow item={PLACEHOLDER} loading />
+            <FeedRow item={PLACEHOLDER} loading />
+          </div>
+        ) : null}
+      </div>
+      <Button variant="secondary" loading={loading} onClick={loadMore}>Load More</Button>
     </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'infinite-scroll',
+                        'titleKey' => 'components.skeleton.sections.infinite_scroll.title',
+                        'descKey' => 'components.skeleton.sections.infinite_scroll.desc',
+                        'demo' => 'skeleton-infinite-scroll',
+                        'code' => <<<'TSX'
+import { useEffect, useRef, useState } from 'react';
+import { Avatar, Skeleton } from 'vibeui';
+
+export function InfiniteScrollFeed({ fetchMore }: { fetchMore: () => Promise<string[]> }) {
+  const [items, setItems] = useState(['Event #1', 'Event #2', 'Event #3']);
+  const [loading, setLoading] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const sentinel = sentinelRef.current;
+    if (!root || !sentinel) return;
+
+    const observer = new IntersectionObserver(async (entries) => {
+      if (!entries.some((e) => e.isIntersecting) || loading) return;
+      setLoading(true);
+      const next = await fetchMore();
+      setItems((prev) => [...prev, ...next]);
+      setLoading(false);
+    }, { root, rootMargin: '40px' });
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loading, fetchMore]);
+
+  return (
+    <div ref={rootRef} aria-busy={loading} className="h-72 overflow-y-auto space-y-2 p-3 border border-border rounded-xl">
+      {items.map((title) => (
+        <div key={title} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+          <Avatar name={title} size="sm" />
+          <span className="text-xs font-medium">{title}</span>
+        </div>
+      ))}
+      {loading ? (
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+          <Skeleton loading variant="avatar"><Avatar name="Loading" size="sm" /></Skeleton>
+          <Skeleton loading><p className="text-xs font-medium">Loading next deployment event...</p></Skeleton>
+        </div>
+      ) : null}
+      <div ref={sentinelRef} aria-hidden="true" className="h-4" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'modal-loading',
+                        'titleKey' => 'components.skeleton.sections.modal_loading.title',
+                        'descKey' => 'components.skeleton.sections.modal_loading.desc',
+                        'demo' => 'skeleton-modal',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Avatar, Badge, Button, Modal, Skeleton } from 'vibeui';
+
+export function AsyncModalSkeleton({ loadProfile }: { loadProfile: () => Promise<{ name: string; role: string; bio: string }> }) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [profile, setProfile] = useState({ name: 'Raka Pratama', role: 'Staff Engineer', bio: 'Maintains production clusters and observability alerts.' });
+
+  const openModal = async () => {
+    setOpen(true);
+    setLoading(true);
+    setProfile(await loadProfile());
+    setLoading(false);
+  };
+
+  return (
+    <>
+      <Button variant="primary" onClick={openModal}>Inspect Member</Button>
+      <Modal open={open} onOpenChange={setOpen} title="Member Details">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Skeleton loading={loading} variant="avatar" className="shrink-0">
+                <Avatar name={profile.name} size="lg" />
+              </Skeleton>
+              <div className="min-w-0 space-y-1">
+                <Skeleton loading={loading}><p className="text-sm font-semibold">{profile.name}</p></Skeleton>
+                <Skeleton loading={loading}><p className="text-xs text-muted-foreground">{profile.role}</p></Skeleton>
+              </div>
+            </div>
+            <Skeleton loading={loading} rounded="rounded-full" className="shrink-0">
+              <Badge variant="success" dot className="rounded-full">Active</Badge>
+            </Skeleton>
+          </div>
+          <Skeleton loading={loading} lines={2} className="w-full">
+            <p className="text-xs text-muted-foreground leading-relaxed">{profile.bio}</p>
+          </Skeleton>
+        </div>
+      </Modal>
+    </>
   );
 }
 TSX,
@@ -2462,7 +2648,11 @@ TSX,
                     ['lines', 'number', '1', 'components.skeleton.props.lines'],
                     ['width', 'string', '—', 'components.skeleton.props.width'],
                     ['height', 'string', '—', 'components.skeleton.props.height'],
+                    ['rounded', 'string', 'variant default', 'components.skeleton.props.rounded'],
                     ['animated', 'boolean', 'true', 'components.skeleton.props.animated'],
+                    ['loading', 'boolean', 'true', 'components.skeleton.props.loading'],
+                    ['label', 'string', '—', 'components.skeleton.props.label'],
+                    ['children', 'ReactNode', '—', 'components.skeleton.props.children'],
                     ['className', 'string', '—', 'components.skeleton.props.className'],
                 ],
             ],

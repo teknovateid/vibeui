@@ -59,6 +59,68 @@ describe('Batch 2 Primitives Parity (Separator, Skeleton, Empty, Stat)', () => {
         expect(container.querySelectorAll('[aria-busy="true"][aria-hidden="true"]')).toHaveLength(0);
     });
 
+    it('supports in-place Skeleton loading wrapper preserving exact layout tree without remounting', () => {
+        const mountedNodes: HTMLElement[] = [];
+        function TrackedLabel() {
+            const nodeRef = React.useRef<HTMLSpanElement | null>(null);
+            React.useEffect(() => {
+                if (nodeRef.current) mountedNodes.push(nodeRef.current);
+            }, []);
+            return <span ref={nodeRef}>Live Metric Value</span>;
+        }
+
+        const { container, rerender } = render(
+            <div>
+                <Skeleton loading={true} data-testid="sk-wrap" label="Loading metric">
+                    <TrackedLabel />
+                </Skeleton>
+                <Skeleton loading={false} variant="rect" data-testid="sk-empty-off" />
+            </div>,
+        );
+
+        expect(screen.queryByTestId('sk-empty-off')).toBeNull();
+        const wrap = screen.getByTestId('sk-wrap');
+        expect(wrap).toHaveAttribute('role', 'status');
+        expect(wrap).toHaveAttribute('aria-busy', 'true');
+        expect(wrap.querySelector('.vibe-skeleton-item.inset-0')).not.toBeNull();
+        expect(wrap.querySelector('[inert][aria-hidden="true"]')).not.toBeNull();
+        expect(container.querySelectorAll('[aria-busy="true"][aria-hidden="true"]')).toHaveLength(0);
+
+        rerender(
+            <div>
+                <Skeleton loading={false} data-testid="sk-wrap" label="Loading metric">
+                    <TrackedLabel />
+                </Skeleton>
+            </div>,
+        );
+
+        expect(wrap).not.toHaveAttribute('aria-busy');
+        expect(wrap.querySelector('.vibe-skeleton-item')).toBeNull();
+        expect(wrap.querySelector('[inert]')).toBeNull();
+        expect(mountedNodes).toHaveLength(1);
+        expect(wrap).toContainElement(mountedNodes[0]);
+
+        const { container: sizedContainer } = render(
+            <div>
+                <Skeleton loading data-testid="sk-fit" className="max-w-full">
+                    <p className="text-[11px] truncate">2m ago · 18ms p95</p>
+                </Skeleton>
+                <Skeleton loading lines={2} data-testid="sk-multiline" className="w-full">
+                    <p>Long multi-line bio paragraph that should stay staggered when loading.</p>
+                </Skeleton>
+            </div>,
+        );
+
+        const fitWrap = screen.getByTestId('sk-fit');
+        expect(fitWrap).toHaveClass('w-fit', 'vibe-skeleton-fit', 'min-w-0', 'max-w-full');
+        expect(fitWrap).not.toHaveClass('w-full');
+
+        const multiWrap = screen.getByTestId('sk-multiline');
+        expect(multiWrap).toHaveClass('w-full');
+        expect(multiWrap).not.toHaveClass('w-fit', 'vibe-skeleton-fit');
+        expect(sizedContainer.querySelectorAll('[data-testid="sk-multiline"] .vibe-skeleton-item')).toHaveLength(2);
+    });
+
     it('matches Blade Empty defaults (no unsolicited copy), scales typography, hides icon="none", and renders both actions & children', () => {
         const { container } = render(
             <div>

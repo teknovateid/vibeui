@@ -481,3 +481,15 @@ test('all react docs payloads in en and id locales exclude rust, axum, tera, car
 
     app()->setLocale('en');
 });
+
+test('react skeleton docs include load-more, infinite-scroll, and modal loading sections in EN and ID', function () {
+    foreach (['en', 'id'] as $locale) {
+        app()->setLocale($locale);
+        $payload = ReactDocsPayload::forRoute('docs.react.skeleton.index');
+        $sectionIds = array_column($payload['page']['sections'], 'id');
+
+        expect($sectionIds)->toContain('variants', 'toggle', 'load-more', 'infinite-scroll', 'modal-loading');
+    }
+
+    app()->setLocale('en');
+});

@@ -14,6 +14,8 @@ import {
     CardTitle,
     Clipboard,
     Empty,
+    Modal,
+    ModalClose,
     Separator,
     Skeleton,
     Stat,
@@ -1271,29 +1273,391 @@ export function SkeletonToggleDemo() {
 
     return (
         <div className="w-full max-w-md space-y-4">
-            <Button size="xs" variant="secondary" onClick={() => setReady((r) => !r)}>
+            <Button variant="secondary" onClick={() => setReady((r) => !r)}>
                 {ready ? 'Reset to Loading' : 'Simulate Data Loaded'}
             </Button>
-            {ready ? (
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Telemetry Report Ready</CardTitle>
-                        <CardDescription>Loaded cleanly after async Inertia partial reload.</CardDescription>
-                    </CardHeader>
-                </Card>
-            ) : (
-                <div className="space-y-3 rounded-xl border border-border p-4">
-                    <div className="flex items-center gap-3">
-                        <Skeleton variant="avatar" />
-                        <div className="flex-1 space-y-2">
-                            <Skeleton variant="text" width="60%" />
-                            <Skeleton variant="text" width="40%" animated={false} />
+            <Card>
+                <CardHeader className="border-b-0 pb-0">
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <Skeleton loading={!ready} variant="avatar" className="shrink-0">
+                                <Avatar name="Edge Telemetry" size="md" />
+                            </Skeleton>
+                            <div className="min-w-0 flex-1 flex flex-col gap-1">
+                                <Skeleton loading={!ready} className="max-w-full">
+                                    <CardTitle className="truncate">Telemetry Report Ready</CardTitle>
+                                </Skeleton>
+                                <Skeleton loading={!ready} className="max-w-full">
+                                    <CardDescription className="truncate">
+                                        Loaded cleanly with zero layout shift.
+                                    </CardDescription>
+                                </Skeleton>
+                            </div>
+                        </div>
+                        <Skeleton loading={!ready} rounded="rounded-full" className="shrink-0">
+                            <Badge variant="success" dot className="rounded-full shrink-0">
+                                Live
+                            </Badge>
+                        </Skeleton>
+                    </div>
+                </CardHeader>
+            </Card>
+        </div>
+    );
+}
+
+const FEED_DATASET = Array.from({ length: 14 }, (_, idx) => ({
+    id: idx + 1,
+    title: `Deployment #${1042 + idx} — edge-cluster-${(idx % 3) + 1}`,
+    meta: `${2 + idx}m ago · ${18 + idx * 3}ms p95`,
+    status: idx % 4 === 0 ? 'Canary' : 'Healthy',
+}));
+
+const PLACEHOLDER_FEED_ROW = FEED_DATASET[0];
+
+function FeedRowCard({ item, loading = false }: { item: (typeof FEED_DATASET)[number]; loading?: boolean }) {
+    return (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+                <Skeleton loading={loading} variant="avatar" className="shrink-0">
+                    <Avatar name={`Node ${item.id}`} size="sm" />
+                </Skeleton>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                    <Skeleton loading={loading} className="max-w-full">
+                        <p className="text-xs font-medium text-foreground truncate">{item.title}</p>
+                    </Skeleton>
+                    <Skeleton loading={loading} className="max-w-full">
+                        <p className="text-[11px] text-muted-foreground truncate">{item.meta}</p>
+                    </Skeleton>
+                </div>
+            </div>
+            <Skeleton loading={loading} rounded="rounded-full" className="shrink-0">
+                <Badge variant={item.status === 'Healthy' ? 'success' : 'info'} size="xs" className="rounded-full shrink-0">
+                    {item.status}
+                </Badge>
+            </Skeleton>
+        </div>
+    );
+}
+
+export function SkeletonLoadMoreDemo() {
+    const PAGE_SIZE = 3;
+    const MAX_ITEMS = 9;
+    const [items, setItems] = React.useState(() => FEED_DATASET.slice(0, PAGE_SIZE));
+    const [loading, setLoading] = React.useState(false);
+    const [statusText, setStatusText] = React.useState('');
+    const lastStatusRef = React.useRef('');
+    const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const announce = React.useCallback((message: string) => {
+        const next = message === lastStatusRef.current ? `${message}\u00A0` : message;
+        lastStatusRef.current = next;
+        setStatusText(next);
+    }, []);
+
+    React.useEffect(() => {
+        return () => {
+            if (timerRef.current) clearTimeout(timerRef.current);
+        };
+    }, []);
+
+    const hasMore = items.length < MAX_ITEMS;
+
+    const handleLoadMore = () => {
+        if (loading || !hasMore) return;
+        setLoading(true);
+        announce('Loading more deployment records...');
+        timerRef.current = setTimeout(() => {
+            setItems((prev) => {
+                const next = FEED_DATASET.slice(0, Math.min(prev.length + PAGE_SIZE, MAX_ITEMS));
+                announce(`Loaded ${next.length} of ${MAX_ITEMS} items.`);
+                return next;
+            });
+            setLoading(false);
+        }, 650);
+    };
+
+    const handleReset = () => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+        setLoading(false);
+        setItems(FEED_DATASET.slice(0, PAGE_SIZE));
+        setStatusText('');
+    };
+
+    return (
+        <div className="w-full max-w-md space-y-3">
+            <p role="status" className="sr-only">
+                {statusText}
+            </p>
+            <div aria-busy={loading ? 'true' : undefined} className="space-y-2">
+                {items.map((row) => (
+                    <FeedRowCard key={row.id} item={row} />
+                ))}
+                {loading ? (
+                    <div className="space-y-2">
+                        <FeedRowCard item={PLACEHOLDER_FEED_ROW} loading />
+                        <FeedRowCard item={PLACEHOLDER_FEED_ROW} loading />
+                    </div>
+                ) : null}
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-1">
+                <span className="text-xs text-muted-foreground font-mono">
+                    {items.length} / {MAX_ITEMS}
+                </span>
+                <div className="flex items-center gap-2">
+                    {items.length > PAGE_SIZE ? (
+                        <Button variant="secondary" onClick={handleReset}>
+                            Reset
+                        </Button>
+                    ) : null}
+                    <Button variant="secondary" loading={loading} disabled={!hasMore} onClick={handleLoadMore}>
+                        {hasMore ? 'Load More' : 'All Loaded'}
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function SkeletonInfiniteScrollDemo() {
+    const INITIAL_COUNT = 5;
+    const BATCH_SIZE = 3;
+    const TOTAL = FEED_DATASET.length;
+
+    const [items, setItems] = React.useState(() => FEED_DATASET.slice(0, INITIAL_COUNT));
+    const [loading, setLoading] = React.useState(false);
+    const [statusText, setStatusText] = React.useState('');
+
+    const scrollRef = React.useRef<HTMLDivElement | null>(null);
+    const sentinelRef = React.useRef<HTMLDivElement | null>(null);
+    const loadingRef = React.useRef(false);
+    const countRef = React.useRef(INITIAL_COUNT);
+    const lastStatusRef = React.useRef('');
+    const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    countRef.current = items.length;
+    const hasMore = items.length < TOTAL;
+
+    const announce = React.useCallback((message: string) => {
+        const next = message === lastStatusRef.current ? `${message}\u00A0` : message;
+        lastStatusRef.current = next;
+        setStatusText(next);
+    }, []);
+
+    const appendNextBatch = React.useCallback(() => {
+        if (loadingRef.current || countRef.current >= TOTAL) return;
+        loadingRef.current = true;
+        setLoading(true);
+        announce('Loading more items while scrolling...');
+
+        timerRef.current = setTimeout(() => {
+            const nextCount = Math.min(countRef.current + BATCH_SIZE, TOTAL);
+            setItems(FEED_DATASET.slice(0, nextCount));
+            loadingRef.current = false;
+            setLoading(false);
+            announce(`Showing ${nextCount} of ${TOTAL} items.`);
+        }, 650);
+    }, [TOTAL, announce]);
+
+    React.useEffect(() => {
+        const root = scrollRef.current;
+        const sentinel = sentinelRef.current;
+        if (!root || !sentinel || !hasMore) return;
+
+        if (typeof IntersectionObserver !== 'undefined') {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        appendNextBatch();
+                    }
+                },
+                { root, rootMargin: '40px' },
+            );
+            observer.observe(sentinel);
+            return () => observer.disconnect();
+        }
+    }, [hasMore, appendNextBatch]);
+
+    React.useEffect(() => {
+        return () => {
+            if (timerRef.current) clearTimeout(timerRef.current);
+        };
+    }, []);
+
+    const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+        if (!hasMore || loadingRef.current) return;
+        const el = e.currentTarget;
+        if (el.scrollHeight - el.scrollTop - el.clientHeight <= 48) {
+            appendNextBatch();
+        }
+    };
+
+    const handleReset = () => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+        loadingRef.current = false;
+        setLoading(false);
+        setItems(FEED_DATASET.slice(0, INITIAL_COUNT));
+        setStatusText('');
+        if (scrollRef.current) {
+            scrollRef.current.scrollTop = 0;
+        }
+    };
+
+    return (
+        <div className="w-full max-w-md space-y-2.5">
+            <p role="status" className="sr-only">
+                {statusText}
+            </p>
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>
+                    Scroll list (<span className="font-mono">{items.length}/{TOTAL}</span>)
+                </span>
+                <Button variant="secondary" size="xs" onClick={handleReset} disabled={items.length === INITIAL_COUNT && !loading}>
+                    Reset Scroll
+                </Button>
+            </div>
+            <div
+                ref={scrollRef}
+                onScroll={handleScroll}
+                aria-busy={loading ? 'true' : undefined}
+                className="h-72 overflow-y-auto overscroll-contain scrollbar rounded-xl border border-border bg-background/60 p-3 space-y-2"
+            >
+                {items.map((row) => (
+                    <FeedRowCard key={row.id} item={row} />
+                ))}
+
+                {loading ? (
+                    <div className="space-y-2">
+                        <FeedRowCard item={PLACEHOLDER_FEED_ROW} loading />
+                        <FeedRowCard item={PLACEHOLDER_FEED_ROW} loading />
+                    </div>
+                ) : null}
+
+                {hasMore ? (
+                    <div ref={sentinelRef} aria-hidden="true" className="h-4 w-full" />
+                ) : (
+                    <p className="py-2 text-center text-xs text-muted-foreground">
+                        All {TOTAL} records loaded.
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+export function SkeletonModalDemo() {
+    const [open, setOpen] = React.useState(false);
+    const [loading, setLoading] = React.useState(true);
+    const [statusText, setStatusText] = React.useState('');
+    const lastStatusRef = React.useRef('');
+    const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const announce = React.useCallback((message: string) => {
+        const next = message === lastStatusRef.current ? `${message}\u00A0` : message;
+        lastStatusRef.current = next;
+        setStatusText(next);
+    }, []);
+
+    React.useEffect(() => {
+        return () => {
+            if (timerRef.current) clearTimeout(timerRef.current);
+        };
+    }, []);
+
+    const startAsyncLoad = () => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+        setLoading(true);
+        announce('Loading member details...');
+        timerRef.current = setTimeout(() => {
+            setLoading(false);
+            announce('Member details ready.');
+        }, 700);
+    };
+
+    const handleOpen = () => {
+        setOpen(true);
+        startAsyncLoad();
+    };
+
+    const handleOpenChange = (nextOpen: boolean) => {
+        setOpen(nextOpen);
+        if (!nextOpen) {
+            if (timerRef.current) clearTimeout(timerRef.current);
+            setStatusText('');
+        }
+    };
+
+    return (
+        <>
+            <Button variant="primary" onClick={handleOpen}>
+                Inspect Member in Modal
+            </Button>
+
+            <Modal
+                open={open}
+                onOpenChange={handleOpenChange}
+                size="md"
+                title="Member Profile Details"
+                description="Shows a layout-matched skeleton placeholder while fetching modal data."
+                footer={
+                    <div className="flex w-full items-center justify-end gap-2">
+                        <Button variant="secondary" onClick={startAsyncLoad} disabled={loading}>
+                            Reload Skeleton
+                        </Button>
+                        <ModalClose />
+                    </div>
+                }
+            >
+                <p role="status" className="sr-only">
+                    {statusText}
+                </p>
+                <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <Skeleton loading={loading} variant="avatar" className="shrink-0">
+                                <Avatar name="Raka Pratama" size="lg" indicator={loading ? undefined : 'online'} />
+                            </Skeleton>
+                            <div className="min-w-0 flex-1 space-y-1">
+                                <Skeleton loading={loading} className="max-w-full">
+                                    <p className="text-sm font-semibold text-foreground truncate">Raka Pratama</p>
+                                </Skeleton>
+                                <Skeleton loading={loading} className="max-w-full">
+                                    <p className="text-xs text-muted-foreground truncate">raka@teknovate.id · Staff Engineer</p>
+                                </Skeleton>
+                            </div>
+                        </div>
+                        <Skeleton loading={loading} rounded="rounded-full" className="shrink-0">
+                            <Badge variant="success" dot className="rounded-full shrink-0">
+                                Active
+                            </Badge>
+                        </Skeleton>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-1">
+                            <Skeleton loading={loading}>
+                                <p className="text-xs text-muted-foreground">Monthly Requests</p>
+                            </Skeleton>
+                            <Skeleton loading={loading}>
+                                <p className="text-lg font-bold tabular-nums text-foreground">148,920</p>
+                            </Skeleton>
+                        </div>
+                        <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-1">
+                            <Skeleton loading={loading}>
+                                <p className="text-xs text-muted-foreground">Mean Latency</p>
+                            </Skeleton>
+                            <Skeleton loading={loading}>
+                                <p className="text-lg font-bold tabular-nums text-foreground">12.4 ms</p>
+                            </Skeleton>
                         </div>
                     </div>
-                    <Skeleton variant="rect" height="68px" />
+                    <Skeleton loading={loading} lines={2} className="w-full">
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                            Maintains production Kubernetes edge clusters, automated canary releases, and real-time API telemetry alerts.
+                        </p>
+                    </Skeleton>
                 </div>
-            )}
-        </div>
+            </Modal>
+        </>
     );
 }
 

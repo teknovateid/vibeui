@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import hljs from 'highlight.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AlertProvider, ToastProvider, registerVibeHighlightEngine } from '../../react';
@@ -563,7 +563,7 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         });
     });
 
-    it('switches locale from Quick Search modal and header language dropdown without calling /_payload?path=/locale/...', async () => {
+    it('switches locale from Quick Search modal without calling /_payload?path=/locale/...', async () => {
         const enPayload = makeOverviewPayload();
         const baseOverview = enPayload.page as DocsFoundationPage;
         const idPayload: DocsPayload = {
@@ -604,10 +604,6 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         const calledUrls = fetchMock.mock.calls.map(([req]) => String(req));
         expect(calledUrls.some((u) => u === '/locale/id')).toBe(true);
         expect(calledUrls.some((u) => u.includes('%2Flocale%2Fid'))).toBe(false);
-
-        // Header language dropdown is also available cleanly
-        const headerLangBtn = screen.getByRole('button', { name: 'Language: ID' });
-        expect(headerLangBtn).toBeInTheDocument();
     });
 
     it('renders Indonesian localized strings in LayoutDemoPage when demoStrings are provided', () => {
@@ -653,5 +649,65 @@ describe('ReactDocsApp SPA navigation & interactive UI', () => {
         expect(screen.getByRole('button', { name: 'Uji Toast' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Terbitkan' })).toBeInTheDocument();
         expect(screen.getByText('Tampilan Aktif')).toBeInTheDocument();
+    });
+
+    it('renders Skeleton load-more, infinite-scroll, and async modal loading demos', () => {
+        const LoadMoreDemo = REACT_DEMO_REGISTRY['skeleton-load-more'];
+        const InfiniteScrollDemo = REACT_DEMO_REGISTRY['skeleton-infinite-scroll'];
+        const ModalDemo = REACT_DEMO_REGISTRY['skeleton-modal'];
+
+        expect(LoadMoreDemo).toBeDefined();
+        expect(InfiniteScrollDemo).toBeDefined();
+        expect(ModalDemo).toBeDefined();
+
+        vi.useFakeTimers();
+        try {
+            const { container } = render(
+                <>
+                    <LoadMoreDemo />
+                    <InfiniteScrollDemo />
+                    <ModalDemo />
+                </>,
+            );
+
+            // Load More demo: starts with 3 items -> clicking Load More appends batch after timer
+            expect(screen.getByText('3 / 9')).toBeInTheDocument();
+            fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
+            expect(container.querySelectorAll('.vibe-skeleton-animated').length).toBeGreaterThan(0);
+
+            act(() => {
+                vi.advanceTimersByTime(700);
+            });
+            expect(screen.getByText('6 / 9')).toBeInTheDocument();
+
+            // Infinite Scroll demo: starts with 5/14 and scrolling near bottom loads next batch
+            expect(screen.getByText('5/14')).toBeInTheDocument();
+            const scrollContainer = container.querySelector('.overflow-y-auto') as HTMLElement;
+            Object.defineProperty(scrollContainer, 'scrollHeight', { value: 600, configurable: true });
+            Object.defineProperty(scrollContainer, 'clientHeight', { value: 280, configurable: true });
+            Object.defineProperty(scrollContainer, 'scrollTop', { value: 300, configurable: true });
+            fireEvent.scroll(scrollContainer);
+
+            act(() => {
+                vi.advanceTimersByTime(700);
+            });
+            expect(screen.getByText('8/14')).toBeInTheDocument();
+
+            // Modal Skeleton demo: opening modal shows skeleton then resolves to member details
+            fireEvent.click(screen.getByRole('button', { name: 'Inspect Member in Modal' }));
+            const dialog = screen.getByRole('dialog');
+            expect(dialog).toHaveAttribute('open');
+            expect(dialog.querySelector('[aria-busy="true"]')).not.toBeNull();
+            expect(dialog.querySelector('.vibe-skeleton-item')).not.toBeNull();
+
+            act(() => {
+                vi.advanceTimersByTime(750);
+            });
+            expect(dialog.querySelector('[aria-busy="true"]')).toBeNull();
+            expect(dialog.querySelector('.vibe-skeleton-item')).toBeNull();
+            expect(within(dialog).getByText('Raka Pratama')).toBeInTheDocument();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

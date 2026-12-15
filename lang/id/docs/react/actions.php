@@ -632,19 +632,35 @@ return [
     ],
     'skeleton' => [
         'title' => 'Skeleton',
-        'description' => 'Penahan ruang pemuatan animasi menyerupai baris teks, avatar, lingkaran, kotak kanvas, kartu, dan tombol.',
-        'usage' => ['desc' => 'Render `<Skeleton />` dengan bentuk preset (`variant="text"`, `lines={1}`, `animated={true}` secara default).'],
+        'description' => 'Penahan ruang pemuatan animasi menyerupai baris teks, avatar, lingkaran, kotak kanvas, kartu, tombol, serta pembungkus in-place (`loading`) berukuran persis sama dengan konten asli.',
+        'usage' => ['desc' => 'Render `<Skeleton />` dengan preset `variant` ATAU bungkus komponen asli dengan `loading={isLoading}` (`<Skeleton loading={loading}><Avatar /></Skeleton>`) agar dimensi skeleton 100% sama dengan data yang dimuat tanpa layout shift.'],
         'sections' => [
             'variants' => ['title' => 'Bentuk Geometri Bawaan', 'desc' => 'Tersedia dalam ukuran proporsional `text`, `avatar`, `circle`, `button`, `rect`, dan `card`.'],
-            'toggle' => ['title' => 'Transisi Interaktif Memuat ke Konten Asli', 'desc' => 'Simulasikan peralihan mulus dari blok `Skeleton` berdenyut dan statis menjadi `Card` berisi data.'],
+            'toggle' => ['title' => 'Pembungkus In-Place (`loading` + Nol Pergeseran Layout)', 'desc' => 'Bungkus elemen Vibe UI asli (`Avatar`, `Badge`, `CardTitle`, `CardDescription`) ke dalam `<Skeleton loading={!ready}>` agar lebar, tinggi, dan padding 100% identik sebelum dan sesudah data tampil.'],
+            'load_more' => [
+                'title' => 'Tombol Load More (Tambah Data Bertahap)',
+                'desc' => 'Gunakan ulang komponen baris yang sama bersama `<Skeleton loading={loading}>` untuk batch tambahan sehingga ukuran skeleton baris 100% sama persis dengan item asli.',
+            ],
+            'infinite_scroll' => [
+                'title' => 'Infinite Scroll (Tambah Data Saat Di-Scroll)',
+                'desc' => 'Pantau elemen sentinel di akhir kontainer gulir via `IntersectionObserver` lalu sisipkan baris `<Skeleton loading>` berdimensi identik selama halaman berikutnya diambil.',
+            ],
+            'modal_loading' => [
+                'title' => 'Memuat Data di Dalam Modal (`<Modal>` + `<Skeleton loading>`)',
+                'desc' => 'Buka `<Modal>` seketika dengan tata letak profil asli terbungkus `<Skeleton loading={loading}>` agar ukuran avatar, lencana, kartu metrik, dan teks sama persis piksel demi piksel.',
+            ],
         ],
         'props' => [
             'variant' => 'Bentuk siluet preset sesuai dimensi komponen Vibe UI.',
-            'lines' => 'Membuat tumpukan baris teks (baris terakhir otomatis memendek menjadi 75%).',
-            'width' => 'Lebar CSS eksplisit menggantikan ukuran default varian.',
-            'height' => 'Tinggi CSS eksplisit menggantikan ukuran default varian.',
-            'animated' => 'Menjalankan efek kilau berdenyut `animate-pulse` ketika bernilai `true`.',
-            'className' => 'Class utility tambahan untuk menyesuaikan radius atau jarak.',
+            'lines' => 'Membuat tumpukan baris teks (baris terakhir otomatis memendek menjadi 67%).',
+            'width' => 'Lebar CSS eksplisit menggantikan ukuran default varian maupun pembungkus.',
+            'height' => 'Tinggi CSS eksplisit menggantikan ukuran default varian maupun pembungkus.',
+            'rounded' => 'Class radius Tailwind pengganti bawaan varian (`rounded-full`, `rounded-xl`, dll.).',
+            'animated' => 'Menjalankan efek animasi kilau halus (`vibe-skeleton-animated`) ketika bernilai `true`.',
+            'loading' => 'Mengontrol tampilnya skeleton (`true` default); saat membungkus `children`, melapisi dimensi persis elemen anak (`inert` + `aria-hidden="true"` saat memuat) tanpa me-remount tree.',
+            'label' => 'Label status aksesibel untuk memasang `role="status"` dan `aria-busy="true"` langsung pada elemen skeleton.',
+            'children' => 'Elemen antarmuka asli yang dimensi terendernya dipakai sebagai ukuran pasti skeleton saat `loading` aktif.',
+            'className' => 'Class utility tambahan untuk menyesuaikan lebar (`w-full`), radius, atau jarak.',
         ],
     ],
     'empty' => [
