@@ -2,6 +2,13 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.17.5] - 2026-12-16
+
+### 🚀 Features
+- feat(sheet): add mobile bottom sheet demo and customizable resize handles (c426cef8)
+- feat: Refactor topbar and sidebar components for improved layout and styling (4de6cb5a)
+
+
 ## [0.17.4] - 2026-12-15
 
 ### 🚀 Features
