@@ -6,4 +6,5 @@ return [
     'expand' => 'Perluas Menu',
     'collapse' => 'Ciutkan Menu',
     'navigation' => 'Navigasi',
+    'resize' => 'Ubah ukuran panel',
 ];

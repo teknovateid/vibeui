@@ -16,10 +16,13 @@
     'dismissibleButton' => false,
     'showToggle' => false,
     'resizable' => false,
+    'showEdgeResizeHandle' => null,
+    'customEdgeHandle' => null,
 ])
 
 @php
     $isHorizontal = in_array($position, ['left', 'right'], true);
+    $renderEdgeHandle = $showEdgeResizeHandle ?? (bool) $resizable;
 @endphp
 
 @if ($persist)
@@ -144,11 +147,14 @@
     </vibe:button>
 @endif
 
-@if ($resizable)
+@if ($renderEdgeHandle)
+    @php
+        $hasCustomEdgeHandle = $customEdgeHandle && $customEdgeHandle->isNotEmpty();
+    @endphp
     <div
         role="separator"
         tabindex="0"
-        aria-label="Resize panel"
+        aria-label="{{ __('vibe/sheet.resize') }}"
         :aria-orientation="isHorizontal ? 'vertical' : 'horizontal'"
         :aria-valuenow="Math.round(Number(currentSize) || 0)"
         :aria-valuemin="minSize"
@@ -156,22 +162,35 @@
         @mousedown.prevent="startResize($event)"
         @touchstart.prevent="startResize($event)"
         @keydown="stepResize($event)"
-        class="vibe-sheet-resize-handle hidden md:flex absolute z-20 items-center justify-center group/resizer touch-none select-none focus-visible:outline-none"
-        :class="{
-            'top-0 bottom-0 -right-2.5 w-5 cursor-col-resize': position === 'left',
-            'top-0 bottom-0 -left-2.5 w-5 cursor-col-resize': position === 'right',
-            'left-0 right-0 -bottom-2.5 h-5 cursor-row-resize': position === 'top',
-            'left-0 right-0 -top-2.5 h-5 cursor-row-resize': position === 'bottom'
-        }"
+        class="{{ $hasCustomEdgeHandle ? ($isHorizontal ? 'hidden md:inline-flex' : 'inline-flex') : ($isHorizontal ? 'hidden md:flex' : 'flex') }} vibe-sheet-resize-handle absolute z-20 items-center justify-center group/resizer touch-none select-none [-webkit-user-select:none] focus-visible:outline-none"
+        @if ($hasCustomEdgeHandle)
+            :class="{
+                'top-1/2 -translate-y-1/2 right-0 translate-x-1/2 cursor-col-resize': position === 'left',
+                'top-1/2 -translate-y-1/2 left-0 -translate-x-1/2 cursor-col-resize': position === 'right',
+                'left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 cursor-row-resize': position === 'top',
+                'left-1/2 -translate-x-1/2 top-0 -translate-y-1/2 cursor-row-resize': position === 'bottom'
+            }"
+        @else
+            :class="{
+                'top-0 bottom-0 -right-2.5 w-5 cursor-col-resize': position === 'left',
+                'top-0 bottom-0 -left-2.5 w-5 cursor-col-resize': position === 'right',
+                'left-0 right-0 -bottom-2.5 h-5 cursor-row-resize': position === 'top',
+                'left-0 right-0 -top-2.5 h-5 cursor-row-resize': position === 'bottom'
+            }"
+        @endif
     >
-        <div
-            class="transition-all duration-200 rounded-full group-hover/resizer:opacity-100 group-focus-visible/resizer:opacity-100"
-            :class="[
-                isResizing ? 'opacity-100' : 'opacity-0',
-                isHorizontal
-                    ? 'h-full w-0.5 group-hover/resizer:bg-muted-foreground/60 ' + (isResizing ? 'bg-primary' : '')
-                    : 'w-full h-0.5 group-hover/resizer:bg-muted-foreground/60 ' + (isResizing ? 'bg-primary' : '')
-            ]"
-        ></div>
+        @if ($hasCustomEdgeHandle)
+            {{ $customEdgeHandle }}
+        @else
+            <div
+                class="transition-all duration-200 rounded-full group-hover/resizer:opacity-100 group-focus-visible/resizer:opacity-100"
+                :class="[
+                    isResizing ? 'opacity-100' : 'opacity-0',
+                    isHorizontal
+                        ? 'h-full w-0.5 group-hover/resizer:bg-muted-foreground/60 ' + (isResizing ? 'bg-primary' : '')
+                        : 'w-full h-0.5 group-hover/resizer:bg-muted-foreground/60 ' + (isResizing ? 'bg-primary' : '')
+                ]"
+            ></div>
+        @endif
     </div>
 @endif

@@ -167,6 +167,7 @@ export function useResizableSize({
     const startResize = React.useCallback(
         (event: React.MouseEvent | React.TouchEvent) => {
             if (!enabled) return;
+            if ('button' in event && event.button !== 0) return;
             if (desktopOnly && typeof window !== 'undefined' && window.innerWidth < 768) return;
             event.preventDefault();
 

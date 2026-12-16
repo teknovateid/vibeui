@@ -527,7 +527,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                                     'vibe-header vibe-header-variant-header sticky-header layout-header flex items-center justify-between gap-3 h-14 min-h-14 py-0 sm:py-0 px-3 sm:px-4 shrink-0',
                                     !isFramed
                                         ? 'border-b border-border/80 bg-background/85 backdrop-blur-md'
-                                        : 'bg-background text-foreground shadow-none border-b-0 md:h-[calc(3.5rem+1px)] md:min-h-[calc(3.5rem+1px)] md:rounded-t-5xl md:border-t md:border-x md:border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
+                                        : 'bg-background text-foreground shadow-none border-b-0 md:h-14.25 md:min-h-14.25 md:rounded-t-5xl md:border-t md:border-x md:border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
                                     headerClassName,
                                 )}
                             >

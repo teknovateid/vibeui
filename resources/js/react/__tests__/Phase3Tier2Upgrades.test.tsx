@@ -143,11 +143,8 @@ describe('Phase 3 Tier-2 React Component Upgrades', () => {
         const dialogSheet = document.getElementById('side-sheet');
         expect(dialogSheet?.className).toContain('vibe-sheet-variant-sidebar');
 
-        const dragHandle = container.querySelector('.vibe-sheet-drag-handle') as HTMLElement | null;
-        expect(dragHandle).not.toBeNull();
-        fireEvent.pointerDown(dragHandle!, { clientY: 100 });
-        fireEvent.pointerMove(dragHandle!, { clientY: 190 });
-        fireEvent.pointerUp(dragHandle!);
+        expect(container.querySelector('.vibe-sheet-drag-handle')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
         expect(onSheetChange).toHaveBeenCalledWith(false);
 
         fireEvent.click(screen.getByRole('button', { name: 'Fire Toast' }));

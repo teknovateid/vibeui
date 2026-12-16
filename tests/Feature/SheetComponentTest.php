@@ -195,3 +195,43 @@ test('sheet allows overflow when expanded or minified so dropdowns and popovers 
         ->not->toContain('group-[.is-minified]/sheet:overflow-visible');
 });
 
+test('resizable sheet supports customizable in-sheet handle, both handles, and custom edge SVG slot', function () {
+    $edgeOnlyHtml = Blade::render(
+        '<vibe:sheet id="test-edge-handle" layout="relative" position="left" :resizable="true"><vibe:sheet.content>Body</vibe:sheet.content></vibe:sheet>'
+    );
+    $customInSheetHtml = Blade::render(
+        '<vibe:sheet id="test-custom-handle" layout="absolute" position="bottom" :resizable="true"><vibe:sheet.handle><svg class="custom-grip" /></vibe:sheet.handle><vibe:sheet.content>Body</vibe:sheet.content></vibe:sheet>'
+    );
+    $bothHandlesHtml = Blade::render(
+        '<vibe:sheet id="test-both-handles" layout="relative" position="left" :resizable="true" resizeHandle="both"><vibe:sheet.handle /><vibe:sheet.content>Body</vibe:sheet.content></vibe:sheet>'
+    );
+    $customEdgeSlotHtml = Blade::render(
+        '<vibe:sheet id="test-edge-slot" layout="relative" position="left" :resizable="true"><x-slot:resizeHandle><svg class="edge-svg" /></x-slot:resizeHandle><vibe:sheet.content>Body</vibe:sheet.content></vibe:sheet>'
+    );
+
+    expect($edgeOnlyHtml)
+        ->toContain('vibe-sheet-resize-handle')
+        ->not->toContain('vibe-sheet-custom-handle');
+
+    expect($customInSheetHtml)
+        ->toContain('vibe-sheet-custom-handle')
+        ->toContain('inline-flex w-fit')
+        ->toContain('custom-grip')
+        ->not->toContain('vibe-sheet-resize-handle');
+
+    expect(preg_match('/<div[^>]*vibe-sheet-custom-handle[^>]*>/', $customInSheetHtml, $handleMatch))->toBe(1)
+        ->and($handleMatch[0])
+        ->toContain('inline-flex w-fit')
+        ->not->toContain('w-full');
+
+    expect($bothHandlesHtml)
+        ->toContain('vibe-sheet-custom-handle')
+        ->toContain('vibe-sheet-resize-handle');
+
+    expect($customEdgeSlotHtml)
+        ->toContain('vibe-sheet-resize-handle')
+        ->toContain('top-1/2 -translate-y-1/2')
+        ->toContain('edge-svg')
+        ->not->toContain('top-0 bottom-0');
+});
+

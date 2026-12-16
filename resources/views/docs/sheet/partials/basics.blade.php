@@ -173,6 +173,15 @@
     :minSize="180"
     :maxSize="420"
 >
+    <x-slot:resizeHandle>
+        <span class="flex h-8 w-3.5 items-center justify-center rounded-full border border-border bg-card shadow-xs text-muted-foreground group-hover/resizer:text-foreground">
+            <svg class="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" />
+                <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
+                <circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" />
+            </svg>
+        </span>
+    </x-slot:resizeHandle>
     ...
 </\vibe:sheet>
         </vibe:preview.code>
@@ -189,6 +198,15 @@
                 :maxSize="420"
                 defaultState="expanded"
             >
+                <x-slot:resizeHandle>
+                    <span class="flex h-8 w-3.5 items-center justify-center rounded-full border border-border bg-card shadow-xs text-muted-foreground group-hover/resizer:text-foreground transition-colors">
+                        <svg class="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" />
+                            <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
+                            <circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" />
+                        </svg>
+                    </span>
+                </x-slot:resizeHandle>
                 <vibe:sheet.header>
                     <p class="font-semibold text-sm">{{ __('docs/sheet.resizable.sheet_title') }}</p>
                 </vibe:sheet.header>
@@ -223,6 +241,7 @@
     :maxSize="390"
     class="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
 >
+    <\vibe:sheet.handle class="mt-1.5" />
     ...
 </\vibe:sheet>
         </vibe:preview.code>
@@ -259,9 +278,7 @@
                     :maxSize="380"
                     class="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
                 >
-                    <div class="pt-2.5 pb-1 flex justify-center cursor-row-resize touch-none">
-                        <div class="w-12 h-1.5 rounded-full bg-muted-foreground/30"></div>
-                    </div>
+                    <vibe:sheet.handle class="mt-1.5" />
 
                     <vibe:sheet.header class="px-5 py-2 flex items-center justify-between border-b-0">
                         <div class="space-y-0.5">

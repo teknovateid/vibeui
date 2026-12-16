@@ -58,17 +58,17 @@
         @foreach ($items as $row)
             <vibe:table.row>
                 @if ($colCount <= 2)
-                    <vibe:table.cell class="w-[24%] align-top font-mono font-semibold text-foreground whitespace-normal [overflow-wrap:anywhere]">{{ $row[0] ?? '' }}</vibe:table.cell>
-                    <vibe:table.cell class="w-[76%] min-w-[260px] align-top text-muted-foreground whitespace-normal break-words">{!! \App\Support\DocsText::inline($row[1] ?? '') !!}</vibe:table.cell>
+                    <vibe:table.cell class="w-[24%] align-top font-mono font-semibold text-foreground whitespace-normal wrap-anywhere">{{ $row[0] ?? '' }}</vibe:table.cell>
+                    <vibe:table.cell class="w-[76%] min-w-65 align-top text-muted-foreground whitespace-normal wrap-break-word">{!! \App\Support\DocsText::inline($row[1] ?? '') !!}</vibe:table.cell>
                 @elseif ($colCount === 3)
-                    <vibe:table.cell class="w-[22%] align-top font-mono font-semibold text-foreground whitespace-normal [overflow-wrap:anywhere]">{{ $row[0] ?? '' }}</vibe:table.cell>
-                    <vibe:table.cell class="w-[28%] align-top whitespace-normal [overflow-wrap:anywhere]">{!! $renderTypeCell($row[1] ?? '') !!}</vibe:table.cell>
-                    <vibe:table.cell class="w-[50%] min-w-[260px] align-top text-muted-foreground whitespace-normal break-words">{!! \App\Support\DocsText::inline($row[2] ?? '') !!}</vibe:table.cell>
+                    <vibe:table.cell class="w-[22%] align-top font-mono font-semibold text-foreground whitespace-normal wrap-anywhere">{{ $row[0] ?? '' }}</vibe:table.cell>
+                    <vibe:table.cell class="w-[28%] align-top whitespace-normal wrap-anywhere">{!! $renderTypeCell($row[1] ?? '') !!}</vibe:table.cell>
+                    <vibe:table.cell class="w-[50%] min-w-65 align-top text-muted-foreground whitespace-normal wrap-break-word">{!! \App\Support\DocsText::inline($row[2] ?? '') !!}</vibe:table.cell>
                 @else
-                    <vibe:table.cell class="w-[26%] align-top font-mono font-semibold text-foreground whitespace-normal [overflow-wrap:anywhere]">{{ $row[0] ?? '' }}</vibe:table.cell>
-                    <vibe:table.cell class="w-[24%] align-top whitespace-normal [overflow-wrap:anywhere]">{!! $renderTypeCell($row[1] ?? '') !!}</vibe:table.cell>
-                    <vibe:table.cell class="w-[12%] align-top whitespace-normal [overflow-wrap:anywhere]">{!! $renderDefaultCell($row[2] ?? '') !!}</vibe:table.cell>
-                    <vibe:table.cell class="w-[38%] min-w-[240px] align-top text-muted-foreground whitespace-normal break-words">{!! \App\Support\DocsText::inline($row[3] ?? '') !!}</vibe:table.cell>
+                    <vibe:table.cell class="w-[26%] align-top font-mono font-semibold text-foreground whitespace-normal wrap-anywhere">{{ $row[0] ?? '' }}</vibe:table.cell>
+                    <vibe:table.cell class="w-[24%] align-top whitespace-normal wrap-anywhere">{!! $renderTypeCell($row[1] ?? '') !!}</vibe:table.cell>
+                    <vibe:table.cell class="w-[12%] align-top whitespace-normal wrap-anywhere">{!! $renderDefaultCell($row[2] ?? '') !!}</vibe:table.cell>
+                    <vibe:table.cell class="w-[38%] min-w-60 align-top text-muted-foreground whitespace-normal wrap-break-word">{!! \App\Support\DocsText::inline($row[3] ?? '') !!}</vibe:table.cell>
                 @endif
             </vibe:table.row>
         @endforeach

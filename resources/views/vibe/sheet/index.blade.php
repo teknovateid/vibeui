@@ -7,6 +7,7 @@
     'position' => 'right', // left, right, top, bottom (default: right)
     'behavior' => 'collapsible', // static, collapsible, minify (default: collapsible)
     'resizable' => false,
+    'resizeHandle' => 'auto', // 'auto' | 'edge' | 'both' | 'none' | false | named slot <x-slot:resizeHandle>
     'size' => null, // preset: sm, md, lg, xl, 2xl, or numeric px
     'defaultSize' => null, // explicit default size in px
     'mobileSize' => null, // explicit mobile size in px (default: min(defaultSize, 280))
@@ -88,6 +89,19 @@
     }
 
     $hasCustomCloseButton = isset($slot) && str_contains((string) $slot, 'vibe-sheet-close');
+
+    $customEdgeHandleSlot = $resizeHandle instanceof \Illuminate\View\ComponentSlot ? $resizeHandle : null;
+    $resizeHandleMode = $customEdgeHandleSlot !== null
+        ? 'edge'
+        : ($resizeHandle === false || $resizeHandle === 'false' || $resizeHandle === 'none'
+            ? 'none'
+            : (is_string($resizeHandle) ? $resizeHandle : 'auto'));
+    $hasCustomResizeHandle = isset($slot) && str_contains((string) $slot, 'vibe-sheet-custom-handle');
+    $showEdgeResizeHandle = (bool) $resizable && match ($resizeHandleMode) {
+        'none' => false,
+        'edge', 'both' => true,
+        default => ! $hasCustomResizeHandle,
+    };
 
     if ($dismissibleButton === null) {
         $dismissibleButton = $isOverlay && ! $hasCustomCloseButton;
@@ -241,6 +255,8 @@
                     :dismissibleButton="$dismissibleButton"
                     :showToggle="$showToggle"
                     :resizable="$resizable"
+                    :showEdgeResizeHandle="$showEdgeResizeHandle"
+                    :customEdgeHandle="$customEdgeHandleSlot"
                 >{{ $slot }}</vibe:partials.sheet-body>
             </div>
         </div>
@@ -278,6 +294,8 @@
         :dismissibleButton="$dismissibleButton"
         :showToggle="$showToggle"
         :resizable="$resizable"
+        :showEdgeResizeHandle="$showEdgeResizeHandle"
+        :customEdgeHandle="$customEdgeHandleSlot"
     >{{ $slot }}</vibe:partials.sheet-body>
 </div>
 @endif

@@ -11,6 +11,7 @@ import {
     DropdownTrigger,
     Modal,
     Sheet,
+    SheetHandle,
     ToastProvider,
     Todo,
     configureVibe,
@@ -301,6 +302,80 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
         expect(onMinifiedChange).toHaveBeenLastCalledWith(false);
         expect(aside).toHaveStyle({ width: '240px' });
         fireEvent.mouseUp(window);
+    });
+
+    it('supports custom SheetHandle indicator, resizeHandle="both", and custom edge SVG resizeHandle', () => {
+        const { rerender } = render(
+            <Sheet
+                layout="relative"
+                position="bottom"
+                size={260}
+                minSize={140}
+                maxSize={420}
+                resizable
+                title="Bottom Sheet"
+            >
+                <SheetHandle>
+                    <svg data-testid="custom-svg-grip" viewBox="0 0 24 8" />
+                </SheetHandle>
+                <div>Sheet content</div>
+            </Sheet>,
+        );
+
+        const aside = document.querySelector('aside.vibe-sheet') as HTMLElement;
+        const handleEl = aside.querySelector('.vibe-sheet-custom-handle');
+        expect(handleEl).not.toBeNull();
+        expect(handleEl).toHaveClass('w-fit');
+        expect(handleEl).not.toHaveClass('w-full');
+        expect(screen.getByTestId('custom-svg-grip')).toBeInTheDocument();
+        expect(aside.querySelector('.vibe-sheet-resize-handle')).toBeNull();
+
+        const customSeparator = screen.getByRole('separator', { name: 'Resize panel' });
+        fireEvent.mouseDown(customSeparator, { clientY: 300 });
+        fireEvent.mouseMove(window, { clientY: 240 });
+        expect(aside).toHaveStyle({ height: '320px' });
+        fireEvent.mouseUp(window);
+
+        fireEvent.keyDown(customSeparator, { key: 'ArrowUp' });
+        expect(aside).toHaveStyle({ height: '336px' });
+
+        rerender(
+            <Sheet
+                layout="relative"
+                position="bottom"
+                size={260}
+                minSize={140}
+                maxSize={420}
+                resizable
+                resizeHandle="both"
+                title="Bottom Sheet"
+            >
+                <SheetHandle />
+                <div>Sheet content</div>
+            </Sheet>,
+        );
+        expect(aside.querySelector('.vibe-sheet-custom-handle')).not.toBeNull();
+        expect(aside.querySelector('.vibe-sheet-resize-handle')).not.toBeNull();
+
+        rerender(
+            <Sheet
+                layout="relative"
+                position="left"
+                size={260}
+                minSize={140}
+                maxSize={420}
+                resizable
+                resizeHandle={<svg data-testid="edge-svg-grip" viewBox="0 0 12 24" />}
+                title="Sidebar"
+            >
+                <div>Sidebar content</div>
+            </Sheet>,
+        );
+        const edgeHandle = aside.querySelector('.vibe-sheet-resize-handle');
+        expect(edgeHandle).not.toBeNull();
+        expect(edgeHandle).toHaveClass('top-1/2');
+        expect(edgeHandle).not.toHaveClass('inset-y-0');
+        expect(edgeHandle?.querySelector('[data-testid="edge-svg-grip"]')).not.toBeNull();
     });
 
     it('renders Alert ambient halo behind an isolated opaque .vibe-alert card with red confirm tone', async () => {

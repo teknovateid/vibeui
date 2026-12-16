@@ -801,10 +801,57 @@ TSX,
                         'descKey' => 'components.sheet.sections.resizable.desc',
                         'demo' => 'sheet-resizable',
                         'code' => <<<'TSX'
-import { Sheet } from 'vibeui';
+import { Sheet, SheetHandle } from 'vibeui';
 
 export function ResizableSheet({ open, onOpenChange }) {
-  return <Sheet open={open} onOpenChange={onOpenChange} position="right" resizable minSize={280} maxSize={640} title="Resizable Drawer" />;
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      position="right"
+      resizable
+      resizeHandle={<svg className="size-3" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="18" r="1.5" /></svg>}
+      minSize={280}
+      maxSize={640}
+      title="Resizable Drawer"
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'bottom-sheet',
+                        'titleKey' => 'components.sheet.sections.bottom_sheet.title',
+                        'descKey' => 'components.sheet.sections.bottom_sheet.desc',
+                        'demo' => 'sheet-mobile-bottom',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button, Sheet, SheetContent, SheetFooter, SheetHandle, SheetHeader } from 'vibeui';
+
+export function MobileBottomSheet({ open, onOpenChange }) {
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      position="bottom"
+      layout="absolute"
+      resizable
+      size={260}
+      minSize={140}
+      maxSize={380}
+      showClose={false}
+      className="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
+    >
+      <SheetHandle className="mt-1.5" />
+      <SheetHeader className="px-5 py-2 border-b-0">Action Menu</SheetHeader>
+      <SheetContent className="px-4 py-1">...</SheetContent>
+      <SheetFooter className="px-5 py-3">
+        <Button variant="secondary" className="w-full rounded-full" onClick={() => onOpenChange(false)}>
+          Close Menu
+        </Button>
+      </SheetFooter>
+    </Sheet>
+  );
 }
 TSX,
                     ],
@@ -848,6 +895,7 @@ TSX,
                     ['behavior', "'collapsible' | 'static' | 'minify'", "'collapsible'", 'components.sheet.props.behavior'],
                     ['animation', "'slide' | 'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | false", "'slide'", 'components.sheet.props.animation'],
                     ['resizable', 'boolean', 'false', 'components.sheet.props.resizable'],
+                    ['resizeHandle', "'auto' | 'edge' | 'both' | 'none' | false | ReactNode", "'auto'", 'components.sheet.props.resizeHandle'],
                     ['minSize', 'number', '220', 'components.sheet.props.minSize'],
                     ['maxSize', 'number', '720', 'components.sheet.props.maxSize'],
                     ['minifiedSize', 'number', '68', 'components.sheet.props.minifiedSize'],
@@ -877,6 +925,7 @@ TSX,
                             ['SheetContent', 'HTMLAttributes<HTMLDivElement>', 'components.sheet.propGroups.subcomponents.items.SheetContent'],
                             ['SheetFooter', 'HTMLAttributes<HTMLDivElement>', 'components.sheet.propGroups.subcomponents.items.SheetFooter'],
                             ['SheetClose', 'ButtonHTMLAttributes<HTMLButtonElement>', 'components.sheet.propGroups.subcomponents.items.SheetClose'],
+                            ['SheetHandle', 'SheetHandleProps', 'components.sheet.propGroups.subcomponents.items.SheetHandle'],
                             ['SheetResizeHandle', 'SheetResizeHandleProps', 'components.sheet.propGroups.subcomponents.items.SheetResizeHandle'],
                         ],
                     ],

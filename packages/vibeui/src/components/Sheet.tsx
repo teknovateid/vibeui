@@ -14,6 +14,14 @@ export type SheetAnimation = 'slide' | 'fade-up' | 'pop' | 'bounce' | 'shake' | 
 interface SheetContextValue {
     requestClose: () => void;
     minified: boolean;
+    resizable: boolean;
+    isResizing: boolean;
+    position: SheetPosition;
+    valueNow: number;
+    valueMin: number;
+    valueMax: number;
+    onStartResize?: (event: React.MouseEvent | React.TouchEvent) => void;
+    onStepResize?: (event: React.KeyboardEvent) => void;
 }
 
 const SheetContext = React.createContext<SheetContextValue | null>(null);
@@ -28,6 +36,7 @@ export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogEl
     behavior?: SheetBehavior;
     animation?: SheetAnimation;
     resizable?: boolean;
+    resizeHandle?: 'auto' | 'edge' | 'both' | 'none' | false | React.ReactNode;
     showToggle?: boolean;
     persist?: boolean;
     backdrop?: boolean;
@@ -53,6 +62,8 @@ export interface SheetResizeHandleProps {
     onStartResize: (event: React.MouseEvent | React.TouchEvent) => void;
     onStepResize?: (event: React.KeyboardEvent) => void;
     label?: string;
+    children?: React.ReactNode;
+    className?: string;
 }
 
 /** Shared resizer strip matching Blade `sheet-body.blade.php` edge handle & active hairline. */
@@ -67,18 +78,28 @@ export const SheetResizeHandle = React.forwardRef<HTMLDivElement, SheetResizeHan
             onStartResize,
             onStepResize,
             label = 'Resize panel',
+            children,
+            className,
         },
         ref,
     ) {
         const isHorizontal = edge === 'left' || edge === 'right';
-        const hitClass =
-            edge === 'left'
-                ? 'inset-y-0 -right-2.5 w-5 cursor-col-resize'
+        const hasCustomIndicator = children !== undefined && children !== null;
+        const hitClass = hasCustomIndicator
+            ? edge === 'left'
+                ? 'top-1/2 -translate-y-1/2 right-0 translate-x-1/2 cursor-col-resize'
                 : edge === 'right'
-                  ? 'inset-y-0 -left-2.5 w-5 cursor-col-resize'
+                  ? 'top-1/2 -translate-y-1/2 left-0 -translate-x-1/2 cursor-col-resize'
                   : edge === 'top'
-                    ? 'inset-x-0 -bottom-2.5 h-5 cursor-row-resize'
-                    : 'inset-x-0 -top-2.5 h-5 cursor-row-resize';
+                    ? 'left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 cursor-row-resize'
+                    : 'left-1/2 -translate-x-1/2 top-0 -translate-y-1/2 cursor-row-resize'
+            : edge === 'left'
+              ? 'inset-y-0 -right-2.5 w-5 cursor-col-resize'
+              : edge === 'right'
+                ? 'inset-y-0 -left-2.5 w-5 cursor-col-resize'
+                : edge === 'top'
+                  ? 'inset-x-0 -bottom-2.5 h-5 cursor-row-resize'
+                  : 'inset-x-0 -top-2.5 h-5 cursor-row-resize';
 
         return (
             <div
@@ -94,19 +115,25 @@ export const SheetResizeHandle = React.forwardRef<HTMLDivElement, SheetResizeHan
                 onTouchStart={onStartResize}
                 onKeyDown={onStepResize}
                 className={cn(
-                    'vibe-sheet-resize-handle hidden md:flex absolute z-30 items-center justify-center group/resizer touch-none select-none focus-visible:outline-none',
+                    'vibe-sheet-resize-handle absolute z-30 items-center justify-center group/resizer touch-none select-none [-webkit-user-select:none] focus-visible:outline-none',
+                    hasCustomIndicator
+                        ? (isHorizontal ? 'hidden md:inline-flex' : 'inline-flex')
+                        : (isHorizontal ? 'hidden md:flex' : 'flex'),
                     hitClass,
+                    className,
                 )}
             >
-                <div
-                    className={cn(
-                        'rounded-full transition-opacity duration-150',
-                        isHorizontal ? 'h-full w-0.5' : 'w-full h-0.5',
-                        isResizing
-                            ? 'opacity-100 bg-primary'
-                            : 'opacity-0 group-hover/resizer:opacity-100 group-focus-visible/resizer:opacity-100 bg-muted-foreground/60',
-                    )}
-                />
+                {children ?? (
+                    <div
+                        className={cn(
+                            'rounded-full transition-opacity duration-150',
+                            isHorizontal ? 'h-full w-0.5' : 'w-full h-0.5',
+                            isResizing
+                                ? 'opacity-100 bg-primary'
+                                : 'opacity-0 group-hover/resizer:opacity-100 group-focus-visible/resizer:opacity-100 bg-muted-foreground/60',
+                        )}
+                    />
+                )}
             </div>
         );
     },
@@ -167,6 +194,20 @@ function hasSheetLayoutSlots(children: React.ReactNode, depth = 0): boolean {
     });
 }
 
+function hasSheetHandleChild(children: React.ReactNode, depth = 0): boolean {
+    if (depth > 4) return false;
+    return React.Children.toArray(children).some((child) => {
+        if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return false;
+        if (child.type === SheetHandle) {
+            return true;
+        }
+        if (child.props?.children) {
+            return hasSheetHandleChild(child.props.children, depth + 1);
+        }
+        return false;
+    });
+}
+
 export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     {
         id,
@@ -179,6 +220,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         behavior = 'collapsible',
         animation = 'slide',
         resizable = false,
+        resizeHandle = 'auto',
         showToggle = false,
         minSize = 180,
         maxSize = 640,
@@ -310,13 +352,6 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         };
     }, [effectiveOpen, isAbsolute, onOpenChange, resolvedDismissible]);
 
-    const bottomSwipeStartY = React.useRef<number | null>(null);
-    const [bottomDragOffset, setBottomDragOffset] = React.useState(0);
-
-    React.useEffect(() => {
-        if (!effectiveOpen) setBottomDragOffset(0);
-    }, [effectiveOpen]);
-
     React.useEffect(() => {
         if (!effectiveOpen || !isOverlay) return;
         const autoTarget = dialogRef.current?.querySelector<HTMLElement>('[autofocus]');
@@ -348,10 +383,28 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         isCollapsed: !effectiveOpen,
         onMinifiedChange: handleMinifiedChange,
         onCollapsedChange: onOpenChange ? (collapsed) => onOpenChange(!collapsed) : undefined,
-        desktopOnly: true,
+        desktopOnly: isHorizontal,
     });
 
     const hasCompoundSlots = hasSheetLayoutSlots(children);
+    const hasCustomHandle = hasSheetHandleChild(children) || hasSheetHandleChild(title);
+    const isCustomEdgeNode =
+        resizeHandle !== undefined &&
+        resizeHandle !== null &&
+        resizeHandle !== false &&
+        resizeHandle !== 'auto' &&
+        resizeHandle !== 'edge' &&
+        resizeHandle !== 'both' &&
+        resizeHandle !== 'none';
+    const showEdgeResizeHandle =
+        resizable &&
+        (isCustomEdgeNode
+            ? true
+            : resizeHandle === 'none' || resizeHandle === false
+              ? false
+              : resizeHandle === 'edge' || resizeHandle === 'both'
+                ? true
+                : !hasCustomHandle);
 
     const resolvedSizeStyle: React.CSSProperties | undefined = (() => {
         if (isMinified) {
@@ -388,40 +441,24 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         requestClose();
     }, [isAbsolute, onOpenChange, requestClose]);
 
+    const sheetContextValue = React.useMemo<SheetContextValue>(
+        () => ({
+            requestClose: closeOverlay,
+            minified: isMinified,
+            resizable,
+            isResizing,
+            position,
+            valueNow: isMinified ? minifiedSize : customSizePx,
+            valueMin: minBound,
+            valueMax: maxBound,
+            onStartResize: startResize,
+            onStepResize: stepResize,
+        }),
+        [closeOverlay, customSizePx, isMinified, isResizing, maxBound, minBound, minifiedSize, position, resizable, startResize, stepResize],
+    );
+
     const bodyTree = (
         <>
-            {isOverlay && position === 'bottom' && resolvedDismissible ? (
-                <div
-                    role="presentation"
-                    style={{ touchAction: 'pan-x' }}
-                    onPointerDown={(e) => {
-                        bottomSwipeStartY.current = e.clientY;
-                    }}
-                    onPointerMove={(e) => {
-                        if (bottomSwipeStartY.current === null) return;
-                        const delta = Math.max(0, e.clientY - bottomSwipeStartY.current);
-                        setBottomDragOffset(delta);
-                    }}
-                    onPointerUp={() => {
-                        if (bottomDragOffset >= 72) {
-                            setBottomDragOffset(0);
-                            bottomSwipeStartY.current = null;
-                            closeOverlay();
-                            return;
-                        }
-                        setBottomDragOffset(0);
-                        bottomSwipeStartY.current = null;
-                    }}
-                    onPointerCancel={() => {
-                        setBottomDragOffset(0);
-                        bottomSwipeStartY.current = null;
-                    }}
-                    className="vibe-sheet-drag-handle flex justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing shrink-0"
-                >
-                    <span className="h-1 w-10 rounded-full bg-muted-foreground/30" aria-hidden="true" />
-                </div>
-            ) : null}
-
             <div className="vibe-sheet-body flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0 overflow-visible group-[.is-collapsed]/sheet:overflow-hidden">
                 {title || description || showClose ? (
                     title || description ? (
@@ -527,7 +564,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                 </Button>
             ) : null}
 
-            {resizable ? (
+            {showEdgeResizeHandle ? (
                 <SheetResizeHandle
                     edge={position}
                     isResizing={isResizing}
@@ -536,7 +573,9 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                     valueMax={maxBound}
                     onStartResize={startResize}
                     onStepResize={stepResize}
-                />
+                >
+                    {isCustomEdgeNode ? resizeHandle : undefined}
+                </SheetResizeHandle>
             ) : null}
         </>
     );
@@ -560,7 +599,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     if (!isOverlay) {
         if (!effectiveOpen) return null;
         return (
-            <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
+            <SheetContext.Provider value={sheetContextValue}>
                 <aside
                     ref={assignForwardedRef}
                     id={sheetId}
@@ -611,7 +650,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                     : 'right-0 top-0 bottom-0 h-full border-l';
 
         return (
-            <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
+            <SheetContext.Provider value={sheetContextValue}>
                 <div
                     ref={(node) => {
                         absRef.current = node;
@@ -651,7 +690,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     };
 
     return (
-        <SheetContext.Provider value={{ requestClose: closeOverlay, minified: isMinified }}>
+        <SheetContext.Provider value={sheetContextValue}>
             <div className="vibe-sheet-root contents">
                 <dialog
                     ref={(node) => {
@@ -661,11 +700,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                     id={sheetId}
                     aria-labelledby={ariaLabelledBy}
                     aria-describedby={ariaDescribedBy}
-                    style={
-                        bottomDragOffset > 0
-                            ? { ...resolvedSizeStyle, transform: `translateY(${bottomDragOffset}px)` }
-                            : resolvedSizeStyle
-                    }
+                    style={resolvedSizeStyle}
                     {...dialogAttrs}
                     {...dialogEventProps}
                     className={cn(
@@ -754,6 +789,64 @@ export const SheetFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes
     },
 );
 SheetFooter.displayName = 'SheetFooter';
+
+export interface SheetHandleProps extends React.HTMLAttributes<HTMLDivElement> {
+    children?: React.ReactNode;
+    label?: string;
+}
+
+/** Custom in-sheet drag handle (default pill or custom SVG/children) bound to the parent Sheet resize controller. */
+export const SheetHandle = React.forwardRef<HTMLDivElement, SheetHandleProps>(
+    function SheetHandle({ children, label = 'Resize panel', className, onMouseDown, onTouchStart, onKeyDown, ...props }, ref) {
+        const ctx = React.useContext(SheetContext);
+        const position = ctx?.position ?? 'right';
+        const isHorizontal = position === 'left' || position === 'right';
+        const isResizing = ctx?.isResizing ?? false;
+
+        return (
+            <div
+                ref={ref}
+                role="separator"
+                tabIndex={0}
+                aria-label={label}
+                aria-orientation={isHorizontal ? 'vertical' : 'horizontal'}
+                aria-valuenow={Math.round(ctx?.valueNow ?? 0)}
+                aria-valuemin={Math.round(ctx?.valueMin ?? 0)}
+                aria-valuemax={Math.round(ctx?.valueMax ?? 0)}
+                onMouseDown={(event) => {
+                    onMouseDown?.(event);
+                    if (!event.defaultPrevented) ctx?.onStartResize?.(event);
+                }}
+                onTouchStart={(event) => {
+                    onTouchStart?.(event);
+                    if (!event.defaultPrevented) ctx?.onStartResize?.(event);
+                }}
+                onKeyDown={(event) => {
+                    onKeyDown?.(event);
+                    if (!event.defaultPrevented) ctx?.onStepResize?.(event);
+                }}
+                className={cn(
+                    'vibe-sheet-custom-handle group/handle inline-flex w-fit shrink-0 self-center items-center justify-center p-1.5 touch-none select-none [-webkit-user-select:none] rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    isHorizontal ? 'cursor-col-resize' : 'cursor-row-resize',
+                    className,
+                )}
+                {...props}
+            >
+                {children ?? (
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'block rounded-full transition-colors bg-muted-foreground/30 group-hover/handle:bg-muted-foreground/60',
+                            isHorizontal ? 'w-1.5 h-10' : 'h-1.5 w-12',
+                            isResizing && 'bg-primary!',
+                        )}
+                    />
+                )}
+            </div>
+        );
+    },
+);
+SheetHandle.displayName = 'SheetHandle';
 
 export const SheetClose = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
     function SheetClose({ children, onClick, className, ...props }, ref) {

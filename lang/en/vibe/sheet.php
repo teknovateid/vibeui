@@ -6,4 +6,5 @@ return [
     'expand' => 'Expand Menu',
     'collapse' => 'Collapse Menu',
     'navigation' => 'Navigation',
+    'resize' => 'Resize panel',
 ];

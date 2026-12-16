@@ -121,7 +121,7 @@ export function DocsPropsTable({
               : ['w-[26%]', 'w-[24%]', 'w-[12%]', 'w-[38%] min-w-[240px]'];
 
     return (
-        <Table wrapperClassName="rounded-lg" className="w-full min-w-[740px] table-fixed">
+        <Table wrapperClassName="rounded-lg" className="w-full min-w-185 table-fixed">
             <TableHeader>
                 <TableRow>
                     {resolvedHeaders.map((heading, idx) => (
@@ -136,37 +136,37 @@ export function DocsPropsTable({
                     <TableRow key={rowIdx}>
                         {colCount <= 2 ? (
                             <>
-                                <TableCell className="w-[24%] align-top font-mono font-semibold text-foreground whitespace-normal [overflow-wrap:anywhere]">
+                                <TableCell className="w-[24%] align-top font-mono font-semibold text-foreground whitespace-normal wrap-anywhere">
                                     {row[0] ?? ''}
                                 </TableCell>
-                                <TableCell className="w-[76%] min-w-[260px] align-top text-muted-foreground whitespace-normal break-words">
+                                <TableCell className="w-[76%] min-w-65 align-top text-muted-foreground whitespace-normal wrap-break-word">
                                     <DocsInlineText text={row[1] ?? ''} onNavigate={onNavigate} />
                                 </TableCell>
                             </>
                         ) : colCount === 3 ? (
                             <>
-                                <TableCell className="w-[22%] align-top font-mono font-semibold text-foreground whitespace-normal [overflow-wrap:anywhere]">
+                                <TableCell className="w-[22%] align-top font-mono font-semibold text-foreground whitespace-normal wrap-anywhere">
                                     {row[0] ?? ''}
                                 </TableCell>
-                                <TableCell className="w-[28%] align-top whitespace-normal [overflow-wrap:anywhere]">
+                                <TableCell className="w-[28%] align-top whitespace-normal wrap-anywhere">
                                     {renderTypeCell(row[1])}
                                 </TableCell>
-                                <TableCell className="w-[50%] min-w-[260px] align-top text-muted-foreground whitespace-normal break-words">
+                                <TableCell className="w-[50%] min-w-65 align-top text-muted-foreground whitespace-normal wrap-break-word">
                                     <DocsInlineText text={row[2] ?? ''} onNavigate={onNavigate} />
                                 </TableCell>
                             </>
                         ) : (
                             <>
-                                <TableCell className="w-[26%] align-top font-mono font-semibold text-foreground whitespace-normal [overflow-wrap:anywhere]">
+                                <TableCell className="w-[26%] align-top font-mono font-semibold text-foreground whitespace-normal wrap-anywhere">
                                     {row[0] ?? ''}
                                 </TableCell>
-                                <TableCell className="w-[24%] align-top whitespace-normal [overflow-wrap:anywhere]">
+                                <TableCell className="w-[24%] align-top whitespace-normal wrap-anywhere">
                                     {renderTypeCell(row[1])}
                                 </TableCell>
-                                <TableCell className="w-[12%] align-top whitespace-normal [overflow-wrap:anywhere]">
+                                <TableCell className="w-[12%] align-top whitespace-normal wrap-anywhere">
                                     {renderDefaultCell(row[2])}
                                 </TableCell>
-                                <TableCell className="w-[38%] min-w-[240px] align-top text-muted-foreground whitespace-normal break-words">
+                                <TableCell className="w-[38%] min-w-60 align-top text-muted-foreground whitespace-normal wrap-break-word">
                                     <DocsInlineText text={row[3] ?? ''} onNavigate={onNavigate} />
                                 </TableCell>
                             </>

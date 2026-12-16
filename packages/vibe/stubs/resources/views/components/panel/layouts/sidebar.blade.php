@@ -258,7 +258,7 @@
                         :sticky="$isHeaderSticky"
                         scrolled-class="bg-background text-foreground shadow-none border-b-0 border-b-transparent backdrop-blur-none"
                         unscrolled-class="bg-background text-foreground shadow-none border-b-0 border-b-transparent backdrop-blur-none"
-                        class="layout-header flex items-center h-14 min-h-14 py-0 sm:py-0 bg-background text-foreground shadow-none border-b-0 [&.is-scrolled]:border-b-transparent [&.is-scrolled]:shadow-none [&.is-scrolled]:bg-background [&.is-scrolled]:backdrop-blur-none {{ $isHeaderSticky ? 'sticky-header transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none' : '' }} {{ $isFramedShell ? 'md:h-[calc(3.5rem+1px)] md:min-h-[calc(3.5rem+1px)] md:border-t md:border-x md:border-(--vibe-shell-border) md:rounded-t-5xl' : '' }} {{ $headerClass }}"
+                        class="layout-header flex items-center h-14 min-h-14 py-0 sm:py-0 bg-background text-foreground shadow-none border-b-0 [&.is-scrolled]:border-b-transparent [&.is-scrolled]:shadow-none [&.is-scrolled]:bg-background [&.is-scrolled]:backdrop-blur-none {{ $isHeaderSticky ? 'sticky-header transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none' : '' }} {{ $isFramedShell ? 'md:h-14.25 md:min-h-14.25 md:border-t md:border-x md:border-(--vibe-shell-border) md:rounded-t-5xl' : '' }} {{ $headerClass }}"
                         :size="$headerSize"
                     >
                     <vibe:header.heading class="gap-2 flex items-center min-w-0">

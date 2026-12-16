@@ -413,7 +413,7 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
                     size={300}
                     title={brandNode}
                     footer={sidebarFooter}
-                    className="panel-sheet bg-sidebar text-sidebar-foreground border border-sidebar-border w-[290px] sm:w-[300px] shadow-2xl"
+                    className="panel-sheet bg-sidebar text-sidebar-foreground border border-sidebar-border w-72.5 sm:w-75 shadow-2xl"
                 >
                     <div
                         onClick={(event) => {
