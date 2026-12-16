@@ -154,7 +154,7 @@
             defaultState="collapsed"
             :closeOnOutsideClick="true"
             :dismissibleButton="false"
-            class="panel-sheet bg-sidebar text-sidebar-foreground border border-sidebar-border w-[290px] sm:w-[300px] shadow-2xl"
+            class="panel-sheet bg-sidebar text-sidebar-foreground border border-sidebar-border w-72.5 sm:w-75 shadow-2xl"
             mobileSize="290"
             :defaultSize="290"
         >

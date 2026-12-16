@@ -280,6 +280,9 @@ export function vibeSheet(config = {}) {
                 if (this.mobileSize === 'full') {
                     return '100%';
                 }
+                if (this.resizable && !this.isHorizontal) {
+                    return Math.max(0, Math.min(this.size, window.innerHeight - 48));
+                }
                 const numericMobileSize = parseInt(this.mobileSize, 10) || 280;
                 const maxMobile = this.isHorizontal
                     ? Math.min(numericMobileSize, window.innerWidth - 48)
@@ -290,10 +293,12 @@ export function vibeSheet(config = {}) {
         },
 
         startResize(e) {
-            if (this.isMobile) return;
+            if (e && e.type === 'mousedown' && e.button !== 0) return;
+            if (this.isMobile && this.isHorizontal && this.mobileSize === 'full') return;
             if (this.behavior === 'static' && !this.resizable) return;
             this.isResizing = true;
-            this.startSize = this.currentSize;
+            const rectSize = this.getSheetElement()?.getBoundingClientRect()?.[this.isHorizontal ? 'width' : 'height'];
+            this.startSize = typeof this.currentSize === 'number' ? this.currentSize : (rectSize || this.size);
 
             const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : (e.clientX !== undefined ? e.clientX : 0);
             const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : (e.clientY !== undefined ? e.clientY : 0);
@@ -382,7 +387,7 @@ export function vibeSheet(config = {}) {
         },
 
         stepResize(e) {
-            if (this.isMobile) return;
+            if (this.isMobile && this.isHorizontal) return;
             if (!this.resizable && this.behavior === 'static') return;
 
             let dynamicMaxSize = this.maxSize;
