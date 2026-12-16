@@ -87,8 +87,10 @@
         $teleport = ($layout === 'fixed');
     }
 
+    $hasCustomCloseButton = isset($slot) && str_contains((string) $slot, 'vibe-sheet-close');
+
     if ($dismissibleButton === null) {
-        $dismissibleButton = $isOverlay;
+        $dismissibleButton = $isOverlay && ! $hasCustomCloseButton;
     } else {
         $parsed = filter_var($dismissibleButton, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         $dismissibleButton = $parsed !== null ? $parsed : (bool) $dismissibleButton;

@@ -24,7 +24,8 @@
     'showNotifications' => true,
     'showHistory' => true,
     'showUserMenu' => true,
-    'containerMaxWidth' => '1600px',
+    'containerMaxWidth' => null,
+    'headerClass' => null,
     'styles' => [],
     'scripts' => [],
     'includeDefaultAssets' => true,
@@ -34,12 +35,8 @@
 
 @php
     $isHeaderSticky = $headerVariant === 'sticky' && $sticky !== false;
-    $resolvedCssVars = array_merge(
-        array_filter([
-            'content-max-width' => $containerMaxWidth,
-        ], static fn ($val) => $val !== null && $val !== ''),
-        is_array($cssVars) ? $cssVars : []
-    );
+    $isRightSidebar = $sidebarPosition === 'right';
+    $resolvedCssVars = is_array($cssVars) ? $cssVars : [];
 @endphp
 
 @if ($includeDefaultAssets)
@@ -59,13 +56,13 @@
     :cssVars="$resolvedCssVars"
     :bodyClass="$bodyClass"
 >
-    <div class="shell-frame flex h-dvh overflow-hidden relative">
+    <div class="shell-frame flex h-dvh overflow-hidden relative bg-background">
         <vibe:sheet
             variant="sidebar"
             :id="$sidebarId"
             :position="$sidebarPosition"
             layout="relative"
-            class="sidebar absolute md:relative {{ $sidebarPosition === 'right' ? 'right-0' : 'left-0' }} top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none"
+            class="sidebar absolute md:relative {{ $isRightSidebar ? 'order-2 right-0 md:border-l' : 'left-0 md:border-r' }} top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none bg-sidebar text-sidebar-foreground border-sidebar-border"
             :resizable="$sidebarResizable"
             :behavior="$sidebarBehavior"
             :minSize="$minSize"
@@ -75,7 +72,7 @@
             :mobileSize="$mobileSize"
             :persist="$sidebarPersist"
         >
-            <vibe:sheet.header class="sidebar-header flex items-center justify-between minified:justify-center minified:px-0 h-(--vibe-header-height) min-h-(--vibe-header-height) py-0 border-b border-sidebar-border">
+            <vibe:sheet.header class="sidebar-header flex items-center justify-between minified:justify-center minified:px-0 h-14 min-h-14 py-0 border-b border-sidebar-border">
                 @isset($sidebarHeader)
                     {{ $sidebarHeader }}
                 @else
@@ -209,8 +206,8 @@
             ></div>
         @endisset
 
-        <div id="{{ $mainScrollId }}" vibe:scroll="main" class="scroll-main vibe-scroll main-shell bg-background flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain scroll-pt-[calc(var(--vibe-header-height)+0.75rem)] scrollbar group/docs {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }}; --docs-subtabs-top: {{ $isHeaderSticky ? 'var(--vibe-header-height, 3.5rem)' : '0px' }};">
-            <vibe:header variant="header" :sticky="$isHeaderSticky" class="layout-header flex items-center h-(--vibe-header-height) min-h-(--vibe-header-height) py-0 sm:py-0 bg-header text-header-foreground border-b border-header-border [&.is-scrolled]:bg-header/80 {{ $isHeaderSticky ? 'sticky-header' : '' }}" :size="$headerSize">
+        <div id="{{ $mainScrollId }}" vibe:scroll="main" class="scroll-main vibe-scroll main-shell bg-background flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain scroll-pt-17 scrollbar group/docs {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }}; --docs-subtabs-top: {{ $isHeaderSticky ? '3.5rem' : '0px' }};">
+            <vibe:header variant="header" :sticky="$isHeaderSticky" class="layout-header flex items-center h-14 min-h-14 py-0 sm:py-0 bg-header text-header-foreground border-b border-header-border [&.is-scrolled]:bg-header/80 {{ $isHeaderSticky ? 'sticky-header' : '' }} {{ $headerClass }}" :size="$headerSize">
                 <vibe:header.heading class="gap-2 flex items-center min-w-0">
                     <vibe:button variant="ghost" size="icon-md" class="hidden sidebar-minified:inline-flex sidebar-collapsed:inline-flex text-muted-foreground hover:text-foreground transition-colors shrink-0" @click.stop="$dispatch('toggle-sheet', '{{ $sidebarId }}')" aria-controls="{{ $sidebarId }}" aria-label="Toggle sidebar menu">
                         <div class="flex items-center justify-center">
@@ -247,11 +244,27 @@
                 </vibe:header.actions>
             </vibe:header>
 
-            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap p-(--vibe-layout-content-padding) flex-1 min-w-0 w-full outline-none page-enter">
-                <div class="main-container mx-auto w-full max-w-(--vibe-layout-content-max-width) 2xl:max-w-[1800px]">
+            @isset($subHeader)
+                <div class="border-b border-border/60 bg-background/85">
+                    <div class="main-container content-max-width mx-auto w-full px-4 sm:px-6 py-2" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
+                        {{ $subHeader }}
+                    </div>
+                </div>
+            @endisset
+
+            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap p-5 flex-1 min-w-0 w-full outline-none page-enter">
+                <div class="main-container content-max-width mx-auto w-full" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
                     {{ $slot }}
                 </div>
             </main>
+
+            @isset($footer)
+                <footer class="border-t border-border bg-card/40 mt-auto">
+                    <div class="main-container content-max-width mx-auto w-full px-4 sm:px-6 py-4 text-xs text-muted-foreground" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
+                        {{ $footer }}
+                    </div>
+                </footer>
+            @endisset
         </div>
 
         @if ($showNotifications)
