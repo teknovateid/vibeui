@@ -313,16 +313,17 @@ test('sidebar inset and floating shells float vibe-sheet overlays on all four ed
         ->toContain('.vibe-sheet-top')
         ->toContain('.vibe-sheet-bottom')
         ->toContain('.is-collapsed')
-        ->toContain('var(--vibe-layout-gap, 0.75rem)')
-        ->toContain('border-radius: var(--vibe-layout-radius);');
+        ->toContain('inset-block: 0.75rem;')
+        ->toContain('inset-inline-end: calc(0.75rem + var(--vibe-scrollbar-width, 0px));')
+        ->toContain('border-radius: var(--radius-5xl);');
 
     expect($classicCss)
         ->not->toContain('.vibe-sheet-fixed:not(.vibe-sheet-sidebar)')
-        ->not->toContain('inset-block: var(--vibe-layout-gap)');
+        ->not->toContain('inset-block: 0.75rem;');
 
     expect($topbarCss)
         ->not->toContain('.vibe-sheet-fixed:not(.vibe-sheet-sidebar)')
-        ->not->toContain('inset-block: var(--vibe-layout-gap)');
+        ->not->toContain('inset-block: 0.75rem;');
 });
 
 test('calendar component uses vibe-calendar prefixed classes and radius token rules cleanly', function () {

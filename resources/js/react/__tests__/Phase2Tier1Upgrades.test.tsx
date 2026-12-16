@@ -107,7 +107,7 @@ describe('Phase 2 Tier-1 React Component Upgrades', () => {
         );
 
         expect(container.querySelector('.layout-topbar')).not.toBeNull();
-        expect(container.querySelector('.topbar-header.is-wide')).not.toBeNull();
+        expect(container.querySelector('.layout-topbar header.is-wide')).not.toBeNull();
 
         const trigger = screen.getByRole('button', { name: 'Workspace' });
         expect(trigger).toHaveAttribute('aria-expanded', 'false');

@@ -176,24 +176,33 @@
     $isComponentsActive = $isReactDocs
         ? ! $isGetStartedActive
         : (! $isGetStartedActive && ! $isAuthActive && ! $isPagesActive && request()->routeIs('docs.*'));
+
+    $topLinkClass = 'topbar-link inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium leading-tight no-underline transition-colors cursor-pointer text-header-foreground/75 hover:bg-nav-hover-bg hover:text-nav-hover-fg aria-[current=page]:bg-nav-active-bg aria-[current=page]:text-nav-active-fg aria-[current=page]:font-semibold aria-[current=page]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--border)_85%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+    $subTriggerBaseClass = 'topbar-subtrigger topbar-submenu-trigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium leading-tight transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+    $subTriggerIdleClass = 'text-header-foreground/75 hover:bg-nav-hover-bg hover:text-nav-hover-fg';
+    $subTriggerActiveClass = 'bg-nav-active-bg text-nav-active-fg font-semibold shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--border)_85%,transparent)]';
+    $submenuClass = 'topbar-submenu fixed inset-auto m-0 z-60 hidden [&:popover-open]:grid [&.\:popover-open]:grid min-w-54 max-w-[min(46rem,calc(100dvw-2rem))] p-2 gap-0.5 list-none rounded-2xl bg-popover text-popover-foreground border border-border shadow-xl';
+    $megamenuClass = 'topbar-submenu topbar-megamenu fixed inset-auto m-0 z-60 hidden [&:popover-open]:grid [&.\:popover-open]:grid min-w-[min(42rem,calc(100dvw-2rem))] max-w-[min(46rem,calc(100dvw-2rem))] p-2 rounded-2xl bg-popover text-popover-foreground border border-border shadow-xl';
+    $subLinkClass = 'topbar-link flex w-full items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[13px] font-medium no-underline transition-colors text-muted-foreground hover:bg-nav-hover-bg hover:text-nav-hover-fg aria-[current=page]:bg-nav-active-bg aria-[current=page]:text-nav-active-fg aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 @endphp
 
 <li>
-    <a href="{{ route($isReactDocs ? 'docs.react.index' : 'docs.index') }}" wire:navigate class="topbar-link" @if (request()->routeIs($isReactDocs ? 'docs.react.index' : 'docs.index')) aria-current="page" @endif>
+    <a href="{{ route($isReactDocs ? 'docs.react.index' : 'docs.index') }}" wire:navigate class="{{ $topLinkClass }}" @if (request()->routeIs($isReactDocs ? 'docs.react.index' : 'docs.index')) aria-current="page" @endif>
         {{ __('docs/sidebar.nav.docs') }}
     </a>
 </li>
 
 <li>
-    <a href="{{ route($isReactDocs ? 'docs.index' : 'docs.react.index') }}" class="topbar-link">
+    <a href="{{ route($isReactDocs ? 'docs.index' : 'docs.react.index') }}" class="{{ $topLinkClass }}">
         {{ $isReactDocs ? __('docs/sidebar.stack.blade') : __('docs/sidebar.stack.react') }}
     </a>
 </li>
 
-<li class="topbar-dropdown {{ $isGetStartedActive && ! request()->routeIs('docs.index') ? 'is-active' : '' }}">
+@php $getStartedActive = $isGetStartedActive && ! request()->routeIs('docs.index'); @endphp
+<li class="topbar-dropdown {{ $getStartedActive ? 'is-active' : '' }}">
     <button
         type="button"
-        class="topbar-subtrigger topbar-submenu-trigger"
+        class="{{ $subTriggerBaseClass }} {{ $getStartedActive ? $subTriggerActiveClass : $subTriggerIdleClass }}"
         popovertarget="topbar-sub-get-started"
         aria-expanded="false"
         aria-controls="topbar-sub-get-started"
@@ -203,10 +212,10 @@
             <path d="m6 9 6 6 6-6" />
         </svg>
     </button>
-    <ul id="topbar-sub-get-started" class="topbar-submenu">
+    <ul id="topbar-sub-get-started" class="{{ $submenuClass }}">
         @foreach ($getStartedItems as $item)
             <li>
-                <a href="{{ route($item['route']) }}" wire:navigate class="topbar-link" @if (request()->routeIs($item['match'])) aria-current="page" @endif>
+                <a href="{{ route($item['route']) }}" wire:navigate class="{{ $subLinkClass }}" @if (request()->routeIs($item['match'])) aria-current="page" @endif>
                     {{ $item['label'] }}
                 </a>
             </li>
@@ -218,7 +227,7 @@
 <li class="topbar-dropdown {{ $isAuthActive ? 'is-active' : '' }}">
     <button
         type="button"
-        class="topbar-subtrigger topbar-submenu-trigger"
+        class="{{ $subTriggerBaseClass }} {{ $isAuthActive ? $subTriggerActiveClass : $subTriggerIdleClass }}"
         popovertarget="topbar-sub-auth"
         aria-expanded="false"
         aria-controls="topbar-sub-auth"
@@ -228,10 +237,10 @@
             <path d="m6 9 6 6 6-6" />
         </svg>
     </button>
-    <ul id="topbar-sub-auth" class="topbar-submenu">
+    <ul id="topbar-sub-auth" class="{{ $submenuClass }}">
         @foreach ($authItems as $item)
             <li>
-                <a href="{{ route($item['route']) }}" wire:navigate class="topbar-link" @if (request()->routeIs($item['match'])) aria-current="page" @endif>
+                <a href="{{ route($item['route']) }}" wire:navigate class="{{ $subLinkClass }}" @if (request()->routeIs($item['match'])) aria-current="page" @endif>
                     {{ $item['label'] }}
                 </a>
             </li>
@@ -243,7 +252,7 @@
 <li class="topbar-dropdown {{ $isComponentsActive ? 'is-active' : '' }}">
     <button
         type="button"
-        class="topbar-subtrigger topbar-submenu-trigger"
+        class="{{ $subTriggerBaseClass }} {{ $isComponentsActive ? $subTriggerActiveClass : $subTriggerIdleClass }}"
         popovertarget="topbar-sub-components"
         aria-expanded="false"
         aria-controls="topbar-sub-components"
@@ -253,14 +262,14 @@
             <path d="m6 9 6 6 6-6" />
         </svg>
     </button>
-    <div id="topbar-sub-components" class="topbar-submenu topbar-megamenu">
-        <div class="topbar-submenu-scroll scrollbar">
-            <div class="topbar-megamenu-grid">
+    <div id="topbar-sub-components" class="{{ $megamenuClass }}">
+        <div class="topbar-submenu-scroll max-h-[min(30rem,calc(100dvh-6rem))] overflow-y-auto overflow-x-hidden overscroll-contain p-0.5 scrollbar">
+            <div class="topbar-megamenu-grid grid grid-cols-3 gap-4 items-start">
                 @foreach ($componentColumns as $heading => $items)
-                    <div class="topbar-submenu-section">
-                        <div class="topbar-submenu-heading">{{ $heading }}</div>
+                    <div class="topbar-submenu-section flex flex-col gap-0.5 min-w-0">
+                        <div class="topbar-submenu-heading px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">{{ $heading }}</div>
                         @foreach ($items as $item)
-                            <a href="{{ route($item['route']) }}" wire:navigate class="topbar-link" @if (request()->routeIs(...(array) $item['match'])) aria-current="page" @endif>
+                            <a href="{{ route($item['route']) }}" wire:navigate class="{{ $subLinkClass }}" @if (request()->routeIs(...(array) $item['match'])) aria-current="page" @endif>
                                 {{ $item['label'] }}
                             </a>
                         @endforeach
@@ -275,7 +284,7 @@
 <li class="topbar-dropdown {{ $isPagesActive ? 'is-active' : '' }}">
     <button
         type="button"
-        class="topbar-subtrigger topbar-submenu-trigger"
+        class="{{ $subTriggerBaseClass }} {{ $isPagesActive ? $subTriggerActiveClass : $subTriggerIdleClass }}"
         popovertarget="topbar-sub-pages"
         aria-expanded="false"
         aria-controls="topbar-sub-pages"
@@ -285,14 +294,14 @@
             <path d="m6 9 6 6 6-6" />
         </svg>
     </button>
-    <ul id="topbar-sub-pages" class="topbar-submenu">
+    <ul id="topbar-sub-pages" class="{{ $submenuClass }}">
         <li>
-            <a href="{{ route('docs.dashboard.show', 'index') }}" wire:navigate class="topbar-link" @if (request()->routeIs('docs.dashboard.*')) aria-current="page" @endif>
+            <a href="{{ route('docs.dashboard.show', 'index') }}" wire:navigate class="{{ $subLinkClass }}" @if (request()->routeIs('docs.dashboard.*')) aria-current="page" @endif>
                 {{ __('docs/sidebar.groups.dashboard') }}
             </a>
         </li>
         <li>
-            <a href="{{ route('docs.settings.index') }}" wire:navigate class="topbar-link" @if (request()->routeIs('docs.settings.*')) aria-current="page" @endif>
+            <a href="{{ route('docs.settings.index') }}" wire:navigate class="{{ $subLinkClass }}" @if (request()->routeIs('docs.settings.*')) aria-current="page" @endif>
                 {{ __('docs/page/settings/index.breadcrumb.settings') }}
             </a>
         </li>

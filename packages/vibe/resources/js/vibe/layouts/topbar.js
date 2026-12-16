@@ -9,8 +9,7 @@ import { registerLayoutHook } from './core';
 const supportsNativePopover = () =>
     typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
 
-const supportsPositionArea = () =>
-    typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('position-area', 'block-end');
+const TOPBAR_HEADER_SELECTOR = '.layout-topbar .shell-frame > header, .layout-topbar > header';
 
 function positionFallbackSubmenu(trigger, submenu) {
     if (!trigger || !submenu) return;
@@ -37,9 +36,10 @@ function setupTopbarInstance(header) {
     if (!header || header._vibeTopbarBound) return;
     header._vibeTopbarBound = true;
 
-    const inner = header.querySelector('.topbar-inner');
-    const menu = header.querySelector('.topbar-menu');
-    if (!inner || !menu) return;
+    const inner = header.firstElementChild;
+    const nav = inner?.querySelector('nav');
+    const menu = nav?.querySelector('ul');
+    if (!inner || !nav || !menu) return;
 
     const collapseMode = header.classList.contains('collapse-mode-lg')
         ? 'lg'
@@ -48,7 +48,9 @@ function setupTopbarInstance(header) {
     const nativePopover = supportsNativePopover();
 
     const submenuControllers = [];
-    const submenuItems = Array.from(menu.querySelectorAll('.topbar-dropdown'));
+    const submenuItems = Array.from(menu.children).filter(
+        (item) => item.matches('.topbar-dropdown') || item.querySelector(':scope > [popovertarget], :scope > .topbar-submenu-trigger')
+    );
 
     const openPopoverSafely = (el, source = null) => {
         if (!el) return;
@@ -87,11 +89,19 @@ function setupTopbarInstance(header) {
     const isPopoverOpen = (el) => (nativePopover ? el.matches(':popover-open') : el.classList.contains(':popover-open'));
 
     submenuItems.forEach((item) => {
-        const subTrigger = item.querySelector('.topbar-submenu-trigger');
-        const submenu = item.querySelector('.topbar-submenu');
+        const subTrigger = item.querySelector(':scope > [popovertarget], :scope > .topbar-submenu-trigger, .topbar-submenu-trigger');
+        const submenu = item.querySelector(':scope > ul, :scope > [popover], .topbar-submenu');
         if (!subTrigger || !submenu) return;
 
         let isHoverPreview = false;
+        let hoverCloseTimer = null;
+
+        const clearHoverTimer = () => {
+            if (hoverCloseTimer) {
+                clearTimeout(hoverCloseTimer);
+                hoverCloseTimer = null;
+            }
+        };
 
         const syncSub = (wide) => {
             if (wide) {
@@ -118,7 +128,7 @@ function setupTopbarInstance(header) {
                 } else {
                     openPopoverSafely(submenu, subTrigger);
                     subTrigger.setAttribute('aria-expanded', 'true');
-                    if (!supportsPositionArea()) positionFallbackSubmenu(subTrigger, submenu);
+                    positionFallbackSubmenu(subTrigger, submenu);
                 }
                 isHoverPreview = false;
                 return;
@@ -136,35 +146,46 @@ function setupTopbarInstance(header) {
             subTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
             if (!open) {
                 isHoverPreview = false;
-            } else if (!supportsPositionArea()) {
+                clearHoverTimer();
+            } else {
                 positionFallbackSubmenu(subTrigger, submenu);
             }
         });
 
         if (hoverPreviewEnabled) {
-            item.addEventListener('pointerenter', (event) => {
+            const openOnHover = (event) => {
                 if (!header.classList.contains('is-wide')) return;
                 if (event.pointerType === 'touch') return;
                 if (!window.matchMedia('(hover: hover)').matches) return;
+                clearHoverTimer();
                 if (isPopoverOpen(submenu)) return;
 
                 isHoverPreview = true;
                 openPopoverSafely(submenu, subTrigger);
                 subTrigger.setAttribute('aria-expanded', 'true');
-                if (!supportsPositionArea()) positionFallbackSubmenu(subTrigger, submenu);
-            });
+                positionFallbackSubmenu(subTrigger, submenu);
+            };
 
-            item.addEventListener('pointerleave', () => {
+            const scheduleHoverClose = () => {
                 if (!header.classList.contains('is-wide') || !isHoverPreview) return;
-                closePopoverSafely(submenu);
-                isHoverPreview = false;
-                subTrigger.setAttribute('aria-expanded', 'false');
-            });
+                clearHoverTimer();
+                hoverCloseTimer = setTimeout(() => {
+                    closePopoverSafely(submenu);
+                    isHoverPreview = false;
+                    subTrigger.setAttribute('aria-expanded', 'false');
+                }, 90);
+            };
+
+            item.addEventListener('pointerenter', openOnHover);
+            item.addEventListener('pointerleave', scheduleHoverClose);
+            submenu.addEventListener('pointerenter', clearHoverTimer);
+            submenu.addEventListener('pointerleave', scheduleHoverClose);
         }
 
         item.addEventListener('focusout', (event) => {
             if (!header.classList.contains('is-wide')) return;
-            if (event.relatedTarget && !item.contains(event.relatedTarget)) {
+            if (event.relatedTarget && !item.contains(event.relatedTarget) && !submenu.contains(event.relatedTarget)) {
+                clearHoverTimer();
                 closePopoverSafely(submenu);
                 isHoverPreview = false;
                 subTrigger.setAttribute('aria-expanded', 'false');
@@ -177,15 +198,15 @@ function setupTopbarInstance(header) {
     if (!nativePopover) {
         const onDocClick = (e) => {
             submenuItems.forEach((item) => {
-                const sub = item.querySelector('.topbar-submenu');
-                if (sub && !item.contains(e.target)) closePopoverSafely(sub);
+                const sub = item.querySelector(':scope > ul, :scope > [popover], .topbar-submenu');
+                if (sub && !item.contains(e.target) && !sub.contains(e.target)) closePopoverSafely(sub);
             });
         };
         const onDocEsc = (e) => {
             if (e.key !== 'Escape') return;
             submenuItems.forEach((item) => {
-                const sub = item.querySelector('.topbar-submenu');
-                const btn = item.querySelector('.topbar-submenu-trigger');
+                const sub = item.querySelector(':scope > ul, :scope > [popover], .topbar-submenu');
+                const btn = item.querySelector(':scope > [popovertarget], :scope > .topbar-submenu-trigger, .topbar-submenu-trigger');
                 if (sub) closePopoverSafely(sub);
                 btn?.setAttribute('aria-expanded', 'false');
             });
@@ -199,10 +220,13 @@ function setupTopbarInstance(header) {
     }
 
     let lastHeaderWidth = header.clientWidth;
+    let lastMenuWidth = menu.scrollWidth;
     let rafMeasure = null;
 
     const applyMode = (wide) => {
         header.classList.toggle('is-wide', wide);
+        nav.classList.toggle('hidden', !wide);
+        nav.classList.toggle('flex', wide);
         submenuControllers.forEach((syncSub) => syncSub(wide));
     };
 
@@ -214,6 +238,8 @@ function setupTopbarInstance(header) {
         }
 
         header.classList.add('is-measuring', 'is-wide');
+        nav.classList.remove('hidden');
+        nav.classList.add('flex');
         submenuControllers.forEach((syncSub) => syncSub(true));
 
         const fits = inner.scrollWidth <= inner.clientWidth + 1;
@@ -230,11 +256,13 @@ function setupTopbarInstance(header) {
     if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(() => {
             const width = header.clientWidth;
+            const menuWidth = menu.scrollWidth;
             const isWideNow = header.classList.contains('is-wide');
-            if (collapseMode === 'auto' && !isWideNow && width <= lastHeaderWidth) {
+            if (collapseMode === 'auto' && !isWideNow && width <= lastHeaderWidth && menuWidth === lastMenuWidth) {
                 return;
             }
             lastHeaderWidth = width;
+            lastMenuWidth = menuWidth;
             cancelAnimationFrame(rafMeasure);
             rafMeasure = requestAnimationFrame(measure);
         });
@@ -251,7 +279,7 @@ function setupTopbarInstance(header) {
 }
 
 function initTopbarLayout() {
-    document.querySelectorAll('.layout-topbar .topbar-header').forEach(setupTopbarInstance);
+    document.querySelectorAll(TOPBAR_HEADER_SELECTOR).forEach(setupTopbarInstance);
 }
 
 registerLayoutHook('__vibeTopbarHook', initTopbarLayout);
@@ -259,7 +287,7 @@ registerLayoutHook('__vibeTopbarHook', initTopbarLayout);
 if (typeof document !== 'undefined' && !window.__vibeTopbarNavCleanup) {
     window.__vibeTopbarNavCleanup = true;
     document.addEventListener('livewire:navigating', () => {
-        document.querySelectorAll('.topbar-header').forEach((header) => {
+        document.querySelectorAll(TOPBAR_HEADER_SELECTOR).forEach((header) => {
             header._vibeTopbarCleanup?.();
         });
     });

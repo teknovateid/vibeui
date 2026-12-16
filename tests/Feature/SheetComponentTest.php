@@ -138,7 +138,19 @@ test('sheet with dismissibleButton false does not render outer floating close bu
     );
 
     expect($htmlWithoutBtn)
-        ->not->toContain('absolute top-3 right-3 z-30');
+        ->not->toContain('absolute top-3 inset-e-3 z-30');
+});
+
+test('overlay sheet suppresses floating dismiss button automatically when header already renders vibe:sheet.close', function () {
+    $htmlWithHeaderClose = Blade::render(
+        '<vibe:sheet id="test-single-close" layout="fixed" position="right"><vibe:sheet.header><div class="flex items-center justify-between"><span>Header</span><vibe:sheet.close /></div></vibe:sheet.header><vibe:sheet.content>Body</vibe:sheet.content></vibe:sheet>'
+    );
+    $htmlWithoutHeaderClose = Blade::render(
+        '<vibe:sheet id="test-auto-close" layout="fixed" position="right"><vibe:sheet.header>Header</vibe:sheet.header><vibe:sheet.content>Body</vibe:sheet.content></vibe:sheet>'
+    );
+
+    expect(substr_count($htmlWithHeaderClose, 'vibe-sheet-close'))->toBe(1)
+        ->and(substr_count($htmlWithoutHeaderClose, 'vibe-sheet-close'))->toBe(1);
 });
 
 test('sheet delegates logic to vibeSheet module in both teleport and non-teleport modes', function () {

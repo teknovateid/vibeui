@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { Button } from '../components/Button';
+import { Nav, NavGroup, NavItem, NavLabel } from '../components/Nav';
 import { Sheet, SheetResizeHandle } from '../components/Sheet';
 import { useResizableSize } from '../hooks/useResizableSize';
 import { useVibeTheme } from '../hooks/useVibeTheme';
@@ -39,10 +40,13 @@ export interface SidebarLayoutProps {
     headerCenter?: React.ReactNode;
     headerContent?: React.ReactNode;
     headerActions?: React.ReactNode;
+    subHeader?: React.ReactNode;
+    footer?: React.ReactNode;
     sidebarFooter?: React.ReactNode;
     frameOverlays?: React.ReactNode;
     skipToContent?: boolean;
     mainContentId?: string;
+    mainScrollId?: string;
     skipToContentLabel?: string;
     collapsible?: boolean;
     behavior?: SidebarBehavior;
@@ -67,22 +71,38 @@ export interface SidebarLayoutProps {
     };
     renderLink?: (item: VibeNavItem, className: string) => React.ReactNode;
     className?: string;
+    headerClassName?: string;
     mainClassName?: string;
     children: React.ReactNode;
 }
 
-function DefaultNavLink(item: VibeNavItem, className: string) {
+export function DefaultBrandMiniEmblem({ className }: { className?: string }) {
     return (
-        <a href={item.href} aria-current={item.active ? 'page' : undefined} className={className}>
-            {item.icon ? <span className="size-4 shrink-0 [&>svg]:size-4">{item.icon}</span> : null}
-            <span className="flex-1 truncate">{item.label}</span>
-            {item.badge ? (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground">
-                    {item.badge}
-                </span>
-            ) : null}
-        </a>
+        <div
+            className={cn(
+                'flex items-center justify-center size-8 rounded-md p-1.5 bg-card dark:bg-muted border border-border/80 dark:border-transparent shadow-2xs text-foreground shrink-0',
+                className,
+            )}
+            aria-label="Vibe UI"
+        >
+            <svg className="size-full" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4.5 5.5 12 19l7.5-13.5h-4L12 12.2 8.5 5.5h-4Z" fill="currentColor" />
+            </svg>
+        </div>
     );
+}
+
+export function isEditableKeyTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return false;
+    return (
+        (target instanceof HTMLElement && target.isContentEditable) ||
+        Boolean(target.closest('input, textarea, select, [contenteditable="true"], .tox-tinymce'))
+    );
+}
+
+export function hasActiveNavBranch(item: VibeNavItem): boolean {
+    if (item.active) return true;
+    return Boolean(item.children?.some(hasActiveNavBranch));
 }
 
 export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps>(function SidebarLayout(
@@ -98,10 +118,13 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
         headerCenter,
         headerContent,
         headerActions,
+        subHeader,
+        footer,
         sidebarFooter,
         frameOverlays,
         skipToContent = true,
         mainContentId = 'vibe-main-content',
+        mainScrollId = 'docs-main-scroll',
         skipToContentLabel = 'Skip to content',
         collapsible = false,
         behavior = 'collapsible',
@@ -115,11 +138,12 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
         collapsed: controlledCollapsed,
         defaultCollapsed = false,
         onCollapsedChange,
-        containerMaxWidth = '1600px',
+        containerMaxWidth,
         showThemeToggle = true,
         labels,
-        renderLink = DefaultNavLink,
+        renderLink,
         className,
+        headerClassName,
         mainClassName,
         children,
     },
@@ -157,6 +181,59 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
     const isInset = shell === 'inset';
     const isFloating = shell === 'floating';
     const isFramed = isInset || isFloating;
+    const isRightSidebar = sidebarPosition === 'right';
+
+    const rootRef = React.useRef<HTMLDivElement | null>(null);
+    const shellFrameRef = React.useRef<HTMLDivElement | null>(null);
+    const scrollMainRef = React.useRef<HTMLDivElement | null>(null);
+
+    const setRootRef = React.useCallback(
+        (node: HTMLDivElement | null) => {
+            rootRef.current = node;
+            if (typeof ref === 'function') {
+                ref(node);
+            } else if (ref) {
+                ref.current = node;
+            }
+        },
+        [ref],
+    );
+
+    React.useEffect(() => {
+        const root = rootRef.current;
+        if (!root) return;
+        if (!isFramed) {
+            root.style.removeProperty('--vibe-scrollbar-width');
+            return;
+        }
+
+        const frame = shellFrameRef.current;
+        const scrollEl = scrollMainRef.current;
+        if (!frame || !scrollEl) {
+            root.style.removeProperty('--vibe-scrollbar-width');
+            return;
+        }
+
+        const update = () => {
+            const touchesRight = Math.abs(frame.getBoundingClientRect().right - scrollEl.getBoundingClientRect().right) < 2;
+            const sbWidth = touchesRight ? Math.max(0, scrollEl.offsetWidth - scrollEl.clientWidth) : 0;
+            root.style.setProperty('--vibe-scrollbar-width', `${sbWidth}px`);
+        };
+
+        update();
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(update);
+            ro.observe(scrollEl);
+            if (scrollEl.firstElementChild) {
+                ro.observe(scrollEl.firstElementChild);
+            }
+            return () => ro.disconnect();
+        }
+
+        window.addEventListener('resize', update, { passive: true });
+        return () => window.removeEventListener('resize', update);
+    }, [isFramed, isRightSidebar]);
 
     const isCollapsed = controlledCollapsed !== undefined ? controlledCollapsed : uncontrolledCollapsed;
     const isMinified = isCollapsed && behavior === 'minify';
@@ -181,10 +258,23 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
         [controlledCollapsed, onCollapsedChange],
     );
 
-    const toggleCollapsed = () => {
+    const toggleCollapsed = React.useCallback(() => {
         if (behavior === 'static') return;
         setCollapsedState(!isCollapsed);
-    };
+    }, [behavior, isCollapsed, setCollapsedState]);
+
+    React.useEffect(() => {
+        if (!collapsible || behavior === 'static' || typeof document === 'undefined') return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+            if (e.key.toLowerCase() !== 'b') return;
+            if (isEditableKeyTarget(e.target)) return;
+            e.preventDefault();
+            toggleCollapsed();
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [behavior, collapsible, toggleCollapsed]);
 
     const { isResizing, isSnapping, startResize, stepResize, minBound, maxBound } = useResizableSize({
         enabled: resizable,
@@ -202,74 +292,89 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
         desktopOnly: true,
     });
 
+    const adaptRenderLink = (item: VibeNavItem) =>
+        renderLink ? ({ className: linkCls }: { className: string }) => renderLink(item, linkCls) : undefined;
+
     const renderNavTree = (minified: boolean) => (
         <SidebarMinifiedContext.Provider value={minified}>
             <div className="vibe-sheet-body flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0">
-            <div
-                className={cn(
-                    'vibe-sheet-header sidebar-header flex items-center justify-between minified:justify-center minified:px-0 h-(--vibe-header-height,3.5rem) min-h-(--vibe-header-height,3.5rem) px-4 py-0 shrink-0',
-                    isInset ? 'border-none' : 'border-b border-sidebar-border',
-                )}
-            >
-                {minified ? (
-                    brandMini ?? (
-                        <div className="hidden minified:flex items-center justify-center size-8 rounded-md p-1.5 bg-card dark:bg-muted border border-border/80 dark:border-transparent shadow-2xs text-foreground font-bold text-xl shrink-0">
-                            <img src="/vibe/logo/logo.svg" className="aspect-square size-full" alt="VibeUI Logo" />
-                        </div>
-                    )
-                ) : (
-                    <div className="block minified:hidden truncate">{brand}</div>
-                )}
-            </div>
-            {sidebarHeaderExtra && !minified ? (
-                <div className="px-3 pt-1 pb-2 shrink-0">{sidebarHeaderExtra}</div>
-            ) : null}
-            <div
-                className={cn(
-                    'vibe-sheet-content scroll-sidebar vibe-scroll flex-1 overflow-y-auto overflow-x-hidden py-2 scrollbar',
-                    minified ? 'px-0' : 'pl-3 pr-1.5',
-                )}
-            >
-                {sidebarContent ? (
-                    sidebarContent
-                ) : (
-                    <nav aria-label="Sidebar navigation" className="space-y-5">
-                        {groups.map((group, gIdx) => (
-                            <div key={gIdx} className="space-y-1">
-                                {group.label && !minified ? (
-                                    <div className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                        {group.label}
-                                    </div>
-                                ) : null}
-                                <div className="space-y-0.5">
-                                    {group.items.map((item) => {
-                                        const linkClass = cn(
-                                            'flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                            minified && 'justify-center px-0 w-11 h-11 mx-auto',
-                                            item.active
-                                                ? 'bg-nav-active-bg text-nav-active-fg font-semibold'
-                                                : 'text-muted-foreground hover:text-nav-hover-fg hover:bg-nav-hover-bg',
-                                        );
-                                        return (
-                                            <React.Fragment key={item.id ?? item.href}>
-                                                {renderLink(
-                                                    minified ? { ...item, label: '', badge: undefined } : item,
-                                                    linkClass,
-                                                )}
-                                            </React.Fragment>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        ))}
-                    </nav>
-                )}
-            </div>
-            {sidebarFooter ? (
-                <div className={cn('vibe-sheet-footer shrink-0 border-t border-sidebar-border px-0 py-3 mt-auto', isInset && 'border-sidebar-border')}>
-                    {sidebarFooter}
+                <div
+                    className={cn(
+                        'vibe-sheet-header sidebar-header flex items-center justify-between minified:justify-center minified:px-0 h-14 min-h-14 px-4 py-0 shrink-0',
+                        isInset ? 'border-none' : 'border-b border-sidebar-border',
+                    )}
+                >
+                    {minified ? (
+                        brandMini ?? <DefaultBrandMiniEmblem />
+                    ) : (
+                        <div className="truncate">{brand}</div>
+                    )}
                 </div>
-            ) : null}
+                {sidebarHeaderExtra && !minified ? (
+                    <div className="px-3 pt-1 pb-2 shrink-0">{sidebarHeaderExtra}</div>
+                ) : null}
+                <div
+                    className={cn(
+                        'vibe-sheet-content scroll-sidebar vibe-scroll flex-1 overflow-y-auto overflow-x-hidden py-2 scrollbar',
+                        minified ? 'px-0' : 'pl-3 pr-1.5',
+                    )}
+                >
+                    {sidebarContent ? (
+                        sidebarContent
+                    ) : (
+                        <Nav aria-label="Sidebar navigation" className={cn('space-y-4', minified && 'px-0 items-center')}>
+                            {groups.map((group, gIdx) => (
+                                <div key={group.label ?? gIdx} className="space-y-0.5 w-full">
+                                    {group.label && !minified ? (
+                                        <NavLabel collapsible={group.collapsible} defaultOpen={group.defaultOpen ?? true}>
+                                            {group.label}
+                                        </NavLabel>
+                                    ) : null}
+                                    {group.items.map((item) =>
+                                        item.children && item.children.length > 0 ? (
+                                            <NavGroup
+                                                key={item.id ?? item.href}
+                                                title={item.label}
+                                                icon={item.icon}
+                                                defaultOpen={hasActiveNavBranch(item)}
+                                            >
+                                                {item.children.map((sub) => (
+                                                    <NavItem
+                                                        key={sub.id ?? sub.href}
+                                                        href={sub.href}
+                                                        active={sub.active}
+                                                        icon={sub.icon}
+                                                        badge={sub.badge}
+                                                        renderLink={adaptRenderLink(sub)}
+                                                    >
+                                                        {sub.label}
+                                                    </NavItem>
+                                                ))}
+                                            </NavGroup>
+                                        ) : (
+                                            <NavItem
+                                                key={item.id ?? item.href}
+                                                href={item.href}
+                                                active={item.active}
+                                                icon={item.icon}
+                                                badge={minified ? undefined : item.badge}
+                                                renderLink={adaptRenderLink(item)}
+                                                title={minified ? item.label : undefined}
+                                            >
+                                                {item.label}
+                                            </NavItem>
+                                        ),
+                                    )}
+                                </div>
+                            ))}
+                        </Nav>
+                    )}
+                </div>
+                {sidebarFooter ? (
+                    <div className="vibe-sheet-footer shrink-0 border-t border-sidebar-border px-0 py-3 mt-auto">
+                        {sidebarFooter}
+                    </div>
+                ) : null}
             </div>
         </SidebarMinifiedContext.Provider>
     );
@@ -282,19 +387,24 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
           : 'sidebar-state-expanded';
     const sheetStateClass = isMinified ? 'is-minified' : isHiddenCollapsed ? 'is-collapsed' : 'is-expanded';
     const shellFrameClasses = isFloating
-        ? 'shell-frame flex h-dvh w-full overflow-hidden relative md:p-(--vibe-layout-gap,0.75rem) md:pe-0 md:gap-(--vibe-layout-gap,0.75rem) in-[.sidebar-state-collapsed]:md:gap-0'
+        ? cn(
+              'shell-frame flex h-dvh w-full overflow-hidden relative md:p-3 md:gap-3 in-[.sidebar-state-collapsed]:md:gap-0',
+              isRightSidebar ? 'md:ps-0' : 'md:pe-0',
+          )
         : isInset
-          ? 'shell-frame flex h-dvh w-full overflow-hidden relative md:py-(--vibe-layout-gap,0.75rem) md:gap-0 in-[.sidebar-state-collapsed]:md:ps-(--vibe-layout-gap,0.75rem)'
+          ? cn(
+                'shell-frame flex h-dvh w-full overflow-hidden relative md:py-3 md:gap-0',
+                isRightSidebar
+                    ? 'in-[.sidebar-state-collapsed]:md:pe-3'
+                    : 'in-[.sidebar-state-collapsed]:md:ps-3',
+            )
           : 'shell-frame flex h-dvh w-full overflow-hidden relative';
+
+    const maxWidthStyle = containerMaxWidth ? ({ maxWidth: containerMaxWidth } as React.CSSProperties) : undefined;
 
     return (
         <div
-            ref={ref}
-            style={
-                containerMaxWidth
-                    ? ({ '--vibe-layout-content-max-width': containerMaxWidth } as React.CSSProperties)
-                    : undefined
-            }
+            ref={setRootRef}
             className={cn(
                 'layout-root layout-sidebar layout-group-panel',
                 isInset ? 'shell-inset' : isFloating ? 'shell-floating' : 'shell-flush',
@@ -314,7 +424,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                     {skipToContentLabel}
                 </a>
             ) : null}
-            <div className={shellFrameClasses}>
+            <div ref={shellFrameRef} className={shellFrameClasses}>
                 <aside
                     id={drawerId}
                     aria-label="Sidebar navigation"
@@ -325,11 +435,14 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                         sheetStateClass,
                         (!isResizing || isSnapping) && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
                         isHiddenCollapsed || !resizable ? 'overflow-hidden' : 'overflow-visible',
-                        sidebarPosition === 'right' && 'order-2',
-                        isInset && 'bg-transparent border-r-0',
+                        isRightSidebar && 'order-2',
+                        isInset && 'bg-transparent text-sidebar-foreground border-r-0',
                         isFloating &&
-                            'bg-sidebar border border-sidebar-border rounded-(--vibe-layout-radius,1.5rem) shadow-xs',
-                        shell === 'flush' && (sidebarPosition === 'right' ? 'border-l border-sidebar-border bg-sidebar' : 'border-r border-sidebar-border bg-sidebar'),
+                            'bg-sidebar text-sidebar-foreground border border-sidebar-border rounded-5xl shadow-[0_4px_16px_-4px_rgb(0_0_0/0.06)]',
+                        shell === 'flush' &&
+                            (isRightSidebar
+                                ? 'border-l border-sidebar-border bg-sidebar text-sidebar-foreground'
+                                : 'border-r border-sidebar-border bg-sidebar text-sidebar-foreground'),
                         isHiddenCollapsed && 'md:border-0',
                     )}
                 >
@@ -338,7 +451,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                         className={cn(
                             'h-full flex flex-col min-h-0 overflow-hidden',
                             (!isResizing || isSnapping) && 'transition-[width] duration-200 ease-out motion-reduce:transition-none',
-                            isFloating && 'rounded-(--vibe-layout-radius,1.5rem)',
+                            isFloating && 'rounded-5xl',
                         )}
                     >
                         {renderNavTree(isMinified)}
@@ -362,7 +475,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                     id={`${drawerId}-mobile`}
                     open={mobileOpen}
                     onOpenChange={setMobileOpen}
-                    position={sidebarPosition === 'right' ? 'right' : 'left'}
+                    position={isRightSidebar ? 'right' : 'left'}
                     variant="sidebar"
                     size={280}
                     showClose={false}
@@ -382,23 +495,24 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                 </Sheet>
 
                 <div
-                    id="docs-main-scroll"
+                    ref={scrollMainRef}
+                    id={mainScrollId}
                     style={
                         {
                             '--docs-toc-top': '5rem',
-                            '--docs-subtabs-top': isFramed ? 'calc(var(--vibe-header-height, 3.5rem) + 1px)' : 'var(--vibe-header-height, 3.5rem)',
+                            '--docs-subtabs-top': isFramed ? 'calc(3.5rem + 1px)' : '3.5rem',
                         } as React.CSSProperties
                     }
                     className={cn(
-                        'scroll-main vibe-scroll group/docs flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain overflow-x-hidden scrollbar scroll-pt-[calc(var(--vibe-header-height,3.5rem)+1rem)] has-sticky-header',
-                        isFramed && 'md:py-0 md:ps-0.5 md:pe-(--vibe-layout-gap,0.75rem)',
+                        'scroll-main vibe-scroll group/docs flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain overflow-x-hidden scrollbar scroll-pt-18 has-sticky-header',
+                        isFramed && (isRightSidebar ? 'md:py-0 md:pe-0.5 md:ps-3' : 'md:py-0 md:ps-0.5 md:pe-3'),
                     )}
                 >
                     <div
                         className={cn(
                             'main-shell flex flex-col flex-auto shrink-0 min-w-0 w-full bg-background',
                             isFramed &&
-                                'md:my-0 md:rounded-(--vibe-layout-radius,1.5rem) md:shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.03)] md:overflow-visible',
+                                'md:my-0 md:rounded-5xl md:shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.03)] md:overflow-visible',
                         )}
                     >
                         <div
@@ -410,10 +524,11 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                         >
                             <header
                                 className={cn(
-                                    'vibe-header vibe-header-variant-header sticky-header layout-header flex items-center justify-between gap-3 h-(--vibe-header-height,3.5rem) min-h-(--vibe-header-height,3.5rem) py-0 sm:py-0 px-3 sm:px-4 shrink-0',
+                                    'vibe-header vibe-header-variant-header sticky-header layout-header flex items-center justify-between gap-3 h-14 min-h-14 py-0 sm:py-0 px-3 sm:px-4 shrink-0',
                                     !isFramed
                                         ? 'border-b border-border/80 bg-background/85 backdrop-blur-md'
-                                        : 'bg-background text-foreground shadow-none border-b-0 md:h-[calc(var(--vibe-header-height,3.5rem)+1px)] md:min-h-[calc(var(--vibe-header-height,3.5rem)+1px)] md:rounded-t-(--vibe-layout-radius,1.5rem) md:border-t md:border-x md:border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
+                                        : 'bg-background text-foreground shadow-none border-b-0 md:h-[calc(3.5rem+1px)] md:min-h-[calc(3.5rem+1px)] md:rounded-t-5xl md:border-t md:border-x md:border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
+                                    headerClassName,
                                 )}
                             >
                                 <div className="vibe-header-heading gap-2 flex items-center min-w-0">
@@ -488,29 +603,54 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                                     ) : null}
                                 </div>
                             </header>
+                            {subHeader ? (
+                                <div
+                                    className={cn(
+                                        'border-y border-border/60 bg-background/90',
+                                        isFramed && 'md:border-x md:border-x-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
+                                    )}
+                                >
+                                    <div style={maxWidthStyle} className="main-container content-max-width mx-auto w-full px-4 sm:px-6 py-2">
+                                        {subHeader}
+                                    </div>
+                                </div>
+                            ) : null}
                         </div>
 
                         <main
                             id={mainContentId}
                             tabIndex={-1}
                             className={cn(
-                                'main-content-wrap p-[clamp(1rem,2vw,var(--vibe-layout-content-padding,1.5rem))] bg-background flex-1 min-w-0 w-full outline-none page-enter',
+                                'main-content-wrap p-[clamp(1rem,2vw,1.5rem)] bg-background flex-1 min-w-0 w-full outline-none page-enter',
                                 isFramed &&
                                     'md:overflow-x-clip md:border-x md:border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
                                 mainClassName,
                             )}
                         >
-                            <div className="main-container mx-auto w-full max-w-(--vibe-layout-content-max-width,1600px) 2xl:max-w-[1800px]">
+                            <div style={maxWidthStyle} className="main-container content-max-width mx-auto w-full">
                                 {children}
                             </div>
                         </main>
 
+                        {footer ? (
+                            <footer
+                                className={cn(
+                                    'border-t border-border bg-card/40 mt-auto',
+                                    isFramed && 'md:border-x md:border-x-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
+                                )}
+                            >
+                                <div style={maxWidthStyle} className="main-container content-max-width mx-auto w-full px-4 sm:px-6 py-4 text-xs text-muted-foreground">
+                                    {footer}
+                                </div>
+                            </footer>
+                        ) : null}
+
                         {isFramed ? (
                             <div
-                                className="shell-bottom-cap hidden md:block sticky bottom-0 z-40 shrink-0 h-(--vibe-layout-radius,1.5rem) -mt-(--vibe-layout-radius,1.5rem) mx-0 overflow-hidden pointer-events-none"
+                                className="shell-bottom-cap hidden md:block sticky bottom-0 z-40 shrink-0 h-(--radius-5xl,1.5rem) -mt-(--radius-5xl,1.5rem) mx-0 overflow-hidden pointer-events-none"
                                 aria-hidden="true"
                             >
-                                <div className="shell-bottom-ring size-full rounded-b-(--vibe-layout-radius,1.5rem) border-x border-b border-t-0 border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent)) shadow-[0_0_0_var(--vibe-layout-radius,1.5rem)_var(--vibe-shell-bg,color-mix(in_oklab,var(--muted)_45%,var(--background)))]" />
+                                <div className="shell-bottom-ring size-full rounded-b-5xl border-x border-b border-t-0 border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent)) shadow-[0_0_0_var(--radius-5xl,1.5rem)_var(--vibe-shell-bg,color-mix(in_oklab,var(--muted)_45%,var(--background)))]" />
                             </div>
                         ) : null}
                     </div>

@@ -281,15 +281,20 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
 
     $sidebarCss = File::get(resource_path('css/vibe/layouts/sidebar.css'));
     expect($sidebarCss)
-        ->toContain('--vibe-layout-radius: 1.5rem;')
         ->toContain('--vibe-shell-bg:')
         ->toContain('--vibe-shell-border:')
-        ->toContain('.vibe-sheet-header')
+        ->toContain('.content-max-width')
+        ->toContain('@apply max-w-7xl;')
         ->toContain('.panel-sheet')
         ->toContain('.vibe-sheet-fixed.panel-sheet')
-        ->toContain('background-color: var(--background);')
-        ->toContain('border-bottom: 1px solid var(--sidebar-border)')
-        ->toContain('border-bottom: 0 !important;')
+        ->toContain('border-radius: var(--radius-5xl);')
+        ->not->toContain('--vibe-layout-gap')
+        ->not->toContain('--vibe-layout-radius')
+        ->not->toContain('--vibe-nav-item-radius')
+        ->not->toContain('--vibe-header-height')
+        ->not->toContain('--vibe-layout-content-padding')
+        ->not->toContain('.vibe-sheet-header')
+        ->not->toContain('@apply rounded-5xl')
         ->not->toContain('.sidebar-header')
         ->not->toContain('.shell-bottom-cap')
         ->not->toContain('.main-container')
@@ -300,6 +305,10 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
         ->not->toContain('scrollbar-gutter: stable')
         ->not->toContain('[data-')
         ->not->toContain('[vibe:');
+
+    expect($sidebarHtml)
+        ->toContain('content-max-width')
+        ->toContain('h-14');
 
     expect(File::get(resource_path('css/vibe/vibe.css')))
         ->toContain('dialog.vibe-modal:not([open])')
@@ -322,12 +331,19 @@ test('sidebar and sidebar-classic keep rightmost viewport scroller and aligned h
     $classicHtml = Blade::render('<x-docs.layouts.sidebar-classic><p>Content</p></x-docs.layouts.sidebar-classic>');
     expect($classicHtml)
         ->toContain('sidebar-header')
-        ->toContain('layout-header');
+        ->toContain('layout-header')
+        ->toContain('content-max-width')
+        ->toContain('h-14');
 
     $classicCss = File::get(resource_path('css/vibe/layouts/sidebar-classic.css'));
     expect($classicCss)
-        ->toContain('.vibe-sheet-sidebar .vibe-sheet-header')
-        ->toContain('block-size: var(--vibe-header-height)')
+        ->toContain('.content-max-width')
+        ->toContain('@apply max-w-7xl;')
+        ->not->toContain('--vibe-layout-gap')
+        ->not->toContain('--vibe-layout-radius')
+        ->not->toContain('--vibe-header-height')
+        ->not->toContain('--vibe-layout-content-padding')
+        ->not->toContain('.vibe-sheet-header')
         ->not->toContain('.sidebar-header')
         ->not->toContain('.main-container')
         ->not->toContain('.main-content-wrap')
@@ -373,12 +389,11 @@ BLADE);
     expect($sidebarCss)
         ->toContain('@reference "tailwindcss";')
         ->toContain('@reference "../app.css";')
-        ->toContain(':where(body:has(.layout-sidebar)) :is(')
         ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
         ->toContain('--vibe-component-inner-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));')
-        ->toContain('--vibe-filepond-radius: var(--vibe-component-radius);')
-        ->toContain('--vibe-editor-radius: var(--vibe-component-radius);')
-        ->toContain('@apply rounded-5xl;')
+        ->toContain('border-radius: var(--radius-5xl);')
+        ->not->toContain('@apply rounded-5xl;')
+        ->not->toContain(':has(> .vibe-dropdown-items)')
         ->not->toContain('--vibe-component-radius: var(--radius-5xl');
 
     $modalHtml = Blade::render('<vibe:modal id="arch-modal">Modal Body</vibe:modal>');
@@ -427,10 +442,12 @@ test('appearance settings support sidebar, sidebar-classic, and topbar layouts w
     expect($sidebarCss)
         ->toContain('@layer components')
         ->toContain(':where(.layout-sidebar.shell-inset)')
-        ->toContain(':where(.layout-sidebar) .sticky-header')
-        ->toContain('.layout-sidebar.shell-inset .vibe-sheet-sidebar')
-        ->toContain('background-color: transparent;')
-        ->toContain('border-color: transparent;')
+        ->toContain('.content-max-width')
+        ->toContain('.layout-sidebar:is(.shell-inset, .shell-floating) .vibe-sheet-sidebar')
+        ->toContain('height: 100% !important;')
+        ->not->toContain(':where(.layout-sidebar) .sticky-header')
+        ->not->toContain('background-color: transparent;')
+        ->not->toContain('border-color: transparent;')
         ->not->toContain(':where(.layout-sidebar.shell-inset .vibe-sheet-sidebar)')
         ->not->toContain(':where(.layout-sidebar.shell-floating .vibe-sheet-sidebar)')
         ->not->toContain('--vibe-nav-inset-active-bg')
@@ -439,23 +456,37 @@ test('appearance settings support sidebar, sidebar-classic, and topbar layouts w
     expect($sidebarBlade)
         ->toContain('layout-header')
         ->toContain('bg-background')
-        ->toContain('md:h-[calc(var(--vibe-header-height)+1px)]')
-        ->toContain('md:pe-(--vibe-layout-gap)')
+        ->toContain('md:bg-transparent md:border-transparent')
+        ->toContain('md:h-[calc(3.5rem+1px)]')
+        ->toContain('md:pe-3')
         ->toContain('[&.is-scrolled]:bg-background');
 
     expect($classicCss)
         ->toContain('@layer components')
         ->toContain(':where(.layout-sidebar-classic)')
         ->toContain('var(--nav-indicator, var(--primary))')
+        ->not->toContain('border-inline-end: 1px solid var(--sidebar-border)')
         ->not->toContain('--vibe-classic-nav-active-bg')
         ->not->toContain('var(--primary) !important;');
 
     expect($topbarCss)
+        ->toContain('@layer theme')
+        ->toContain(':where(.layout-topbar)')
+        ->toContain('.content-max-width')
+        ->toContain('@apply max-w-7xl;')
+        ->toContain('@layer base')
         ->toContain('@layer components')
-        ->toContain('--vibe-topbar-header-bg')
-        ->toContain('--vibe-topbar-header-blur')
-        ->toContain('background-color: var(--sidebar);')
-        ->toContain('border: 1px solid var(--sidebar-border);');
+        ->toContain('@layer utilities')
+        ->not->toContain('.topbar-header')
+        ->not->toContain('.topbar-submenu')
+        ->not->toContain('--vibe-topbar-header-bg')
+        ->not->toContain('--vibe-topbar-header-blur')
+        ->not->toContain('backdrop-filter:')
+        ->not->toContain('background-color:');
+
+    expect($topbarBlade)
+        ->toContain('bg-header/88 text-header-foreground border-b border-header-border/88 backdrop-blur-md')
+        ->toContain('bg-sidebar text-sidebar-foreground border border-sidebar-border');
 
     expect($appearanceJs)
         ->toContain('--vibe-shell-bg')
@@ -479,11 +510,21 @@ test('sharp radius token propagation covers layout shells, topbar drawer, and ch
     expect($appCss)
         ->toContain('--radius-4xl: calc(var(--radius) * 2.5);')
         ->toContain('--radius-5xl: calc(var(--radius) * 3);');
+    $topbarMenuBlade = file_get_contents(resource_path('views/components/docs/partials/topbar-menu.blade.php'));
     expect($topbarCss)
-        ->toContain('border-radius: calc(var(--vibe-layout-radius, 0.75rem) * 1.667);')
+        ->toContain('.content-max-width')
+        ->toContain('@apply max-w-7xl;')
+        ->not->toContain('--vibe-layout-gap')
+        ->not->toContain('--vibe-layout-radius')
+        ->not->toContain('--vibe-nav-item-radius')
+        ->not->toContain('--vibe-header-height')
+        ->not->toContain('--vibe-layout-content-padding')
         ->not->toContain('border-radius: 1.25rem;');
+    expect($topbarMenuBlade)
+        ->toContain('rounded-2xl')
+        ->toContain('[&:popover-open]:grid');
     expect($classicCss)
-        ->toContain('border-radius: 0 min(3px, var(--vibe-layout-radius)) min(3px, var(--vibe-layout-radius)) 0;')
+        ->toContain('border-radius: 0 min(3px, var(--radius-md)) min(3px, var(--radius-md)) 0;')
         ->not->toContain('border-radius: 0 3px 3px 0;');
     expect($checkboxBlade)
         ->toContain('rounded-xs')
@@ -595,8 +636,8 @@ test('sidebar layout header keeps no bottom divider border in css, blade, and ap
     $appearanceJs = File::get(resource_path('js/vibe/appearance.js'));
 
     expect($sidebarCss)
-        ->toContain('border-bottom: 0 !important;')
-        ->toContain('box-shadow: none !important;')
+        ->toContain('@layer components')
+        ->toContain('.content-max-width')
         ->not->toContain('0 1px 0 0 color-mix(in oklab, var(--border) 80%, transparent)');
 
     expect($sidebarBlade)
@@ -628,7 +669,9 @@ test('sidebar layout sticky header keeps identical background color and no glass
         ->not->toContain('&amp;.is-scrolled');
 
     expect($sidebarCss)
-        ->toContain('backdrop-filter: none;');
+        ->toContain('.content-max-width')
+        ->not->toContain('--vibe-header-height')
+        ->not->toContain('backdrop-filter: none;');
 
     expect($appearanceJs)
         ->toContain("const stickySidebarHdBg = hasCustomHd ? hdBg : 'var(--background)';")
@@ -706,7 +749,7 @@ test('docs layouts documentation renders contributor guide and dynamically disco
     $topbarBlade = File::get(resource_path('views/components/docs/layouts/topbar.blade.php'));
     $topbarCss = File::get(resource_path('css/vibe/layouts/topbar.css'));
     expect($topbarBlade)->toContain('shell-frame relative overflow-x-clip');
-    expect($topbarCss)->toContain('overflow-x: clip;');
+    expect($topbarCss)->toContain('.content-max-width');
 });
 
 test('layout docs catalog automatically discovers newly added layouts while ignoring base', function () {
@@ -820,10 +863,10 @@ test('preview, stepper, shortcut, sheet, and layout shell fixes keep surfaces, t
     $coreJs = File::get(resource_path('js/vibe/core.js'));
 
     expect($sidebarCss)
-        ->toContain('--vibe-layout-radius: 1.5rem;')
-        ->toContain('.vibe-todo-group :is(.vibe-todo-empty, .vibe-todo-item)');
-    expect($classicCss)->toContain('--vibe-layout-radius: 0.375rem;');
-    expect($topbarCss)->toContain('--vibe-layout-radius: 0.75rem;');
+        ->toContain('border-radius: var(--radius-5xl);')
+        ->not->toContain('.vibe-todo-group');
+    expect($classicCss)->toContain('border-radius: var(--radius-md);');
+    expect($topbarCss)->toContain('.content-max-width');
     expect($shortcutJs)->toContain('dialog.className = \'vibe-modal vibe-modal-container vibe-modal-dismissible bg-card text-card-foreground border border-border shadow-2xl');
     expect($sheetJs)
         ->toContain("contains('vibe-sheet')")
@@ -877,14 +920,9 @@ test('button group delegates default radii to component layer and scales cleanly
         ->toContain('--vibe-group-inner-radius: max(0px, calc(var(--vibe-group-outer-radius) - var(--vibe-group-pad) - var(--vibe-group-border)));');
 
     expect($sidebarCss)
-        ->toContain(':where(body:has(.layout-sidebar)) :is(')
-        ->toContain('.vibe-button-group:not(.rounded, [class*="rounded-"])')
-        ->toContain('vibe-button-group-plain')
-        ->toContain('var(--vibe-group-inner-radius, var(--vibe-component-inner-radius))')
-        ->toContain('.vibe-button-group-attached:not(.vibe-button-group-vertical)')
-        ->toContain('.vibe-button-group-attached.vibe-button-group-vertical')
         ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
-        ->toContain('border-start-start-radius: var(--radius-lg, var(--radius, 0.5rem));')
+        ->toContain('--vibe-component-inner-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));')
+        ->not->toContain('.vibe-button-group')
         ->not->toContain(':is(.rounded, .rounded-xs, .rounded-sm, .rounded-md, .rounded-lg,');
 
     $buttonDefaultHtml = Blade::render('<vibe:button>Default</vibe:button>');
@@ -943,8 +981,64 @@ test('all Vibe controls, menus, and DataTable elements sync with Appearance radi
         ->toContain('.vibe-context-menu');
 
     expect($sidebarCss)
-        ->toContain(':where(body:has(.layout-sidebar)) :is(')
-        ->toContain(':has(> .vibe-dropdown-items)')
-        ->toContain('.vibe-swipe-fill:not(.rounded-full)')
-        ->toContain('border-start-start-radius: inherit;');
+        ->toContain('--vibe-component-radius: var(--radius-xl, calc(var(--radius, 0.5rem) * 1.25));')
+        ->toContain('--vibe-component-inner-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));')
+        ->not->toContain('.vibe-swipe-fill')
+        ->not->toContain('.vibe-dropdown-menu');
+});
+
+test('all layouts support Tailwind-first headerClass, subHeader, footer, right-aligned sidebar symmetry, and topbar nav toggles', function () {
+    $sidebarRight = Blade::render(<<<'BLADE'
+<x-docs.layouts.sidebar sidebarPosition="right" headerClass="bg-card" shell="floating">
+    <x-slot:subHeader><div>Right Subheader</div></x-slot:subHeader>
+    <div>Main Content</div>
+    <x-slot:footer><div>Right Footer</div></x-slot:footer>
+</x-docs.layouts.sidebar>
+BLADE);
+
+    expect($sidebarRight)
+        ->toContain('bg-card')
+        ->toContain('order-2 right-0')
+        ->toContain('md:ps-0')
+        ->toContain('md:ps-3')
+        ->toContain('Right Subheader')
+        ->toContain('Right Footer');
+
+    $classicRight = Blade::render(<<<'BLADE'
+<x-docs.layouts.sidebar-classic sidebarPosition="right" headerClass="bg-card">
+    <x-slot:subHeader><div>Classic Subheader</div></x-slot:subHeader>
+    <div>Classic Body</div>
+    <x-slot:footer><div>Classic Footer</div></x-slot:footer>
+</x-docs.layouts.sidebar-classic>
+BLADE);
+
+    expect($classicRight)
+        ->toContain('bg-card')
+        ->toContain('order-2 right-0 md:border-l')
+        ->toContain('Classic Subheader')
+        ->toContain('Classic Footer');
+
+    $topbarCustom = Blade::render(<<<'BLADE'
+<x-docs.layouts.topbar headerClass="py-3 bg-card" :showNav="false" :showSheetTrigger="false" mainScrollId="pos-scroll">
+    <x-slot:subHeader><div>POS Ribbon</div></x-slot:subHeader>
+    <div>POS Content</div>
+    <x-slot:footer><div>POS Footer</div></x-slot:footer>
+</x-docs.layouts.topbar>
+BLADE);
+
+    expect($topbarCustom)
+        ->not->toContain('topbar-header')
+        ->not->toContain('topbar-inner')
+        ->not->toContain('topbar-menu-sheet panel-sheet')
+        ->toContain('content-max-width')
+        ->toContain('py-3 bg-card')
+        ->not->toContain('bg-header/88')
+        ->toContain('id="pos-scroll"')
+        ->toContain('POS Ribbon')
+        ->toContain('POS Footer')
+        ->not->toContain('aria-label="Primary"')
+        ->not->toContain('topbar-sheet-trigger');
+
+    expect($sidebarRight)->toContain('content-max-width');
+    expect($classicRight)->toContain('content-max-width');
 });

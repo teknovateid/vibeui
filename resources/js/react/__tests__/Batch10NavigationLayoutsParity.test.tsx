@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -402,5 +402,107 @@ describe('Batch 10: Nav, Breadcrumb, Pagination, Toc & Layouts parity', () => {
         expect(aside.style.width).toBe('160px');
         expect(aside.className).toContain('transition-[width]');
         fireEvent.mouseUp(window);
+    });
+
+    it('supports Tailwind-first headerClassName, nested nav groups, right symmetry, Cmd+B, and SidebarClassicLayout footer/clamping parity', () => {
+        window.localStorage.setItem(
+            'vibe-layout:sb-classic-clamped',
+            JSON.stringify({ collapsed: true, width: 9999 }),
+        );
+
+        try {
+            const { container } = render(
+                <>
+                    <SidebarLayout
+                        sidebarId="sb-right-parity"
+                        sidebarPosition="right"
+                        shell="floating"
+                        collapsible
+                        behavior="collapsible"
+                        brand={<span>Right Brand</span>}
+                        headerClassName="bg-card"
+                        subHeader={<div>Modern Subheader</div>}
+                        footer={<div>Modern Footer</div>}
+                        groups={[
+                            {
+                                label: 'Manage',
+                                items: [
+                                    {
+                                        label: 'Catalog',
+                                        href: '/catalog',
+                                        active: true,
+                                        children: [{ label: 'Products', href: '/catalog/products', active: true }],
+                                    },
+                                ],
+                            },
+                        ]}
+                    >
+                        <p>Right Body</p>
+                    </SidebarLayout>
+
+                    <SidebarClassicLayout
+                        sidebarId="sb-classic-clamped"
+                        persist
+                        minSize={200}
+                        maxSize={420}
+                        minifiedSize={72}
+                        behavior="minify"
+                        collapsible
+                        brand={<span>Classic Mini Brand</span>}
+                        sidebarFooter={<div>Pinned Classic Footer</div>}
+                        frameOverlays={<div data-testid="classic-overlay">Overlay</div>}
+                        labels={{ expandSidebar: 'Expand Classic Now' }}
+                    >
+                        <p>Classic Clamped Body</p>
+                    </SidebarClassicLayout>
+
+                    <TopbarLayout
+                        brand={<span>POS Brand</span>}
+                        headerActions={<button type="button">Quick Action</button>}
+                        headerClassName="py-3 bg-card"
+                        showNav={false}
+                        showSheetTrigger={false}
+                        showThemeToggle={false}
+                        mainScrollId="pos-react-scroll"
+                    >
+                        <p>POS React Body</p>
+                    </TopbarLayout>
+                </>,
+            );
+
+            // SidebarClassicLayout keeps sidebarFooter rendered when minified & uses labels/frameOverlays
+            const classicAside = container.querySelector('aside#sb-classic-clamped') as HTMLElement;
+            expect(classicAside).toHaveClass('is-minified');
+            expect(classicAside.style.width).toBe('72px');
+            expect(within(classicAside).getByText('Pinned Classic Footer')).toBeInTheDocument();
+            expect(screen.getByTestId('classic-overlay')).toBeInTheDocument();
+            fireEvent.click(screen.getByRole('button', { name: 'Expand Classic Now' }));
+            expect(classicAside.style.width).toBe('420px');
+
+            // SidebarLayout right symmetry, nested children, subHeader, footer, and Cmd+B toggle
+            const rightAside = container.querySelector('aside#sb-right-parity') as HTMLElement;
+            expect(rightAside).toHaveClass('order-2', 'vibe-sheet-right');
+            expect(container.querySelector('.shell-floating .shell-frame')).toHaveClass('md:ps-0');
+            expect(screen.getByText('Modern Subheader')).toBeInTheDocument();
+            expect(screen.getByText('Modern Footer')).toBeInTheDocument();
+            expect(within(rightAside).getByRole('link', { name: 'Products' })).toBeInTheDocument();
+
+            fireEvent.keyDown(document, { key: 'b', ctrlKey: true });
+            expect(rightAside).toHaveClass('is-collapsed');
+
+            // TopbarLayout supports Tailwind-first headerClassName, headerActions, showNav=false, showSheetTrigger=false, mainScrollId, and content-max-width
+            const posHeader = container.querySelector('.layout-topbar header')!;
+            expect(posHeader.className).toContain('py-3');
+            expect(posHeader.className).toContain('bg-card');
+            expect(container.querySelector('.layout-topbar .content-max-width')).not.toBeNull();
+            expect(container.querySelector('.layout-sidebar .content-max-width')).not.toBeNull();
+            expect(container.querySelector('.layout-sidebar-classic .content-max-width')).not.toBeNull();
+            expect(screen.getByRole('button', { name: 'Quick Action' })).toBeInTheDocument();
+            expect(container.querySelector('.layout-topbar header nav')).toBeNull();
+            expect(container.querySelector('[aria-controls="topbar-menu-sheet"]')).toBeNull();
+            expect(document.getElementById('pos-react-scroll')).toBeInTheDocument();
+        } finally {
+            window.localStorage.removeItem('vibe-layout:sb-classic-clamped');
+        }
     });
 });

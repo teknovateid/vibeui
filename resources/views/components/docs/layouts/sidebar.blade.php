@@ -24,7 +24,8 @@
     'showNotifications' => true,
     'showHistory' => true,
     'showUserMenu' => true,
-    'containerMaxWidth' => '1600px',
+    'containerMaxWidth' => null,
+    'headerClass' => null,
     'styles' => [],
     'scripts' => [],
     'includeDefaultAssets' => true,
@@ -36,16 +37,17 @@
     $isHeaderSticky = $headerVariant === 'sticky' && $sticky !== false;
     $isFloatingShell = $shell === 'floating';
     $isFramedShell = in_array($shell, ['inset', 'floating'], true);
-    $resolvedCssVars = array_merge(
-        array_filter([
-            'content-max-width' => $containerMaxWidth,
-        ], static fn ($val) => $val !== null && $val !== ''),
-        is_array($cssVars) ? $cssVars : []
-    );
+    $isRightSidebar = $sidebarPosition === 'right';
+    $resolvedCssVars = is_array($cssVars) ? $cssVars : [];
     $shellFrameClasses = match ($shell) {
-        'floating' => 'shell-frame flex h-dvh overflow-hidden relative md:p-(--vibe-layout-gap) md:pe-0 md:gap-(--vibe-layout-gap) in-[.sidebar-state-collapsed]:md:gap-0',
-        'inset' => 'shell-frame flex h-dvh overflow-hidden relative md:py-(--vibe-layout-gap) md:gap-0 in-[.sidebar-state-collapsed]:md:ps-(--vibe-layout-gap)',
-        default => 'shell-frame flex h-dvh overflow-hidden relative',
+        'floating' => 'shell-frame flex h-dvh overflow-hidden relative bg-background md:bg-(--vibe-shell-bg) md:p-3 ' . ($isRightSidebar ? 'md:ps-0' : 'md:pe-0') . ' md:gap-3 in-[.sidebar-state-collapsed]:md:gap-0',
+        'inset' => 'shell-frame flex h-dvh overflow-hidden relative bg-background md:bg-(--vibe-shell-bg) md:py-3 md:gap-0 ' . ($isRightSidebar ? 'in-[.sidebar-state-collapsed]:md:pe-3' : 'in-[.sidebar-state-collapsed]:md:ps-3'),
+        default => 'shell-frame flex h-dvh overflow-hidden relative bg-background',
+    };
+    $sidebarSurfaceClasses = match ($shell) {
+        'floating' => 'bg-sidebar text-sidebar-foreground md:border md:border-sidebar-border md:rounded-5xl md:shadow-[0_4px_16px_-4px_rgb(0_0_0/0.06)] md:overflow-hidden',
+        'inset' => 'bg-sidebar text-sidebar-foreground md:bg-transparent md:border-transparent',
+        default => 'bg-sidebar text-sidebar-foreground ' . ($isRightSidebar ? 'md:border-l' : 'md:border-r') . ' md:border-sidebar-border',
     };
 @endphp
 
@@ -72,7 +74,7 @@
             :id="$sidebarId"
             :position="$sidebarPosition"
             layout="relative"
-            class="sidebar absolute md:relative {{ $sidebarPosition === 'right' ? 'right-0' : 'left-0' }} top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none"
+            class="sidebar absolute md:relative {{ $isRightSidebar ? 'order-2 right-0' : 'left-0' }} top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none {{ $sidebarSurfaceClasses }}"
             :resizable="$sidebarResizable"
             :behavior="$sidebarBehavior"
             :minSize="$minSize"
@@ -82,7 +84,7 @@
             :mobileSize="$mobileSize"
             :persist="$sidebarPersist"
         >
-            <vibe:sheet.header class="sidebar-header flex items-center justify-between minified:justify-center minified:px-0 h-(--vibe-header-height) min-h-(--vibe-header-height) py-0 border-none">
+            <vibe:sheet.header class="sidebar-header flex items-center justify-between minified:justify-center minified:px-0 h-14 min-h-14 py-0 border-none">
                 @isset($sidebarHeader)
                     {{ $sidebarHeader }}
                 @else
@@ -248,15 +250,15 @@
             ></div>
         @endisset
 
-        <div id="{{ $mainScrollId }}" vibe:scroll="main" class="{{ trim('scroll-main vibe-scroll flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain overflow-x-hidden scrollbar group/docs scroll-pt-[calc(var(--vibe-header-height)+1rem)] ' . ($isFramedShell ? 'md:py-0 md:ps-0.5 md:pe-(--vibe-layout-gap) ' : '') . ($isHeaderSticky ? 'has-sticky-header' : '')) }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }}; --docs-subtabs-top: {{ $isHeaderSticky ? ($isFramedShell ? 'calc(var(--vibe-header-height, 3.5rem) + 1px)' : 'var(--vibe-header-height, 3.5rem)') : '0px' }};">
-            <div class="{{ trim('main-shell flex flex-col flex-auto shrink-0 min-w-0 w-full bg-background ' . ($isFramedShell ? 'md:my-0 md:rounded-(--vibe-layout-radius) md:shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.03)] md:overflow-visible' : '')) }}">
+        <div id="{{ $mainScrollId }}" vibe:scroll="main" class="{{ trim('scroll-main vibe-scroll flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain overflow-x-hidden scrollbar group/docs scroll-pt-18 ' . ($isFramedShell ? ($isRightSidebar ? 'md:py-0 md:pe-0.5 md:ps-3 ' : 'md:py-0 md:ps-0.5 md:pe-3 ') : '') . ($isHeaderSticky ? 'has-sticky-header' : '')) }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }}; --docs-subtabs-top: {{ $isHeaderSticky ? ($isFramedShell ? 'calc(3.5rem + 1px)' : '3.5rem') : '0px' }};">
+            <div class="{{ trim('main-shell flex flex-col flex-auto shrink-0 min-w-0 w-full bg-background ' . ($isFramedShell ? 'md:my-0 md:rounded-5xl md:shadow-[0_1px_3px_0_rgb(0_0_0/0.05),0_1px_2px_-1px_rgb(0_0_0/0.03)] md:overflow-visible' : '')) }}">
                 <div class="{{ trim(($isHeaderSticky ? 'sticky-header-container ' : '') . 'shell-top-cap sticky top-0 z-40 ' . ($isFramedShell ? 'md:mx-0 md:bg-(--vibe-shell-bg)' : '')) }}">
                     <vibe:header
                         variant="header"
                         :sticky="$isHeaderSticky"
                         scrolled-class="bg-background text-foreground shadow-none border-b-0 border-b-transparent backdrop-blur-none"
                         unscrolled-class="bg-background text-foreground shadow-none border-b-0 border-b-transparent backdrop-blur-none"
-                        class="layout-header flex items-center h-(--vibe-header-height) min-h-(--vibe-header-height) py-0 sm:py-0 bg-background text-foreground shadow-none border-b-0 [&.is-scrolled]:border-b-transparent [&.is-scrolled]:shadow-none [&.is-scrolled]:bg-background [&.is-scrolled]:backdrop-blur-none {{ $isHeaderSticky ? 'sticky-header transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none' : '' }} {{ $isFramedShell ? 'md:h-[calc(var(--vibe-header-height)+1px)] md:min-h-[calc(var(--vibe-header-height)+1px)] md:border-t md:border-x md:border-(--vibe-shell-border) md:rounded-t-(--vibe-layout-radius)' : '' }}"
+                        class="layout-header flex items-center h-14 min-h-14 py-0 sm:py-0 bg-background text-foreground shadow-none border-b-0 [&.is-scrolled]:border-b-transparent [&.is-scrolled]:shadow-none [&.is-scrolled]:bg-background [&.is-scrolled]:backdrop-blur-none {{ $isHeaderSticky ? 'sticky-header transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none' : '' }} {{ $isFramedShell ? 'md:h-[calc(3.5rem+1px)] md:min-h-[calc(3.5rem+1px)] md:border-t md:border-x md:border-(--vibe-shell-border) md:rounded-t-5xl' : '' }} {{ $headerClass }}"
                         :size="$headerSize"
                     >
                     <vibe:header.heading class="gap-2 flex items-center min-w-0">
@@ -301,16 +303,30 @@
                         @endisset
                     </vibe:header.actions>
                 </vibe:header>
+                @isset($subHeader)
+                    <div class="{{ trim('border-y border-border/60 bg-background/90 ' . ($isFramedShell ? 'md:border-x md:border-x-(--vibe-shell-border)' : '')) }}">
+                        <div class="main-container content-max-width mx-auto w-full px-4 sm:px-6 py-2" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
+                            {{ $subHeader }}
+                        </div>
+                    </div>
+                @endisset
             </div>
 
-                <main id="vibe-main-content" tabindex="-1" class="{{ trim('main-content-wrap p-[clamp(1rem,2vw,var(--vibe-layout-content-padding))] bg-background flex-1 min-w-0 w-full outline-none page-enter ' . ($isFramedShell ? 'md:overflow-x-clip md:border-x md:border-(--vibe-shell-border)' : '')) }}">
-                    <div class="main-container mx-auto w-full max-w-(--vibe-layout-content-max-width) 2xl:max-w-[1800px]">
+                <main id="vibe-main-content" tabindex="-1" class="{{ trim('main-content-wrap p-[clamp(1rem,2vw,1.5rem)] bg-background flex-1 min-w-0 w-full outline-none page-enter ' . ($isFramedShell ? 'md:overflow-x-clip md:border-x md:border-(--vibe-shell-border)' : '')) }}">
+                    <div class="main-container content-max-width mx-auto w-full" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
                         {{ $slot }}
                     </div>
                 </main>
+                @isset($footer)
+                    <footer class="{{ trim('border-t border-border bg-card/40 mt-auto ' . ($isFramedShell ? 'md:border-x md:border-x-(--vibe-shell-border)' : '')) }}">
+                        <div class="main-container content-max-width mx-auto w-full px-4 sm:px-6 py-4 text-xs text-muted-foreground" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
+                            {{ $footer }}
+                        </div>
+                    </footer>
+                @endisset
                 @if ($isFramedShell)
-                    <div class="shell-bottom-cap hidden md:block sticky bottom-0 z-40 shrink-0 h-(--vibe-layout-radius) -mt-(--vibe-layout-radius) mx-0 overflow-hidden pointer-events-none" aria-hidden="true">
-                        <div class="shell-bottom-ring size-full rounded-b-(--vibe-layout-radius) border-x border-b border-t-0 border-(--vibe-shell-border) shadow-[0_0_0_var(--vibe-layout-radius)_var(--vibe-shell-bg)]"></div>
+                    <div class="shell-bottom-cap hidden md:block sticky bottom-0 z-40 shrink-0 h-(--radius-5xl) -mt-(--radius-5xl) mx-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                        <div class="shell-bottom-ring size-full rounded-b-5xl border-x border-b border-t-0 border-(--vibe-shell-border) shadow-[0_0_0_var(--radius-5xl)_var(--vibe-shell-bg)]"></div>
                     </div>
                 @endif
             </div>
