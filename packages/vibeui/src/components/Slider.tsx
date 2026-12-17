@@ -149,6 +149,14 @@ function getEffectiveCols(cols: SliderCols, width: number): number {
     return Math.max(1, current);
 }
 
+function extractRoundedClasses(cls?: string): string {
+    if (!cls) return '';
+    const matches = cls.match(
+        /(?<=^|\s)(?:[a-zA-Z0-9\-_:!]+:)?!?rounded(?:-[a-zA-Z0-9\-_\/[\]().]+)?(?=\s|$)/g,
+    );
+    return matches ? matches.join(' ') : '';
+}
+
 export interface SliderItemConfig extends Omit<SliderItemProps, 'children' | 'id' | 'content'> {
     id?: string | number;
     key?: string | number;
@@ -1395,6 +1403,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
         ) : null;
 
     const currentLightboxMedia = mediaRegistry[lightboxIndex];
+    const customRoundedClasses = extractRoundedClasses(className);
 
     return (
         <SliderContext.Provider value={ctxValue}>
@@ -1421,6 +1430,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                     isSingleParkingLoop && 'vibe-slider-loop',
                     effectClass,
                     customSlots.fullscreen && 'vibe-slider-custom-fullscreen',
+                    customRoundedClasses && 'vibe-slider-custom-radius',
                     className,
                 )}
                 style={{ ...trackStyle, ...style }}
@@ -1428,7 +1438,13 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
             >
                 {topControlsHeader}
 
-                <div className={cn('vibe-slider-viewport relative', showOutsideControls && 'flex items-center gap-2 sm:gap-3')}>
+                <div
+                    className={cn(
+                        'vibe-slider-viewport relative',
+                        showOutsideControls && 'flex items-center gap-2 sm:gap-3',
+                        !showOutsideControls && customRoundedClasses && cn('overflow-hidden', customRoundedClasses),
+                    )}
+                >
                     {showOutsideControls && <div className="shrink-0 z-20">{renderedPrev}</div>}
 
                     {showSideControls && (
@@ -1470,6 +1486,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                         className={cn(
                             'vibe-slider-track focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2',
                             showOutsideControls && 'flex-1 min-w-0',
+                            customRoundedClasses,
                             isDragging && 'is-dragging cursor-grabbing',
                             peek && 'px-(--vibe-slider-peek)',
                         )}

@@ -956,3 +956,35 @@ test('slider registers assets in InstallCommand, AssetPublisher, MCP registry, a
             ->assertSee('playButton', false);
     }
 });
+
+test('slider forwards custom rounded utility classes to viewport, track, and CSS inheritance even with flush variant', function () {
+    $flushCustomHtml = Blade::render(<<<'BLADE'
+        <vibe:slider variant="flush" class="rounded-3xl md:rounded-[28px] border border-border">
+            <vibe:slider.item src="/img/1.jpg" alt="Slide 1" />
+        </vibe:slider>
+    BLADE);
+
+    expect($flushCustomHtml)
+        ->toContain('vibe-slider-flush')
+        ->toContain('vibe-slider-custom-radius')
+        ->toContain('rounded-3xl md:rounded-[28px]')
+        ->toContain('vibe-slider-viewport relative w-full overflow-hidden rounded-3xl md:rounded-[28px]')
+        ->toContain('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 rounded-3xl md:rounded-[28px]');
+
+    $outsideControlsHtml = Blade::render(<<<'BLADE'
+        <vibe:slider variant="flush" controlsPosition="outside" class="rounded-2xl">
+            <vibe:slider.item src="/img/1.jpg" alt="Slide 1" />
+        </vibe:slider>
+    BLADE);
+
+    expect($outsideControlsHtml)
+        ->toContain('vibe-slider-custom-radius')
+        ->toContain('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 flex-1 rounded-2xl')
+        ->not->toContain('vibe-slider-viewport relative w-full flex items-center gap-2 sm:gap-3 overflow-hidden');
+
+    $css = file_get_contents(resource_path('css/vibe/slider.css'));
+    expect($css)
+        ->toContain(':where(.vibe-slider.vibe-slider-custom-radius) :where(.vibe-slider-item)')
+        ->toContain(':where(.vibe-slider-track[class*="rounded"]) > :where(.vibe-slider-item)')
+        ->toContain('border-radius: inherit;');
+});

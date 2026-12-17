@@ -14,6 +14,11 @@
         --vibe-slider-radius: 0px;
     }
 
+    :where(.vibe-slider.vibe-slider-custom-radius) :where(.vibe-slider-item),
+    :where(.vibe-slider-track[class*="rounded"]) > :where(.vibe-slider-item) {
+        border-radius: inherit;
+    }
+
     .vibe-slider-track {
         --_cols: var(--vibe-slider-cols, 1);
         display: flex;

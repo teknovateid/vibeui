@@ -125,6 +125,27 @@ describe('Batch 15: Image, Slider, QrCode & Highlight React parity', () => {
         expect(document.activeElement).toBe(prevBtn);
     });
 
+    it('forwards custom rounded utilities on Slider to viewport and track even with flush variant', () => {
+        const { container } = render(
+            <Slider label="Rounded showcase" variant="flush" className="rounded-3xl md:rounded-[28px] border">
+                <SliderItem src="/s1.jpg" alt="First slide" />
+            </Slider>,
+        );
+
+        const root = container.querySelector('.vibe-slider')!;
+        const viewport = container.querySelector('.vibe-slider-viewport')!;
+        const track = container.querySelector('.vibe-slider-track')!;
+
+        expect(root.className).toContain('vibe-slider-flush');
+        expect(root.className).toContain('vibe-slider-custom-radius');
+        expect(root.className).toContain('rounded-3xl');
+        expect(viewport.className).toContain('overflow-hidden');
+        expect(viewport.className).toContain('rounded-3xl');
+        expect(viewport.className).toContain('md:rounded-[28px]');
+        expect(track.className).toContain('rounded-3xl');
+        expect(track.className).toContain('md:rounded-[28px]');
+    });
+
     it('aligns QrCode forwardRef, SVG role="img", stable Copy aria-label, and polite copy status region', async () => {
         const qrRef = React.createRef<HTMLDivElement>();
         expect(QrCode.displayName).toBe('QrCode');

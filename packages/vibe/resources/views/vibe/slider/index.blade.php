@@ -184,6 +184,12 @@
         ? "vibe-slider-effect-stacked vibe-slider-effect-{$effect}"
         : (in_array($effect, $scrollEffects, true) ? "vibe-slider-effect-{$effect}" : '');
 
+    $rawSliderClass = trim((string) $attributes->get('class', ''));
+    $customRoundedClasses = '';
+    if ($rawSliderClass !== '' && preg_match_all('/(?<=^|\s)(?:[a-zA-Z0-9\-_:!]+:)?!?rounded(?:-[a-zA-Z0-9\-_\/\[\]\(\)\.]+)?(?=\s|$)/', $rawSliderClass, $roundedMatches)) {
+        $customRoundedClasses = implode(' ', $roundedMatches[0]);
+    }
+
     $rootStateClasses = trim(implode(' ', array_filter([
         'vibe-slider group/slider relative w-full select-none',
         $variantClasses,
@@ -195,6 +201,7 @@
         $isHoverControls ? 'vibe-slider-controls-hover' : '',
         !$isVertical && $alignValue === 'center' ? 'vibe-slider-align-center' : '',
         $hasCustomFullscreenTrigger ? 'vibe-slider-custom-fullscreen' : '',
+        $customRoundedClasses !== '' ? 'vibe-slider-custom-radius' : '',
     ])));
 
     $playLabelJs = \Illuminate\Support\Js::from(__('vibe/slider.play'));
@@ -381,7 +388,7 @@
     @endif
 
     {{-- Main Viewport Container --}}
-    <div class="{{ trim('vibe-slider-viewport relative ' . ($isSideIndicatorsOutside ? 'flex-1 min-w-0 ' : 'w-full ') . ($isVertical ? 'h-full min-h-0' : '') . ' ' . ($controlsPosition === 'outside' ? 'flex items-center gap-2 sm:gap-3' : '') . ' ' . $viewportClass) }}">
+    <div class="{{ trim('vibe-slider-viewport relative ' . ($isSideIndicatorsOutside ? 'flex-1 min-w-0 ' : 'w-full ') . ($isVertical ? 'h-full min-h-0 ' : '') . ($controlsPosition === 'outside' ? 'flex items-center gap-2 sm:gap-3 ' : '') . ($customRoundedClasses !== '' && $controlsPosition !== 'outside' ? 'overflow-hidden ' . $customRoundedClasses . ' ' : '') . $viewportClass) }}">
         {{-- Controls BEFORE Track in DOM Order (Accessibility & Tab Sequence) --}}
         @if ($showControls && $controlsPosition === 'outside')
             <div vibe:slider:controls class="shrink-0 z-20">
@@ -491,7 +498,7 @@
             @touchstart.passive="onTouchStart($event)"
             @touchend.passive="onTouchEnd($event)"
             :class="{ 'is-dragging cursor-grabbing': isDragging }"
-            class="{{ trim('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 ' . ($controlsPosition === 'outside' ? 'flex-1' : '') . ' ' . $trackClass) }}"
+            class="{{ trim('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 ' . ($controlsPosition === 'outside' ? 'flex-1 ' : '') . ($customRoundedClasses !== '' ? $customRoundedClasses . ' ' : '') . $trackClass) }}"
         >
             @if (is_array($items) && count($items) > 0)
                 @foreach ($items as $item)
