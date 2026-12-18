@@ -157,6 +157,13 @@ function extractRoundedClasses(cls?: string): string {
     return matches ? matches.join(' ') : '';
 }
 
+function hasBoundedHeightClass(cls?: string): boolean {
+    if (!cls) return false;
+    return /(?<=^|\s)!?(?:max-)?h-(?!auto\b|fit\b|min\b|max\b)[a-zA-Z0-9\-_\/[\]().]+(?=\s|$)/.test(
+        cls,
+    );
+}
+
 export interface SliderItemConfig extends Omit<SliderItemProps, 'children' | 'id' | 'content'> {
     id?: string | number;
     key?: string | number;
@@ -542,7 +549,7 @@ export const SliderItem = React.forwardRef<HTMLDivElement, SliderItemProps>(
                                 openFullscreen(index);
                             }}
                             aria-label={`Inspect slide ${index + 1} fullscreen`}
-                            className="vibe-slider-media-fullscreen absolute top-2.5 right-2.5 z-10 inline-flex size-8 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm border border-border backdrop-blur-xs hover:bg-background cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="vibe-slider-media-fullscreen vibe-slider-control-btn absolute top-2.5 right-2.5 z-10 inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full bg-black/40 hover:bg-black/70 active:scale-95 text-white/85 hover:text-white shadow-lg border border-white/15 backdrop-blur-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                         >
                             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
@@ -599,18 +606,18 @@ const PrevButtonBase = React.forwardRef<HTMLButtonElement, SliderNavButtonProps>
                 }}
                 aria-label="Previous slide"
                 className={cn(
-                    'vibe-slider-control-btn vibe-slider-prev inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-muted/80 disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'vibe-slider-control-btn vibe-slider-prev inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/85 shadow-lg backdrop-blur-md transition-all hover:bg-black/70 hover:text-white active:scale-95 disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80',
                     className,
                 )}
                 {...props}
             >
                 {children ?? (
                     <svg
-                        className={cn('size-4', isVertical && 'rotate-90')}
+                        className={cn('size-5 -ml-0.5', isVertical && 'ml-0 rotate-90')}
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth={2}
+                        strokeWidth={2.2}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         aria-hidden="true"
@@ -639,18 +646,18 @@ const NextButtonBase = React.forwardRef<HTMLButtonElement, SliderNavButtonProps>
                 }}
                 aria-label="Next slide"
                 className={cn(
-                    'vibe-slider-control-btn vibe-slider-next inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs transition-all hover:bg-muted/80 disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'vibe-slider-control-btn vibe-slider-next inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/85 shadow-lg backdrop-blur-md transition-all hover:bg-black/70 hover:text-white active:scale-95 disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80',
                     className,
                 )}
                 {...props}
             >
                 {children ?? (
                     <svg
-                        className={cn('size-4', isVertical && 'rotate-90')}
+                        className={cn('size-5 -mr-0.5', isVertical && 'mr-0 rotate-90')}
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth={2}
+                        strokeWidth={2.2}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         aria-hidden="true"
@@ -677,7 +684,7 @@ const FullscreenButtonBase = React.forwardRef<HTMLButtonElement, SliderNavButton
                 }}
                 aria-label="View current slide fullscreen"
                 className={cn(
-                    'vibe-slider-media-fullscreen vibe-slider-media-fullscreen-explicit inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-sm backdrop-blur-xs hover:bg-muted/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'vibe-slider-media-fullscreen vibe-slider-media-fullscreen-explicit vibe-slider-control-btn inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/85 shadow-lg backdrop-blur-md transition-all hover:bg-black/70 hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80',
                     className,
                 )}
                 {...props}
@@ -710,7 +717,7 @@ const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
 
         const inactiveBg =
             indicatorVariant === 'light'
-                ? 'bg-white/45 hover:bg-white/75'
+                ? 'bg-white/55 hover:bg-white/85 shadow-[0_1px_2px_rgba(0,0,0,0.35)]'
                 : indicatorVariant === 'dark'
                     ? 'bg-neutral-900/35 hover:bg-neutral-900/60'
                     : indicatorVariant === 'muted'
@@ -718,7 +725,7 @@ const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
                         : 'bg-muted-foreground/30 hover:bg-muted-foreground/55';
         const activeBg =
             indicatorVariant === 'light'
-                ? 'bg-white ring-2 ring-white/50'
+                ? 'bg-white ring-2 ring-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.45)]'
                 : indicatorVariant === 'dark'
                     ? 'bg-neutral-900 ring-2 ring-neutral-900/30'
                     : indicatorVariant === 'muted'
@@ -726,7 +733,7 @@ const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
                         : 'bg-primary ring-2 ring-primary/30';
         const activeTextTone =
             indicatorVariant === 'light'
-                ? 'bg-white text-neutral-900 border-white'
+                ? 'bg-white text-neutral-900 border-white shadow-xs'
                 : indicatorVariant === 'dark'
                     ? 'bg-neutral-900 text-white border-neutral-900'
                     : indicatorVariant === 'muted'
@@ -915,7 +922,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
             indicators: indicatorsProp,
             markers = true,
             indicatorsPosition = 'bottom',
-            indicatorVariant = 'default',
+            indicatorVariant: indicatorVariantProp,
             thumbnails: thumbnailsProp,
             draggable = true,
             keyboard = false,
@@ -1015,6 +1022,13 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
             : indicatorsProp === true
                 ? 'dots'
                 : indicatorsProp ?? (markers ? 'dots' : 'none');
+
+    const isInsideIndicatorsPosition =
+        indicatorsPosition === 'inside' ||
+        indicatorsPosition === 'bottom-inside' ||
+        indicatorsPosition === 'top-inside';
+    const indicatorVariant: SliderIndicatorVariant =
+        indicatorVariantProp ?? (isInsideIndicatorsPosition ? 'light' : 'default');
 
     const isStacked = STACKED_EFFECTS.has(effect) && visibleCols <= 1 && !isVertical;
     const isSingleParkingLoop = loop && !isStacked && visibleCols <= 1 && totalSlides >= 3;
@@ -1404,6 +1418,21 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
 
     const currentLightboxMedia = mediaRegistry[lightboxIndex];
     const customRoundedClasses = extractRoundedClasses(className);
+    const hasHeightClass = hasBoundedHeightClass(className);
+    const isSingleFlushCols = !colConfig.isAuto && Object.keys(colConfig.vars).length === 1 && colConfig.base <= 1;
+    const hasOuterChrome =
+        variant === 'card' ||
+        variant === 'elevated' ||
+        variant === 'muted' ||
+        isOutsidePosition ||
+        controlsPosition === 'top-right' ||
+        controlsPosition.startsWith('bottom') ||
+        indicatorsPosition === 'top' ||
+        indicatorsPosition === 'bottom' ||
+        Boolean(topControlsHeader) ||
+        Boolean(showPlayButton);
+    const clipOnRoot = Boolean(customRoundedClasses) && !hasOuterChrome && gap === 'none' && isSingleFlushCols;
+    const forwardRoundedClasses = clipOnRoot ? '' : customRoundedClasses;
 
     return (
         <SliderContext.Provider value={ctxValue}>
@@ -1430,7 +1459,9 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                     isSingleParkingLoop && 'vibe-slider-loop',
                     effectClass,
                     customSlots.fullscreen && 'vibe-slider-custom-fullscreen',
-                    customRoundedClasses && 'vibe-slider-custom-radius',
+                    hasHeightClass && 'vibe-slider-has-height',
+                    clipOnRoot && 'vibe-slider-root-clip overflow-hidden',
+                    forwardRoundedClasses && 'vibe-slider-custom-radius',
                     className,
                 )}
                 style={{ ...trackStyle, ...style }}
@@ -1442,7 +1473,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                     className={cn(
                         'vibe-slider-viewport relative',
                         showOutsideControls && 'flex items-center gap-2 sm:gap-3',
-                        !showOutsideControls && customRoundedClasses && cn('overflow-hidden', customRoundedClasses),
+                        !showOutsideControls && forwardRoundedClasses && cn('overflow-hidden', forwardRoundedClasses),
                     )}
                 >
                     {showOutsideControls && <div className="shrink-0 z-20">{renderedPrev}</div>}
@@ -1486,7 +1517,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                         className={cn(
                             'vibe-slider-track focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2',
                             showOutsideControls && 'flex-1 min-w-0',
-                            customRoundedClasses,
+                            forwardRoundedClasses,
                             isDragging && 'is-dragging cursor-grabbing',
                             peek && 'px-(--vibe-slider-peek)',
                         )}
@@ -1549,7 +1580,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                                     type="button"
                                     onClick={toggleAutoplay}
                                     aria-label={isPlaying ? 'Pause autoplay' : 'Play autoplay'}
-                                    className="inline-flex size-7 min-w-6 min-h-6 items-center justify-center rounded-md border border-border bg-background text-xs text-muted-foreground hover:bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    className="vibe-slider-control-btn inline-flex size-9 min-w-6 min-h-6 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/85 shadow-lg backdrop-blur-md transition-all hover:bg-black/70 hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                                 >
                                     {isPlaying ? (
                                         <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

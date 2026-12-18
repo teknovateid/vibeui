@@ -94,6 +94,7 @@ export const ImageLightbox = React.forwardRef<HTMLDialogElement, ImageLightboxPr
         const [zoomLevel, setZoomLevel] = React.useState(1);
         const [panOffset, setPanOffset] = React.useState({ x: 0, y: 0 });
         const [isPanning, setIsPanning] = React.useState(false);
+        const [isDownloading, setIsDownloading] = React.useState(false);
         const stageRef = React.useRef<HTMLDivElement | null>(null);
         const dragRef = React.useRef<{ active: boolean; startX: number; startY: number; originX: number; originY: number }>({
             active: false,
@@ -160,19 +161,6 @@ export const ImageLightbox = React.forwardRef<HTMLDialogElement, ImageLightboxPr
             return () => window.removeEventListener('keydown', handleKeyDown);
         }, [applyZoom, galleryCtx, isOpen, total]);
 
-        React.useEffect(() => {
-            const stageEl = stageRef.current;
-            if (!isOpen || !stageEl) return;
-            const onWheel = (e: WheelEvent) => {
-                if (Math.abs(e.deltaY) < 1) return;
-                e.preventDefault();
-                const step = e.deltaY < 0 ? 0.25 : -0.25;
-                applyZoom((z) => z + step);
-            };
-            stageEl.addEventListener('wheel', onWheel, { passive: false });
-            return () => stageEl.removeEventListener('wheel', onWheel);
-        }, [applyZoom, isOpen]);
-
         const { dialogRef, requestClose, dialogEventProps } = useDialogController({
             open: isOpen,
             onOpenChange: setOpen,
@@ -191,14 +179,117 @@ export const ImageLightbox = React.forwardRef<HTMLDialogElement, ImageLightboxPr
             [dialogRef, forwardedRef],
         );
 
+        React.useEffect(() => {
+            const targetEl: HTMLElement | null = dialogRef.current ?? stageRef.current;
+            if (!isOpen || !targetEl) return;
+            const onWheel = (e: WheelEvent) => {
+                if (!e.ctrlKey && !e.metaKey) return;
+                if (Math.abs(e.deltaY) < 1) return;
+                e.preventDefault();
+                const step = e.deltaY < 0 ? 0.25 : -0.25;
+                applyZoom((z) => z + step);
+            };
+            targetEl.addEventListener('wheel', onWheel, { passive: false });
+            return () => targetEl.removeEventListener('wheel', onWheel);
+        }, [applyZoom, dialogRef, isOpen]);
+
         if (!activeItem) return null;
 
-        const handleDownload = () => {
-            if (!activeItem.src || typeof document === 'undefined') return;
-            const a = document.createElement('a');
-            a.href = activeItem.src;
-            a.download = activeItem.alt ? `${activeItem.alt.replace(/\s+/g, '-').toLowerCase()}.png` : 'image';
-            a.click();
+        const handleDownload = async () => {
+            if (!activeItem.src || typeof document === 'undefined' || isDownloading) return;
+            const url = activeItem.src;
+            let baseName = (activeItem.alt || 'image')
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9_\-\s]/gi, '')
+                .replace(/\s+/g, '-');
+            if (!baseName || baseName === '-') baseName = 'image';
+
+            const resolveExt = (mime: string) => {
+                if (mime.includes('png')) return 'png';
+                if (mime.includes('webp')) return 'webp';
+                if (mime.includes('svg')) return 'svg';
+                if (mime.includes('gif')) return 'gif';
+                if (mime.includes('avif')) return 'avif';
+                if (mime.includes('jpeg') || mime.includes('jpg')) return 'jpg';
+                const match = url.match(/\.([a-zA-Z0-9]{2,5})(?:[?#].*)?$/);
+                return match?.[1] ? match[1].toLowerCase() : 'png';
+            };
+            const buildFilename = (mime = '') => {
+                const ext = resolveExt(mime);
+                return baseName.endsWith(`.${ext}`) ? baseName : `${baseName}.${ext}`;
+            };
+            const triggerBlobDownload = (blob: Blob, filename: string) => {
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+            };
+
+            let sameOrigin = false;
+            try {
+                const parsed = new URL(url, window.location.href);
+                sameOrigin = parsed.protocol === 'data:' || parsed.protocol === 'blob:' || parsed.origin === window.location.origin;
+            } catch {
+                sameOrigin = true;
+            }
+
+            setIsDownloading(true);
+            try {
+                try {
+                    const response = await fetch(
+                        url,
+                        sameOrigin ? {} : { mode: 'cors', credentials: 'omit', cache: 'no-store' },
+                    );
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        if (blob.size > 0 && (!blob.type || !blob.type.includes('text/html'))) {
+                            triggerBlobDownload(blob, buildFilename(blob.type));
+                            return;
+                        }
+                    }
+                } catch {
+                    // Fallback below
+                }
+
+                if (!sameOrigin && !url.startsWith('data:') && !url.startsWith('blob:')) {
+                    try {
+                        const win = window as unknown as { VIBE_IMAGE_DOWNLOAD_URL?: string };
+                        const proxyEndpoint = win.VIBE_IMAGE_DOWNLOAD_URL || '/vibe-api/media/download';
+                        const proxyUrl = `${proxyEndpoint}?url=${encodeURIComponent(url)}&name=${encodeURIComponent(baseName)}`;
+                        const proxyRes = await fetch(proxyUrl, { credentials: 'same-origin' });
+                        const proxyType = (proxyRes.headers.get('content-type') || '').toLowerCase();
+                        if (proxyRes.ok && proxyType && !proxyType.includes('text/html')) {
+                            const blob = await proxyRes.blob();
+                            if (blob.size > 0) {
+                                triggerBlobDownload(blob, buildFilename(blob.type || proxyType));
+                                return;
+                            }
+                        }
+                    } catch {
+                        // Fallback below
+                    }
+                }
+
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = buildFilename();
+                if (!sameOrigin) {
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                }
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } finally {
+                setIsDownloading(false);
+            }
         };
 
         const handleStagePointerDown = (e: React.PointerEvent<HTMLImageElement>) => {
@@ -290,9 +381,10 @@ export const ImageLightbox = React.forwardRef<HTMLDialogElement, ImageLightboxPr
                         <div className="h-4 w-px bg-white/20 mx-1" />
                         <button
                             type="button"
+                            disabled={isDownloading}
                             onClick={handleDownload}
                             aria-label="Download image"
-                            className="size-9 rounded-full bg-white/10 hover:bg-white/20 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                            className="size-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-50 text-neutral-200 hover:text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                         >
                             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

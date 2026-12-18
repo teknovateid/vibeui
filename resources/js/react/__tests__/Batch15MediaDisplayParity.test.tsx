@@ -60,6 +60,69 @@ describe('Batch 15: Image, Slider, QrCode & Highlight React parity', () => {
         const openDialog = screen.getByRole('dialog', { name: 'Solo Preview' });
         expect(openDialog).toBeInTheDocument();
         expect(openDialog.querySelector('[aria-label="Next image"]')).toBeNull();
+
+        // Plain scroll does not zoom; Ctrl+scroll zooms in/out cleanly
+        fireEvent.wheel(openDialog, { deltaY: -120 });
+        expect(openDialog).toHaveTextContent('100%');
+        fireEvent.wheel(openDialog, { deltaY: -120, ctrlKey: true });
+        expect(openDialog).toHaveTextContent('125%');
+        fireEvent.wheel(openDialog, { deltaY: 120, ctrlKey: true });
+        expect(openDialog).toHaveTextContent('100%');
+    });
+
+    it('downloads cross-origin lightbox images via CORS/proxy blob without redirecting current tab', async () => {
+        const remoteSrc = 'https://s3.teknovate.co.id/pos/public/products/matcha-latte.jpg';
+        const originalFetch = globalThis.fetch;
+        const originalCreateObjectURL = URL.createObjectURL;
+        const originalRevokeObjectURL = URL.revokeObjectURL;
+
+        const fakeBlob = new Blob(['image-bytes'], { type: 'image/jpeg' });
+        const fetchMock = vi
+            .fn()
+            .mockRejectedValueOnce(new TypeError('CORS blocked'))
+            .mockResolvedValueOnce(
+                new Response(fakeBlob, {
+                    status: 200,
+                    headers: { 'Content-Type': 'image/jpeg' },
+                }),
+            );
+
+        globalThis.fetch = fetchMock as typeof fetch;
+        URL.createObjectURL = vi.fn(() => 'blob:http://localhost/downloaded-matcha');
+        URL.revokeObjectURL = vi.fn();
+
+        const clickedLinks: Array<{ href: string; download: string; target: string }> = [];
+        const anchorClickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+            clickedLinks.push({ href: this.href, download: this.download, target: this.target });
+        });
+
+        try {
+            render(<ImageLightbox open src={remoteSrc} alt="Matcha Latte" />);
+            fireEvent.click(screen.getByRole('button', { name: 'Download image' }));
+
+            await waitFor(() => {
+                expect(clickedLinks).toHaveLength(1);
+            });
+
+            expect(fetchMock).toHaveBeenNthCalledWith(1, remoteSrc, {
+                mode: 'cors',
+                credentials: 'omit',
+                cache: 'no-store',
+            });
+            expect(fetchMock).toHaveBeenNthCalledWith(
+                2,
+                `/vibe-api/media/download?url=${encodeURIComponent(remoteSrc)}&name=matcha-latte`,
+                { credentials: 'same-origin' },
+            );
+            expect(clickedLinks[0].href).toBe('blob:http://localhost/downloaded-matcha');
+            expect(clickedLinks[0].download).toBe('matcha-latte.jpg');
+            expect(clickedLinks[0].target).toBe('');
+        } finally {
+            anchorClickSpy.mockRestore();
+            globalThis.fetch = originalFetch;
+            URL.createObjectURL = originalCreateObjectURL;
+            URL.revokeObjectURL = originalRevokeObjectURL;
+        }
     });
 
     it('aligns Slider DOM order, group labels, off-screen fetchpriority="low", polite status region, and disabled-control focus redirection', () => {
@@ -144,6 +207,39 @@ describe('Batch 15: Image, Slider, QrCode & Highlight React parity', () => {
         expect(viewport.className).toContain('md:rounded-[28px]');
         expect(track.className).toContain('rounded-3xl');
         expect(track.className).toContain('md:rounded-[28px]');
+
+        const { container: bannerContainer } = render(
+            <Slider
+                label="Flush banner"
+                variant="flush"
+                cols={1}
+                gap="none"
+                controlsPosition="inside"
+                indicators="pills"
+                indicatorsPosition="bottom-inside"
+                className="rounded-2xl border h-50"
+            >
+                <SliderItem src="/banner.jpg" alt="Banner 1" />
+                <SliderItem src="/banner-2.jpg" alt="Banner 2" />
+            </Slider>,
+        );
+
+        const bannerRoot = bannerContainer.querySelector('.vibe-slider')!;
+        const bannerViewport = bannerContainer.querySelector('.vibe-slider-viewport')!;
+        const activeBannerIndicator = bannerContainer.querySelector('.vibe-slider-indicator-btn span')!;
+        expect(bannerRoot.className).toContain('vibe-slider-has-height');
+        expect(bannerRoot.className).toContain('vibe-slider-root-clip');
+        expect(bannerRoot.className).toContain('overflow-hidden');
+        expect(bannerRoot.className).not.toContain('vibe-slider-custom-radius');
+        expect(bannerViewport.className).not.toContain('overflow-hidden');
+        expect(activeBannerIndicator.className).toContain('bg-white');
+        expect(activeBannerIndicator.className).not.toContain('bg-primary');
+
+        const bannerPrevBtn = bannerContainer.querySelector('[data-vibe-slider-control="prev"]')!;
+        const bannerNextBtn = bannerContainer.querySelector('[data-vibe-slider-control="next"]')!;
+        expect(bannerPrevBtn.className).toContain('bg-black/40');
+        expect(bannerPrevBtn.className).toContain('backdrop-blur-md');
+        expect(bannerNextBtn.className).toContain('border-white/15');
     });
 
     it('aligns QrCode forwardRef, SVG role="img", stable Copy aria-label, and polite copy status region', async () => {

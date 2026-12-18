@@ -185,6 +185,20 @@ const LightboxStoreDefinition = {
         this.isDragging = false;
     },
 
+    handleWheel(e) {
+        if (!this.isOpen || this.isSlideMode) return;
+        if (!e.ctrlKey && !e.metaKey) return;
+        if (Math.abs(e.deltaY) < 1) return;
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 0.25 : -0.25;
+        const nextZoom = Math.min(3, Math.max(1, Number((this.zoom + step).toFixed(2))));
+        this.zoom = nextZoom;
+        if (nextZoom <= 1) {
+            this.panX = 0;
+            this.panY = 0;
+        }
+    },
+
     async download() {
         if (!this.currentItem || !this.currentItem.src || this.isDownloading) return;
         this.isDownloading = true;
@@ -198,25 +212,23 @@ const LightboxStoreDefinition = {
             .replace(/\s+/g, '-');
         if (!baseName || baseName === '-') baseName = 'image';
 
-        try {
-            const response = await fetch(url, { mode: 'cors' });
-            if (!response.ok) throw new Error('Fetch status ' + response.status);
-            const blob = await response.blob();
+        const resolveExtension = (mime, rawUrl) => {
+            if (mime.includes('png')) return 'png';
+            if (mime.includes('webp')) return 'webp';
+            if (mime.includes('svg')) return 'svg';
+            if (mime.includes('gif')) return 'gif';
+            if (mime.includes('avif')) return 'avif';
+            if (mime.includes('jpeg') || mime.includes('jpg')) return 'jpg';
+            const match = rawUrl.match(/\.([a-zA-Z0-9]{2,5})(?:[?#].*)?$/);
+            return match && match[1] ? match[1].toLowerCase() : 'jpg';
+        };
 
-            // Determine file extension
-            const mime = blob.type || '';
-            let ext = 'jpg';
-            if (mime.includes('png')) ext = 'png';
-            else if (mime.includes('webp')) ext = 'webp';
-            else if (mime.includes('svg')) ext = 'svg';
-            else if (mime.includes('gif')) ext = 'gif';
-            else if (mime.includes('avif')) ext = 'avif';
-            else {
-                const match = url.match(/\.([a-zA-Z0-9]+)(?:\?.*)?$/);
-                if (match && match[1] && match[1].length <= 5) ext = match[1];
-            }
+        const buildFilename = (mime) => {
+            const ext = resolveExtension(mime || '', url);
+            return baseName.endsWith('.' + ext) ? baseName : `${baseName}.${ext}`;
+        };
 
-            const filename = baseName.endsWith('.' + ext) ? baseName : `${baseName}.${ext}`;
+        const triggerBlobDownload = (blob, filename) => {
             const blobUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.style.display = 'none';
@@ -226,54 +238,63 @@ const LightboxStoreDefinition = {
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-        } catch (err) {
-            // Fallback for CORS: render to canvas if image loaded, or trigger direct download link
+        };
+
+        let sameOrigin = false;
+        try {
+            const parsed = new URL(url, window.location.href);
+            sameOrigin = parsed.protocol === 'data:' || parsed.protocol === 'blob:' || parsed.origin === window.location.origin;
+        } catch (e) {}
+
+        try {
+            // 1. Direct fetch (cache: 'no-store' + credentials: 'omit' bypasses non-CORS <img> disk cache on S3/CDN)
             try {
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = () => {
-                    try {
-                        const canvas = document.createElement('canvas');
-                        canvas.width = img.naturalWidth;
-                        canvas.height = img.naturalHeight;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0);
-                        canvas.toBlob((blob) => {
-                            if (blob) {
-                                const blobUrl = URL.createObjectURL(blob);
-                                const a = document.createElement('a');
-                                a.style.display = 'none';
-                                a.href = blobUrl;
-                                a.download = baseName.endsWith('.jpg') ? baseName : `${baseName}.jpg`;
-                                document.body.appendChild(a);
-                                a.click();
-                                document.body.removeChild(a);
-                                setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-                            } else {
-                                this.directDownload(url, baseName);
-                            }
-                        }, 'image/jpeg', 0.95);
-                    } catch (e) {
-                        this.directDownload(url, baseName);
+                const response = await fetch(
+                    url,
+                    sameOrigin ? {} : { mode: 'cors', credentials: 'omit', cache: 'no-store' },
+                );
+                if (response.ok) {
+                    const blob = await response.blob();
+                    if (blob.size > 0 && (!blob.type || !blob.type.includes('text/html'))) {
+                        triggerBlobDownload(blob, buildFilename(blob.type));
+                        return;
                     }
-                };
-                img.onerror = () => {
-                    this.directDownload(url, baseName);
-                };
-                img.src = url;
-            } catch (e) {
-                this.directDownload(url, baseName);
+                }
+            } catch (err) {}
+
+            // 2. Same-origin Vibe proxy fallback when remote storage blocks CORS
+            if (!sameOrigin && !url.startsWith('data:') && !url.startsWith('blob:')) {
+                try {
+                    const proxyEndpoint = window.VIBE_IMAGE_DOWNLOAD_URL || '/vibe-api/media/download';
+                    const proxyUrl = `${proxyEndpoint}?url=${encodeURIComponent(url)}&name=${encodeURIComponent(baseName)}`;
+                    const proxyRes = await fetch(proxyUrl, { credentials: 'same-origin' });
+                    const proxyType = (proxyRes.headers.get('content-type') || '').toLowerCase();
+                    if (proxyRes.ok && proxyType && !proxyType.includes('text/html')) {
+                        const blob = await proxyRes.blob();
+                        if (blob.size > 0) {
+                            triggerBlobDownload(blob, buildFilename(blob.type || proxyType));
+                            return;
+                        }
+                    }
+                } catch (err) {}
             }
+
+            // 3. Last-resort fallback (open cross-origin in new tab instead of hijacking the app)
+            this.directDownload(url, buildFilename(''), sameOrigin);
         } finally {
             this.isDownloading = false;
         }
     },
 
-    directDownload(url, filename) {
+    directDownload(url, filename, sameOrigin = false) {
         const a = document.createElement('a');
         a.style.display = 'none';
         a.href = url;
         a.download = filename;
+        if (!sameOrigin) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+        }
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -457,5 +478,13 @@ document.addEventListener('keydown', (e) => {
         }
     }
 });
+
+// Ctrl+Scroll (and trackpad pinch) zoom while Lightbox is open
+document.addEventListener('wheel', (e) => {
+    const store = getStore();
+    if (store && store.isOpen) {
+        store.handleWheel(e);
+    }
+}, { passive: false });
 
 export default tryInitStore;

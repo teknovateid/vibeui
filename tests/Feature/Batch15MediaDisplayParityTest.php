@@ -3,6 +3,42 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Http;
+
+test('vibe media download proxy validates SSRF, enforces image mime, and streams attachment header', function () {
+    $this->get(route('vibe.media.download', ['url' => 'http://127.0.0.1/internal.png']))
+        ->assertStatus(403);
+
+    $this->get(route('vibe.media.download', ['url' => 'http://169.254.169.254/latest/meta-data']))
+        ->assertStatus(403);
+
+    Http::fake([
+        'https://93.184.216.34/page.html' => Http::response('<html>bad</html>', 200, ['Content-Type' => 'text/html']),
+        'https://93.184.216.34/matcha.jpg' => Http::response('FAKE_JPEG_BYTES', 200, ['Content-Type' => 'image/jpeg']),
+    ]);
+
+    $this->get(route('vibe.media.download', ['url' => 'https://93.184.216.34/page.html']))
+        ->assertStatus(415);
+
+    $res = $this->get(route('vibe.media.download', [
+        'url' => 'https://93.184.216.34/matcha.jpg',
+        'name' => 'matcha-latte',
+    ]));
+
+    $res->assertOk()
+        ->assertHeader('Content-Type', 'image/jpeg')
+        ->assertHeader('Content-Disposition', 'attachment; filename="matcha-latte.jpg"')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    $lightboxJs = file_get_contents(resource_path('js/vibe/image-lightbox.js'));
+    expect($lightboxJs)
+        ->toContain("cache: 'no-store'")
+        ->toContain("credentials: 'omit'")
+        ->toContain('/vibe-api/media/download')
+        ->toContain("a.target = '_blank'")
+        ->toContain('handleWheel(e)')
+        ->toContain('if (!e.ctrlKey && !e.metaKey) return;');
+});
 
 test('blade image follows optimize-image-priority rules, supports zoom focus-visible, and marks decorative icons aria-hidden', function () {
     $lazyHtml = Blade::render('<vibe:image src="/images/photo.jpg" alt="Scenic view" zoom />');

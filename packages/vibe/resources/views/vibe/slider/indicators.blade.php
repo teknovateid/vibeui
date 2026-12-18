@@ -17,7 +17,7 @@
     };
 
     [$activeBg, $inactiveBg, $activeText, $ringColor] = match ($variant) {
-        'light' => ['bg-white ring-2 ring-white/50', 'bg-white/45 hover:bg-white/75', 'bg-white text-neutral-900 border-white', 'bg-white'],
+        'light' => ['bg-white ring-2 ring-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.45)]', 'bg-white/55 hover:bg-white/85 shadow-[0_1px_2px_rgba(0,0,0,0.35)]', 'bg-white text-neutral-900 border-white shadow-xs', 'bg-white'],
         'dark' => ['bg-neutral-900 ring-2 ring-neutral-900/30', 'bg-neutral-900/35 hover:bg-neutral-900/60', 'bg-neutral-900 text-white border-neutral-900', 'bg-neutral-900'],
         'muted' => ['bg-foreground ring-2 ring-foreground/25', 'bg-muted-foreground/35 hover:bg-muted-foreground/60', 'bg-foreground text-background border-foreground', 'bg-foreground'],
         default => ['bg-primary ring-2 ring-primary/30', 'bg-muted-foreground/30 hover:bg-muted-foreground/55', 'bg-primary text-primary-foreground border-primary', 'bg-primary'],

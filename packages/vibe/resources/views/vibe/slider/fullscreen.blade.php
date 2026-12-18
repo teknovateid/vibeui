@@ -1,7 +1,7 @@
 @blaze
 
 @props([
-    'variant' => 'surface',
+    'variant' => 'glass',
     'size' => null,
     'label' => null,
     'index' => null,
@@ -9,20 +9,25 @@
 
 @php
     $hasText = $slot->isNotEmpty() && trim((string) $slot) !== '';
-    $resolvedSize = $size ?? ($hasText ? 'sm' : 'icon-sm');
+    $resolvedSize = $size ?? ($hasText ? 'sm' : 'icon-md');
     $resolvedLabel = $label ?? __('vibe/slider.fullscreen');
     $indexExpr = $index !== null ? (int) $index : 'null';
+    $isGlass = $variant === 'glass';
+    $buttonVariant = $isGlass ? 'unstyled' : $variant;
+    $glassClasses = $isGlass
+        ? 'bg-black/40 hover:bg-black/70 active:scale-95 text-white/85 hover:text-white backdrop-blur-md border border-white/15 shadow-lg focus-visible:ring-white/80 focus-visible:ring-offset-0'
+        : '';
 @endphp
 
 <vibe:button
     type="button"
-    :variant="$variant"
+    :variant="$buttonVariant"
     :size="$resolvedSize"
     @click.stop="openFullscreen({{ $indexExpr }}, $el)"
     aria-label="{{ $resolvedLabel }}"
     title="{{ $resolvedLabel }}"
     vibe:slider:fullscreen-btn
-    {{ $attributes->twMerge(['class' => 'vibe-slider-control-btn vibe-slider-fullscreen-btn min-w-6 min-h-6']) }}
+    {{ $attributes->twMerge(['class' => trim('vibe-slider-control-btn vibe-slider-fullscreen-btn rounded-full min-w-6 min-h-6 ' . $glassClasses)]) }}
 >
     @if ($hasText)
         {{ $slot }}

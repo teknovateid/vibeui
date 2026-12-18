@@ -219,7 +219,8 @@ test('slider supports text cards, custom slots, subcomponents, and all indicator
         ->toContain('vibe-slider-prev rounded-full')
         ->toContain('vibe-slider-next rounded-full')
         ->toContain('vibe-slider-media-fullscreen pointer-events-none absolute inset-0 z-20 flex items-center justify-center')
-        ->toContain('pointer-events-auto size-10 rounded-full');
+        ->toContain('vibe-slider-fullscreen-btn rounded-full')
+        ->toContain('pointer-events-auto size-10');
 
     foreach (['top', 'left', 'right', 'left-inside', 'right-inside'] as $pos) {
         $posHtml = Blade::render("<vibe:slider indicators=\"pills\" indicatorsPosition=\"{$pos}\"><vibe:slider.item src=\"/a.jpg\" /></vibe:slider>");
@@ -982,9 +983,52 @@ test('slider forwards custom rounded utility classes to viewport, track, and CSS
         ->toContain('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 flex-1 rounded-2xl')
         ->not->toContain('vibe-slider-viewport relative w-full flex items-center gap-2 sm:gap-3 overflow-hidden');
 
+    $singleBannerHtml = Blade::render(<<<'BLADE'
+        <vibe:slider variant="flush" :cols="1" gap="none" controlsPosition="inside" indicatorsPosition="bottom-inside" class="rounded-2xl border border-border/80 h-50">
+            <vibe:slider.item src="/img/1.jpg" alt="Banner" />
+        </vibe:slider>
+    BLADE);
+
+    expect($singleBannerHtml)
+        ->toContain('vibe-slider-has-height')
+        ->toContain('vibe-slider-root-clip overflow-hidden')
+        ->toContain('rounded-2xl border border-border/80 h-50')
+        ->toContain('bg-transparent rounded-none')
+        ->toContain('bg-white ring-2 ring-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.45)]')
+        ->not->toContain('vibe-slider-custom-radius');
+
+    $outsidePrimaryIndicatorsHtml = Blade::render(<<<'BLADE'
+        <vibe:slider indicatorsPosition="bottom">
+            <vibe:slider.item src="/img/1.jpg" alt="Slide 1" />
+        </vibe:slider>
+    BLADE);
+    expect($outsidePrimaryIndicatorsHtml)->toContain('bg-primary ring-2 ring-primary/30');
+
+    $explicitDarkInsideHtml = Blade::render(<<<'BLADE'
+        <vibe:slider indicatorsPosition="bottom-inside" indicatorVariant="dark">
+            <vibe:slider.item src="/img/1.jpg" alt="Slide 1" />
+        </vibe:slider>
+    BLADE);
+    expect($explicitDarkInsideHtml)->toContain('bg-neutral-900 ring-2 ring-neutral-900/30');
+
+    $glassControlsHtml = Blade::render(<<<'BLADE'
+        <vibe:slider :autoplay="3000" fullscreen fullscreenPosition="top-right">
+            <vibe:slider.item src="/img/1.jpg" alt="Slide 1" />
+            <vibe:slider.item src="/img/2.jpg" alt="Slide 2" />
+        </vibe:slider>
+    BLADE);
+    expect($glassControlsHtml)
+        ->toContain('bg-black/40 hover:bg-black/70 active:scale-95 text-white/85 hover:text-white backdrop-blur-md border border-white/15 shadow-lg')
+        ->toContain('vibe-slider-prev rounded-full')
+        ->toContain('vibe-slider-next rounded-full')
+        ->toContain('vibe-slider-fullscreen-btn rounded-full');
+
     $css = file_get_contents(resource_path('css/vibe/slider.css'));
     expect($css)
         ->toContain(':where(.vibe-slider.vibe-slider-custom-radius) :where(.vibe-slider-item)')
         ->toContain(':where(.vibe-slider-track[class*="rounded"]) > :where(.vibe-slider-item)')
-        ->toContain('border-radius: inherit;');
+        ->toContain(':where(.vibe-slider.vibe-slider-root-clip) :where(.vibe-slider-track, .vibe-slider-item)')
+        ->toContain('.vibe-slider.vibe-slider-has-height')
+        ->toContain('border-radius: inherit;')
+        ->toContain('border-radius: 0px;');
 });

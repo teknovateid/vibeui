@@ -13,7 +13,7 @@
     'zoom' => false,
     'fullscreen' => false,
     'fullscreenPosition' => 'media',
-    'controlsVariant' => 'surface',
+    'controlsVariant' => 'glass',
     'fullscreenClass' => null,
 ])
 
@@ -162,7 +162,7 @@
         $mediaClass,
     ])));
 
-    $vibeImageClass = trim('w-full rounded-none ' . $aspectClass);
+    $vibeImageClass = trim('w-full bg-transparent rounded-none ' . $aspectClass);
 @endphp
 
 <div
@@ -291,8 +291,8 @@
             @if ($showMediaFullscreen)
                 <div class="{{ trim('vibe-slider-media-fullscreen pointer-events-none absolute inset-0 z-20 flex items-center justify-center ' . ($explicitFullscreen === true ? 'vibe-slider-media-fullscreen-explicit' : '')) }}">
                     <vibe:slider.fullscreen
-                        variant="ghost"
-                        :class="$resolvedFullscreenClass ?: 'pointer-events-auto size-10 rounded-full bg-black/40 hover:bg-black/60 text-white border border-white/20 backdrop-blur-md shadow-lg'"
+                        variant="glass"
+                        :class="$resolvedFullscreenClass ?: 'pointer-events-auto size-10'"
                     />
                 </div>
             @endif
