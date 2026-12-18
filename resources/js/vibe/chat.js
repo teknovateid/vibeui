@@ -29,12 +29,30 @@ export function vibeChat(config = {}) {
         resizeObserver: null,
         _floatingObserver: null,
         _userNearBottom: true,
+        _blockingConfirmations: null,
         _cleanupHandlers: [],
 
         init() {
             const rootEl = this.$el;
             const list = this.$refs?.log || rootEl;
             if (!list) return;
+            this._blockingConfirmations = new Map();
+
+            const syncBlockingLock = () => {
+                if (!rootEl) return;
+                const firstEntry = this._blockingConfirmations?.entries?.().next?.()?.value || null;
+                const locked = Boolean(this._blockingConfirmations && this._blockingConfirmations.size > 0);
+                const targetId = firstEntry ? firstEntry[0] : '';
+                const message = firstEntry ? firstEntry[1] : '';
+                const promptEl = rootEl.querySelector('[vibe\\:textarea\\:prompt]');
+                if (promptEl) {
+                    promptEl.dispatchEvent(new CustomEvent('vibe:prompt-lock', {
+                        bubbles: false,
+                        detail: { locked, targetId, message },
+                    }));
+                }
+            };
+            this._syncBlockingLock = syncBlockingLock;
 
             const syncFloatingInsets = () => {
                 if (!rootEl) return;
@@ -73,6 +91,14 @@ export function vibeChat(config = {}) {
             };
             list.addEventListener('load', onMediaLoad, true);
             this._cleanupHandlers.push(() => list.removeEventListener('load', onMediaLoad, true));
+
+            const onDetailsToggle = () => {
+                if (autoScroll && this._userNearBottom) {
+                    this.scrollToBottom(false);
+                }
+            };
+            list.addEventListener('toggle', onDetailsToggle, true);
+            this._cleanupHandlers.push(() => list.removeEventListener('toggle', onDetailsToggle, true));
 
             if (typeof ResizeObserver !== 'undefined') {
                 this.resizeObserver = new ResizeObserver(() => {
@@ -122,6 +148,20 @@ export function vibeChat(config = {}) {
                     const optLayer = this.$refs?.optimistic;
 
                     mutations.forEach((m) => {
+                        m.removedNodes.forEach((node) => {
+                            if (!(node instanceof Element) || !this._blockingConfirmations?.size) return;
+                            const confirms = node.hasAttribute('vibe:confirm')
+                                ? [node]
+                                : Array.from(node.querySelectorAll?.('[vibe\\:confirm]') || []);
+                            let changed = false;
+                            confirms.forEach((el) => {
+                                const cid = el.getAttribute('vibe:confirm');
+                                if (cid && this._blockingConfirmations.delete(cid)) {
+                                    changed = true;
+                                }
+                            });
+                            if (changed) syncBlockingLock();
+                        });
                         m.addedNodes.forEach((node) => {
                             if (!(node instanceof Element)) return;
                             addedAny = true;
@@ -195,6 +235,27 @@ export function vibeChat(config = {}) {
                     };
                     this.$el.addEventListener('vibe:chat-reply-click', onReplyClick);
                     this._cleanupHandlers.push(() => this.$el?.removeEventListener('vibe:chat-reply-click', onReplyClick));
+
+                    const onBlockingChange = (event) => {
+                        const cid = event?.detail?.id;
+                        if (!cid || !this._blockingConfirmations) return;
+                        if (event.detail.blocking) {
+                            this._blockingConfirmations.set(String(cid), String(event.detail.message || ''));
+                        } else {
+                            this._blockingConfirmations.delete(String(cid));
+                        }
+                        syncBlockingLock();
+                    };
+                    this.$el.addEventListener('vibe:chat-blocking-change', onBlockingChange);
+                    this._cleanupHandlers.push(() => this.$el?.removeEventListener('vibe:chat-blocking-change', onBlockingChange));
+
+                    const onConfirmResize = () => {
+                        if (autoScroll && this._userNearBottom) {
+                            this.scrollToBottom(false);
+                        }
+                    };
+                    this.$el.addEventListener('vibe:chat-confirm-resize', onConfirmResize);
+                    this._cleanupHandlers.push(() => this.$el?.removeEventListener('vibe:chat-confirm-resize', onConfirmResize));
                 }
             }
         },
@@ -405,12 +466,575 @@ export function vibeChat(config = {}) {
     };
 }
 
+const TERMINAL_CONFIRM_STATUSES = ['approved', 'answered', 'rejected', 'skipped', 'expired'];
+
+function parseExpiresAtMs(expiresAt, ttl) {
+    if (expiresAt !== undefined && expiresAt !== null && expiresAt !== '') {
+        if (typeof expiresAt === 'number' && Number.isFinite(expiresAt)) {
+            return expiresAt < 1e12 ? expiresAt * 1000 : expiresAt;
+        }
+        const raw = String(expiresAt).trim();
+        if (/^\d+$/.test(raw)) {
+            const num = Number(raw);
+            return num < 1e12 ? num * 1000 : num;
+        }
+        const parsed = Date.parse(raw);
+        if (!Number.isNaN(parsed)) {
+            return parsed;
+        }
+    }
+    if (ttl !== undefined && ttl !== null && ttl !== '') {
+        const secs = Number(ttl);
+        if (Number.isFinite(secs) && secs > 0) {
+            return Date.now() + secs * 1000;
+        }
+    }
+    return null;
+}
+
+function deepCloneJson(value, fallback) {
+    if (value === undefined || value === null) return fallback;
+    try {
+        return JSON.parse(JSON.stringify(value));
+    } catch {
+        return fallback;
+    }
+}
+
+function formatHHMM(date = new Date()) {
+    const h = String(date.getHours()).padStart(2, '0');
+    const m = String(date.getMinutes()).padStart(2, '0');
+    return `${h}:${m}`;
+}
+
+export function vibeChatConfirm(config = {}) {
+    const confirmI18n = config.i18n && typeof config.i18n === 'object'
+        ? config.i18n
+        : (getDefaultChatI18n()?.confirm || {});
+
+    const initialParams = config.params && typeof config.params === 'object' ? deepCloneJson(config.params, {}) : {};
+    const initialHasNested = Object.values(initialParams).some((v) => v !== null && typeof v === 'object');
+    const initialMultiple = Boolean(config.multiple);
+    let initialSelected = initialMultiple ? [] : '';
+    if (initialMultiple) {
+        initialSelected = Array.isArray(config.selected)
+            ? config.selected.map(String)
+            : (config.selected !== undefined && config.selected !== null && config.selected !== '' ? [String(config.selected)] : []);
+    } else if (config.selected !== undefined && config.selected !== null) {
+        initialSelected = Array.isArray(config.selected) ? String(config.selected[0] ?? '') : String(config.selected);
+    }
+
+    const expiresAtMs = parseExpiresAtMs(config.expiresAt, config.ttl);
+
+    return {
+        id: config.id || '',
+        type: ['action', 'code', 'question', 'summary'].includes(config.type) ? config.type : 'action',
+        tool: config.tool || null,
+        risk: ['info', 'warning', 'destructive'].includes(config.risk) ? config.risk : 'info',
+        status: config.status || 'pending',
+        activeDecision: null,
+        errorMessage: config.errorMessage || '',
+        resolvedBy: config.resolvedBy || '',
+        resolvedAt: config.resolvedAt || '',
+        resolvedSummary: config.resolvedSummary || '',
+        autoResolve: Boolean(config.autoResolve),
+        blocking: Boolean(config.blocking),
+        blockingMessage: config.blockingMessage || confirmI18n.blocking_notice || 'Please respond to the pending confirmation before sending a new message.',
+        escapeToReject: Boolean(config.escapeToReject),
+        i18n: confirmI18n,
+
+        paramsView: config.paramsView === 'json' ? 'json' : 'table',
+        originalParams: deepCloneJson(initialParams, {}),
+        editableParams: Boolean(config.editableParams),
+        isEditingParams: false,
+        editedParams: deepCloneJson(initialParams, {}),
+        hasNestedParams: initialHasNested,
+        editedJson: JSON.stringify(initialParams, null, 2),
+        paramsError: '',
+        edited: false,
+
+        remember: false,
+        code: typeof config.code === 'string' ? config.code : '',
+        language: config.language || null,
+
+        multiple: initialMultiple,
+        options: Array.isArray(config.options) ? config.options : [],
+        selected: initialSelected,
+        otherSelected: false,
+        otherText: '',
+
+        summaryCount: Number(config.summaryCount || 0),
+        totalText: config.totalText || null,
+
+        expiresAtMs,
+        remainingSeconds: expiresAtMs !== null ? Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000)) : null,
+        _timer: null,
+        _warnedSoon: false,
+        _observers: [],
+        _cleanupHandlers: [],
+        announcement: '',
+
+        get isTerminal() {
+            return TERMINAL_CONFIRM_STATUSES.includes(this.status);
+        },
+
+        get isSubmitting() {
+            return this.status === 'submitting';
+        },
+
+        get isLocked() {
+            return this.isTerminal || this.isSubmitting;
+        },
+
+        get canSubmitQuestion() {
+            if (this.type !== 'question') return true;
+            const hasOption = this.multiple
+                ? Array.isArray(this.selected) && this.selected.length > 0
+                : String(this.selected || '').trim() !== '';
+            const hasOther = this.otherSelected && String(this.otherText || '').trim().length > 0;
+            return hasOption || hasOther;
+        },
+
+        get formattedRemaining() {
+            if (this.remainingSeconds === null) return '';
+            const secs = Math.max(0, Number(this.remainingSeconds));
+            const mins = Math.floor(secs / 60);
+            const rem = secs % 60;
+            return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        },
+
+        get isExpiringSoon() {
+            return this.remainingSeconds !== null && this.remainingSeconds > 0 && this.remainingSeconds <= 30;
+        },
+
+        get resolvedBadgeVariant() {
+            switch (this.status) {
+                case 'approved':
+                case 'answered':
+                    return 'success';
+                case 'rejected':
+                    return 'destructive';
+                case 'expired':
+                    return 'warning';
+                default:
+                    return 'secondary';
+            }
+        },
+
+        get resolvedStatusLabel() {
+            return this.i18n?.status?.[this.status] || (this.status ? this.status.charAt(0).toUpperCase() + this.status.slice(1) : '');
+        },
+
+        get displayResolvedSummary() {
+            if (this.resolvedSummary) return this.resolvedSummary;
+            if (this.status === 'answered') {
+                return this.formatQuestionAnswer();
+            }
+            if (this.remember && this.status === 'approved') {
+                return this.i18n?.resolved_session || 'Allowed for session';
+            }
+            return '';
+        },
+
+        init() {
+            this.syncPropsFromDom();
+
+            if (typeof MutationObserver !== 'undefined' && this.$el) {
+                const observer = new MutationObserver(() => this.syncPropsFromDom());
+                observer.observe(this.$el, {
+                    attributes: true,
+                    attributeFilter: [
+                        'vibe:confirm:status',
+                        'vibe:confirm:error',
+                        'vibe:confirm:resolved-by',
+                        'vibe:confirm:resolved-at',
+                        'vibe:confirm:resolved-summary',
+                        'vibe:confirm:blocking',
+                    ],
+                });
+                this._observers.push(observer);
+            }
+
+            if (typeof window !== 'undefined') {
+                const onUpdate = (event) => {
+                    const d = event?.detail;
+                    if (!d || (d.id && d.id !== this.id)) return;
+                    if (d.status) this.status = String(d.status);
+                    if (d.errorMessage !== undefined) this.errorMessage = String(d.errorMessage || '');
+                    if (d.resolvedBy !== undefined) this.resolvedBy = String(d.resolvedBy || '');
+                    if (d.resolvedAt !== undefined) this.resolvedAt = String(d.resolvedAt || '');
+                    if (d.resolvedSummary !== undefined) this.resolvedSummary = String(d.resolvedSummary || '');
+                    if (this.isTerminal) {
+                        this.stopTimer();
+                        this.isEditingParams = false;
+                        this.announceStatus(this.status);
+                    }
+                    this.notifyBlocking();
+                };
+
+                [this.$el, window].filter(Boolean).forEach((target) => {
+                    target.addEventListener('vibe:chat-confirm-update', onUpdate);
+                    this._cleanupHandlers.push(() => target.removeEventListener('vibe:chat-confirm-update', onUpdate));
+                });
+
+                if (window.Livewire && typeof window.Livewire.hook === 'function') {
+                    const offMorph = window.Livewire.hook('morphed', ({ el }) => {
+                        if (!this.$el || (el && !el.contains(this.$el) && el !== this.$el && !this.$el.contains(el))) return;
+                        this.$nextTick(() => this.syncPropsFromDom());
+                    });
+                    if (typeof offMorph === 'function') {
+                        this._cleanupHandlers.push(offMorph);
+                    }
+                }
+            }
+
+            if (this.expiresAtMs !== null && !this.isTerminal) {
+                this.tickExpiry();
+                if (!this.isTerminal) {
+                    this._timer = setInterval(() => this.tickExpiry(), 1000);
+                }
+            }
+
+            if (this.blocking && !this.isTerminal) {
+                this.$nextTick(() => this.notifyBlocking());
+            }
+
+            if (typeof this.$cleanup === 'function') {
+                this.$cleanup(() => this.destroy());
+            }
+        },
+
+        destroy() {
+            this.stopTimer();
+            this._observers.forEach((o) => {
+                try { o.disconnect(); } catch {}
+            });
+            this._observers = [];
+            this._cleanupHandlers.forEach((fn) => {
+                try { fn(); } catch {}
+            });
+            this._cleanupHandlers = [];
+            if (this.blocking && this.$el) {
+                this.$el.dispatchEvent(new CustomEvent('vibe:chat-blocking-change', {
+                    bubbles: true,
+                    detail: { id: this.id, blocking: false, message: '' },
+                }));
+            }
+        },
+
+        stopTimer() {
+            if (this._timer) {
+                clearInterval(this._timer);
+                this._timer = null;
+            }
+        },
+
+        syncPropsFromDom() {
+            const el = this.$el;
+            if (!el) return;
+            const prevStatus = this.status;
+            const prevBlocking = this.blocking;
+
+            if (el.hasAttribute('vibe:confirm:status')) {
+                const nextStatus = el.getAttribute('vibe:confirm:status');
+                if (nextStatus) this.status = nextStatus;
+            }
+            if (el.hasAttribute('vibe:confirm:error')) {
+                this.errorMessage = el.getAttribute('vibe:confirm:error') || '';
+            }
+            if (el.hasAttribute('vibe:confirm:resolved-by')) {
+                this.resolvedBy = el.getAttribute('vibe:confirm:resolved-by') || '';
+            }
+            if (el.hasAttribute('vibe:confirm:resolved-at')) {
+                this.resolvedAt = el.getAttribute('vibe:confirm:resolved-at') || '';
+            }
+            if (el.hasAttribute('vibe:confirm:resolved-summary')) {
+                this.resolvedSummary = el.getAttribute('vibe:confirm:resolved-summary') || '';
+            }
+            if (el.hasAttribute('vibe:confirm:blocking')) {
+                const val = el.getAttribute('vibe:confirm:blocking');
+                this.blocking = val === '1' || val === 'true';
+            }
+
+            if (this.isTerminal) {
+                this.stopTimer();
+                this.isEditingParams = false;
+            }
+
+            if (prevStatus !== this.status || prevBlocking !== this.blocking) {
+                if (prevStatus !== this.status) this.announceStatus(this.status);
+                this.notifyBlocking();
+            }
+        },
+
+        notifyBlocking() {
+            if (!this.$el) return;
+            this.$el.dispatchEvent(new CustomEvent('vibe:chat-blocking-change', {
+                bubbles: true,
+                detail: {
+                    id: this.id,
+                    blocking: Boolean(this.blocking && !this.isTerminal),
+                    message: this.blockingMessage,
+                },
+            }));
+        },
+
+        notifyResize() {
+            if (!this.$el) return;
+            this.$nextTick(() => {
+                this.$el?.dispatchEvent(new CustomEvent('vibe:chat-confirm-resize', {
+                    bubbles: true,
+                    detail: { id: this.id },
+                }));
+            });
+        },
+
+        announceStatus(statusKey) {
+            const label = this.i18n?.status?.[statusKey] || statusKey;
+            this.announcement = '';
+            setTimeout(() => {
+                this.announcement = label;
+            }, 25);
+        },
+
+        tickExpiry() {
+            if (this.expiresAtMs === null || this.isTerminal) {
+                this.stopTimer();
+                return;
+            }
+            const rem = Math.max(0, Math.ceil((this.expiresAtMs - Date.now()) / 1000));
+            this.remainingSeconds = rem;
+            if (rem > 0 && rem <= 30 && !this._warnedSoon) {
+                this._warnedSoon = true;
+                this.announcement = '';
+                setTimeout(() => {
+                    this.announcement = this.i18n?.expiring_soon || 'Confirmation expiring soon';
+                }, 25);
+            }
+            if (rem <= 0) {
+                this.stopTimer();
+                this.status = 'expired';
+                this.isEditingParams = false;
+                this.announceStatus('expired');
+                this.notifyBlocking();
+                this.$el?.dispatchEvent(new CustomEvent('vibe:chat-confirm-expired', {
+                    bubbles: true,
+                    detail: {
+                        id: this.id,
+                        type: this.type,
+                        tool: this.tool || null,
+                    },
+                }));
+            }
+        },
+
+        setParamsView(view) {
+            if (view === 'json' && this.isEditingParams) {
+                this.editedJson = JSON.stringify(this.editedParams, null, 2);
+            } else if (view === 'table' && this.isEditingParams && !this.hasNestedParams) {
+                try {
+                    const parsed = JSON.parse(this.editedJson || '{}');
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        this.editedParams = parsed;
+                        this.paramsError = '';
+                    }
+                } catch {}
+            }
+            this.paramsView = view;
+            this.notifyResize();
+        },
+
+        toggleEditParams() {
+            if (this.isLocked || !this.editableParams) return;
+            if (this.isEditingParams) {
+                if (this.paramsView === 'json' || this.hasNestedParams) {
+                    try {
+                        const parsed = JSON.parse(this.editedJson || '{}');
+                        this.editedParams = parsed;
+                        this.paramsError = '';
+                    } catch {
+                        this.paramsError = this.i18n?.invalid_json || 'Invalid JSON syntax.';
+                        return;
+                    }
+                }
+                this.isEditingParams = false;
+            } else {
+                this.paramsError = '';
+                this.editedJson = JSON.stringify(this.editedParams, null, 2);
+                this.isEditingParams = true;
+            }
+            this.notifyResize();
+        },
+
+        updateParamValue(key, rawValue, valueType = 'string') {
+            let nextVal = rawValue;
+            if (valueType === 'number') {
+                const n = Number(rawValue);
+                nextVal = rawValue === '' || Number.isNaN(n) ? rawValue : n;
+            } else if (valueType === 'boolean') {
+                nextVal = Boolean(rawValue);
+            }
+            this.editedParams = { ...this.editedParams, [key]: nextVal };
+            this.editedJson = JSON.stringify(this.editedParams, null, 2);
+            this.edited = true;
+        },
+
+        updateJsonParams(rawJson) {
+            this.editedJson = rawJson;
+            this.edited = true;
+            try {
+                const parsed = JSON.parse(rawJson || '{}');
+                this.editedParams = parsed;
+                this.paramsError = '';
+            } catch {
+                this.paramsError = this.i18n?.invalid_json || 'Invalid JSON syntax.';
+            }
+        },
+
+        toggleChipOption(value) {
+            if (this.isLocked) return;
+            const strVal = String(value);
+            if (this.multiple) {
+                const list = Array.isArray(this.selected) ? [...this.selected] : [];
+                const idx = list.indexOf(strVal);
+                if (idx >= 0) {
+                    list.splice(idx, 1);
+                } else {
+                    list.push(strVal);
+                }
+                this.selected = list;
+            } else {
+                this.selected = strVal;
+                this.otherSelected = false;
+            }
+        },
+
+        isOptionSelected(value) {
+            const strVal = String(value);
+            return this.multiple
+                ? Array.isArray(this.selected) && this.selected.includes(strVal)
+                : String(this.selected || '') === strVal;
+        },
+
+        formatQuestionAnswer() {
+            const parts = [];
+            const lookupLabel = (val) => {
+                const found = this.options.find((o) => String(o.value) === String(val));
+                return found ? String(found.label ?? found.value) : String(val);
+            };
+            if (this.multiple && Array.isArray(this.selected)) {
+                this.selected.forEach((v) => parts.push(lookupLabel(v)));
+            } else if (!this.multiple && this.selected) {
+                parts.push(lookupLabel(this.selected));
+            }
+            if (this.otherSelected && String(this.otherText || '').trim() !== '') {
+                parts.push(String(this.otherText).trim());
+            }
+            return parts.join(', ');
+        },
+
+        buildPayload() {
+            if (this.type === 'action') {
+                if (this.isEditingParams && (this.paramsView === 'json' || this.hasNestedParams)) {
+                    try {
+                        const parsed = JSON.parse(this.editedJson || '{}');
+                        this.editedParams = parsed;
+                        this.paramsError = '';
+                        return deepCloneJson(parsed, {});
+                    } catch {
+                        this.paramsError = this.i18n?.invalid_json || 'Invalid JSON syntax.';
+                        return null;
+                    }
+                }
+                return deepCloneJson(this.edited ? this.editedParams : this.originalParams, {});
+            }
+            if (this.type === 'code') {
+                return {
+                    language: this.language || null,
+                    code: this.code,
+                };
+            }
+            if (this.type === 'question') {
+                return {
+                    selected: this.multiple ? [...(this.selected || [])] : (this.selected || null),
+                    other: this.otherSelected ? String(this.otherText || '').trim() : '',
+                    answer: this.formatQuestionAnswer(),
+                };
+            }
+            return {
+                summaryCount: this.summaryCount,
+                total: this.totalText,
+            };
+        },
+
+        submitDecision(decision) {
+            if (this.isTerminal || this.status === 'submitting') return;
+            if (this.type === 'question' && decision === 'answered' && !this.canSubmitQuestion) return;
+
+            const payload = this.buildPayload();
+            if (payload === null && this.type === 'action') return;
+
+            this.activeDecision = decision;
+            this.errorMessage = '';
+            this.isEditingParams = false;
+
+            if (this.autoResolve) {
+                this.status = decision;
+                if (!this.resolvedAt) this.resolvedAt = formatHHMM();
+                if (decision === 'answered' && !this.resolvedSummary) {
+                    this.resolvedSummary = this.formatQuestionAnswer();
+                } else if (decision === 'approved' && this.remember && !this.resolvedSummary) {
+                    this.resolvedSummary = this.i18n?.resolved_session || 'Allowed for session';
+                }
+                this.stopTimer();
+                this.announceStatus(decision);
+                this.notifyBlocking();
+            } else {
+                this.status = 'submitting';
+            }
+
+            this.$el?.dispatchEvent(new CustomEvent('vibe:chat-confirm', {
+                bubbles: true,
+                detail: {
+                    id: this.id,
+                    type: this.type,
+                    tool: this.tool || null,
+                    decision,
+                    payload,
+                    remember: Boolean(this.remember),
+                    edited: Boolean(this.edited),
+                },
+            }));
+        },
+
+        handleKeydown(event) {
+            if (event.key !== 'Escape') return;
+            if (this.isEditingParams) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.isEditingParams = false;
+                this.paramsError = '';
+                this.notifyResize();
+                return;
+            }
+            if (this.escapeToReject && !this.isLocked) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.submitDecision('rejected');
+            }
+        },
+    };
+}
+
 if (typeof window !== 'undefined') {
     window.vibeChat = vibeChat;
+    window.vibeChatConfirm = vibeChatConfirm;
     if (window.Alpine && typeof window.Alpine.data === 'function') {
         window.Alpine.data('vibeChat', vibeChat);
+        window.Alpine.data('vibeChatConfirm', vibeChatConfirm);
     }
     window.dispatchEvent(new CustomEvent('vibe-chat-ready'));
 }
 
+export { vibeChatConfirm as confirm };
 export default vibeChat;

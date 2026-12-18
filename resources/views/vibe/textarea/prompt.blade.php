@@ -50,6 +50,8 @@
     'clearOnSubmit' => false,
     'hasContext' => false,
     'canSubmitWhenEmpty' => false,
+    'locked' => false,
+    'lockMessage' => null,
     // Quick Prompt Suggestions
     'suggestions' => [],
     'suggestionAutoSubmit' => false,
@@ -63,13 +65,14 @@
     'mentionLoading' => false,
     'mentionEmptyText' => null,
     'mentionInsertMode' => 'chip', // chip, inline
+    'locale' => null,
 ])
 
 @php
-    $locale = app()->getLocale();
-    $rawI18n = trans('vibe/textarea', [], $locale);
+    $resolvedLocale = $locale ?: app()->getLocale();
+    $rawI18n = trans('vibe/textarea', [], $resolvedLocale);
     if (!is_array($rawI18n)) {
-        $rawI18n = trans('vibe::vibe/textarea', [], $locale);
+        $rawI18n = trans('vibe::vibe/textarea', [], $resolvedLocale);
     }
     $i18n = is_array($rawI18n) ? $rawI18n : [];
     $tx = static fn (string $key, ?string $fallback = null): string => (string) ($i18n[$key] ?? ($fallback ?? $key));
@@ -102,6 +105,9 @@
                 : ($filesErrorKey ? $errorBag->first("{$filesErrorKey}.*") : null)));
 
     $isDisabled = $disabled || ($attributes->has('disabled') && $attributes->get('disabled') !== false);
+    $isLockedByConfirm = (bool) $locked;
+    $resolvedLockMessage = $lockMessage ?? $tx('locked_banner', 'Confirmation required before continuing.');
+    $resolvedLockJump = $tx('locked_jump', 'View confirmation');
     $isReadonly = $readonly || ($attributes->has('readonly') && $attributes->get('readonly') !== false);
     $isRequired = $required || ($attributes->has('required') && $attributes->get('required') !== false);
     $isLoading = (bool) $loading;
@@ -215,6 +221,8 @@
         'id' => $id,
         'value' => $resolvedValue,
         'disabled' => $isDisabled,
+        'locked' => $isLockedByConfirm,
+        'lockMessage' => $resolvedLockMessage,
         'readonly' => $isReadonly,
         'loading' => $isLoading,
         'loadingMode' => $resolvedLoadingMode,
@@ -266,6 +274,8 @@
     vibe:prompt:has-context="{{ $hasContext ? '1' : '0' }}"
     vibe:prompt:can-submit-empty="{{ $canSubmitWhenEmpty ? '1' : '0' }}"
     vibe:prompt:disabled="{{ $isDisabled ? '1' : '0' }}"
+    vibe:prompt:locked="{{ $isLockedByConfirm ? '1' : '0' }}"
+    vibe:prompt:lock-message="{{ $resolvedLockMessage }}"
     vibe:prompt:readonly="{{ $isReadonly ? '1' : '0' }}"
     @if ($mentionsEnabled) vibe:prompt:mention-loading="{{ $mentionLoading ? '1' : '0' }}" @endif
     x-data="typeof window.vibePromptTextarea === 'function' ? window.vibePromptTextarea(@js($promptConfig)) : {
@@ -277,6 +287,10 @@
         clientError: '',
         statusMessage: '',
         isDisabled: {{ $isDisabled ? 'true' : 'false' }},
+        isLockedByConfirm: {{ $isLockedByConfirm ? 'true' : 'false' }},
+        lockMessage: @js($resolvedLockMessage),
+        lockTargetId: '',
+        get isEffectivelyDisabled() { return this.isDisabled || this.isLockedByConfirm; },
         isReadonly: {{ $isReadonly ? 'true' : 'false' }},
         isLoading: {{ $isLoading ? 'true' : 'false' }},
         loadingMode: @js($resolvedLoadingMode),
@@ -295,7 +309,8 @@
         get mentionListboxId() { return this.promptId + '-mentions-listbox'; },
         mentionOptionId(idx) { return this.promptId + '-mention-option-' + idx; },
         get hasContent() { return (this.value || '').trim().length > 0 || this.files.length > 0 || this.selectedMentions.length > 0 || this.hasContext || this.canSubmitWhenEmpty; },
-        get canSubmit() { return !this.isDisabled && !this.isReadonly && !this.isLoading && this.hasContent; },
+        get canSubmit() { return !this.isEffectivelyDisabled && !this.isReadonly && !this.isLoading && this.hasContent; },
+        jumpToBlockingConfirm() {},
         init() {
             var self = this;
             var bound = false;
@@ -392,6 +407,30 @@
         @change="handleFileChange($event)"
     />
 
+    {{-- Blocking Confirmation Lock Banner (Kept outside disabled/dimmed composer so Jump button stays operable) --}}
+    <div
+        x-show="isLockedByConfirm"
+        @if (!$isLockedByConfirm) x-cloak @endif
+        role="note"
+        class="vibe-prompt-lock-banner mb-2 flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+    >
+        <span class="inline-flex items-center gap-2 min-w-0">
+            <span class="size-1.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+            <svg class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span class="truncate text-foreground/85" x-text="lockMessage">{{ $resolvedLockMessage }}</span>
+        </span>
+        <button
+            type="button"
+            @click="jumpToBlockingConfirm()"
+            class="shrink-0 inline-flex items-center gap-1 rounded-lg border border-border/80 bg-background text-foreground hover:bg-muted px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+            {{ $resolvedLockJump }}
+        </button>
+    </div>
+
     {{-- Composer Shell --}}
     <div
         @dragenter.prevent="handleDragEnter()"
@@ -406,7 +445,7 @@
             'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed' => $isDisabled,
             'bg-muted/20' => $isReadonly && !$isDisabled,
         ])
-        :class="isDragging ? 'ring-4 ring-primary/10' : ''"
+        :class="[isDragging ? 'ring-4 ring-primary/10' : '', isLockedByConfirm ? 'opacity-60 bg-muted/35' : '']"
     >
         {{-- Optional Top Header Slot --}}
         @if ($hasHeaderSlot)
@@ -460,7 +499,8 @@
             rows="{{ $rows }}"
             @if ($resolvedPlaceholder) placeholder="{{ $resolvedPlaceholder }}" @endif
             @if ($maxlength) maxlength="{{ $maxlength }}" @endif
-            @if ($isDisabled) disabled @endif
+            @if ($isDisabled || $isLockedByConfirm) disabled @endif
+            :disabled="isEffectivelyDisabled"
             @if ($isReadonly) readonly @endif
             @if ($isRequired) required @endif
             aria-invalid="{{ $hasError ? 'true' : 'false' }}"
@@ -507,7 +547,8 @@
                     <button
                         type="button"
                         @click="openPicker()"
-                        @disabled($isDisabled || $isReadonly)
+                        @disabled($isDisabled || $isLockedByConfirm || $isReadonly)
+                        :disabled="isEffectivelyDisabled || isReadonly"
                         class="inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 {{ $attachLabel ? 'px-2.5' : 'px-2' }} rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50"
                         aria-label="{{ $resolvedAttachAria }}"
                         title="{{ $resolvedAttachAria }}"
@@ -557,7 +598,8 @@
                     <button
                         type="{{ $isLoading ? 'button' : $resolvedSubmitType }}"
                         @click="handleActionClick($event)"
-                        :disabled="isDisabled || (isLoading && loadingMode === 'spinner')"
+                        @disabled($isDisabled || $isLockedByConfirm)
+                        :disabled="isEffectivelyDisabled || (isLoading && loadingMode === 'spinner')"
                         :aria-busy="(isLoading && loadingMode === 'spinner') ? 'true' : 'false'"
                         :aria-disabled="(!canSubmit && !(isLoading && loadingMode === 'stop')) ? 'true' : 'false'"
                         :aria-label="isLoading ? (loadingMode === 'spinner' ? @js($resolvedSendingLabel) : @js($resolvedStopLabel)) : @js($resolvedSubmitLabel)"

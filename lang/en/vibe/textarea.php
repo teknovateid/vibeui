@@ -29,4 +29,6 @@ return [
     'file_max_files_error' => 'Maximum :count files allowed.',
     'file_max_size_error' => "File ':name' exceeds the :max limit.",
     'file_type_error' => "File ':name' does not match accepted formats (:accept).",
+    'locked_banner' => 'Confirmation required before continuing.',
+    'locked_jump' => 'View confirmation',
 ];
