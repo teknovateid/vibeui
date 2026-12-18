@@ -185,6 +185,7 @@ export function vibePromptTextarea(config = {}) {
     const i18n = config.i18n || {};
 
     return {
+        promptId: config.id || '',
         value: typeof config.value === 'string' ? config.value : '',
         count: typeof config.value === 'string' ? config.value.length : 0,
         files: [],
@@ -198,6 +199,9 @@ export function vibePromptTextarea(config = {}) {
         isDisabled: Boolean(config.disabled),
         isReadonly: Boolean(config.readonly),
         isLoading: Boolean(config.loading),
+        loadingMode: config.loadingMode === 'spinner' ? 'spinner' : 'stop',
+        hasContext: Boolean(config.hasContext),
+        canSubmitWhenEmpty: Boolean(config.canSubmitWhenEmpty),
         multiple: config.multiple !== undefined ? Boolean(config.multiple) : true,
         accept: config.accept || null,
         maxFiles: config.maxFiles ? Number(config.maxFiles) : null,
@@ -208,6 +212,26 @@ export function vibePromptTextarea(config = {}) {
         enterToSubmit: config.enterToSubmit !== undefined ? Boolean(config.enterToSubmit) : true,
         clearOnSubmit: Boolean(config.clearOnSubmit),
         lightboxEnabled: config.lightbox !== undefined ? Boolean(config.lightbox) : true,
+        suggestionAutoSubmit: Boolean(config.suggestionAutoSubmit),
+        mentionsEnabled: Boolean(config.mentionsEnabled),
+        staticMentions: Boolean(config.staticMentions),
+        mentionTriggers: Array.isArray(config.mentionTriggers) && config.mentionTriggers.length > 0 ? config.mentionTriggers : ['@'],
+        mentionItems: Array.isArray(config.mentionItems) ? config.mentionItems : [],
+        selectedMentions: Array.isArray(config.selectedMentions) ? config.selectedMentions : [],
+        mentionControlledSelected: Boolean(config.mentionControlledSelected),
+        mentionDebounce: config.mentionDebounce !== undefined ? Math.max(0, Number(config.mentionDebounce)) : 200,
+        mentionMinChars: config.mentionMinChars !== undefined ? Math.max(0, Number(config.mentionMinChars)) : 0,
+        mentionLoading: Boolean(config.mentionLoading),
+        mentionInsertMode: config.mentionInsertMode === 'inline' ? 'inline' : 'chip',
+        mentionOpen: false,
+        mentionTrigger: '@',
+        mentionQuery: '',
+        mentionStart: -1,
+        mentionActiveIndex: 0,
+        mentionParent: null,
+        _mentionTimer: null,
+        _lastSearchedKey: null,
+        _dismissedKey: null,
         supportsFieldSizing: typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content'),
         _syncing: false,
         _pasteSeq: 0,
@@ -215,11 +239,42 @@ export function vibePromptTextarea(config = {}) {
         _cleanupFns: [],
 
         get hasContent() {
-            return (this.value || '').trim().length > 0 || this.files.length > 0;
+            return (this.value || '').trim().length > 0
+                || this.files.length > 0
+                || this.selectedMentions.length > 0
+                || this.hasContext
+                || this.canSubmitWhenEmpty;
         },
 
         get canSubmit() {
             return !this.isDisabled && !this.isReadonly && !this.isLoading && this.hasContent;
+        },
+
+        get mentionListboxId() {
+            return `${this.promptId || 'prompt'}-mentions-listbox`;
+        },
+
+        mentionOptionId(idx) {
+            return `${this.promptId || 'prompt'}-mention-option-${idx}`;
+        },
+
+        get filteredMentionItems() {
+            const source = (this.mentionParent && Array.isArray(this.mentionParent.children))
+                ? this.mentionParent.children
+                : (Array.isArray(this.mentionItems) ? this.mentionItems : []);
+            const q = (this.mentionQuery || '').trim().toLowerCase();
+
+            return source.filter((item) => {
+                if (!item || typeof item !== 'object') return false;
+                if (item.trigger && this.mentionTrigger && item.trigger !== this.mentionTrigger) return false;
+                if (!this.staticMentions && !this.mentionParent) return true;
+                if (!q || this.mentionParent) return true;
+                const hay = [item.label, item.name, item.subtitle, item.category]
+                    .filter(Boolean)
+                    .join(' ')
+                    .toLowerCase();
+                return hay.includes(q);
+            });
         },
 
         init() {
@@ -229,6 +284,79 @@ export function vibePromptTextarea(config = {}) {
                 }
                 this.count = (this.$refs.textarea.value || '').length;
                 this.$nextTick(() => this.resize());
+            }
+
+            this.syncPropsFromDom();
+
+            if (typeof MutationObserver !== 'undefined' && this.$el) {
+                const attrObserver = new MutationObserver(() => this.syncPropsFromDom());
+                attrObserver.observe(this.$el, {
+                    attributes: true,
+                    attributeFilter: [
+                        'vibe:prompt:loading',
+                        'vibe:prompt:loading-mode',
+                        'vibe:prompt:has-context',
+                        'vibe:prompt:can-submit-empty',
+                        'vibe:prompt:disabled',
+                        'vibe:prompt:readonly',
+                        'vibe:prompt:mention-loading',
+                    ],
+                });
+                this._cleanupFns.push(() => attrObserver.disconnect());
+
+                if (this.$refs.mentionPayload) {
+                    const payloadObserver = new MutationObserver(() => this.syncMentionPayload());
+                    payloadObserver.observe(this.$refs.mentionPayload, { childList: true, characterData: true, subtree: true });
+                    this._cleanupFns.push(() => payloadObserver.disconnect());
+                }
+            }
+
+            if (typeof window !== 'undefined') {
+                const matchesPrompt = (event) => !event?.detail?.id || event.detail.id === this.promptId;
+                const onResetEvt = (event) => {
+                    if (!matchesPrompt(event)) return;
+                    const clearFiles = event?.detail?.clearFiles !== false;
+                    if (clearFiles) {
+                        this.resetAll();
+                    } else {
+                        this.resetTextOnly();
+                    }
+                };
+                const onSyncEvt = (event) => {
+                    if (!matchesPrompt(event)) return;
+                    this.syncFromDom();
+                    this.syncPropsFromDom();
+                };
+                const onOutsideClick = (event) => {
+                    if (this.mentionOpen && this.$el && !this.$el.contains(event.target)) {
+                        this.closeMentions();
+                    }
+                };
+
+                [this.$el, window].filter(Boolean).forEach((target) => {
+                    target.addEventListener('vibe:prompt-reset', onResetEvt);
+                    target.addEventListener('vibe:prompt-sync', onSyncEvt);
+                    this._cleanupFns.push(() => {
+                        target.removeEventListener('vibe:prompt-reset', onResetEvt);
+                        target.removeEventListener('vibe:prompt-sync', onSyncEvt);
+                    });
+                });
+                document.addEventListener('click', onOutsideClick);
+                this._cleanupFns.push(() => document.removeEventListener('click', onOutsideClick));
+
+                if (window.Livewire && typeof window.Livewire.hook === 'function') {
+                    const offMorph = window.Livewire.hook('morphed', ({ el }) => {
+                        if (!this.$el || (el && !el.contains(this.$el) && el !== this.$el && !this.$el.contains(el))) return;
+                        this.$nextTick(() => {
+                            this.syncFromDom();
+                            this.syncPropsFromDom();
+                            this.syncMentionPayload();
+                        });
+                    });
+                    if (typeof offMorph === 'function') {
+                        this._cleanupFns.push(offMorph);
+                    }
+                }
             }
 
             const form = this.$el?.closest('form');
@@ -318,6 +446,10 @@ export function vibePromptTextarea(config = {}) {
         },
 
         destroy() {
+            if (this._mentionTimer) {
+                clearTimeout(this._mentionTimer);
+                this._mentionTimer = null;
+            }
             this.revokeAllUrls();
             this._cleanupFns.forEach((fn) => {
                 try { fn(); } catch {}
@@ -325,9 +457,67 @@ export function vibePromptTextarea(config = {}) {
             this._cleanupFns = [];
         },
 
+        syncPropsFromDom() {
+            if (!this.$el) return;
+            const readBool = (attr, current) => {
+                if (!this.$el.hasAttribute(attr)) return current;
+                const val = this.$el.getAttribute(attr);
+                return val === '1' || val === 'true';
+            };
+            this.isLoading = readBool('vibe:prompt:loading', this.isLoading);
+            this.hasContext = readBool('vibe:prompt:has-context', this.hasContext);
+            this.canSubmitWhenEmpty = readBool('vibe:prompt:can-submit-empty', this.canSubmitWhenEmpty);
+            this.isDisabled = readBool('vibe:prompt:disabled', this.isDisabled);
+            this.isReadonly = readBool('vibe:prompt:readonly', this.isReadonly);
+            if (this.$el.hasAttribute('vibe:prompt:loading-mode')) {
+                const mode = this.$el.getAttribute('vibe:prompt:loading-mode');
+                this.loadingMode = mode === 'spinner' ? 'spinner' : 'stop';
+            }
+            if (this.mentionsEnabled) {
+                this.mentionLoading = readBool('vibe:prompt:mention-loading', this.mentionLoading);
+            }
+        },
+
+        syncMentionPayload() {
+            const payloadEl = this.$refs?.mentionPayload;
+            if (!payloadEl) return;
+            try {
+                const parsed = JSON.parse(payloadEl.textContent || '{}');
+                if (Array.isArray(parsed.items)) {
+                    this.mentionItems = parsed.items;
+                    if (this.mentionActiveIndex >= this.filteredMentionItems.length) {
+                        this.mentionActiveIndex = 0;
+                    }
+                }
+                if (Array.isArray(parsed.selected) && this.mentionControlledSelected) {
+                    this.selectedMentions = parsed.selected;
+                }
+            } catch {}
+        },
+
+        syncFromDom() {
+            const el = this.$refs?.textarea;
+            if (!el) return;
+            this.value = el.value || '';
+            this.count = this.value.length;
+            if (this.supportsFieldSizing && this.value === '') {
+                el.style.fieldSizing = 'fixed';
+                el.style.height = '';
+                void el.offsetHeight;
+                el.style.fieldSizing = 'content';
+            }
+            this.resize();
+        },
+
         resize() {
             const el = this.$refs.textarea;
-            if (!el || this.supportsFieldSizing) return;
+            if (!el) return;
+            if (this.supportsFieldSizing) {
+                if ((el.value || '') === '') {
+                    el.style.height = '';
+                }
+                return;
+            }
 
             el.style.height = 'auto';
             const maxH = parseFloat(window.getComputedStyle(el).maxHeight) || Number.POSITIVE_INFINITY;
@@ -340,6 +530,9 @@ export function vibePromptTextarea(config = {}) {
             this.value = event.target.value;
             this.count = this.value.length;
             this.resize();
+            if (this.mentionsEnabled) {
+                this.detectMention();
+            }
         },
 
         openPicker() {
@@ -568,13 +761,18 @@ export function vibePromptTextarea(config = {}) {
             this.syncInput();
         },
 
-        resetAll() {
+        resetTextOnly() {
             this.value = '';
             this.count = 0;
+            this.closeMentions();
             if (this.$refs.textarea) {
                 this.$refs.textarea.value = '';
-                this.$nextTick(() => this.resize());
+                this.$nextTick(() => this.syncFromDom());
             }
+        },
+
+        resetAll() {
+            this.resetTextOnly();
             this.clearFiles();
         },
 
@@ -636,8 +834,314 @@ export function vibePromptTextarea(config = {}) {
             }
         },
 
+        detectMention() {
+            if (!this.mentionsEnabled || this.isDisabled || this.isReadonly) return;
+            const el = this.$refs?.textarea;
+            if (!el) return;
+
+            const cursor = typeof el.selectionStart === 'number' ? el.selectionStart : (el.value || '').length;
+            const beforeCursor = (el.value || '').slice(0, cursor);
+
+            let bestIndex = -1;
+            let bestTrigger = '';
+
+            for (const trig of this.mentionTriggers) {
+                if (!trig) continue;
+                let searchFrom = beforeCursor.length;
+                while (searchFrom >= 0) {
+                    const idx = beforeCursor.lastIndexOf(trig, searchFrom);
+                    if (idx === -1) break;
+                    const charBefore = idx === 0 ? '' : beforeCursor[idx - 1];
+                    const validBoundary = idx === 0 || /[\s(\[{]/.test(charBefore);
+                    if (validBoundary && idx > bestIndex) {
+                        const segment = beforeCursor.slice(idx + trig.length);
+                        if (!segment.includes('\n') && !/\s{2,}$/.test(segment) && segment.length <= 40) {
+                            bestIndex = idx;
+                            bestTrigger = trig;
+                        }
+                        break;
+                    }
+                    searchFrom = idx - 1;
+                }
+            }
+
+            if (bestIndex === -1) {
+                this._dismissedKey = null;
+                this.closeMentions();
+                return;
+            }
+
+            const query = beforeCursor.slice(bestIndex + bestTrigger.length);
+            if (query.length < this.mentionMinChars) {
+                this._dismissedKey = null;
+                this.closeMentions();
+                return;
+            }
+
+            const tokenKey = `${bestIndex}:${bestTrigger}:${query}`;
+            if (this._dismissedKey === tokenKey) {
+                return;
+            }
+            this._dismissedKey = null;
+
+            if (this.mentionOpen && this.mentionTrigger === bestTrigger && this.mentionQuery === query && this.mentionStart === bestIndex) {
+                return;
+            }
+
+            this.mentionTrigger = bestTrigger;
+            this.mentionQuery = query;
+            this.mentionStart = bestIndex;
+            this.mentionParent = null;
+            this.mentionActiveIndex = 0;
+            this.mentionOpen = true;
+
+            const searchKey = `${bestTrigger}:${query}`;
+            if (this._lastSearchedKey === searchKey) return;
+            this._lastSearchedKey = searchKey;
+
+            if (this._mentionTimer) clearTimeout(this._mentionTimer);
+            const emitSearch = () => {
+                this.$el?.dispatchEvent(new CustomEvent('vibe:prompt-mention-search', {
+                    bubbles: true,
+                    detail: {
+                        id: this.promptId,
+                        trigger: bestTrigger,
+                        query,
+                    },
+                }));
+            };
+            if (this.mentionDebounce === 0) {
+                emitSearch();
+            } else {
+                this._mentionTimer = setTimeout(emitSearch, this.mentionDebounce);
+            }
+        },
+
+        closeMentions() {
+            const wasOpen = this.mentionOpen;
+            this.mentionOpen = false;
+            this.mentionParent = null;
+            this.mentionActiveIndex = 0;
+            this._lastSearchedKey = null;
+            if (this._mentionTimer) {
+                clearTimeout(this._mentionTimer);
+                this._mentionTimer = null;
+            }
+            if (wasOpen) {
+                this.$el?.dispatchEvent(new CustomEvent('vibe:prompt-mention-close', {
+                    bubbles: true,
+                    detail: { id: this.promptId },
+                }));
+            }
+        },
+
+        openMentionChildren(item) {
+            if (!item || !Array.isArray(item.children) || item.children.length === 0) return;
+            this.mentionParent = item;
+            this.mentionActiveIndex = 0;
+            this.$nextTick(() => this.scrollActiveMentionIntoView());
+        },
+
+        closeMentionChildren() {
+            this.mentionParent = null;
+            this.mentionActiveIndex = 0;
+            this.$nextTick(() => this.scrollActiveMentionIntoView());
+        },
+
+        scrollActiveMentionIntoView() {
+            const list = this.$refs?.mentionList;
+            if (!list) return;
+            const active = list.querySelector('[aria-selected="true"]');
+            if (active && typeof active.scrollIntoView === 'function') {
+                active.scrollIntoView({ block: 'nearest' });
+            }
+        },
+
+        selectMention(item) {
+            if (!item) return;
+            const el = this.$refs?.textarea;
+            const trigger = this.mentionTrigger || '@';
+            const parent = this.mentionParent;
+            const query = this.mentionQuery;
+            const label = String(item.label ?? item.name ?? item.id ?? '');
+
+            if (el && this.mentionStart >= 0) {
+                const raw = el.value || '';
+                const cursor = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+                const before = raw.slice(0, this.mentionStart);
+                const after = raw.slice(cursor);
+
+                let insertion = '';
+                if (this.mentionInsertMode === 'inline') {
+                    insertion = `${trigger}${label} `;
+                }
+                const nextBefore = this.mentionInsertMode === 'chip' && before.endsWith(' ') && after.startsWith(' ')
+                    ? before.slice(0, -1)
+                    : before;
+                const nextValue = `${nextBefore}${insertion}${after}`;
+                const nextCaret = nextBefore.length + insertion.length;
+
+                el.value = nextValue;
+                this.value = nextValue;
+                this.count = nextValue.length;
+                try {
+                    el.setSelectionRange(nextCaret, nextCaret);
+                } catch {}
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                this.resize();
+            }
+
+            const entry = {
+                ...item,
+                trigger,
+                parentId: parent?.id ?? null,
+                parentLabel: parent ? (parent.label ?? parent.name ?? null) : null,
+            };
+
+            if (this.mentionInsertMode === 'chip' && !this.mentionControlledSelected) {
+                const key = `${trigger}:${entry.id ?? label}`;
+                const exists = this.selectedMentions.some(
+                    (m) => `${m.trigger ?? '@'}:${m.id ?? m.label ?? m.name}` === key,
+                );
+                if (!exists) {
+                    this.selectedMentions = [...this.selectedMentions, entry];
+                }
+            }
+
+            this.closeMentions();
+            this.$nextTick(() => this.$refs?.textarea?.focus());
+
+            this.$el?.dispatchEvent(new CustomEvent('vibe:prompt-mention-select', {
+                bubbles: true,
+                detail: {
+                    id: this.promptId,
+                    trigger,
+                    item: entry,
+                    parent,
+                    query,
+                },
+            }));
+        },
+
+        removeMention(index) {
+            if (this.isDisabled || this.isReadonly) return;
+            const item = this.selectedMentions[index];
+            if (!item) return;
+
+            if (!this.mentionControlledSelected) {
+                const next = [...this.selectedMentions];
+                next.splice(index, 1);
+                this.selectedMentions = next;
+            }
+
+            this.$el?.dispatchEvent(new CustomEvent('vibe:prompt-mention-remove', {
+                bubbles: true,
+                detail: {
+                    id: this.promptId,
+                    item,
+                    index,
+                },
+            }));
+        },
+
+        applySuggestion(suggestion) {
+            if (this.isDisabled || this.isReadonly) return;
+            const promptText = typeof suggestion === 'string'
+                ? suggestion
+                : String(suggestion?.prompt ?? suggestion?.label ?? '');
+            const label = typeof suggestion === 'string'
+                ? suggestion
+                : String(suggestion?.label ?? suggestion?.prompt ?? '');
+
+            const el = this.$refs?.textarea;
+            if (el) {
+                el.value = promptText;
+                this.value = promptText;
+                this.count = promptText.length;
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                this.resize();
+                el.focus();
+            } else {
+                this.value = promptText;
+                this.count = promptText.length;
+            }
+
+            this.$el?.dispatchEvent(new CustomEvent('vibe:prompt-suggestion', {
+                bubbles: true,
+                detail: {
+                    id: this.promptId,
+                    label,
+                    prompt: promptText,
+                    item: suggestion,
+                },
+            }));
+
+            const shouldSubmit = typeof suggestion === 'object' && suggestion !== null && suggestion.submit !== undefined
+                ? Boolean(suggestion.submit)
+                : this.suggestionAutoSubmit;
+            if (shouldSubmit && this.canSubmit) {
+                this.$nextTick(() => this.dispatchSubmit(true));
+            }
+        },
+
         handleKeydown(event) {
-            if (!this.enterToSubmit || this.isDisabled || this.isReadonly) return;
+            if (this.isDisabled || this.isReadonly) return;
+
+            if (this.mentionsEnabled && this.mentionOpen) {
+                const items = this.filteredMentionItems;
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    event.stopPropagation?.();
+                    if (items.length > 0) {
+                        this.mentionActiveIndex = (this.mentionActiveIndex + 1) % items.length;
+                        this.$nextTick(() => this.scrollActiveMentionIntoView());
+                    }
+                    return;
+                }
+                if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    event.stopPropagation?.();
+                    if (items.length > 0) {
+                        this.mentionActiveIndex = (this.mentionActiveIndex - 1 + items.length) % items.length;
+                        this.$nextTick(() => this.scrollActiveMentionIntoView());
+                    }
+                    return;
+                }
+                if (event.key === 'ArrowRight' && items.length > 0) {
+                    const current = items[this.mentionActiveIndex];
+                    if (current && Array.isArray(current.children) && current.children.length > 0) {
+                        event.preventDefault();
+                        event.stopPropagation?.();
+                        this.openMentionChildren(current);
+                        return;
+                    }
+                }
+                if (event.key === 'ArrowLeft' && this.mentionParent) {
+                    event.preventDefault();
+                    event.stopPropagation?.();
+                    this.closeMentionChildren();
+                    return;
+                }
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation?.();
+                    this._dismissedKey = `${this.mentionStart}:${this.mentionTrigger}:${this.mentionQuery}`;
+                    this.closeMentions();
+                    return;
+                }
+                if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey) {
+                    event.preventDefault();
+                    event.stopPropagation?.();
+                    if (items.length > 0) {
+                        this.selectMention(items[this.mentionActiveIndex] || items[0]);
+                    } else {
+                        this.closeMentions();
+                    }
+                    return;
+                }
+            }
+
+            if (!this.enterToSubmit) return;
             if (event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
 
             if (event.isComposing || event.keyCode === 229) {
@@ -658,10 +1162,12 @@ export function vibePromptTextarea(config = {}) {
 
             if (this.isLoading) {
                 event.preventDefault();
-                this.$el?.dispatchEvent(new CustomEvent('vibe:prompt-stop', {
-                    bubbles: true,
-                    detail: { value: this.value, files: this.files.map((item) => item.file) },
-                }));
+                if (this.loadingMode === 'stop') {
+                    this.$el?.dispatchEvent(new CustomEvent('vibe:prompt-stop', {
+                        bubbles: true,
+                        detail: { value: this.value, files: this.files.map((item) => item.file), mentions: this.selectedMentions },
+                    }));
+                }
                 return;
             }
 
@@ -686,8 +1192,10 @@ export function vibePromptTextarea(config = {}) {
         dispatchSubmit(triggerFormSubmit) {
             const form = this.$el?.closest('form') || null;
             const detail = {
+                id: this.promptId,
                 value: this.value,
                 files: this.files.map((item) => item.file),
+                mentions: this.selectedMentions,
                 form,
                 clear: () => this.resetAll(),
             };

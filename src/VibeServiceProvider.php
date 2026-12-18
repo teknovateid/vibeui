@@ -446,6 +446,7 @@ class VibeServiceProvider extends ServiceProvider
 
         // 3. Fast-path: If template has no @verbatim, convert directly without array allocation & preg_split
         if (! str_contains($string, '@verbatim')) {
+            $string = $this->normalizeJsDirectivesInVibeAttributes($string);
             $string = preg_replace('/<vibe:([a-zA-Z0-9\-\.]+)/', '<x-vibe::$1', $string);
 
             return preg_replace('/<\/vibe:([a-zA-Z0-9\-\.]+)/', '</x-vibe::$1', $string);
@@ -459,6 +460,8 @@ class VibeServiceProvider extends ServiceProvider
                 continue;
             }
 
+            $part = $this->normalizeJsDirectivesInVibeAttributes($part);
+
             // Convert opening <vibe:component> tags
             $part = preg_replace('/<vibe:([a-zA-Z0-9\-\.]+)/', '<x-vibe::$1', $part);
 
@@ -467,6 +470,113 @@ class VibeServiceProvider extends ServiceProvider
         }
 
         return implode('', $parts);
+    }
+
+    /**
+     * Normalize @js(...) directives inside HTML attributes of <vibe:*> tags into {{ \Illuminate\Support\Js::from(...) }}
+     * so @blaze(fold: true) and @blaze components compile dynamic JS payloads reliably even when other props prevent folding.
+     */
+    protected function normalizeJsDirectivesInVibeAttributes(string $chunk): string
+    {
+        if (! str_contains($chunk, '@js(') || ! str_contains($chunk, '<vibe:')) {
+            return $chunk;
+        }
+
+        return (string) preg_replace_callback(
+            '/<vibe:(?!preview\.code\b)([a-zA-Z0-9\-\.]+)(\s+(?:"[^"]*"|\'[^\']*\'|[^>])*)(\/?>)/s',
+            function (array $matches): string {
+                $attrStr = $matches[2];
+                if (! str_contains($attrStr, '@js(')) {
+                    return $matches[0];
+                }
+
+                $normalized = (string) preg_replace_callback(
+                    '/([a-zA-Z0-9_:.\-]+\s*=\s*)("([^"]*)"|\'([^\']*)\')/s',
+                    function (array $attrMatch): string {
+                        $quote = $attrMatch[2][0];
+                        $inner = $quote === '"' ? ($attrMatch[3] ?? '') : ($attrMatch[4] ?? '');
+                        if (! str_contains($inner, '@js(')) {
+                            return $attrMatch[0];
+                        }
+
+                        $replaced = $this->replaceBalancedJsDirectives($inner);
+
+                        return $attrMatch[1].$quote.$replaced.$quote;
+                    },
+                    $attrStr
+                );
+
+                return '<vibe:'.$matches[1].$normalized.$matches[3];
+            },
+            $chunk
+        );
+    }
+
+    /**
+     * Replace unescaped @js(expr) occurrences with {{ \Illuminate\Support\Js::from(expr) }} using balanced-paren scanning.
+     */
+    protected function replaceBalancedJsDirectives(string $input): string
+    {
+        $len = strlen($input);
+        $offset = 0;
+        $out = '';
+
+        while (($pos = strpos($input, '@js(', $offset)) !== false) {
+            if ($pos > 0 && $input[$pos - 1] === '@') {
+                $out .= substr($input, $offset, $pos - $offset + 4);
+                $offset = $pos + 4;
+                continue;
+            }
+
+            $out .= substr($input, $offset, $pos - $offset);
+            $i = $pos + 4;
+            $depth = 1;
+            $inSingle = false;
+            $inDouble = false;
+
+            while ($i < $len && $depth > 0) {
+                $ch = $input[$i];
+                if ($inSingle) {
+                    if ($ch === '\\' && $i + 1 < $len) {
+                        $i += 2;
+                        continue;
+                    }
+                    if ($ch === "'") {
+                        $inSingle = false;
+                    }
+                } elseif ($inDouble) {
+                    if ($ch === '\\' && $i + 1 < $len) {
+                        $i += 2;
+                        continue;
+                    }
+                    if ($ch === '"') {
+                        $inDouble = false;
+                    }
+                } else {
+                    if ($ch === "'") {
+                        $inSingle = true;
+                    } elseif ($ch === '"') {
+                        $inDouble = true;
+                    } elseif ($ch === '(') {
+                        $depth++;
+                    } elseif ($ch === ')') {
+                        $depth--;
+                    }
+                }
+                $i++;
+            }
+
+            if ($depth === 0) {
+                $expr = substr($input, $pos + 4, $i - ($pos + 5));
+                $out .= '{{ \\Illuminate\\Support\\Js::from('.trim($expr).') }}';
+                $offset = $i;
+            } else {
+                $out .= '@js(';
+                $offset = $pos + 4;
+            }
+        }
+
+        return $out.substr($input, $offset);
     }
 
     /**

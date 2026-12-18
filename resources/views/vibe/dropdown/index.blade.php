@@ -74,6 +74,10 @@
         menu.style.margin = '';
         menu.style.top = '';
         menu.style.left = '';
+        menu.style.background = '';
+        menu.style.border = '';
+        menu.style.padding = '';
+        menu.style.overflow = '';
         menu._vibeFixed = false;
     },
     adjustPosition() {
@@ -86,6 +90,10 @@
             menu.style.position = 'fixed';
             menu.style.inset = 'auto';
             menu.style.margin = '0';
+            menu.style.background = 'transparent';
+            menu.style.border = '0';
+            menu.style.padding = '0';
+            menu.style.overflow = 'visible';
             if (typeof menu.showPopover === 'function') {
                 if (menu.getAttribute('popover') !== 'manual') {
                     menu.setAttribute('popover', 'manual');
