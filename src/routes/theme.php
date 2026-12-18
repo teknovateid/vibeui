@@ -1,7 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Teknovate\VibeUi\Http\Controllers\MediaDownloadController;
 use Teknovate\VibeUi\Http\Controllers\ThemeSettingController;
+
+Route::get('vibe-api/media/download', [MediaDownloadController::class, 'download'])->name('vibe.media.download');
 
 Route::prefix('vibe-api/theme')->name('vibe.theme.')->group(function () {
     Route::get('/fonts.css', [ThemeSettingController::class, 'fontsCss'])->name('fonts-css');

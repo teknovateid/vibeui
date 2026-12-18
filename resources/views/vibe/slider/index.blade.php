@@ -30,7 +30,7 @@
     'zoom' => false,
     'controls' => 'hover', // 'hover' | true | false
     'controlsPosition' => 'inside', // 'inside' | 'outside' | 'top-right' | 'bottom-right' | 'bottom-between'
-    'controlsVariant' => 'surface',
+    'controlsVariant' => 'glass',
     'controlsSize' => null,
     'prevLabel' => null,
     'nextLabel' => null,
@@ -38,7 +38,7 @@
     'counterPosition' => 'auto', // 'auto' | 'top-left' | 'top-right' | 'bottom-right' | 'controls'
     'indicators' => 'dots', // 'dots' | 'pills' | 'bars' | 'numbers' | 'fraction' | 'progress' | 'thumbnails' | 'none' | bool
     'indicatorsPosition' => 'bottom', // 'bottom' | 'bottom-inside' | 'top' | 'top-inside' | 'left' | 'left-inside' | 'right' | 'right-inside'
-    'indicatorVariant' => 'primary',
+    'indicatorVariant' => null, // null auto-resolves to 'light' for *-inside positions and 'primary' for outside positions
     'items' => null,
     'trackClass' => null,
     'viewportClass' => null,
@@ -86,6 +86,10 @@
         default => (string) $indicators,
     };
     $isSideIndicatorsOutside = $resolvedIndicators !== 'none' && in_array($indicatorsPosition, ['left', 'right'], true);
+    $isInsideIndicatorsPosition = in_array($indicatorsPosition, ['inside', 'bottom-inside', 'top-inside', 'left-inside', 'right-inside'], true);
+    $resolvedIndicatorVariant = (is_string($indicatorVariant) && trim($indicatorVariant) !== '')
+        ? trim($indicatorVariant)
+        : ($isInsideIndicatorsPosition ? 'light' : 'primary');
 
     // Parse responsive columns into CSS custom properties (--vibe-slider-cols*)
     $isAutoCols = $cols === 'auto';
@@ -189,6 +193,19 @@
     if ($rawSliderClass !== '' && preg_match_all('/(?<=^|\s)(?:[a-zA-Z0-9\-_:!]+:)?!?rounded(?:-[a-zA-Z0-9\-_\/\[\]\(\)\.]+)?(?=\s|$)/', $rawSliderClass, $roundedMatches)) {
         $customRoundedClasses = implode(' ', $roundedMatches[0]);
     }
+    $hasHeightClass = $rawSliderClass !== ''
+        && (bool) preg_match('/(?<=^|\s)!?(?:max-)?h-(?!auto\b|fit\b|min\b|max\b)[a-zA-Z0-9\-_\/\[\]\(\)\.]+(?=\s|$)/', $rawSliderClass);
+
+    $isSingleFlushCols = !$isAutoCols && count($colVars) === 1 && ($colVars['--vibe-slider-cols'] ?? 1) <= 1;
+    $hasOuterChrome = in_array($variant, ['card', 'elevated', 'muted'], true)
+        || $controlsPosition === 'outside'
+        || $controlsPosition === 'top-right'
+        || str_starts_with((string) $controlsPosition, 'bottom')
+        || in_array($indicatorsPosition, ['top', 'bottom', 'left', 'right'], true)
+        || isset($header)
+        || isset($footer);
+    $clipOnRoot = $customRoundedClasses !== '' && !$hasOuterChrome && $gapValue === '0px' && $isSingleFlushCols;
+    $forwardRoundedClasses = $clipOnRoot ? '' : $customRoundedClasses;
 
     $rootStateClasses = trim(implode(' ', array_filter([
         'vibe-slider group/slider relative w-full select-none',
@@ -201,7 +218,9 @@
         $isHoverControls ? 'vibe-slider-controls-hover' : '',
         !$isVertical && $alignValue === 'center' ? 'vibe-slider-align-center' : '',
         $hasCustomFullscreenTrigger ? 'vibe-slider-custom-fullscreen' : '',
-        $customRoundedClasses !== '' ? 'vibe-slider-custom-radius' : '',
+        $hasHeightClass ? 'vibe-slider-has-height' : '',
+        $clipOnRoot ? 'vibe-slider-root-clip overflow-hidden' : '',
+        $forwardRoundedClasses !== '' ? 'vibe-slider-custom-radius' : '',
     ])));
 
     $playLabelJs = \Illuminate\Support\Js::from(__('vibe/slider.play'));
@@ -318,7 +337,7 @@
         @else
             <vibe:slider.indicators
                 :type="$resolvedIndicators"
-                :variant="$indicatorVariant"
+                :variant="$resolvedIndicatorVariant"
                 :indicatorClass="$indicatorClass"
                 :activeClass="$activeIndicatorClass"
                 class="{{ trim('mb-3 ' . $indicatorsClass) }}"
@@ -335,12 +354,12 @@
                 @if ($showPlayButton)
                     <vibe:button
                         type="button"
-                        :variant="$controlsVariant"
-                        size="icon-sm"
+                        :variant="$controlsVariant === 'glass' ? 'unstyled' : $controlsVariant"
+                        size="icon-md"
                         @click="toggleAutoplay()"
                         x-bind:aria-label="{{ $playTitleExpr }}"
                         x-bind:title="{{ $playTitleExpr }}"
-                        class="vibe-slider-control-btn rounded-full min-w-6 min-h-6"
+                        class="{{ trim('vibe-slider-control-btn rounded-full min-w-6 min-h-6 ' . ($controlsVariant === 'glass' ? 'bg-black/40 hover:bg-black/70 active:scale-95 text-white/85 hover:text-white backdrop-blur-md border border-white/15 shadow-lg focus-visible:ring-white/80 focus-visible:ring-offset-0' : '')) }}"
                     >
                         <template x-if="isPlaying">
                             <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -378,7 +397,7 @@
         @else
             <vibe:slider.indicators
                 :type="$resolvedIndicators"
-                :variant="$indicatorVariant"
+                :variant="$resolvedIndicatorVariant"
                 orientation="vertical"
                 :indicatorClass="$indicatorClass"
                 :activeClass="$activeIndicatorClass"
@@ -388,7 +407,7 @@
     @endif
 
     {{-- Main Viewport Container --}}
-    <div class="{{ trim('vibe-slider-viewport relative ' . ($isSideIndicatorsOutside ? 'flex-1 min-w-0 ' : 'w-full ') . ($isVertical ? 'h-full min-h-0 ' : '') . ($controlsPosition === 'outside' ? 'flex items-center gap-2 sm:gap-3 ' : '') . ($customRoundedClasses !== '' && $controlsPosition !== 'outside' ? 'overflow-hidden ' . $customRoundedClasses . ' ' : '') . $viewportClass) }}">
+    <div class="{{ trim('vibe-slider-viewport relative ' . ($isSideIndicatorsOutside ? 'flex-1 min-w-0 ' : 'w-full ') . ($isVertical ? 'h-full min-h-0 ' : '') . ($controlsPosition === 'outside' ? 'flex items-center gap-2 sm:gap-3 ' : '') . ($forwardRoundedClasses !== '' && $controlsPosition !== 'outside' ? 'overflow-hidden ' . $forwardRoundedClasses . ' ' : '') . $viewportClass) }}">
         {{-- Controls BEFORE Track in DOM Order (Accessibility & Tab Sequence) --}}
         @if ($showControls && $controlsPosition === 'outside')
             <div vibe:slider:controls class="shrink-0 z-20">
@@ -440,12 +459,12 @@
                     @else
                         <vibe:button
                             type="button"
-                            :variant="$controlsVariant"
-                            size="icon-sm"
+                            :variant="$controlsVariant === 'glass' ? 'unstyled' : $controlsVariant"
+                            size="icon-md"
                             @click="toggleAutoplay()"
                             x-bind:aria-label="{{ $playTitleExpr }}"
                             x-bind:title="{{ $playTitleExpr }}"
-                            class="vibe-slider-control-btn rounded-full min-w-6 min-h-6"
+                            class="{{ trim('vibe-slider-control-btn rounded-full min-w-6 min-h-6 ' . ($controlsVariant === 'glass' ? 'bg-black/40 hover:bg-black/70 active:scale-95 text-white/85 hover:text-white backdrop-blur-md border border-white/15 shadow-lg focus-visible:ring-white/80 focus-visible:ring-offset-0' : '')) }}"
                         >
                             <template x-if="isPlaying">
                                 <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -476,7 +495,7 @@
                     @else
                         <vibe:slider.indicators
                             :type="$resolvedIndicators"
-                            :variant="$indicatorVariant"
+                            :variant="$resolvedIndicatorVariant"
                             :indicatorClass="$indicatorClass"
                             :activeClass="$activeIndicatorClass"
                             :class="$indicatorsClass"
@@ -498,7 +517,7 @@
             @touchstart.passive="onTouchStart($event)"
             @touchend.passive="onTouchEnd($event)"
             :class="{ 'is-dragging cursor-grabbing': isDragging }"
-            class="{{ trim('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 ' . ($controlsPosition === 'outside' ? 'flex-1 ' : '') . ($customRoundedClasses !== '' ? $customRoundedClasses . ' ' : '') . $trackClass) }}"
+            class="{{ trim('vibe-slider-track w-full min-w-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 ' . ($controlsPosition === 'outside' ? 'flex-1 ' : '') . ($forwardRoundedClasses !== '' ? $forwardRoundedClasses . ' ' : '') . $trackClass) }}"
         >
             @if (is_array($items) && count($items) > 0)
                 @foreach ($items as $item)
@@ -552,7 +571,7 @@
                     @else
                         <vibe:slider.indicators
                             :type="$resolvedIndicators"
-                            :variant="$indicatorVariant"
+                            :variant="$resolvedIndicatorVariant"
                             :indicatorClass="$indicatorClass"
                             :activeClass="$activeIndicatorClass"
                             :class="$indicatorsClass"
@@ -571,7 +590,7 @@
                     @else
                         <vibe:slider.indicators
                             :type="$resolvedIndicators"
-                            :variant="$indicatorVariant"
+                            :variant="$resolvedIndicatorVariant"
                             orientation="vertical"
                             :indicatorClass="$indicatorClass"
                             :activeClass="$activeIndicatorClass"
@@ -600,7 +619,7 @@
         @else
             <vibe:slider.indicators
                 :type="$resolvedIndicators"
-                :variant="$indicatorVariant"
+                :variant="$resolvedIndicatorVariant"
                 orientation="vertical"
                 :indicatorClass="$indicatorClass"
                 :activeClass="$activeIndicatorClass"
@@ -646,7 +665,7 @@
         @else
             <vibe:slider.indicators
                 :type="$resolvedIndicators"
-                :variant="$indicatorVariant"
+                :variant="$resolvedIndicatorVariant"
                 :indicatorClass="$indicatorClass"
                 :activeClass="$activeIndicatorClass"
                 class="{{ trim('mt-3 ' . $indicatorsClass) }}"
