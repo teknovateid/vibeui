@@ -12,7 +12,11 @@
                 ['align', '\'split\' | \'left\' | \'right\'', '\'split\'', __('docs/chat.props.chat_items.align')],
                 ['gap', '\'sm\' | \'md\' | \'lg\'', '\'md\'', __('docs/chat.props.chat_items.gap')],
                 ['autoScroll', 'bool', 'false', __('docs/chat.props.chat_items.autoScroll')],
-                ['surface', 'bool', 'false', __('docs/chat.props.chat_items.surface')],
+                ['fullHeight', 'bool', 'false', __('docs/chat.props.chat_items.fullHeight')],
+                ['surface', 'bool | null', 'auto', __('docs/chat.props.chat_items.surface')],
+                ['headerVariant', '\'default\' | \'transparent\' | \'glass\' | \'muted\'', '\'default\'', __('docs/chat.props.chat_items.headerVariant')],
+                ['composerVariant', '\'default\' | \'transparent\' | \'floating\' | \'glass\' | \'muted\'', '\'default\'', __('docs/chat.props.chat_items.composerVariant')],
+                ['footerVariant', '\'default\' | \'transparent\' | \'glass\' | \'muted\'', '\'default\'', __('docs/chat.props.chat_items.footerVariant')],
                 ['label', 'string | null', 'null', __('docs/chat.props.chat_items.label')],
                 ['emptyTitle', 'string | null', 'null', __('docs/chat.props.chat_items.emptyTitle')],
                 ['emptyDescription', 'string | null', 'null', __('docs/chat.props.chat_items.emptyDescription')],
@@ -37,10 +41,23 @@
                 ['time', 'string | null', 'null', __('docs/chat.props.bubble_items.time')],
                 ['edited', 'bool | string', 'false', __('docs/chat.props.bubble_items.edited')],
                 ['status', '\'sending\' | \'sent\' | \'delivered\' | \'read\' | \'error\' | null', 'null', __('docs/chat.props.bubble_items.status')],
+                ['errorMessage', 'string | null', 'null', __('docs/chat.props.bubble_items.errorMessage')],
+                ['showStatusLabel', 'bool', 'true', __('docs/chat.props.bubble_items.showStatusLabel')],
+                ['preserveWhitespace', 'bool', 'false', __('docs/chat.props.bubble_items.preserveWhitespace')],
+                ['rich', 'bool', 'false', __('docs/chat.props.bubble_items.rich')],
                 ['reply', 'array | null', 'null', __('docs/chat.props.bubble_items.reply')],
+                ['replyStyle', '\'inset\' | \'above\' | \'minimal\'', '\'inset\'', __('docs/chat.props.bubble_items.replyStyle')],
                 ['attachments', 'array', '[]', __('docs/chat.props.bubble_items.attachments')],
                 ['lightbox', 'bool', 'true', __('docs/chat.props.bubble_items.lightbox')],
                 ['reactions', 'array', '[]', __('docs/chat.props.bubble_items.reactions')],
+                ['copyable', 'bool', 'false', __('docs/chat.props.bubble_items.copyable')],
+                ['editable', 'bool', 'false', __('docs/chat.props.bubble_items.editable')],
+                ['deletable', 'bool', 'false', __('docs/chat.props.bubble_items.deletable')],
+                ['actionButtons', 'array', '[]', __('docs/chat.props.bubble_items.actionButtons')],
+                ['actionsVisibility', '\'hover\' | \'always\'', '\'hover\'', __('docs/chat.props.bubble_items.actionsVisibility')],
+                ['actionsLayout', '\'toolbar\' | \'dropdown\' | \'split\' | \'below\'', '\'toolbar\'', __('docs/chat.props.bubble_items.actionsLayout')],
+                ['buttons', 'array | slot', '[]', __('docs/chat.props.bubble_items.buttons')],
+                ['buttonsPlacement', '\'below\' | \'inside\'', '\'below\'', __('docs/chat.props.bubble_items.buttonsPlacement')],
                 ['maxWidth', 'string', '\'max-w-[85%] sm:max-w-[75%]\'', __('docs/chat.props.bubble_items.maxWidth')],
                 ['locale', '\'en\' | \'id\' | null', 'null', __('docs/chat.props.bubble_items.locale')],
             ]" />
@@ -60,6 +77,18 @@
         </div>
 
         <div class="space-y-2.5">
+            <h3 id="api-parts" class="text-base font-semibold text-foreground">{{ __('docs/chat.props.parts_title') }}</h3>
+            <x-docs.ui.props-table :items="[
+                ['variant (header)', '\'default\' | \'transparent\' | \'glass\' | \'muted\'', '\'default\'', __('docs/chat.props.part_items.header_variant')],
+                ['padding (content)', 'null | \'none\' | \'sm\' | \'md\' | \'lg\'', 'auto', __('docs/chat.props.part_items.content_padding')],
+                ['align / gap (content)', '\'split\'|\'left\'|\'right\' / \'sm\'|\'md\'|\'lg\'', 'inherit', __('docs/chat.props.part_items.content_align')],
+                ['label (content)', 'string | null', 'inherit', __('docs/chat.props.part_items.content_label')],
+                ['emptyTitle / emptyDescription (content)', 'string | null', 'inherit', __('docs/chat.props.part_items.content_empty')],
+                ['variant (footer)', '\'default\' | \'transparent\' | \'floating\' | \'glass\' | \'muted\'', '\'default\'', __('docs/chat.props.part_items.footer_variant')],
+            ]" />
+        </div>
+
+        <div class="space-y-2.5">
             <h3 id="api-slots" class="text-base font-semibold text-foreground">{{ __('docs/chat.props.slots_title') }}</h3>
             <x-docs.ui.props-table mode="slots" :items="[
                 ['header', 'slot', __('docs/chat.props.slots.header')],
@@ -69,7 +98,9 @@
                 ['avatarSlot', 'slot', __('docs/chat.props.slots.avatarSlot')],
                 ['replySlot', 'slot', __('docs/chat.props.slots.replySlot')],
                 ['attachmentsSlot', 'slot', __('docs/chat.props.slots.attachmentsSlot')],
+                ['extras', 'slot', __('docs/chat.props.slots.extras')],
                 ['actions', 'slot', __('docs/chat.props.slots.actions')],
+                ['buttons', 'slot', __('docs/chat.props.slots.buttons')],
             ]" />
         </div>
 
@@ -77,8 +108,15 @@
             <h3 id="api-events" class="text-base font-semibold text-foreground">{{ __('docs/chat.props.events_title') }}</h3>
             <x-docs.ui.props-table mode="events" :items="[
                 ['vibe:chat-reaction', '{ emoji, active, count }', __('docs/chat.props.dom_events.reaction')],
+                ['vibe:chat-reply-click', '{ targetId, reply }', __('docs/chat.props.dom_events.reply_click')],
                 ['vibe:chat-retry', '{ id }', __('docs/chat.props.dom_events.retry')],
-                ['vibe:chat-copy', '{ text }', __('docs/chat.props.dom_events.copy')],
+                ['vibe:chat-copy', '{ id?, text }', __('docs/chat.props.dom_events.copy')],
+                ['vibe:chat-edit', '{ id, text }', __('docs/chat.props.dom_events.edit')],
+                ['vibe:chat-delete', '{ id, text }', __('docs/chat.props.dom_events.delete')],
+                ['vibe:chat-action', '{ id, action, item }', __('docs/chat.props.dom_events.action')],
+                ['vibe:chat-scroll', '{ id?, instant?, force? }', __('docs/chat.props.dom_events.scroll')],
+                ['vibe:chat-optimistic', '{ id?, text, name?, showTyping?, typingLabel? }', __('docs/chat.props.dom_events.optimistic')],
+                ['vibe:chat-optimistic-clear', '{ id? }', __('docs/chat.props.dom_events.optimistic_clear')],
             ]" />
         </div>
     </div>

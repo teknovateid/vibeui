@@ -289,7 +289,75 @@ BLADE;
         </vibe:preview>
     </x-docs.ui.section>
 
-    {{-- 7. Form Testing ($request->all()) --}}
+    {{-- 7. Mentions (@mention), Quick Suggestions & LoadingMode --}}
+    <x-docs.ui.section
+        id="prompt-mentions"
+        :title="__('docs/textarea.prompt.mentions_title')"
+        :description="__('docs/textarea.prompt.mentions_desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/textarea.prompt.mentions_preview_title')">
+            <vibe:preview.code>
+@@php
+    $catalogItems = [
+        [
+            'id' => 'matcha',
+            'label' => 'Uji Matcha Latte',
+            'subtitle' => 'Signature Drinks',
+            'category' => 'Produk',
+            'trigger' => '@',
+            // 'avatar' => 'https://example.com/matcha.jpg', // opsional thumbnail
+            'children' => [
+                ['id' => 'matcha-oat', 'label' => 'Oat Milk (Large)', 'subtitle' => 'Rp 36.000'],
+                ['id' => 'matcha-regular', 'label' => 'Regular Ice', 'subtitle' => 'Rp 32.000'],
+            ],
+        ],
+        ['id' => 'croissant', 'label' => 'Butter Croissant', 'subtitle' => 'Artisan Bakery', 'category' => 'Produk', 'trigger' => '@'],
+        ['id' => 'cmd-stock', 'label' => 'stock-report', 'subtitle' => 'Cek stok menipis', 'category' => 'Command', 'trigger' => '/'],
+    ];
+
+    $selectedTags = [
+        ['id' => 'matcha-oat', 'label' => 'Oat Milk (Large)', 'subtitle' => 'Rp 36.000', 'trigger' => '@'],
+    ];
+@@endphp
+
+<\vibe:textarea.prompt
+    wire:model="prompt"
+    :mentions="$catalogItems"
+    :mentionTriggers="['@', '/']"
+    :selectedMentions="$selectedTags"
+    :hasContext="count($selectedTags) > 0"
+    loadingMode="spinner"
+    :suggestions="['Cek stok hari ini', 'Bandingkan harga', 'Buat promo bundle']"
+    @@vibe:prompt-mention-search="$wire.searchCatalog($event.detail.trigger, $event.detail.query)"
+    @@vibe:prompt-mention-select="$wire.attachTag($event.detail.item)"
+    @@vibe:prompt-mention-remove="$wire.removeTag($event.detail.index)"
+/>
+            </vibe:preview.code>
+
+            <div class="w-full max-w-2xl">
+                <vibe:textarea.prompt
+                    id="demo-mentions-prompt"
+                    name="demo_mentions_prompt"
+                    :label="__('docs/textarea.prompt.mentions_label')"
+                    :placeholder="__('docs/textarea.prompt.mentions_placeholder')"
+                    loadingMode="spinner"
+                    :mentionTriggers="['@', '/']"
+                    :suggestions="['Cek stok Matcha Latte', 'Ringkasan omzet minggu ini', 'Cari menu terlaris']"
+                    :mentions="[
+                        ['id' => 'matcha', 'label' => 'Uji Matcha Latte', 'subtitle' => 'Signature Drinks', 'category' => 'Produk', 'trigger' => '@', 'children' => [
+                            ['id' => 'matcha-oat', 'label' => 'Oat Milk (Large)', 'subtitle' => 'Rp 36.000'],
+                            ['id' => 'matcha-regular', 'label' => 'Regular Ice', 'subtitle' => 'Rp 32.000'],
+                        ]],
+                        ['id' => 'croissant', 'label' => 'Butter Croissant', 'subtitle' => 'Artisan Bakery', 'category' => 'Produk', 'trigger' => '@'],
+                        ['id' => 'cmd-stock', 'label' => 'stock-report', 'subtitle' => 'Cek stok menipis', 'category' => 'Command', 'trigger' => '/'],
+                    ]"
+                />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 8. Form Testing ($request->all()) --}}
     <x-docs.ui.section
         id="pengujian-form"
         :title="__('docs/textarea.test.title')"
@@ -419,8 +487,23 @@ BLADE;
                     ['submitLabel', 'string | null', 'localized', __('docs/textarea.props.prompt_items.submitLabel')],
                     ['submitType', '\'submit\' | \'button\'', '\'submit\'', __('docs/textarea.props.prompt_items.submitType')],
                     ['loading', 'bool', 'false', __('docs/textarea.props.prompt_items.loading')],
+                    ['loadingMode', '\'stop\' | \'spinner\'', '\'stop\'', __('docs/textarea.props.prompt_items.loadingMode')],
+                    ['sendingLabel', 'string | null', 'localized', __('docs/textarea.props.prompt_items.sendingLabel')],
                     ['stopLabel', 'string | null', 'localized', __('docs/textarea.props.prompt_items.stopLabel')],
                     ['clearOnSubmit', 'bool', 'false', __('docs/textarea.props.prompt_items.clearOnSubmit')],
+                    ['hasContext', 'bool', 'false', __('docs/textarea.props.prompt_items.hasContext')],
+                    ['canSubmitWhenEmpty', 'bool', 'false', __('docs/textarea.props.prompt_items.canSubmitWhenEmpty')],
+                    ['suggestions', 'array | slot', '[]', __('docs/textarea.props.prompt_items.suggestions')],
+                    ['suggestionAutoSubmit', 'bool', 'false', __('docs/textarea.props.prompt_items.suggestionAutoSubmit')],
+                    ['mentions', 'bool | array', 'false', __('docs/textarea.props.prompt_items.mentions')],
+                    ['mentionTriggers', 'array', '[\'@\']', __('docs/textarea.props.prompt_items.mentionTriggers')],
+                    ['mentionItems', 'array', '[]', __('docs/textarea.props.prompt_items.mentionItems')],
+                    ['selectedMentions', 'array', '[]', __('docs/textarea.props.prompt_items.selectedMentions')],
+                    ['mentionDebounce', 'int', '200', __('docs/textarea.props.prompt_items.mentionDebounce')],
+                    ['mentionMinChars', 'int', '0', __('docs/textarea.props.prompt_items.mentionMinChars')],
+                    ['mentionLoading', 'bool', 'false', __('docs/textarea.props.prompt_items.mentionLoading')],
+                    ['mentionEmptyText', 'string | null', 'localized', __('docs/textarea.props.prompt_items.mentionEmptyText')],
+                    ['mentionInsertMode', '\'chip\' | \'inline\'', '\'chip\'', __('docs/textarea.props.prompt_items.mentionInsertMode')],
                 ]" />
             </div>
 
@@ -428,6 +511,8 @@ BLADE;
                 <h3 id="api-prompt-slots" class="text-base font-semibold text-foreground">{{ __('docs/textarea.props.prompt_slots_title') }}</h3>
                 <x-docs.ui.props-table mode="slots" :items="[
                     ['header', __('docs/textarea.props.prompt_slots.header')],
+                    ['mentionChips', __('docs/textarea.props.prompt_slots.mentionChips')],
+                    ['suggestions', __('docs/textarea.props.prompt_slots.suggestions')],
                     ['toolbarStart', __('docs/textarea.props.prompt_slots.toolbarStart')],
                     ['toolbarEnd', __('docs/textarea.props.prompt_slots.toolbarEnd')],
                     ['submitButton', __('docs/textarea.props.prompt_slots.submitButton')],
@@ -437,8 +522,14 @@ BLADE;
             <div class="space-y-3">
                 <h3 id="api-prompt-events" class="text-base font-semibold text-foreground">{{ __('docs/textarea.props.prompt_events_title') }}</h3>
                 <x-docs.ui.props-table mode="events" :items="[
-                    ['vibe:prompt-submit', '{ value, files }', __('docs/textarea.props.prompt_events.vibe_prompt_submit')],
-                    ['vibe:prompt-stop', '{}', __('docs/textarea.props.prompt_events.vibe_prompt_stop')],
+                    ['vibe:prompt-submit', '{ id, value, files, mentions }', __('docs/textarea.props.prompt_events.vibe_prompt_submit')],
+                    ['vibe:prompt-stop', '{ value, files, mentions }', __('docs/textarea.props.prompt_events.vibe_prompt_stop')],
+                    ['vibe:prompt-reset', '{ id?, clearFiles? }', __('docs/textarea.props.prompt_events.vibe_prompt_reset')],
+                    ['vibe:prompt-sync', '{ id? }', __('docs/textarea.props.prompt_events.vibe_prompt_sync')],
+                    ['vibe:prompt-suggestion', '{ id, label, prompt, item }', __('docs/textarea.props.prompt_events.vibe_prompt_suggestion')],
+                    ['vibe:prompt-mention-search', '{ id, trigger, query }', __('docs/textarea.props.prompt_events.vibe_prompt_mention_search')],
+                    ['vibe:prompt-mention-select', '{ id, trigger, item, parent, query }', __('docs/textarea.props.prompt_events.vibe_prompt_mention_select')],
+                    ['vibe:prompt-mention-remove', '{ id, item, index }', __('docs/textarea.props.prompt_events.vibe_prompt_mention_remove')],
                 ]" />
             </div>
         </div>

@@ -9,7 +9,7 @@
     'rows' => 2,
     'maxHeight' => '12rem',
     'size' => 'md', // sm, md, lg
-    'variant' => 'primary', // primary, outline, filled
+    'variant' => 'primary', // primary, outline, filled, transparent, glass, minimal
     'showCount' => false,
     'maxlength' => null,
     'description' => null,
@@ -44,8 +44,25 @@
     'submitLabel' => null,
     'submitType' => 'submit', // submit, button
     'loading' => false,
+    'loadingMode' => 'stop', // stop, spinner
+    'sendingLabel' => null,
     'stopLabel' => null,
     'clearOnSubmit' => false,
+    'hasContext' => false,
+    'canSubmitWhenEmpty' => false,
+    // Quick Prompt Suggestions
+    'suggestions' => [],
+    'suggestionAutoSubmit' => false,
+    // @mention / Entity Tagging
+    'mentions' => false, // bool | array of static items
+    'mentionTriggers' => ['@'],
+    'mentionItems' => [],
+    'selectedMentions' => [],
+    'mentionDebounce' => 200,
+    'mentionMinChars' => 0,
+    'mentionLoading' => false,
+    'mentionEmptyText' => null,
+    'mentionInsertMode' => 'chip', // chip, inline
 ])
 
 @php
@@ -109,9 +126,42 @@
     $resolvedValue = (string) ($slot->isNotEmpty() ? $slot : ($value ?? ($name ? old($textErrorKey ?? $name, '') : '')));
     $resolvedPlaceholder = $placeholder ?? $tx('prompt_placeholder');
     $resolvedSubmitLabel = $submitLabel ?? $tx('submit_button');
+    $resolvedSendingLabel = $sendingLabel ?? $tx('sending_button', 'Sending...');
     $resolvedStopLabel = $stopLabel ?? $tx('stop_button');
     $resolvedAttachAria = $attachLabel ?? $tx('attach_aria');
     $resolvedSubmitType = in_array($submitType, ['submit', 'button'], true) ? $submitType : 'submit';
+    $resolvedLoadingMode = in_array($loadingMode, ['stop', 'spinner'], true) ? $loadingMode : 'stop';
+
+    $hasHeaderSlot = isset($header) && $header->isNotEmpty();
+    $hasToolbarStartSlot = isset($toolbarStart) && $toolbarStart->isNotEmpty();
+    $hasToolbarEndSlot = isset($toolbarEnd) && $toolbarEnd->isNotEmpty();
+    $hasSubmitButtonSlot = isset($submitButton) && $submitButton->isNotEmpty();
+    $hasMentionChipsSlot = isset($mentionChips) && $mentionChips->isNotEmpty();
+
+    $isSuggestionsSlot = $suggestions instanceof \Illuminate\View\ComponentSlot;
+    $hasSuggestionsSlot = $isSuggestionsSlot && $suggestions->isNotEmpty();
+    $normalizedSuggestions = [];
+    if (!$isSuggestionsSlot && is_array($suggestions)) {
+        foreach ($suggestions as $sug) {
+            if (is_string($sug) && trim($sug) !== '') {
+                $normalizedSuggestions[] = ['label' => $sug, 'prompt' => $sug];
+            } elseif (is_array($sug) && !empty($sug['label'] ?? $sug['prompt'] ?? null)) {
+                $normalizedSuggestions[] = $sug;
+            }
+        }
+    }
+
+    $mentionsEnabled = $mentions !== false && $mentions !== null;
+    $isStaticMentions = is_array($mentions) && count($mentions) > 0 && empty($mentionItems);
+    $resolvedMentionItems = is_array($mentionItems) && count($mentionItems) > 0
+        ? array_values($mentionItems)
+        : (is_array($mentions) ? array_values($mentions) : []);
+    $resolvedSelectedMentions = is_array($selectedMentions) ? array_values($selectedMentions) : [];
+    $resolvedMentionTriggers = is_array($mentionTriggers) && count($mentionTriggers) > 0
+        ? array_values(array_map('strval', $mentionTriggers))
+        : ['@'];
+    $hasControlledSelectedMentions = $attributes->has('selectedMentions') || $attributes->has('selected-mentions') || $attributes->has(':selectedMentions') || $attributes->has(':selected-mentions');
+    $resolvedMentionEmptyText = $mentionEmptyText ?? $tx('mentions_empty', 'No matches found');
 
     [$shellRadius, $textareaPad, $toolbarPad] = match ($size) {
         'sm' => ['vibe-prompt-sm', 'px-3 pt-2.5 pb-1.5 text-xs', 'px-2.5 pb-2 pt-1'],
@@ -126,6 +176,15 @@
         'outline' => $hasError
             ? 'bg-background border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
             : 'bg-background border border-input shadow-2xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20',
+        'transparent' => $hasError
+            ? 'bg-transparent border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-transparent border border-border/70 hover:border-border focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        'glass' => $hasError
+            ? 'bg-card/60 backdrop-blur-md border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-card/65 backdrop-blur-md border border-border/70 shadow-sm hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        'minimal' => $hasError
+            ? 'bg-transparent border border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-transparent border border-transparent hover:bg-muted/30 focus-within:bg-background/70 focus-within:border-border/70',
         default => $hasError
             ? 'bg-background border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
             : 'bg-background border border-input shadow-2xs hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
@@ -153,10 +212,14 @@
     $describedByString = !empty($describedBy) ? implode(' ', $describedBy) : null;
 
     $promptConfig = [
+        'id' => $id,
         'value' => $resolvedValue,
         'disabled' => $isDisabled,
         'readonly' => $isReadonly,
         'loading' => $isLoading,
+        'loadingMode' => $resolvedLoadingMode,
+        'hasContext' => (bool) $hasContext,
+        'canSubmitWhenEmpty' => (bool) $canSubmitWhenEmpty,
         'multiple' => (bool) $multiple,
         'accept' => $accept,
         'maxFiles' => $maxFiles ? (int) $maxFiles : null,
@@ -167,6 +230,17 @@
         'enterToSubmit' => (bool) $enterToSubmit,
         'clearOnSubmit' => (bool) $clearOnSubmit,
         'lightbox' => (bool) $lightbox,
+        'suggestionAutoSubmit' => (bool) $suggestionAutoSubmit,
+        'mentionsEnabled' => $mentionsEnabled,
+        'staticMentions' => $isStaticMentions,
+        'mentionTriggers' => $resolvedMentionTriggers,
+        'mentionItems' => $resolvedMentionItems,
+        'selectedMentions' => $resolvedSelectedMentions,
+        'mentionControlledSelected' => $hasControlledSelectedMentions,
+        'mentionDebounce' => max(0, (int) $mentionDebounce),
+        'mentionMinChars' => max(0, (int) $mentionMinChars),
+        'mentionLoading' => (bool) $mentionLoading,
+        'mentionInsertMode' => in_array($mentionInsertMode, ['chip', 'inline'], true) ? $mentionInsertMode : 'chip',
         'i18n' => $i18n,
     ];
 @endphp
@@ -187,7 +261,15 @@
 <div
     {{ $attributes->only('class')->twMerge(['class' => trim("vibe-textarea-prompt w-full {$wrapperClass}")]) }}
     vibe:textarea:prompt="{{ $id }}"
+    vibe:prompt:loading="{{ $isLoading ? '1' : '0' }}"
+    vibe:prompt:loading-mode="{{ $resolvedLoadingMode }}"
+    vibe:prompt:has-context="{{ $hasContext ? '1' : '0' }}"
+    vibe:prompt:can-submit-empty="{{ $canSubmitWhenEmpty ? '1' : '0' }}"
+    vibe:prompt:disabled="{{ $isDisabled ? '1' : '0' }}"
+    vibe:prompt:readonly="{{ $isReadonly ? '1' : '0' }}"
+    @if ($mentionsEnabled) vibe:prompt:mention-loading="{{ $mentionLoading ? '1' : '0' }}" @endif
     x-data="typeof window.vibePromptTextarea === 'function' ? window.vibePromptTextarea(@js($promptConfig)) : {
+        promptId: @js($id),
         value: @js($resolvedValue),
         count: {{ mb_strlen($resolvedValue) }},
         files: [],
@@ -197,12 +279,30 @@
         isDisabled: {{ $isDisabled ? 'true' : 'false' }},
         isReadonly: {{ $isReadonly ? 'true' : 'false' }},
         isLoading: {{ $isLoading ? 'true' : 'false' }},
-        get hasContent() { return (this.value || '').trim().length > 0 || this.files.length > 0; },
+        loadingMode: @js($resolvedLoadingMode),
+        hasContext: {{ $hasContext ? 'true' : 'false' }},
+        canSubmitWhenEmpty: {{ $canSubmitWhenEmpty ? 'true' : 'false' }},
+        mentionsEnabled: {{ $mentionsEnabled ? 'true' : 'false' }},
+        mentionOpen: false,
+        mentionLoading: {{ $mentionLoading ? 'true' : 'false' }},
+        mentionParent: null,
+        mentionTrigger: '@',
+        mentionQuery: '',
+        mentionActiveIndex: 0,
+        mentionItems: @js($resolvedMentionItems),
+        selectedMentions: @js($resolvedSelectedMentions),
+        get filteredMentionItems() { return this.mentionParent && Array.isArray(this.mentionParent.children) ? this.mentionParent.children : this.mentionItems; },
+        get mentionListboxId() { return this.promptId + '-mentions-listbox'; },
+        mentionOptionId(idx) { return this.promptId + '-mention-option-' + idx; },
+        get hasContent() { return (this.value || '').trim().length > 0 || this.files.length > 0 || this.selectedMentions.length > 0 || this.hasContext || this.canSubmitWhenEmpty; },
         get canSubmit() { return !this.isDisabled && !this.isReadonly && !this.isLoading && this.hasContent; },
         init() {
             var self = this;
+            var bound = false;
             var bindPrompt = function () {
+                if (bound) return;
                 if (typeof window.vibePromptTextarea === 'function') {
+                    bound = true;
                     clearInterval(timer);
                     if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
                         var el = self.$el;
@@ -221,6 +321,12 @@
             setTimeout(function () { clearInterval(timer); }, 3000);
         },
         onInput(e) { this.value = e.target.value; this.count = this.value.length; },
+        detectMention() {},
+        openMentionChildren() {},
+        closeMentionChildren() {},
+        selectMention() {},
+        removeMention() {},
+        applySuggestion() {},
         openPicker() {},
         handleFileChange() {},
         handleDragEnter() {},
@@ -229,12 +335,16 @@
         handleDrop() {},
         handlePaste() {},
         handleKeydown() {},
-        handleActionClick(e) { if (!this.canSubmit && !this.isLoading) e.preventDefault(); },
+        handleActionClick(e) { if (!this.canSubmit && !(this.isLoading && this.loadingMode === 'stop')) e.preventDefault(); },
         removeFile() {},
         clearFiles() {},
         openLightbox() {},
     }"
 >
+    @if ($mentionsEnabled)
+        <script type="application/json" x-ref="mentionPayload">@json(['items' => $resolvedMentionItems, 'selected' => $resolvedSelectedMentions])</script>
+    @endif
+
     <vibe:partials.field-label
         :for="$id"
         :label="$label"
@@ -242,6 +352,29 @@
         :description="$description"
         :descriptionId="$id . '-description'"
     />
+
+    {{-- Quick Prompt Suggestions Strip (above composer, zero visible scrollbar) --}}
+    @if ($hasSuggestionsSlot)
+        <div class="vibe-prompt-suggestions flex items-center gap-1.5 overflow-x-auto pb-2" role="group" aria-label="{{ $tx('suggestions_label', 'Quick prompt suggestions') }}">
+            {{ $suggestions }}
+        </div>
+    @elseif (count($normalizedSuggestions) > 0)
+        <div class="vibe-prompt-suggestions flex items-center gap-1.5 overflow-x-auto pb-2" role="group" aria-label="{{ $tx('suggestions_label', 'Quick prompt suggestions') }}">
+            @foreach ($normalizedSuggestions as $sugIdx => $sug)
+                <button
+                    type="button"
+                    @disabled($isDisabled || $isReadonly)
+                    @click="applySuggestion({{ \Illuminate\Support\Js::from($sug) }})"
+                    class="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card hover:bg-muted/70 px-3 py-1.5 text-xs font-medium text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary whitespace-nowrap disabled:pointer-events-none disabled:opacity-50"
+                >
+                    @if (!empty($sug['icon']))
+                        <span aria-hidden="true">{{ $sug['icon'] }}</span>
+                    @endif
+                    <span>{{ $sug['label'] ?? $sug['prompt'] }}</span>
+                </button>
+            @endforeach
+        </div>
+    @endif
 
     {{-- Hidden File Input (Synced via DataTransfer for FormData / Livewire) --}}
     <input
@@ -276,11 +409,37 @@
         :class="isDragging ? 'ring-4 ring-primary/10' : ''"
     >
         {{-- Optional Top Header Slot --}}
-        @isset($header)
+        @if ($hasHeaderSlot)
             <div class="px-3.5 pt-2.5 pb-1.5 border-b border-border/60 flex items-center justify-between gap-2 text-xs">
                 {{ $header }}
             </div>
-        @endisset
+        @endif
+
+        {{-- Selected Mention Chips Area (Controlled or Uncontrolled) --}}
+        @if ($hasMentionChipsSlot)
+            <div class="vibe-prompt-mention-chips px-3.5 pt-2.5 pb-1 flex flex-wrap items-center gap-1.5">
+                {{ $mentionChips }}
+            </div>
+        @elseif ($mentionsEnabled)
+            <vibe:partials.prompt-mentions
+                part="chips"
+                :id="$id"
+                :removeMentionAria="$tx('remove_mention_aria', 'Remove :name')"
+            />
+        @endif
+
+        {{-- Mention / Entity Picker Popover (tethered above composer) --}}
+        @if ($mentionsEnabled)
+            <vibe:partials.prompt-mentions
+                part="popover"
+                :id="$id"
+                :mentionsLabel="$tx('mentions_label', 'Mention suggestions')"
+                :mentionsEmpty="$resolvedMentionEmptyText"
+                :mentionsLoading="$tx('mentions_loading', 'Searching...')"
+                :mentionsBack="$tx('mentions_back', 'Back')"
+                :mentionsVariantsLabel="$tx('mentions_variants', ':count variants')"
+            />
+        @endif
 
         {{-- Attachment Preview Strip (Top) --}}
         @if ($preview && $previewPosition !== 'bottom')
@@ -308,6 +467,16 @@
             @if ($describedByString) aria-describedby="{{ $describedByString }}" @endif
             @if ($enterToSubmit) enterkeyhint="send" @endif
             style="field-sizing: content; max-height: {{ $maxHeight }};"
+            @if ($mentionsEnabled)
+                role="combobox"
+                aria-autocomplete="list"
+                :aria-expanded="mentionOpen ? 'true' : 'false'"
+                :aria-controls="mentionListboxId"
+                :aria-activedescendant="mentionOpen && filteredMentionItems.length > 0 ? mentionOptionId(mentionActiveIndex) : null"
+                @click="detectMention()"
+                @keyup.left="detectMention()"
+                @keyup.right="detectMention()"
+            @endif
             @input="onInput($event)"
             @paste="handlePaste($event)"
             @keydown="handleKeydown($event)"
@@ -352,13 +521,13 @@
                     </button>
                 @endif
 
-                @isset($toolbarStart)
+                @if ($hasToolbarStartSlot)
                     {{ $toolbarStart }}
                 @elseif ($showPasteHint)
                     <span x-show="files.length === 0" class="hidden sm:inline text-[11px] text-muted-foreground/75 select-none truncate">
                         {{ $enterToSubmit ? $tx('paste_hint') : $tx('paste_hint_no_enter') }}
                     </span>
-                @endisset
+                @endif
 
                 <button
                     type="button"
@@ -378,28 +547,37 @@
                     </span>
                 @endif
 
-                @isset($toolbarEnd)
+                @if ($hasToolbarEndSlot)
                     {{ $toolbarEnd }}
-                @endisset
+                @endif
 
-                @isset($submitButton)
+                @if ($hasSubmitButtonSlot)
                     {{ $submitButton }}
                 @elseif ($showSubmitButton)
                     <button
                         type="{{ $isLoading ? 'button' : $resolvedSubmitType }}"
                         @click="handleActionClick($event)"
-                        @disabled($isDisabled)
-                        :aria-disabled="(!canSubmit && !isLoading) ? 'true' : 'false'"
-                        :aria-label="isLoading ? @js($resolvedStopLabel) : @js($resolvedSubmitLabel)"
-                        :title="isLoading ? @js($resolvedStopLabel) : @js($resolvedSubmitLabel)"
+                        :disabled="isDisabled || (isLoading && loadingMode === 'spinner')"
+                        :aria-busy="(isLoading && loadingMode === 'spinner') ? 'true' : 'false'"
+                        :aria-disabled="(!canSubmit && !(isLoading && loadingMode === 'stop')) ? 'true' : 'false'"
+                        :aria-label="isLoading ? (loadingMode === 'spinner' ? @js($resolvedSendingLabel) : @js($resolvedStopLabel)) : @js($resolvedSubmitLabel)"
+                        :title="isLoading ? (loadingMode === 'spinner' ? @js($resolvedSendingLabel) : @js($resolvedStopLabel)) : @js($resolvedSubmitLabel)"
                         class="inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 {{ $submitLabel ? 'px-3.5' : 'size-8' }} rounded-full text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                         :class="isLoading
-                            ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer shadow-xs'
+                            ? (loadingMode === 'spinner'
+                                ? 'bg-muted text-muted-foreground opacity-80 cursor-wait'
+                                : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer shadow-xs')
                             : (canSubmit
                                 ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs'
                                 : 'bg-muted text-muted-foreground opacity-60 cursor-not-allowed')"
                     >
-                        <template x-if="isLoading">
+                        <template x-if="isLoading && loadingMode === 'spinner'">
+                            <svg class="size-4 animate-spin shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                            </svg>
+                        </template>
+                        <template x-if="isLoading && loadingMode !== 'spinner'">
                             <svg class="size-3.5 fill-current shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                                 <rect x="6" y="6" width="12" height="12" rx="2" />
                             </svg>
@@ -411,10 +589,10 @@
                             </svg>
                         </template>
                         @if ($submitLabel)
-                            <span x-text="isLoading ? @js($resolvedStopLabel) : @js($resolvedSubmitLabel)"></span>
+                            <span x-text="isLoading ? (loadingMode === 'spinner' ? @js($resolvedSendingLabel) : @js($resolvedStopLabel)) : @js($resolvedSubmitLabel)"></span>
                         @endif
                     </button>
-                @endisset
+                @endif
             </div>
         </div>
 

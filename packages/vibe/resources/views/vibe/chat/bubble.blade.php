@@ -15,10 +15,23 @@
     'time' => null,
     'edited' => false,
     'status' => null, // sending | sent | delivered | read | error
-    'reply' => null, // ['author' => ..., 'text' => ...]
+    'errorMessage' => null,
+    'showStatusLabel' => true,
+    'preserveWhitespace' => false,
+    'rich' => false,
+    'reply' => null, // ['author' => ..., 'text' => ..., 'time' => ..., 'image' => ..., 'attachment' => ..., 'id' => ..., 'href' => ...]
+    'replyStyle' => 'inset', // inset | above | minimal
     'attachments' => [], // [['name' => ..., 'type' => ..., 'url' => ..., 'src' => ..., 'size' => ...]]
     'lightbox' => true,
     'reactions' => [], // [['emoji' => ..., 'count' => ..., 'active' => bool]]
+    'copyable' => false,
+    'editable' => false,
+    'deletable' => false,
+    'actionButtons' => [], // [['label' => ..., 'action' => ..., 'title' => ..., 'variant' => 'default'|'primary'|'destructive', 'type' => 'button'|'icon'|'dropdown'|'link', 'icon' => ..., 'items' => ..., 'payload' => ..., 'placement' => 'inline'|'menu', 'href' => ...]]
+    'actionsVisibility' => 'hover', // hover | always
+    'actionsLayout' => 'toolbar', // toolbar | dropdown | split | below
+    'buttons' => [], // dynamic confirmation/CTA buttons array or named slot
+    'buttonsPlacement' => 'below', // below | inside
     'maxWidth' => 'max-w-[85%] sm:max-w-[75%]',
     'locale' => null,
 ])
@@ -95,10 +108,37 @@
 
     $hasHeaderSlot = isset($header) && $header->isNotEmpty();
     $hasReplySlot = isset($replySlot) && $replySlot->isNotEmpty();
+    $hasReply = $hasReplySlot || (is_array($reply) && !empty($reply));
+    $resolvedReplyStyle = in_array($replyStyle, ['inset', 'above', 'minimal'], true) ? $replyStyle : 'inset';
     $hasAttachmentsSlot = isset($attachmentsSlot) && $attachmentsSlot->isNotEmpty();
+    $hasExtrasSlot = isset($extras) && $extras->isNotEmpty();
     $hasFooterSlot = isset($footer) && $footer->isNotEmpty();
     $hasActionsSlot = isset($actions) && $actions->isNotEmpty();
+    $parsedActionButtons = is_array($actionButtons)
+        ? array_values(array_filter($actionButtons, static fn ($b) => is_array($b) && (!empty($b['label']) || !empty($b['title']) || !empty($b['icon']))))
+        : [];
+    $hasBuiltInActions = (bool) $copyable || (bool) $editable || (bool) $deletable || count($parsedActionButtons) > 0;
+    $hasAnyActions = $hasBuiltInActions || $hasActionsSlot;
+    $resolvedActionsLayout = in_array($actionsLayout, ['toolbar', 'dropdown', 'split', 'below'], true) ? $actionsLayout : 'toolbar';
+
+    $isButtonsSlot = $buttons instanceof \Illuminate\View\ComponentSlot;
+    $hasButtonsSlot = $isButtonsSlot && $buttons->isNotEmpty();
+    $hasExtraButtonsSlot = isset($buttonsSlot) && $buttonsSlot->isNotEmpty();
+    $parsedButtons = !$isButtonsSlot && is_array($buttons)
+        ? array_values(array_filter($buttons, static fn ($b) => is_array($b) && (!empty($b['label']) || !empty($b['title']) || !empty($b['icon']))))
+        : [];
+    $hasAnyButtons = count($parsedButtons) > 0 || $hasButtonsSlot || $hasExtraButtonsSlot;
+    $resolvedButtonsPlacement = $buttonsPlacement === 'inside' ? 'inside' : 'below';
+
+    $plainMessageText = trim(strip_tags((string) $slot));
+    $actionsVisibilityClass = $actionsVisibility === 'always'
+        ? 'opacity-100'
+        : 'opacity-0 group-hover/chatrow:opacity-100 focus-within:opacity-100';
     $statusLabel = $status ? ($i18n['status'][$status] ?? ucfirst((string) $status)) : null;
+    $resolvedErrorText = ($status === 'error' && is_string($errorMessage) && trim($errorMessage) !== '')
+        ? trim($errorMessage)
+        : $statusLabel;
+    $hasBuiltInFooter = ($grouped && $time) || $edited || $status;
     $editedLabel = is_string($edited) && $edited !== '' ? $edited : ($i18n['edited'] ?? 'Edited');
 
     $formatFileExt = static function (array $att): string {
@@ -165,27 +205,46 @@
             </div>
         @endif
 
-        <div class="flex items-start gap-1.5 max-w-full">
+        @if ($hasReply && $resolvedReplyStyle === 'above')
+            <vibe:partials.chat-bubble-reply
+                :reply="$reply"
+                replyStyle="above"
+                :isPrimarySurface="$isPrimarySurface"
+                :position="$normalizedPosition"
+                :i18n="$i18n"
+            >
+                @if ($hasReplySlot)
+                    {{ $replySlot }}
+                @endif
+            </vibe:partials.chat-bubble-reply>
+        @endif
+
+        <div class="vibe-chat-bubble-row flex items-start gap-1.5 max-w-full">
             <div class="vibe-chat-bubble relative min-w-0 leading-relaxed transition-colors {{ $sizeClasses }} {{ $variantClasses }} {{ $tailClass }}">
                 {{-- Optional Reply Quote --}}
-                @if ($hasReplySlot)
-                    <div class="mb-2 rounded-lg px-2.5 py-1.5 text-xs {{ $isPrimarySurface ? 'bg-primary-foreground/12 border-l-2 border-primary-foreground/60 text-primary-foreground' : 'bg-background/60 border-l-2 border-primary text-foreground' }}">
-                        {{ $replySlot }}
-                    </div>
-                @elseif (is_array($reply) && !empty($reply))
-                    <div class="mb-2 rounded-lg px-2.5 py-1.5 text-xs {{ $isPrimarySurface ? 'bg-primary-foreground/12 border-l-2 border-primary-foreground/60 text-primary-foreground' : 'bg-background/60 border-l-2 border-primary text-foreground' }}">
-                        @if (!empty($reply['author']))
-                            <p class="font-semibold text-[11px] opacity-90 truncate">{{ $reply['author'] }}</p>
+                @if ($hasReply && $resolvedReplyStyle !== 'above')
+                    <vibe:partials.chat-bubble-reply
+                        :reply="$reply"
+                        :replyStyle="$resolvedReplyStyle"
+                        :isPrimarySurface="$isPrimarySurface"
+                        :position="$normalizedPosition"
+                        :i18n="$i18n"
+                    >
+                        @if ($hasReplySlot)
+                            {{ $replySlot }}
                         @endif
-                        @if (!empty($reply['text']))
-                            <p class="opacity-80 line-clamp-2 wrap-break-word">{{ $reply['text'] }}</p>
-                        @endif
-                    </div>
+                    </vibe:partials.chat-bubble-reply>
                 @endif
 
                 {{-- Message Text / Custom Body --}}
                 @if ($slot->isNotEmpty())
-                    <div class="vibe-chat-text whitespace-pre-wrap">{{ $slot }}</div>
+                    @if ($rich)
+                        <div class="vibe-chat-text vibe-chat-rich">{!! \Teknovate\VibeUi\Support\ChatRichFormatter::format((string) $slot) !!}</div>
+                    @elseif ($preserveWhitespace)
+                        <div class="vibe-chat-text whitespace-pre-wrap">{{ $slot }}</div>
+                    @else
+                        <div class="vibe-chat-text whitespace-pre-wrap">{{ new \Illuminate\Support\HtmlString(trim((string) $slot)) }}</div>
+                    @endif
                 @endif
 
                 {{-- Attachments Strip (Uniform size-16 rounded-xl tiles + Lightbox zoom) --}}
@@ -253,14 +312,83 @@
                         @endforeach
                     </div>
                 @endif
+
+                {{-- Inside Dynamic Buttons (e.g. AI Confirm / Reject / Dropdown Actions) --}}
+                @if ($hasAnyButtons && $resolvedButtonsPlacement === 'inside')
+                    <vibe:partials.chat-bubble-buttons
+                        :id="$id"
+                        :position="$normalizedPosition"
+                        :buttons="$parsedButtons"
+                        placement="inside"
+                        :isPrimarySurface="$isPrimarySurface"
+                        :i18n="$i18n"
+                    >
+                        @if ($hasButtonsSlot)
+                            {{ $buttons }}
+                        @endif
+                        @if ($hasExtraButtonsSlot)
+                            {{ $buttonsSlot }}
+                        @endif
+                    </vibe:partials.chat-bubble-buttons>
+                @endif
             </div>
 
-            @if ($hasActionsSlot)
-                <div class="vibe-chat-actions shrink-0 opacity-0 group-hover/chatrow:opacity-100 focus-within:opacity-100 transition-opacity pt-1">
-                    {{ $actions }}
-                </div>
+            @if ($hasAnyActions && $resolvedActionsLayout !== 'below')
+                <vibe:partials.chat-bubble-actions
+                    :id="$id"
+                    :plainText="$plainMessageText"
+                    :position="$normalizedPosition"
+                    :copyable="$copyable"
+                    :editable="$editable"
+                    :deletable="$deletable"
+                    :actionButtons="$parsedActionButtons"
+                    :layout="$resolvedActionsLayout"
+                    :visibilityClass="$actionsVisibilityClass"
+                    :i18n="$i18n"
+                >
+                    @if ($hasActionsSlot)
+                        <x-slot:customSlot>{{ $actions }}</x-slot:customSlot>
+                    @endif
+                </vibe:partials.chat-bubble-actions>
             @endif
         </div>
+
+        @if ($hasAnyActions && $resolvedActionsLayout === 'below')
+            <vibe:partials.chat-bubble-actions
+                :id="$id"
+                :plainText="$plainMessageText"
+                :position="$normalizedPosition"
+                :copyable="$copyable"
+                :editable="$editable"
+                :deletable="$deletable"
+                :actionButtons="$parsedActionButtons"
+                layout="below"
+                :visibilityClass="$actionsVisibilityClass"
+                :i18n="$i18n"
+            >
+                @if ($hasActionsSlot)
+                    <x-slot:customSlot>{{ $actions }}</x-slot:customSlot>
+                @endif
+            </vibe:partials.chat-bubble-actions>
+        @endif
+
+        @if ($hasAnyButtons && $resolvedButtonsPlacement !== 'inside')
+            <vibe:partials.chat-bubble-buttons
+                :id="$id"
+                :position="$normalizedPosition"
+                :buttons="$parsedButtons"
+                placement="below"
+                :isPrimarySurface="$isPrimarySurface"
+                :i18n="$i18n"
+            >
+                @if ($hasButtonsSlot)
+                    {{ $buttons }}
+                @endif
+                @if ($hasExtraButtonsSlot)
+                    {{ $buttonsSlot }}
+                @endif
+            </vibe:partials.chat-bubble-buttons>
+        @endif
 
         {{-- Reactions Row --}}
         @if (is_array($reactions) && count($reactions) > 0)
@@ -295,53 +423,64 @@
             </div>
         @endif
 
-        {{-- Footer / Delivery Status & Edited Flag --}}
-        @if ($hasFooterSlot || $status || $edited || ($grouped && $time))
-            <div class="vibe-chat-status flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground">
-                @if ($hasFooterSlot)
-                    {{ $footer }}
-                @else
-                    @if ($grouped && $time)
-                        <span class="tabular-nums">{{ $time }}</span>
-                    @endif
-                    @if ($edited)
-                        <span>{{ $editedLabel }}</span>
-                    @endif
-                    @if ($status)
-                        <span class="inline-flex items-center gap-1 {{ $status === 'error' ? 'text-destructive font-medium' : ($status === 'read' ? 'text-info' : '') }}">
-                            @if ($status === 'sending')
-                                <svg class="size-3 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" />
-                                    <path d="M12 2a10 10 0 0 1 10 10" />
-                                </svg>
-                            @elseif ($status === 'sent')
-                                <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M20 6 9 17l-5-5" />
-                                </svg>
-                            @elseif ($status === 'delivered' || $status === 'read')
-                                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M18 6 7 17l-5-5" />
-                                    <path d="m22 10-7.5 7.5L13 16" />
-                                </svg>
-                            @elseif ($status === 'error')
-                                <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <path d="M12 8v4M12 16h.01" />
-                                </svg>
-                            @endif
+        {{-- Structured Extras Slot (Product recommendation cards, entity chips, tables) --}}
+        @if ($hasExtrasSlot)
+            <div class="vibe-chat-extras w-full flex flex-col gap-2 mt-0.5">
+                {{ $extras }}
+            </div>
+        @endif
+
+        {{-- Footer / Delivery Status, Retry & Custom Footer Bar --}}
+        @if ($hasFooterSlot || $hasBuiltInFooter)
+            <div class="vibe-chat-status w-full flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[11px] text-muted-foreground">
+                @if ($grouped && $time)
+                    <span class="tabular-nums">{{ $time }}</span>
+                @endif
+                @if ($edited)
+                    <span>{{ $editedLabel }}</span>
+                @endif
+                @if ($status)
+                    <span class="inline-flex items-center gap-1 {{ $status === 'error' ? 'text-destructive font-medium' : ($status === 'read' ? 'text-info' : '') }}">
+                        @if ($status === 'sending')
+                            <svg class="size-3.5 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" />
+                                <path d="M12 2a10 10 0 0 1 10 10" />
+                            </svg>
+                        @elseif ($status === 'sent')
+                            <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 6 9 17l-5-5" />
+                            </svg>
+                        @elseif ($status === 'delivered' || $status === 'read')
+                            <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 6 7 17l-5-5" />
+                                <path d="m22 10-7.5 7.5L13 16" />
+                            </svg>
+                        @elseif ($status === 'error')
+                            <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9.5" />
+                                <line x1="12" y1="7.5" x2="12" y2="12.75" />
+                                <circle cx="12" cy="16.25" r="1.15" fill="currentColor" stroke="none" />
+                            </svg>
+                        @endif
+                        @if ($status === 'error')
+                            <span>{{ $resolvedErrorText }}</span>
+                            <button
+                                type="button"
+                                x-data="{}"
+                                @click="$el.dispatchEvent(new CustomEvent('vibe:chat-retry', { bubbles: true, detail: { id: @js($id) } }))"
+                                class="underline underline-offset-2 hover:text-destructive/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                            >
+                                {{ $i18n['retry_send'] ?? 'Retry sending' }}
+                            </button>
+                        @elseif ($showStatusLabel)
                             <span>{{ $statusLabel }}</span>
-                            @if ($status === 'error')
-                                <button
-                                    type="button"
-                                    x-data="{}"
-                                    @click="$el.dispatchEvent(new CustomEvent('vibe:chat-retry', { bubbles: true, detail: { id: @js($id) } }))"
-                                    class="underline underline-offset-2 hover:text-destructive/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                                >
-                                    {{ $i18n['retry_send'] ?? 'Retry sending' }}
-                                </button>
-                            @endif
-                        </span>
-                    @endif
+                        @else
+                            <span class="sr-only">{{ $statusLabel }}</span>
+                        @endif
+                    </span>
+                @endif
+                @if ($hasFooterSlot)
+                    <div class="vibe-chat-footer-custom flex flex-wrap items-center gap-1.5">{{ $footer }}</div>
                 @endif
             </div>
         @endif

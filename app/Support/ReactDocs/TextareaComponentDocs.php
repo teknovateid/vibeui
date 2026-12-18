@@ -258,6 +258,37 @@ export function StreamingConstrainedPrompt({ streaming, onStop }) {
 TSX,
                 ],
                 [
+                    'id' => 'prompt-mentions',
+                    'titleKey' => 'components.textarea.sections.prompt_mentions.title',
+                    'descKey' => 'components.textarea.sections.prompt_mentions.desc',
+                    'previewTitleKey' => 'components.textarea.sections.prompt_mentions.preview_title',
+                    'demo' => 'textarea-prompt-mentions',
+                    'code' => <<<'TSX'
+<TextareaPrompt
+  loadingMode="spinner"
+  mentionTriggers={['@', '/', '#']}
+  suggestions={['Cek stok Matcha Latte', 'Ringkasan omzet minggu ini']}
+  mentions={[
+    {
+      id: 'matcha',
+      label: 'Matcha Latte',
+      subtitle: 'Signature Drinks',
+      category: 'Menu',
+      trigger: '@',
+      children: [
+        { id: 'matcha-oat', label: 'Oat Milk (Large)', subtitle: 'Rp 36.000' },
+        { id: 'matcha-regular', label: 'Regular Ice', subtitle: 'Rp 32.000' },
+      ],
+    },
+    { id: 'croissant', label: 'Butter Croissant', subtitle: 'Artisan Bakery', category: 'Menu', trigger: '@' },
+    { id: 'stock', label: 'stock-report', subtitle: 'Check low stock items', category: 'Command', trigger: '/' },
+    { id: 'vip', label: 'meja-vip', subtitle: 'VIP floor tables', category: 'Tag', trigger: '#' },
+  ]}
+  onSubmitPrompt={({ value, files, mentions }) => console.log({ value, files, mentions })}
+/>
+TSX,
+                ],
+                [
                     'id' => 'form-test',
                     'titleKey' => 'components.textarea.sections.form_test.title',
                     'descKey' => 'components.textarea.sections.form_test.desc',
@@ -329,10 +360,16 @@ TSX,
                         ['toolbarStart', 'ReactNode', '—', 'components.textarea.propGroups.prompt.items.toolbarStart'],
                         ['toolbarEnd', 'ReactNode', '—', 'components.textarea.propGroups.prompt.items.toolbarEnd'],
                         ['submitButton', 'ReactNode', '—', 'components.textarea.propGroups.prompt.items.submitButton'],
-                        ['onSubmitPrompt', '(payload: { value: string; files: File[] }) => void | Promise<void>', '—', 'components.textarea.propGroups.prompt.items.onSubmitPrompt'],
+                        ['onSubmitPrompt', '(payload: { value: string; files: File[]; mentions: TextareaPromptMentionItem[] }) => void | Promise<void>', '—', 'components.textarea.propGroups.prompt.items.onSubmitPrompt'],
                         ['onStop', '() => void', '—', 'components.textarea.propGroups.prompt.items.onStop'],
                         ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.textarea.propGroups.prompt.items.size'],
-                        ['variant', "'default' | 'primary' | 'outline' | 'filled'", "'primary'", 'components.textarea.propGroups.prompt.items.variant'],
+                        ['variant', "'default' | 'primary' | 'outline' | 'filled' | 'transparent' | 'glass' | 'minimal'", "'primary'", 'components.textarea.propGroups.prompt.items.variant'],
+                        ['loadingMode', "'stop' | 'spinner'", "'stop'", 'components.textarea.propGroups.prompt.items.loadingMode'],
+                        ['hasContext', 'boolean', 'false', 'components.textarea.propGroups.prompt.items.hasContext'],
+                        ['canSubmitWhenEmpty', 'boolean', 'false', 'components.textarea.propGroups.prompt.items.canSubmitWhenEmpty'],
+                        ['suggestions', 'Array<string | TextareaPromptSuggestion> | ReactNode', '—', 'components.textarea.propGroups.prompt.items.suggestions'],
+                        ['mentions', 'boolean | TextareaPromptMentionItem[]', 'false', 'components.textarea.propGroups.prompt.items.mentions'],
+                        ['mentionTriggers', 'string[]', "['@']", 'components.textarea.propGroups.prompt.items.mentionTriggers'],
                         ['rows', 'number', '2', 'components.textarea.propGroups.prompt.items.rows'],
                         ['maxHeight', 'string', "'12rem'", 'components.textarea.propGroups.prompt.items.maxHeight'],
                         ['showCount', 'boolean', 'false', 'components.textarea.propGroups.prompt.items.showCount'],

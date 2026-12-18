@@ -213,6 +213,46 @@ export function TextareaPromptConstraintsDemo() {
     );
 }
 
+export function TextareaPromptMentionsDemo() {
+    const toast = useVibeToast();
+    const [prompt, setPrompt] = React.useState('');
+
+    return (
+        <div className="w-full max-w-2xl">
+            <TextareaPrompt
+                name="demo_react_mentions_prompt"
+                label="Prompt with @Mentions, /Commands & #Tags"
+                placeholder="Ketik @ menu, / command, atau # tag (gunakan ↑↓, Enter, Esc)..."
+                loadingMode="spinner"
+                mentionTriggers={['@', '/', '#']}
+                suggestions={['Cek stok Matcha Latte', 'Ringkasan omzet minggu ini', 'Cari menu terlaris']}
+                mentions={[
+                    {
+                        id: 'matcha',
+                        label: 'Uji Matcha Latte',
+                        subtitle: 'Signature Drinks',
+                        category: 'Produk',
+                        trigger: '@',
+                        children: [
+                            { id: 'matcha-oat', label: 'Oat Milk (Large)', subtitle: 'Rp 36.000' },
+                            { id: 'matcha-regular', label: 'Regular Ice', subtitle: 'Rp 32.000' },
+                        ],
+                    },
+                    { id: 'croissant', label: 'Butter Croissant', subtitle: 'Artisan Bakery', category: 'Produk', trigger: '@' },
+                    { id: 'cmd-stock', label: 'stock-report', subtitle: 'Cek stok menipis', category: 'Command', trigger: '/' },
+                    { id: 'tag-vip', label: 'meja-vip', subtitle: 'Pesanan VIP', category: 'Tag', trigger: '#' },
+                ]}
+                value={prompt}
+                onValueChange={setPrompt}
+                clearOnSubmit
+                onSubmitPrompt={({ value, files, mentions }) => {
+                    toast.success(`Sent "${value}" with ${mentions.length} tag(s) & ${files.length} file(s)`);
+                }}
+            />
+        </div>
+    );
+}
+
 export function TextareaFormTestDemo() {
     const toast = useVibeToast();
     const [summary, setSummary] = React.useState('');

@@ -369,7 +369,7 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
         <div
             ref={popoverRef}
             className={cn(
-                'vibe-dropdown-menu-panel absolute z-50 min-w-48 shadow-lg',
+                'vibe-dropdown-menu-panel vibe-dropdown-popover absolute z-50 min-w-48 bg-transparent border-0 p-0 overflow-visible',
                 verticalPositionClasses,
                 alignPositionClasses,
                 resolveDropdownWidthClass(width),

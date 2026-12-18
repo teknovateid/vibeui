@@ -38,7 +38,7 @@
     x-transition:leave="transition ease-in duration-100"
     x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 translate-y-2"
-    class="absolute z-50 {{ $widthClasses }} {{ $alignmentClasses }}"
+    class="vibe-dropdown-popover absolute z-50 bg-transparent border-0 p-0 overflow-visible {{ $widthClasses }} {{ $alignmentClasses }}"
     style="display: none;"
 >
     <div x-ref="menuContainer" :id="id + '-menu'" {{ $attributes->twMerge(['class' => 'vibe-dropdown-menu shadow-xl p-1.5 bg-popover border border-border text-popover-foreground flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal']) }} role="menu" aria-orientation="vertical" tabindex="-1">

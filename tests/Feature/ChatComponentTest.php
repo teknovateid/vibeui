@@ -169,3 +169,397 @@ test('docs chat pages render 200 across en and id locales with alignment and com
     expect(array_keys(\Illuminate\Support\Arr::dot($enDocs)))
         ->toEqual(array_keys(\Illuminate\Support\Arr::dot($idDocs)));
 });
+
+test('chat supports fullHeight, extras slot, persistent footer + retry, compact status, whitespace trim, and safe rich formatting', function () {
+    app()->setLocale('en');
+
+    $fullHeightHtml = Blade::render(<<<'BLADE'
+<vibe:chat id="fh-chat" :surface="true" :fullHeight="true" :autoScroll="true">
+    <x-slot:header><span>Header</span></x-slot:header>
+    <vibe:chat.bubble
+        id="err-bubble"
+        position="end"
+        status="error"
+        errorMessage="MCP gateway timeout"
+        :showStatusLabel="false"
+    >
+        Need stock check
+        <x-slot:extras>
+            <div class="rounded-lg border p-2">Recommended Product Card</div>
+        </x-slot:extras>
+        <x-slot:footer>
+            <span>2 tool calls</span>
+        </x-slot:footer>
+    </vibe:chat.bubble>
+
+    <vibe:chat.bubble id="sending-compact" position="end" status="sending" :showStatusLabel="false">
+        Loading status check
+    </vibe:chat.bubble>
+
+    <vibe:chat.bubble id="trimmed-bubble">
+        Hello indented world
+    </vibe:chat.bubble>
+
+    <vibe:chat.bubble id="preserved-bubble" :preserveWhitespace="true">
+        Preserved line
+    </vibe:chat.bubble>
+
+    <vibe:chat.bubble id="rich-bubble" :rich="true">
+        **Summary**:
+        - Check [Docs](/docs/blade/chat)
+        - Ignore [Bad](javascript:alert(1))
+        - Code: `artisan vibe:sync`
+        <script>alert('xss')</script>
+    </vibe:chat.bubble>
+</vibe:chat>
+BLADE);
+
+    expect($fullHeightHtml)
+        ->toContain('vibe-chat-full-height')
+        ->toContain('h-full min-h-0')
+        ->toContain('flex flex-col')
+        ->toContain('vibe-chat-optimistic-layer')
+        ->toContain('wire:ignore')
+        ->toContain('vibe-chat-extras w-full')
+        ->toContain('Recommended Product Card')
+        ->toContain('vibe-chat-status w-full')
+        ->toContain('2 tool calls')
+        ->toContain('MCP gateway timeout')
+        ->toContain('Retry sending')
+        ->toContain('vibe:chat-retry')
+        ->toContain('<span class="sr-only">Sending...</span>')
+        ->toContain('<div class="vibe-chat-text whitespace-pre-wrap">Hello indented world</div>')
+        ->toContain('<strong>Summary</strong>')
+        ->toContain('<ul><li>')
+        ->toContain('<a href="/docs/blade/chat"')
+        ->toContain('<code>artisan vibe:sync</code>')
+        ->not->toContain('<script>')
+        ->not->toContain('javascript:')
+        ->not->toContain('data-');
+
+    $autoBoundedHtml = Blade::render(<<<'BLADE'
+<vibe:chat :surface="true" class="h-[420px]">
+    <vibe:chat.bubble>Hi</vibe:chat.bubble>
+    <x-slot:composer>
+        <vibe:textarea.prompt id="bounded-prompt" name="bounded_prompt" :mentions="[['id' => 'm1', 'label' => 'Matcha']]" />
+    </x-slot:composer>
+</vibe:chat>
+BLADE);
+    expect($autoBoundedHtml)
+        ->toContain('vibe-chat-bounded')
+        ->toContain('vibe-chat-surface border border-border bg-card text-card-foreground shadow-2xs overflow-visible')
+        ->toContain('vibe-chat-composer relative z-20')
+        ->toContain('flex flex-col')
+        ->toContain('min-h-0');
+
+    $docsHtml = view('docs.chat.index')->render();
+    expect($docsHtml)
+        ->toContain('h-160')
+        ->toContain('h-[600px]')
+        ->toContain('id="chat-composer-styles-demo"')
+        ->toContain('id="chat-composer-styles-prompt"')
+        ->toContain('id="chat-fullheight-prompt"')
+        ->toContain('id="chat-fullheight-prompt-files"')
+        ->toContain('accept="image/*,.pdf,.md,.txt"')
+        ->toContain('Attach files from device')
+        ->toContain('mentionTriggers')
+        ->toContain('\u0022@\u0022,\u0022\\\\\\/\u0022,\u0022#\u0022')
+        ->toContain('stock-report')
+        ->toContain('menu-musiman')
+        ->not->toContain('::variant=');
+
+    $jsSource = File::get(resource_path('js/vibe/chat.js'));
+    expect($jsSource)
+        ->toContain('ResizeObserver')
+        ->toContain('addOptimisticMessage')
+        ->toContain('clearOptimisticMessages')
+        ->toContain('editMessage')
+        ->toContain('deleteMessage')
+        ->toContain('triggerAction')
+        ->toContain('vibe:chat-optimistic')
+        ->toContain('vibe:chat-scroll')
+        ->not->toContain('data-');
+
+    $actionsHtml = Blade::render(<<<'BLADE'
+<vibe:chat id="actions-chat">
+    <vibe:chat.bubble
+        id="msg-actions"
+        position="end"
+        status="error"
+        errorMessage="Timeout menghubungi server."
+        :copyable="true"
+        :editable="true"
+        :deletable="true"
+        actionsVisibility="always"
+        :actionButtons="[
+            ['label' => 'Pin', 'action' => 'pin'],
+            ['label' => 'Open', 'href' => '/docs/blade/chat'],
+        ]"
+    >
+        Pesan dapat diedit
+        <x-slot:actions>
+            <button type="button">Regenerate</button>
+        </x-slot:actions>
+    </vibe:chat.bubble>
+</vibe:chat>
+BLADE);
+
+    expect($actionsHtml)
+        ->toContain('vibe-chat-bubble-row')
+        ->toContain('vibe-chat-actions')
+        ->toContain('opacity-100')
+        ->toContain('vibe:chat-copy')
+        ->toContain('vibe:chat-edit')
+        ->toContain('vibe:chat-delete')
+        ->toContain('vibe:chat-action')
+        ->toContain('Pin')
+        ->toContain('href="/docs/blade/chat"')
+        ->toContain('Regenerate')
+        ->toContain('<line x1="12" y1="7.5" x2="12" y2="12.75" />')
+        ->toContain('<circle cx="12" cy="16.25" r="1.15" fill="currentColor" stroke="none" />')
+        ->not->toContain('M12 8v4M12 16h.01')
+        ->not->toContain('data-');
+
+    $dropdownHtml = Blade::render(<<<'BLADE'
+<vibe:chat id="dropdown-actions-chat">
+    <vibe:chat.bubble
+        id="msg-dropdown"
+        position="end"
+        :copyable="true"
+        :editable="true"
+        :deletable="true"
+        actionsVisibility="always"
+        actionsLayout="dropdown"
+        :actionButtons="[['label' => 'Pin pesan', 'action' => 'pin', 'icon' => 'pin']]"
+    >
+        Dropdown menu actions
+    </vibe:chat.bubble>
+
+    <vibe:chat.bubble
+        id="msg-split"
+        position="start"
+        :copyable="true"
+        :editable="true"
+        :deletable="true"
+        actionsLayout="split"
+        :actionButtons="[['label' => 'Regenerate', 'action' => 'regenerate', 'icon' => 'refresh']]"
+    >
+        Split capsule actions
+    </vibe:chat.bubble>
+
+    <vibe:chat.bubble
+        id="msg-dynamic-ai"
+        position="start"
+        :copyable="true"
+        actionsLayout="below"
+        buttonsPlacement="inside"
+        :buttons="[
+            ['label' => 'Approve AI', 'action' => 'approve', 'variant' => 'primary', 'icon' => 'check', 'payload' => ['qty' => 2]],
+            ['label' => 'Variants', 'type' => 'dropdown', 'variant' => 'secondary', 'icon' => 'sliders', 'items' => [
+                ['label' => 'Oat Milk', 'action' => 'set-variant', 'payload' => ['variant' => 'oat'], 'icon' => 'sparkles'],
+                ['separator' => true],
+                ['label' => 'Regular', 'action' => 'set-variant', 'payload' => ['variant' => 'regular']],
+            ]],
+            ['type' => 'pill', 'label' => 'Docs', 'action' => 'docs', 'variant' => 'secondary'],
+            ['type' => 'icon', 'title' => 'Like', 'action' => 'like', 'icon' => 'thumbs-up'],
+            ['type' => 'link', 'label' => 'Recipe', 'href' => '/docs/blade/chat'],
+            ['label' => 'Locked', 'action' => 'locked', 'disabled' => true],
+            ['label' => 'Running', 'action' => 'running', 'loading' => true],
+        ]"
+    >
+        AI confirmation message
+    </vibe:chat.bubble>
+
+    <vibe:chat.bubble id="msg-slot-buttons" buttonsPlacement="below">
+        Custom button slot
+        <x-slot:buttons>
+            <vibe:button size="xs" variant="secondary">Custom CTA</vibe:button>
+        </x-slot:buttons>
+    </vibe:chat.bubble>
+</vibe:chat>
+BLADE);
+
+    expect($dropdownHtml)
+        ->toContain('vibe-dropdown')
+        ->toContain('vibe-dropdown-popover')
+        ->toContain('bg-transparent border-0 p-0 overflow-visible')
+        ->toContain('vibe-dropdown-divider')
+        ->toContain('role="menu"')
+        ->toContain('role="menuitem"')
+        ->toContain('More actions')
+        ->toContain('Pin pesan')
+        ->toContain('<hr aria-hidden="true"')
+        ->toContain('vibe-chat-actions-capsule')
+        ->toContain('vibe-chat-actions-below')
+        ->toContain('vibe-chat-buttons-inside')
+        ->toContain('vibe-chat-buttons-below')
+        ->toContain('Approve AI')
+        ->toContain('Oat Milk')
+        ->toContain('rounded-full')
+        ->toContain('aria-label="Like"')
+        ->toContain('href="/docs/blade/chat"')
+        ->toContain('disabled')
+        ->toContain('is-loading')
+        ->toContain('Custom CTA')
+        ->not->toContain('data-');
+
+    $replyAndSurfaceHtml = Blade::render(<<<'BLADE'
+<vibe:chat
+    id="surface-variants-chat"
+    :surface="true"
+    headerVariant="transparent"
+    composerVariant="transparent"
+    footerVariant="transparent"
+>
+    <x-slot:header><span>Header</span></x-slot:header>
+    <vibe:chat.bubble
+        id="reply-target-1"
+        position="start"
+        name="Nina"
+    >
+        Original message
+    </vibe:chat.bubble>
+    <vibe:chat.bubble
+        id="reply-inset-msg"
+        position="end"
+        replyStyle="inset"
+        :reply="[
+            'id' => 'reply-target-1',
+            'author' => 'Nina',
+            'time' => '10:02',
+            'text' => 'Original message',
+            'attachment' => 'audit.pdf',
+            'image' => 'https://example.com/thumb.jpg',
+        ]"
+    >
+        Inset reply
+    </vibe:chat.bubble>
+    <vibe:chat.bubble
+        id="reply-above-msg"
+        position="start"
+        replyStyle="above"
+        :reply="['author' => 'Nina', 'text' => 'Above quote']"
+    >
+        Above reply
+    </vibe:chat.bubble>
+    <vibe:chat.bubble
+        id="reply-minimal-msg"
+        position="end"
+        replyStyle="minimal"
+        :reply="['author' => 'Nina', 'text' => 'Minimal quote']"
+    >
+        Minimal reply
+    </vibe:chat.bubble>
+    <x-slot:composer>
+        <vibe:textarea.prompt id="transparent-prompt" name="tp" variant="transparent" />
+    </x-slot:composer>
+    <x-slot:footer><span>Footer text</span></x-slot:footer>
+</vibe:chat>
+
+<vibe:chat
+    id="floating-glass-chat"
+    :surface="false"
+    composerVariant="floating"
+    footerVariant="glass"
+>
+    <vibe:chat.bubble>Body</vibe:chat.bubble>
+    <x-slot:composer>
+        <vibe:textarea.prompt id="glass-prompt" name="gp" variant="glass" />
+    </x-slot:composer>
+    <x-slot:footer><span>Glass footer</span></x-slot:footer>
+</vibe:chat>
+BLADE);
+
+    expect($replyAndSurfaceHtml)
+        ->toContain('vibe-chat-reply-inset')
+        ->toContain('vibe-chat-reply-above')
+        ->toContain('vibe-chat-reply-minimal')
+        ->toContain('vibe:chat-reply-click')
+        ->toContain('audit.pdf')
+        ->toContain('https://example.com/thumb.jpg')
+        ->not->toContain('border-l-2')
+        ->toContain('vibe-chat-header shrink-0 px-4 py-3 border-b-0 bg-transparent')
+        ->toContain('vibe-chat-composer relative z-20 shrink-0 p-3 sm:p-4 border-t-0 bg-transparent')
+        ->toContain('vibe-chat-footer shrink-0 px-4 py-2.5 border-t-0 bg-transparent')
+        ->toContain('bg-transparent border border-border/70')
+        ->toContain('from-background via-background/85 to-transparent')
+        ->toContain('bg-card/65 backdrop-blur-md')
+        ->not->toContain('data-');
+
+    $docsFullHtml = view('docs.chat.index')->render();
+    expect($docsFullHtml)
+        ->toContain('id="variants"')
+        ->toContain('id="replies"')
+        ->toContain('id="bubble-actions"')
+        ->toContain('id="composer-styles"')
+        ->toContain('chat-sizes-demo')
+        ->toContain('chat-replies-demo')
+        ->toContain('chat-actions-layouts-demo')
+        ->toContain('chat-composer-styles-demo');
+});
+
+test('chat supports modular header, content, and footer subcomponents with @aware inheritance and overrides', function () {
+    $composedHtml = Blade::render(<<<'BLADE'
+<vibe:chat id="composed-chat" align="left" gap="sm">
+    <vibe:chat.header variant="transparent">
+        <span>AI Header</span>
+    </vibe:chat.header>
+    <vibe:chat.content>
+        <vibe:chat.bubble position="end" name="You">Hello modular world</vibe:chat.bubble>
+    </vibe:chat.content>
+    <vibe:chat.footer variant="floating">
+        <vibe:textarea.prompt id="composed-prompt" name="composed_prompt" variant="glass" />
+    </vibe:chat.footer>
+</vibe:chat>
+BLADE);
+
+    expect($composedHtml)
+        ->toContain('vibe-chat relative w-full')
+        ->toContain('vibe-chat-surface')
+        ->toContain('vibe-chat-header shrink-0 px-4 py-3 border-b-0 bg-transparent')
+        ->toContain('vibe-chat-content vibe-chat-log vibe-chat-left')
+        ->toContain('gap-2')
+        ->toContain('x-ref="log"')
+        ->toContain('x-ref="optimistic"')
+        ->toContain('vibe-chat-footer vibe-chat-footer-floating absolute inset-x-0 bottom-0 z-20 shrink-0')
+        ->toContain('pointer-events-none')
+        ->toContain('from-card via-card/85 to-transparent')
+        ->toContain('Hello modular world')
+        ->not->toContain('data-');
+
+    $floatingHeaderHtml = Blade::render(<<<'BLADE'
+<vibe:chat id="floating-hdr-chat">
+    <vibe:chat.header variant="floating"><span>Float Header</span></vibe:chat.header>
+    <vibe:chat.content><vibe:chat.bubble>Body</vibe:chat.bubble></vibe:chat.content>
+</vibe:chat>
+BLADE);
+
+    expect($floatingHeaderHtml)
+        ->toContain('vibe-chat-header-floating absolute inset-x-3 top-3 z-20 rounded-xl')
+        ->toContain('bg-card/85 backdrop-blur-md')
+        ->not->toContain('data-');
+
+    expect(substr_count($composedHtml, 'role="log"'))->toBe(1);
+    expect(substr_count($composedHtml, 'class="vibe-chat-header'))->toBe(1);
+    expect(substr_count($composedHtml, 'class="vibe-chat-footer'))->toBe(1);
+
+    $overrideEmptyHtml = Blade::render(<<<'BLADE'
+<vibe:chat id="composed-override-chat" align="left" emptyTitle="Parent Empty">
+    <vibe:chat.content align="right" padding="lg" emptyDescription="Custom empty override"></vibe:chat.content>
+</vibe:chat>
+BLADE);
+
+    expect($overrideEmptyHtml)
+        ->toContain('vibe-chat-content vibe-chat-log vibe-chat-right')
+        ->toContain('p-6')
+        ->toContain('Parent Empty')
+        ->toContain('Custom empty override')
+        ->not->toContain('align="right"')
+        ->not->toContain('emptyDescription=')
+        ->not->toContain('data-');
+
+    foreach (['header', 'content', 'footer'] as $part) {
+        $src = File::get(resource_path("views/vibe/chat/{$part}.blade.php"));
+        expect($src)->not->toContain('data-');
+    }
+});

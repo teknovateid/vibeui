@@ -1,12 +1,38 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { Badge } from './Badge';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import { ImageLightbox } from './Image';
 import { getFieldAnimationClass, type InputAnimation, type InputSize, type InputVariant } from './Input';
 import { useOptionalVibeToast } from './Toast';
 
-export type TextareaPromptVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled'>;
+export type TextareaPromptVariant =
+    | Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled'>
+    | 'transparent'
+    | 'glass'
+    | 'minimal';
+export type TextareaPromptLoadingMode = 'stop' | 'spinner';
+
+export interface TextareaPromptSuggestion {
+    label?: string;
+    prompt: string;
+    icon?: React.ReactNode;
+    submit?: boolean;
+}
+
+export interface TextareaPromptMentionItem {
+    id?: string | number;
+    label: string;
+    name?: string;
+    subtitle?: string;
+    category?: string;
+    trigger?: string;
+    avatar?: string;
+    image?: string;
+    children?: TextareaPromptMentionItem[];
+    [key: string]: unknown;
+}
 
 export interface TextareaPromptProps
     extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onSubmit' | 'size'> {
@@ -39,12 +65,43 @@ export interface TextareaPromptProps
     submitLabel?: string;
     submitType?: 'submit' | 'button';
     stopLabel?: string;
+    sendingLabel?: string;
     loading?: boolean;
+    loadingMode?: TextareaPromptLoadingMode;
     clearOnSubmit?: boolean;
+    hasContext?: boolean;
+    canSubmitWhenEmpty?: boolean;
+    suggestions?: Array<string | TextareaPromptSuggestion> | React.ReactNode;
+    suggestionAutoSubmit?: boolean;
+    onSuggestionSelect?: (item: TextareaPromptSuggestion) => void;
+    mentions?: boolean | TextareaPromptMentionItem[];
+    mentionTriggers?: string[];
+    mentionItems?: TextareaPromptMentionItem[];
+    selectedMentions?: TextareaPromptMentionItem[];
+    defaultSelectedMentions?: TextareaPromptMentionItem[];
+    mentionDebounce?: number;
+    mentionMinChars?: number;
+    mentionLoading?: boolean;
+    mentionEmptyText?: string;
+    mentionInsertMode?: 'chip' | 'inline';
+    mentionChips?: React.ReactNode;
+    onMentionSearch?: (detail: { id: string; trigger: string; query: string }) => void;
+    onMentionSelect?: (detail: {
+        id: string;
+        trigger: string;
+        item: TextareaPromptMentionItem;
+        parent: TextareaPromptMentionItem | null;
+        query: string;
+    }) => void;
+    onMentionRemove?: (detail: { id: string; item: TextareaPromptMentionItem; index: number }) => void;
     files?: File[];
     onFilesChange?: (files: File[]) => void;
     onValueChange?: (value: string) => void;
-    onSubmitPrompt?: (payload: { value: string; files: File[] }) => void | Promise<void>;
+    onSubmitPrompt?: (payload: {
+        value: string;
+        files: File[];
+        mentions: TextareaPromptMentionItem[];
+    }) => void | Promise<void>;
     onStop?: () => void;
     header?: React.ReactNode;
     toolbarStart?: React.ReactNode;
@@ -62,7 +119,15 @@ const PROMPT_I18N = {
         toolbarLabel: 'Prompt actions',
         attachAria: 'Attach files from device',
         submitLabel: 'Send prompt',
+        sendingLabel: 'Sending...',
         stopLabel: 'Stop generating',
+        suggestionsLabel: 'Quick prompt suggestions',
+        mentionsLabel: 'Mention suggestions',
+        mentionsEmpty: 'No matches found',
+        mentionsLoading: 'Searching...',
+        mentionsBack: 'Back',
+        mentionsVariants: ':count variants',
+        removeMentionAria: 'Remove :name',
         dropOverlay: 'Drop files here',
         pasteHint: 'Paste or drop files • Shift+Enter for new line',
         pasteHintNoEnter: 'Paste or drop files to attach',
@@ -83,7 +148,15 @@ const PROMPT_I18N = {
         toolbarLabel: 'Aksi prompt',
         attachAria: 'Lampirkan file dari perangkat',
         submitLabel: 'Kirim prompt',
+        sendingLabel: 'Mengirim...',
         stopLabel: 'Hentikan proses',
+        suggestionsLabel: 'Saran prompt cepat',
+        mentionsLabel: 'Pilihan tag & entitas',
+        mentionsEmpty: 'Tidak ada yang cocok',
+        mentionsLoading: 'Mencari...',
+        mentionsBack: 'Kembali',
+        mentionsVariants: ':count varian',
+        removeMentionAria: 'Hapus :name',
         dropOverlay: 'Lepaskan file di sini',
         pasteHint: 'Tempel atau seret file • Shift+Enter baris baru',
         pasteHintNoEnter: 'Tempel atau seret file untuk melampirkan',
@@ -239,12 +312,35 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
             submitLabel,
             submitType = 'button',
             stopLabel,
+            sendingLabel,
             loading = false,
+            loadingMode = 'stop',
             clearOnSubmit = false,
+            hasContext = false,
+            canSubmitWhenEmpty = false,
+            suggestions,
+            suggestionAutoSubmit = false,
+            onSuggestionSelect,
+            mentions = false,
+            mentionTriggers = ['@'],
+            mentionItems,
+            selectedMentions: selectedMentionsProp,
+            defaultSelectedMentions = [],
+            mentionDebounce = 200,
+            mentionMinChars = 0,
+            mentionLoading = false,
+            mentionEmptyText,
+            mentionInsertMode = 'chip',
+            mentionChips,
+            onMentionSearch,
+            onMentionSelect,
+            onMentionRemove,
             files: filesProp,
             onFilesChange,
             onPaste: userOnPaste,
             onKeyDown: userOnKeyDown,
+            onClick: userOnClick,
+            onKeyUp: userOnKeyUp,
             disabled = false,
             readOnly = false,
             required = false,
@@ -280,14 +376,22 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
             },
             [ref],
         );
+        const rootRef = React.useRef<HTMLDivElement | null>(null);
         const toolbarRef = React.useRef<HTMLDivElement | null>(null);
         const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+        const mentionListRef = React.useRef<HTMLDivElement | null>(null);
         const pasteSeqRef = React.useRef(0);
         const composerDragDepthRef = React.useRef(0);
         const windowDragDepthRef = React.useRef(0);
+        const mentionTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+        const lastSearchedKeyRef = React.useRef<string | null>(null);
+        const dismissedKeyRef = React.useRef<string | null>(null);
 
         const [uncontrolledText, setUncontrolledText] = React.useState(String(defaultValue ?? ''));
         const [uncontrolledFiles, setUncontrolledFiles] = React.useState<File[]>([]);
+        const [uncontrolledMentions, setUncontrolledMentions] = React.useState<TextareaPromptMentionItem[]>(
+            () => (Array.isArray(defaultSelectedMentions) ? defaultSelectedMentions : []),
+        );
         const [previews, setPreviews] = React.useState<string[]>([]);
         const [composerDragging, setComposerDragging] = React.useState(false);
         const [pageDragging, setPageDragging] = React.useState(false);
@@ -295,10 +399,37 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
         const [statusMessage, setStatusMessage] = React.useState('');
         const [lightboxFile, setLightboxFile] = React.useState<{ src: string; alt: string; size: number } | null>(null);
 
+        const [mentionOpen, setMentionOpen] = React.useState(false);
+        const [mentionTrigger, setMentionTrigger] = React.useState('@');
+        const [mentionQuery, setMentionQuery] = React.useState('');
+        const [mentionStart, setMentionStart] = React.useState(-1);
+        const [mentionActiveIndex, setMentionActiveIndex] = React.useState(0);
+        const [mentionParent, setMentionParent] = React.useState<TextareaPromptMentionItem | null>(null);
+
         const isControlledText = value !== undefined;
         const currentText = isControlledText ? String(value) : uncontrolledText;
         const isControlledFiles = filesProp !== undefined;
         const currentFiles = isControlledFiles ? filesProp : uncontrolledFiles;
+        const isControlledMentions = selectedMentionsProp !== undefined;
+        const currentSelectedMentions = isControlledMentions ? selectedMentionsProp : uncontrolledMentions;
+
+        const mentionsEnabled = mentions !== false && mentions !== undefined;
+        const isStaticMentions = Array.isArray(mentions) && mentions.length > 0 && !(mentionItems && mentionItems.length > 0);
+        const resolvedMentionSource = React.useMemo<TextareaPromptMentionItem[]>(
+            () =>
+                mentionItems && mentionItems.length > 0
+                    ? mentionItems
+                    : Array.isArray(mentions)
+                      ? mentions
+                      : [],
+            [mentionItems, mentions],
+        );
+        const resolvedMentionTriggers = React.useMemo(
+            () => (Array.isArray(mentionTriggers) && mentionTriggers.length > 0 ? mentionTriggers.map(String) : ['@']),
+            [mentionTriggers],
+        );
+        const mentionListboxId = `${promptId}-mentions-listbox`;
+        const getMentionOptionId = (idx: number) => `${promptId}-mention-option-${idx}`;
 
         const resolvedError = error !== undefined ? error : clientError ?? formError;
         const hasError = Boolean(resolvedError);
@@ -312,12 +443,51 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
     const resolvedPlaceholder = placeholder ?? i18n.placeholder;
     const resolvedAttachAria = attachLabel ?? i18n.attachAria;
     const resolvedSubmitAria = submitLabel ?? i18n.submitLabel;
+    const resolvedSendingAria = sendingLabel ?? i18n.sendingLabel;
     const resolvedStopAria = stopLabel ?? i18n.stopLabel;
     const resolvedDropLabel = dropLabel ?? i18n.dropOverlay;
+    const resolvedMentionEmptyText = mentionEmptyText ?? i18n.mentionsEmpty;
 
     const isDragging = allowDrop && !disabled && !readOnly && (composerDragging || pageDragging);
-    const hasContent = currentText.trim().length > 0 || currentFiles.length > 0;
+    const hasContent =
+        currentText.trim().length > 0 ||
+        currentFiles.length > 0 ||
+        currentSelectedMentions.length > 0 ||
+        hasContext ||
+        canSubmitWhenEmpty;
     const canSubmit = !disabled && !readOnly && !loading && hasContent;
+
+    const filteredMentionItems = React.useMemo(() => {
+        const source =
+            mentionParent && Array.isArray(mentionParent.children)
+                ? mentionParent.children
+                : resolvedMentionSource;
+        const q = mentionQuery.trim().toLowerCase();
+        return source.filter((item) => {
+            if (!item || typeof item !== 'object') return false;
+            if (item.trigger && mentionTrigger && item.trigger !== mentionTrigger) return false;
+            if (!isStaticMentions && !mentionParent) return true;
+            if (!q || mentionParent) return true;
+            const hay = [item.label, item.name, item.subtitle, item.category].filter(Boolean).join(' ').toLowerCase();
+            return hay.includes(q);
+        });
+    }, [isStaticMentions, mentionParent, mentionQuery, mentionTrigger, resolvedMentionSource]);
+
+    const normalizedSuggestions = React.useMemo<{ isNode: boolean; items: TextareaPromptSuggestion[]; node?: React.ReactNode }>(() => {
+        if (!suggestions) return { isNode: false, items: [] };
+        if (Array.isArray(suggestions)) {
+            const list: TextareaPromptSuggestion[] = [];
+            for (const s of suggestions) {
+                if (typeof s === 'string' && s.trim() !== '') {
+                    list.push({ label: s, prompt: s });
+                } else if (s && typeof s === 'object' && 'prompt' in s && (s.label || s.prompt)) {
+                    list.push(s as TextareaPromptSuggestion);
+                }
+            }
+            return { isNode: false, items: list };
+        }
+        return { isNode: true, items: [], node: suggestions };
+    }, [suggestions]);
 
     const announce = React.useCallback((text: string) => {
         setStatusMessage('');
@@ -657,19 +827,258 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
         el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
     };
 
-    const submit = async () => {
-        if (!canSubmit) return;
-        const payload = { value: currentText, files: currentFiles };
-        await onSubmitPrompt?.(payload);
+    const closeMentions = React.useCallback(() => {
+        setMentionOpen(false);
+        setMentionParent(null);
+        setMentionActiveIndex(0);
+        lastSearchedKeyRef.current = null;
+        if (mentionTimerRef.current) {
+            clearTimeout(mentionTimerRef.current);
+            mentionTimerRef.current = null;
+        }
+    }, []);
+
+    React.useEffect(() => {
+        if (!mentionOpen) return;
+        const onDocMouseDown = (event: MouseEvent) => {
+            if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+                closeMentions();
+            }
+        };
+        document.addEventListener('mousedown', onDocMouseDown);
+        return () => document.removeEventListener('mousedown', onDocMouseDown);
+    }, [closeMentions, mentionOpen]);
+
+    React.useEffect(() => {
+        const list = mentionListRef.current;
+        if (!list || !mentionOpen) return;
+        const active = list.querySelector<HTMLElement>('[aria-selected="true"]');
+        active?.scrollIntoView?.({ block: 'nearest' });
+    }, [mentionActiveIndex, mentionOpen, mentionParent]);
+
+    const detectMention = React.useCallback(
+        (textOverride?: string, cursorOverride?: number | null) => {
+            if (!mentionsEnabled || disabled || readOnly) return;
+            const el = textareaRef.current;
+            const raw = textOverride ?? el?.value ?? currentText;
+            const cursor =
+                typeof cursorOverride === 'number'
+                    ? cursorOverride
+                    : el && typeof el.selectionStart === 'number'
+                      ? el.selectionStart
+                      : raw.length;
+            const beforeCursor = raw.slice(0, cursor);
+
+            let bestIndex = -1;
+            let bestTrigger = '';
+
+            for (const trig of resolvedMentionTriggers) {
+                if (!trig) continue;
+                let searchFrom = beforeCursor.length;
+                while (searchFrom >= 0) {
+                    const idx = beforeCursor.lastIndexOf(trig, searchFrom);
+                    if (idx === -1) break;
+                    const charBefore = idx === 0 ? '' : beforeCursor[idx - 1];
+                    const validBoundary = idx === 0 || /[\s(\[{]/.test(charBefore);
+                    if (validBoundary && idx > bestIndex) {
+                        const segment = beforeCursor.slice(idx + trig.length);
+                        if (!segment.includes('\n') && !/\s{2,}$/.test(segment) && segment.length <= 40) {
+                            bestIndex = idx;
+                            bestTrigger = trig;
+                        }
+                        break;
+                    }
+                    searchFrom = idx - 1;
+                }
+            }
+
+            if (bestIndex === -1) {
+                dismissedKeyRef.current = null;
+                closeMentions();
+                return;
+            }
+
+            const q = beforeCursor.slice(bestIndex + bestTrigger.length);
+            if (q.length < mentionMinChars) {
+                dismissedKeyRef.current = null;
+                closeMentions();
+                return;
+            }
+
+            const tokenKey = `${bestIndex}:${bestTrigger}:${q}`;
+            if (dismissedKeyRef.current === tokenKey) {
+                return;
+            }
+            dismissedKeyRef.current = null;
+
+            if (mentionOpen && mentionTrigger === bestTrigger && mentionQuery === q && mentionStart === bestIndex) {
+                return;
+            }
+
+            setMentionTrigger(bestTrigger);
+            setMentionQuery(q);
+            setMentionStart(bestIndex);
+            setMentionParent(null);
+            setMentionActiveIndex(0);
+            setMentionOpen(true);
+
+            const searchKey = `${bestTrigger}:${q}`;
+            if (lastSearchedKeyRef.current === searchKey) return;
+            lastSearchedKeyRef.current = searchKey;
+
+            if (mentionTimerRef.current) clearTimeout(mentionTimerRef.current);
+            const emit = () => onMentionSearch?.({ id: promptId, trigger: bestTrigger, query: q });
+            if (mentionDebounce <= 0) {
+                emit();
+            } else {
+                mentionTimerRef.current = setTimeout(emit, mentionDebounce);
+            }
+        },
+        [
+            closeMentions,
+            currentText,
+            disabled,
+            mentionDebounce,
+            mentionMinChars,
+            mentionOpen,
+            mentionQuery,
+            mentionStart,
+            mentionTrigger,
+            mentionsEnabled,
+            onMentionSearch,
+            promptId,
+            readOnly,
+            resolvedMentionTriggers,
+        ],
+    );
+
+    const selectMention = React.useCallback(
+        (item: TextareaPromptMentionItem) => {
+            if (!item) return;
+            const el = textareaRef.current;
+            const trig = mentionTrigger || '@';
+            const parent = mentionParent;
+            const q = mentionQuery;
+            const labelText = String(item.label ?? item.name ?? item.id ?? '');
+
+            if (mentionStart >= 0) {
+                const raw = el?.value ?? currentText;
+                const cursor = el && typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+                const before = raw.slice(0, mentionStart);
+                const after = raw.slice(cursor);
+                const insertion = mentionInsertMode === 'inline' ? `${trig}${labelText} ` : '';
+                const nextBefore =
+                    mentionInsertMode === 'chip' && before.endsWith(' ') && after.startsWith(' ')
+                        ? before.slice(0, -1)
+                        : before;
+                const nextValue = `${nextBefore}${insertion}${after}`;
+                const nextCaret = nextBefore.length + insertion.length;
+
+                if (!isControlledText) setUncontrolledText(nextValue);
+                onValueChange?.(nextValue);
+                if (el) {
+                    el.value = nextValue;
+                    try {
+                        el.setSelectionRange(nextCaret, nextCaret);
+                    } catch {
+                        // ignore
+                    }
+                    syncHeight(el);
+                }
+            }
+
+            const entry: TextareaPromptMentionItem = {
+                ...item,
+                trigger: trig,
+                parentId: parent?.id ?? null,
+                parentLabel: parent ? (parent.label ?? parent.name ?? null) : null,
+            };
+
+            if (mentionInsertMode === 'chip' && !isControlledMentions) {
+                const key = `${trig}:${entry.id ?? labelText}`;
+                setUncontrolledMentions((prev) => {
+                    const exists = prev.some((m) => `${m.trigger ?? '@'}:${m.id ?? m.label ?? m.name}` === key);
+                    return exists ? prev : [...prev, entry];
+                });
+            }
+
+            dismissedKeyRef.current = null;
+            closeMentions();
+            setTimeout(() => textareaRef.current?.focus(), 0);
+            onMentionSelect?.({ id: promptId, trigger: trig, item: entry, parent, query: q });
+        },
+        [
+            closeMentions,
+            currentText,
+            isControlledMentions,
+            isControlledText,
+            mentionInsertMode,
+            mentionParent,
+            mentionQuery,
+            mentionStart,
+            mentionTrigger,
+            onMentionSelect,
+            onValueChange,
+            promptId,
+        ],
+    );
+
+    const removeMention = (idx: number) => {
+        if (disabled || readOnly) return;
+        const target = currentSelectedMentions[idx];
+        if (!target) return;
+        if (!isControlledMentions) {
+            setUncontrolledMentions((prev) => prev.filter((_, i) => i !== idx));
+        }
+        onMentionRemove?.({ id: promptId, item: target, index: idx });
+    };
+
+    const submitWithPayload = async (textVal: string) => {
+        if (disabled || readOnly || loading) return;
+        const trimmedHas =
+            textVal.trim().length > 0 ||
+            currentFiles.length > 0 ||
+            currentSelectedMentions.length > 0 ||
+            hasContext ||
+            canSubmitWhenEmpty;
+        if (!trimmedHas) return;
+        await onSubmitPrompt?.({
+            value: textVal,
+            files: currentFiles,
+            mentions: currentSelectedMentions,
+        });
         if (clearOnSubmit) {
             if (!isControlledText) setUncontrolledText('');
             if (!isControlledFiles) setUncontrolledFiles([]);
             onValueChange?.('');
             onFilesChange?.([]);
+            closeMentions();
             if (textareaRef.current && !supportsFieldSizing) {
                 textareaRef.current.style.height = 'auto';
             }
         }
+    };
+
+    const applySuggestion = (sug: TextareaPromptSuggestion) => {
+        if (disabled || readOnly) return;
+        const promptText = String(sug.prompt ?? sug.label ?? '');
+        if (!isControlledText) setUncontrolledText(promptText);
+        onValueChange?.(promptText);
+        if (textareaRef.current) {
+            textareaRef.current.value = promptText;
+            syncHeight(textareaRef.current);
+            textareaRef.current.focus();
+        }
+        onSuggestionSelect?.(sug);
+        const shouldSubmit = sug.submit !== undefined ? Boolean(sug.submit) : suggestionAutoSubmit;
+        if (shouldSubmit && !loading) {
+            void submitWithPayload(promptText);
+        }
+    };
+
+    const submit = async () => {
+        if (!canSubmit) return;
+        await submitWithPayload(currentText);
     };
 
     const [textareaPad, toolbarPad] =
@@ -692,6 +1101,15 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
         filled: hasError
             ? 'bg-destructive/10 border border-destructive focus-within:bg-background focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
             : 'bg-muted/60 border border-transparent hover:bg-muted/80 focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        transparent: hasError
+            ? 'bg-transparent border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-transparent border border-border/70 hover:border-border focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        glass: hasError
+            ? 'bg-card/60 backdrop-blur-md border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-card/65 backdrop-blur-md border border-border/70 shadow-sm hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+        minimal: hasError
+            ? 'bg-transparent border border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            : 'bg-transparent border border-transparent hover:bg-muted/30 focus-within:bg-background/70 focus-within:border-border/70',
     };
 
     const renderAttachments = (paddingClass: string) => {
@@ -806,7 +1224,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
         : undefined;
 
     return (
-        <div className={cn('vibe-textarea-prompt w-full', wrapperClassName)}>
+        <div ref={rootRef} className={cn('vibe-textarea-prompt w-full', wrapperClassName)}>
             <FieldLabel
                 htmlFor={promptId}
                 label={label}
@@ -814,6 +1232,35 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                 description={description}
                 descriptionId={description ? `${promptId}-description` : undefined}
             />
+
+            {normalizedSuggestions.isNode ? (
+                <div
+                    className="vibe-prompt-suggestions flex items-center gap-1.5 overflow-x-auto pb-2"
+                    role="group"
+                    aria-label={i18n.suggestionsLabel}
+                >
+                    {normalizedSuggestions.node}
+                </div>
+            ) : normalizedSuggestions.items.length > 0 ? (
+                <div
+                    className="vibe-prompt-suggestions flex items-center gap-1.5 overflow-x-auto pb-2"
+                    role="group"
+                    aria-label={i18n.suggestionsLabel}
+                >
+                    {normalizedSuggestions.items.map((sug, sIdx) => (
+                        <button
+                            key={`${sug.label ?? sug.prompt}-${sIdx}`}
+                            type="button"
+                            disabled={disabled || readOnly}
+                            onClick={() => applySuggestion(sug)}
+                            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card hover:bg-muted/70 px-3 py-1.5 text-xs font-medium text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary whitespace-nowrap disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            {sug.icon ? <span aria-hidden="true">{sug.icon}</span> : null}
+                            <span>{sug.label ?? sug.prompt}</span>
+                        </button>
+                    ))}
+                </div>
+            ) : null}
 
             <input
                 ref={fileInputRef}
@@ -886,6 +1333,238 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     </div>
                 ) : null}
 
+                {mentionChips ? (
+                    <div className="vibe-prompt-mention-chips px-3.5 pt-2.5 pb-1 flex flex-wrap items-center gap-1.5">
+                        {mentionChips}
+                    </div>
+                ) : mentionsEnabled && currentSelectedMentions.length > 0 ? (
+                    <div className="vibe-prompt-mention-chips px-3.5 pt-2.5 pb-1 flex flex-wrap items-center gap-1.5">
+                        {currentSelectedMentions.map((item, idx) => {
+                            const tagLabel = String(item.label ?? item.name ?? '');
+                            return (
+                                <Badge
+                                    key={`${String(item.id ?? tagLabel)}-${idx}`}
+                                    variant="secondary"
+                                    size="md"
+                                    className="rounded-full max-w-full h-7 pl-2.5 pr-1.5 border border-border/60 bg-secondary/85 font-medium [&>span]:min-w-0 [&>span]:gap-1.5"
+                                    onDismiss={!disabled && !readOnly ? () => removeMention(idx) : undefined}
+                                    dismissLabel={i18n.removeMentionAria.replace(':name', tagLabel || 'tag')}
+                                >
+                                    {item.trigger ? (
+                                        <span className="text-primary/80 font-mono font-semibold text-[11px] leading-none shrink-0">
+                                            {item.trigger}
+                                        </span>
+                                    ) : null}
+                                    <span className="text-xs font-medium text-foreground leading-none truncate">
+                                        {tagLabel}
+                                    </span>
+                                    {item.subtitle ? (
+                                        <>
+                                            <span className="h-3 w-px bg-border/80 shrink-0" aria-hidden="true" />
+                                            <span className="text-[11px] font-normal text-muted-foreground leading-none truncate max-w-28">
+                                                {item.subtitle}
+                                            </span>
+                                        </>
+                                    ) : null}
+                                </Badge>
+                            );
+                        })}
+                    </div>
+                ) : null}
+
+                {mentionsEnabled && mentionOpen ? (
+                    <div
+                        id={mentionListboxId}
+                        role="listbox"
+                        aria-label={i18n.mentionsLabel}
+                        className="vibe-prompt-mentions-popover absolute bottom-full left-0 w-full sm:w-92 max-w-full mb-2 z-40 rounded-xl border border-border/80 bg-popover/95 text-popover-foreground backdrop-blur-md shadow-xl shadow-black/20 overflow-hidden"
+                    >
+                        <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/50 text-[11px] text-muted-foreground">
+                            {mentionParent ? (
+                                <button
+                                    type="button"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setMentionParent(null);
+                                        setMentionActiveIndex(0);
+                                    }}
+                                    className="inline-flex items-center gap-1 font-medium text-foreground hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -ml-1"
+                                >
+                                    <svg
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth={2}
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="m15 18-6-6 6-6" />
+                                    </svg>
+                                    <span>{i18n.mentionsBack}</span>
+                                    <span className="text-muted-foreground">•</span>
+                                    <span className="truncate max-w-40">
+                                        {mentionParent.label ?? mentionParent.name}
+                                    </span>
+                                </button>
+                            ) : (
+                                <span className="flex items-center gap-2 min-w-0">
+                                    <Badge
+                                        variant="secondary"
+                                        size="xs"
+                                        className="rounded-md font-mono font-semibold text-foreground px-1.5"
+                                    >
+                                        {mentionTrigger || '@'}
+                                    </Badge>
+                                    <span className="truncate font-medium">
+                                        {mentionQuery ? mentionQuery : i18n.mentionsLabel}
+                                    </span>
+                                </span>
+                            )}
+
+                            {mentionLoading ? (
+                                <span className="inline-flex items-center gap-1 text-muted-foreground shrink-0">
+                                    <svg
+                                        className="size-3 animate-spin"
+                                        aria-hidden="true"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth={2}
+                                    >
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" />
+                                        <path d="M12 2a10 10 0 0 1 10 10" />
+                                    </svg>
+                                    <span>{i18n.mentionsLoading}</span>
+                                </span>
+                            ) : (
+                                <span className="hidden sm:inline-block text-[10px] text-muted-foreground/65 font-mono tracking-wide shrink-0">
+                                    {'↑↓  ↵  Esc'}
+                                </span>
+                            )}
+                        </div>
+
+                        <div ref={mentionListRef} className="max-h-64 overflow-y-auto scrollbar p-1.5 space-y-0.5">
+                            {!mentionLoading && filteredMentionItems.length === 0 ? (
+                                <div className="px-3 py-4 text-center text-xs text-muted-foreground">
+                                    {resolvedMentionEmptyText}
+                                </div>
+                            ) : null}
+
+                            {filteredMentionItems.map((item, idx) => {
+                                const thumb = item.avatar || item.image;
+                                const isActive = mentionActiveIndex === idx;
+                                return (
+                                    <div
+                                        key={`${String(item.id ?? item.label ?? idx)}-${idx}`}
+                                        id={getMentionOptionId(idx)}
+                                        role="option"
+                                        aria-selected={isActive ? 'true' : 'false'}
+                                        onMouseEnter={() => setMentionActiveIndex(idx)}
+                                        onMouseDown={(e) => e.preventDefault()}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            selectMention(item);
+                                        }}
+                                        className={cn(
+                                            'flex items-center justify-between gap-2.5 px-2 py-2 rounded-lg text-xs cursor-pointer transition-colors',
+                                            isActive
+                                                ? 'bg-secondary text-secondary-foreground'
+                                                : 'text-popover-foreground hover:bg-muted/60',
+                                        )}
+                                    >
+                                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                            {thumb ? (
+                                                <img
+                                                    src={thumb}
+                                                    alt={item.label ?? item.name ?? ''}
+                                                    className="size-7 rounded-lg object-cover border border-border/60 shrink-0"
+                                                    loading="lazy"
+                                                />
+                                            ) : (
+                                                <span
+                                                    className={cn(
+                                                        'size-7 rounded-lg flex items-center justify-center shrink-0 font-mono text-[11px] font-semibold transition-colors',
+                                                        isActive
+                                                            ? 'bg-background/80 text-foreground'
+                                                            : 'bg-muted/70 text-muted-foreground',
+                                                    )}
+                                                >
+                                                    {item.trigger || mentionTrigger || '@'}
+                                                </span>
+                                            )}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-[13px] font-medium leading-snug truncate">{item.label ?? item.name}</p>
+                                                {item.subtitle ? (
+                                                    <p className="text-[11px] text-muted-foreground leading-snug truncate">
+                                                        {item.subtitle}
+                                                    </p>
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            {item.category ? (
+                                                <Badge
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="rounded-full shrink-0 bg-muted/70 text-muted-foreground font-medium"
+                                                >
+                                                    {item.category}
+                                                </Badge>
+                                            ) : null}
+                                            {Array.isArray(item.children) && item.children.length > 0 ? (
+                                                <button
+                                                    type="button"
+                                                    onMouseDown={(e) => e.preventDefault()}
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        setMentionParent(item);
+                                                        setMentionActiveIndex(0);
+                                                    }}
+                                                    title={i18n.mentionsVariants.replace(
+                                                        ':count',
+                                                        String(item.children.length),
+                                                    )}
+                                                    className="inline-flex items-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                >
+                                                    <Badge
+                                                        variant="secondary"
+                                                        size="sm"
+                                                        className="rounded-full shrink-0 bg-foreground/8 hover:bg-foreground/15 text-foreground font-medium"
+                                                    >
+                                                        <span>
+                                                            {i18n.mentionsVariants.replace(
+                                                                ':count',
+                                                                String(item.children.length),
+                                                            )}
+                                                        </span>
+                                                        <svg
+                                                            className="size-3 opacity-70"
+                                                            aria-hidden="true"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth={2}
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        >
+                                                            <path d="m9 18 6-6-6-6" />
+                                                        </svg>
+                                                    </Badge>
+                                                </button>
+                                            ) : null}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                ) : null}
+
                 {previewPosition !== 'bottom' && renderAttachments('px-3 pt-3 pb-1')}
 
                 <textarea
@@ -902,7 +1581,26 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     aria-invalid={hasError ? 'true' : 'false'}
                     aria-describedby={describedBy}
                     enterKeyHint={enterToSubmit ? 'send' : undefined}
+                    role={mentionsEnabled ? 'combobox' : undefined}
+                    aria-autocomplete={mentionsEnabled ? 'list' : undefined}
+                    aria-expanded={mentionsEnabled ? mentionOpen : undefined}
+                    aria-controls={mentionsEnabled ? mentionListboxId : undefined}
+                    aria-activedescendant={
+                        mentionsEnabled && mentionOpen && filteredMentionItems.length > 0
+                            ? getMentionOptionId(mentionActiveIndex)
+                            : undefined
+                    }
                     style={{ fieldSizing: 'content', maxHeight } as React.CSSProperties}
+                    onClick={(e) => {
+                        userOnClick?.(e);
+                        detectMention();
+                    }}
+                    onKeyUp={(e) => {
+                        userOnKeyUp?.(e);
+                        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                            detectMention();
+                        }
+                    }}
                     onPaste={(e) => {
                         userOnPaste?.(e);
                         if (e.defaultPrevented || !allowPaste || disabled || readOnly) return;
@@ -936,14 +1634,75 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     }}
                     onChange={(e) => {
                         const next = e.currentTarget.value;
+                        const caret = e.currentTarget.selectionStart;
                         if (!isControlledText) setUncontrolledText(next);
                         onValueChange?.(next);
                         onChange?.(e);
                         syncHeight(e.currentTarget);
+                        if (mentionsEnabled) {
+                            detectMention(next, caret);
+                        }
                     }}
                     onKeyDown={(e) => {
                         userOnKeyDown?.(e);
-                        if (e.defaultPrevented || !enterToSubmit || disabled || readOnly) return;
+                        if (e.defaultPrevented || disabled || readOnly) return;
+
+                        if (mentionsEnabled && mentionOpen) {
+                            if (e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (filteredMentionItems.length > 0) {
+                                    setMentionActiveIndex((prev) => (prev + 1) % filteredMentionItems.length);
+                                }
+                                return;
+                            }
+                            if (e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (filteredMentionItems.length > 0) {
+                                    setMentionActiveIndex(
+                                        (prev) => (prev - 1 + filteredMentionItems.length) % filteredMentionItems.length,
+                                    );
+                                }
+                                return;
+                            }
+                            if (e.key === 'ArrowRight' && filteredMentionItems.length > 0) {
+                                const current = filteredMentionItems[mentionActiveIndex];
+                                if (current && Array.isArray(current.children) && current.children.length > 0) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setMentionParent(current);
+                                    setMentionActiveIndex(0);
+                                    return;
+                                }
+                            }
+                            if (e.key === 'ArrowLeft' && mentionParent) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setMentionParent(null);
+                                setMentionActiveIndex(0);
+                                return;
+                            }
+                            if (e.key === 'Escape') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                dismissedKeyRef.current = `${mentionStart}:${mentionTrigger}:${mentionQuery}`;
+                                closeMentions();
+                                return;
+                            }
+                            if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (filteredMentionItems.length > 0) {
+                                    selectMention(filteredMentionItems[mentionActiveIndex] || filteredMentionItems[0]);
+                                } else {
+                                    closeMentions();
+                                }
+                                return;
+                            }
+                        }
+
+                        if (!enterToSubmit) return;
                         if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
                         if (e.nativeEvent.isComposing || e.keyCode === 229) {
                             e.preventDefault();
@@ -1027,68 +1786,112 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
 
                         {toolbarEnd}
 
-                        {submitButton ? (
-                            submitButton
-                        ) : showSubmitButton ? (
-                            <button
-                                type={loading ? 'button' : submitType}
-                                disabled={disabled}
-                                aria-disabled={!canSubmit && !loading ? 'true' : 'false'}
-                                aria-label={loading ? resolvedStopAria : resolvedSubmitAria}
-                                title={loading ? resolvedStopAria : resolvedSubmitAria}
-                                onClick={(event) => {
-                                    if (disabled) {
-                                        event.preventDefault();
-                                        return;
+                        {showSubmitButton ? (
+                            submitButton ?? (
+                                <button
+                                    type={loading ? 'button' : submitType}
+                                    disabled={disabled || (loading && loadingMode === 'spinner')}
+                                    aria-busy={loading && loadingMode === 'spinner' ? 'true' : 'false'}
+                                    aria-disabled={!canSubmit && !(loading && loadingMode === 'stop') ? 'true' : 'false'}
+                                    aria-label={
+                                        loading
+                                            ? loadingMode === 'spinner'
+                                                ? resolvedSendingAria
+                                                : resolvedStopAria
+                                            : resolvedSubmitAria
                                     }
-                                    if (loading) {
-                                        event.preventDefault();
-                                        onStop?.();
-                                        return;
+                                    title={
+                                        loading
+                                            ? loadingMode === 'spinner'
+                                                ? resolvedSendingAria
+                                                : resolvedStopAria
+                                            : resolvedSubmitAria
                                     }
-                                    if (!canSubmit) {
-                                        event.preventDefault();
-                                        return;
-                                    }
-                                    if (submitType === 'submit' && !onSubmitPrompt) {
-                                        return;
-                                    }
-                                    if (submitType === 'submit') {
-                                        event.preventDefault();
-                                    }
-                                    void submit();
-                                }}
-                                className={cn(
-                                    'inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 rounded-full text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
-                                    submitLabel ? 'px-3.5' : 'size-8',
-                                    loading
-                                        ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer shadow-xs'
-                                        : canSubmit
-                                          ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs'
-                                          : 'bg-muted text-muted-foreground opacity-60 cursor-not-allowed',
-                                )}
-                            >
-                                {loading ? (
-                                    <svg className="size-3.5 fill-current shrink-0" aria-hidden="true" viewBox="0 0 24 24">
-                                        <rect x="6" y="6" width="12" height="12" rx="2" />
-                                    </svg>
-                                ) : (
-                                    <svg
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth={2}
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <path d="M12 19V5" />
-                                        <path d="m5 12 7-7 7 7" />
-                                    </svg>
-                                )}
-                                {submitLabel ? <span>{loading ? resolvedStopAria : resolvedSubmitAria}</span> : null}
-                            </button>
+                                    onClick={(event) => {
+                                        if (disabled) {
+                                            event.preventDefault();
+                                            return;
+                                        }
+                                        if (loading) {
+                                            event.preventDefault();
+                                            if (loadingMode === 'stop') onStop?.();
+                                            return;
+                                        }
+                                        if (!canSubmit) {
+                                            event.preventDefault();
+                                            return;
+                                        }
+                                        if (submitType === 'submit' && !onSubmitPrompt) {
+                                            return;
+                                        }
+                                        if (submitType === 'submit') {
+                                            event.preventDefault();
+                                        }
+                                        void submit();
+                                    }}
+                                    className={cn(
+                                        'inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 rounded-full text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
+                                        submitLabel ? 'px-3.5' : 'size-8',
+                                        loading
+                                            ? loadingMode === 'spinner'
+                                                ? 'bg-muted text-muted-foreground opacity-80 cursor-wait'
+                                                : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer shadow-xs'
+                                            : canSubmit
+                                              ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs'
+                                              : 'bg-muted text-muted-foreground opacity-60 cursor-not-allowed',
+                                    )}
+                                >
+                                    {loading && loadingMode === 'spinner' ? (
+                                        <svg
+                                            className="size-4 animate-spin shrink-0"
+                                            aria-hidden="true"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <circle
+                                                className="opacity-25"
+                                                cx="12"
+                                                cy="12"
+                                                r="10"
+                                                stroke="currentColor"
+                                                strokeWidth={3}
+                                            />
+                                            <path
+                                                className="opacity-75"
+                                                fill="currentColor"
+                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                            />
+                                        </svg>
+                                    ) : loading ? (
+                                        <svg className="size-3.5 fill-current shrink-0" aria-hidden="true" viewBox="0 0 24 24">
+                                            <rect x="6" y="6" width="12" height="12" rx="2" />
+                                        </svg>
+                                    ) : (
+                                        <svg
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth={2}
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <path d="M12 19V5" />
+                                            <path d="m5 12 7-7 7 7" />
+                                        </svg>
+                                    )}
+                                    {submitLabel ? (
+                                        <span>
+                                            {loading
+                                                ? loadingMode === 'spinner'
+                                                    ? resolvedSendingAria
+                                                    : resolvedStopAria
+                                                : resolvedSubmitAria}
+                                        </span>
+                                    ) : null}
+                                </button>
+                            )
                         ) : null}
                     </div>
                 </div>

@@ -39,7 +39,7 @@
     x-transition:leave="transition ease-in duration-100"
     x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 translate-y-2"
-    class="vibe-dropdown-menu-panel absolute z-50 mt-2 {{ $widthClasses }} shadow-lg {{ $alignmentClasses }}"
+    class="vibe-dropdown-menu-panel vibe-dropdown-popover absolute z-50 mt-2 bg-transparent border-0 p-0 overflow-visible {{ $widthClasses }} {{ $alignmentClasses }}"
     style="display: none;"
     @click="close()">
     <div x-ref="menuContainer" :id="id + '-menu'" {{ $attributes->twMerge(['class' => 'vibe-dropdown-items vibe-dropdown-menu flex flex-col gap-0.5 whitespace-normal normal-case tracking-normal shadow-sm p-1 bg-popover text-popover-foreground border border-border']) }} role="menu" aria-orientation="vertical" tabindex="-1">

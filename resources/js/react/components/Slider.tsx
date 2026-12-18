@@ -1666,7 +1666,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                                 </button>
                             </div>
                         </div>
-                        <div className="vibe-lightbox-slide-stage mt-3 flex flex-col items-center justify-center min-h-[300px]">
+                        <div className="vibe-lightbox-slide-stage mt-3 flex flex-col items-center justify-center min-h-75">
                             {currentLightboxMedia?.src ? (
                                 <img
                                     src={currentLightboxMedia.src}

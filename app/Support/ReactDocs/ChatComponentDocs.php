@@ -139,11 +139,30 @@ TSX,
                             'demo' => 'chat-variants',
                             'code' => <<<'TSX'
 <Chat surface tail={true} size="md">
+  <ChatBubble position="start" variant="auto">Auto Incoming (secondary)</ChatBubble>
+  <ChatBubble position="end" variant="auto">Auto Outgoing (primary)</ChatBubble>
   <ChatBubble position="start" variant="default">Default</ChatBubble>
   <ChatBubble position="end" variant="primary">Primary</ChatBubble>
+  <ChatBubble position="start" variant="secondary">Secondary</ChatBubble>
   <ChatBubble position="end" variant="soft">Soft</ChatBubble>
+  <ChatBubble position="start" variant="bordered">Bordered</ChatBubble>
   <ChatBubble position="start" variant="minimal">Minimal</ChatBubble>
+  <ChatBubble position="start" variant="info" showAvatar={false}>Info</ChatBubble>
   <ChatBubble position="start" variant="success" showAvatar={false}>Success</ChatBubble>
+  <ChatBubble position="start" variant="warning" showAvatar={false}>Warning</ChatBubble>
+  <ChatBubble position="start" variant="destructive" showAvatar={false}>Destructive</ChatBubble>
+</Chat>
+TSX,
+                        ],
+                        [
+                            'titleKey' => 'components.chat.sections.variants.preview_sizes',
+                            'center' => true,
+                            'demo' => 'chat-sizes',
+                            'code' => <<<'TSX'
+<Chat surface>
+  <ChatBubble position="start" size="sm">Small bubble</ChatBubble>
+  <ChatBubble position="start" size="md">Medium bubble</ChatBubble>
+  <ChatBubble position="end" size="lg" tail={false}>Large bubble without tail</ChatBubble>
 </Chat>
 TSX,
                         ],
@@ -161,6 +180,57 @@ TSX,
 TSX,
                         ],
                     ],
+                ],
+                [
+                    'id' => 'replies',
+                    'titleKey' => 'components.chat.sections.replies.title',
+                    'descKey' => 'components.chat.sections.replies.desc',
+                    'previewTitleKey' => 'components.chat.sections.replies.preview_title',
+                    'center' => true,
+                    'demo' => 'chat-replies',
+                    'code' => <<<'TSX'
+<Chat surface>
+  <ChatBubble id="msg-1" position="start" name="Nina" time="10:02">Uploaded audit PDF.</ChatBubble>
+  <ChatBubble
+    position="end"
+    replyStyle="inset"
+    reply={{ id: 'msg-1', author: 'Nina', time: '10:02', text: 'Uploaded audit PDF.', attachment: 'ui-audit.pdf', image: '/thumb.jpg' }}
+  >
+    Click quote to jump & highlight!
+  </ChatBubble>
+  <ChatBubble position="start" replyStyle="above" reply={{ id: 'msg-1', author: 'Nina', text: 'Uploaded audit PDF.' }}>
+    Floating quote above bubble
+  </ChatBubble>
+  <ChatBubble position="end" variant="soft" replyStyle="minimal" reply={{ id: 'msg-1', author: 'Nina', text: 'Uploaded audit PDF.' }}>
+    Compact single-line quote
+  </ChatBubble>
+</Chat>
+TSX,
+                ],
+                [
+                    'id' => 'bubble-actions',
+                    'titleKey' => 'components.chat.sections.bubble_actions.title',
+                    'descKey' => 'components.chat.sections.bubble_actions.desc',
+                    'previewTitleKey' => 'components.chat.sections.bubble_actions.preview_title',
+                    'center' => true,
+                    'demo' => 'chat-actions-buttons',
+                    'code' => <<<'TSX'
+<ChatBubble
+  position="start"
+  name="Vibe AI"
+  copyable
+  actionsLayout="below"
+  buttonsPlacement="inside"
+  buttons={[
+    { label: 'Approve', action: 'approve', variant: 'primary', icon: 'check' },
+    { label: 'Options', type: 'dropdown', items: [{ label: 'Dry Run', action: 'dry' }, { separator: true }, { label: 'Reject', action: 'reject', variant: 'destructive' }] },
+    { type: 'pill', label: 'Details', action: 'details', variant: 'secondary' },
+  ]}
+  onAction={(action, payload) => console.log(action, payload)}
+>
+  Apply stock update now?
+</ChatBubble>
+TSX,
                 ],
                 [
                     'id' => 'rich',
@@ -272,6 +342,90 @@ export function AiCopilotThread() {
 }
 TSX,
                 ],
+                [
+                    'id' => 'composer-styles',
+                    'titleKey' => 'components.chat.sections.composer_styles.title',
+                    'descKey' => 'components.chat.sections.composer_styles.desc',
+                    'previewTitleKey' => 'components.chat.sections.composer_styles.preview_title',
+                    'center' => true,
+                    'demo' => 'chat-composer-styles',
+                    'code' => <<<'TSX'
+<Chat surface fullHeight className="h-150">
+  <ChatHeader variant="transparent">
+    <span className="text-sm font-semibold">AI Workspace</span>
+  </ChatHeader>
+
+  <ChatContent>
+    <ChatBubble position="start" variant="minimal">
+      Modular Header, Content & Footer surfaces (`transparent`, `floating`, `glass`, `muted`).
+    </ChatBubble>
+  </ChatContent>
+
+  <ChatFooter variant="transparent">
+    <TextareaPrompt variant="transparent" />
+    <span className="text-[11px] text-muted-foreground">Shift+Enter for new line</span>
+  </ChatFooter>
+</Chat>
+TSX,
+                ],
+                [
+                    'id' => 'fullheight-assistant',
+                    'titleKey' => 'components.chat.sections.fullheight.title',
+                    'descKey' => 'components.chat.sections.fullheight.desc',
+                    'previewTitleKey' => 'components.chat.sections.fullheight.preview_title',
+                    'center' => true,
+                    'demo' => 'chat-fullheight-assistant',
+                    'code' => <<<'TSX'
+const catalogItems: TextareaPromptMentionItem[] = [
+  {
+    id: 'matcha',
+    label: 'Matcha Latte',
+    subtitle: 'Beverage',
+    category: 'Menu',
+    trigger: '@',
+    // avatar: 'https://example.com/matcha.jpg', // optional thumbnail
+    children: [
+      { id: 'matcha-oat', label: 'Matcha Latte — Oat Milk', subtitle: 'Rp 36.000' },
+      { id: 'matcha-almond', label: 'Matcha Latte — Almond Milk', subtitle: 'Rp 38.000' },
+    ],
+  },
+  { id: 'croissant', label: 'Butter Croissant', subtitle: 'Bakery', category: 'Menu', trigger: '@' },
+  { id: 'cmd-stock', label: 'stock-report', subtitle: 'Check low stock', category: 'Command', trigger: '/' },
+  { id: 'tag-seasonal', label: 'menu-musiman', subtitle: 'Seasonal menu items', category: 'Tag', trigger: '#' },
+];
+
+<div className="h-160">
+  <Chat
+    surface
+    fullHeight
+    autoScroll
+    composer={
+      <TextareaPrompt
+        loadingMode="spinner"
+        mentionTriggers={['@', '/', '#']}
+        mentions={catalogItems}
+        suggestions={['Cek stok hari ini', 'Ringkas penjualan']}
+      />
+    }
+  >
+    <ChatBubble
+      rich
+      copyable
+      actionsLayout="below"
+      buttonsPlacement="inside"
+      buttons={[
+        { label: 'Setujui & Tambah', action: 'approve-order', variant: 'primary', icon: 'check' },
+        { label: 'Ubah Varian', type: 'dropdown', items: [{ label: 'Oat Milk', action: 'set-variant' }] },
+      ]}
+      extras={<ProductCard />}
+      footer={<span>Tool: catalog_lookup</span>}
+    >
+      {'Rekomendasi **Matcha Latte**:\n- Gunakan susu oat'}
+    </ChatBubble>
+  </Chat>
+</div>
+TSX,
+                ],
             ],
             'propGroups' => [
                 [
@@ -282,10 +436,14 @@ TSX,
                         ['align', "'split' | 'left' | 'right'", "'split'", 'components.chat.propGroups.chat.items.align'],
                         ['gap', "'sm' | 'md' | 'lg'", "'md'", 'components.chat.propGroups.chat.items.gap'],
                         ['autoScroll', 'boolean', 'false', 'components.chat.propGroups.chat.items.autoScroll'],
+                        ['fullHeight', 'boolean', 'false', 'components.chat.propGroups.chat.items.fullHeight'],
                         ['variant', 'ChatBubbleVariant', '—', 'components.chat.propGroups.chat.items.variant'],
                         ['size', "'sm' | 'md' | 'lg'", '—', 'components.chat.propGroups.chat.items.size'],
                         ['tail', 'boolean', '—', 'components.chat.propGroups.chat.items.tail'],
-                        ['surface', 'boolean', 'false', 'components.chat.propGroups.chat.items.surface'],
+                        ['surface', 'boolean | null', 'auto', 'components.chat.propGroups.chat.items.surface'],
+                        ['headerVariant', "'default' | 'transparent' | 'glass' | 'muted'", "'default'", 'components.chat.propGroups.chat.items.headerVariant'],
+                        ['composerVariant', "'default' | 'transparent' | 'floating' | 'glass' | 'muted'", "'default'", 'components.chat.propGroups.chat.items.composerVariant'],
+                        ['footerVariant', "'default' | 'transparent' | 'glass' | 'muted'", "'default'", 'components.chat.propGroups.chat.items.footerVariant'],
                         ['locale', "'en' | 'id'", 'auto', 'components.chat.propGroups.chat.items.locale'],
                         ['label', 'string', "'Conversation messages'", 'components.chat.propGroups.chat.items.label'],
                         ['emptyTitle', 'string', '—', 'components.chat.propGroups.chat.items.emptyTitle'],
@@ -316,12 +474,31 @@ TSX,
                         ['time', 'string', '—', 'components.chat.propGroups.bubble.items.time'],
                         ['edited', 'boolean | string', 'false', 'components.chat.propGroups.bubble.items.edited'],
                         ['status', "'sending' | 'sent' | 'delivered' | 'read' | 'error' | null", 'null', 'components.chat.propGroups.bubble.items.status'],
+                        ['errorMessage', 'string', '—', 'components.chat.propGroups.bubble.items.errorMessage'],
+                        ['showStatusLabel', 'boolean', 'true', 'components.chat.propGroups.bubble.items.showStatusLabel'],
+                        ['rich', 'boolean', 'false', 'components.chat.propGroups.bubble.items.rich'],
+                        ['preserveWhitespace', 'boolean', 'false', 'components.chat.propGroups.bubble.items.preserveWhitespace'],
                         ['reply', 'ChatReply | null', 'null', 'components.chat.propGroups.bubble.items.reply'],
+                        ['replyStyle', "'inset' | 'above' | 'minimal'", "'inset'", 'components.chat.propGroups.bubble.items.replyStyle'],
                         ['replySlot', 'ReactNode', '—', 'components.chat.propGroups.bubble.items.replySlot'],
+                        ['onReplyClick', '(targetId: string, reply: ChatReply) => void', '—', 'components.chat.propGroups.bubble.items.onReplyClick'],
                         ['attachments', 'ChatAttachment[]', '[]', 'components.chat.propGroups.bubble.items.attachments'],
                         ['lightbox', 'boolean', 'true', 'components.chat.propGroups.bubble.items.lightbox'],
                         ['attachmentsSlot', 'ReactNode', '—', 'components.chat.propGroups.bubble.items.attachmentsSlot'],
+                        ['extras', 'ReactNode', '—', 'components.chat.propGroups.bubble.items.extras'],
                         ['reactions', 'ChatReaction[]', '[]', 'components.chat.propGroups.bubble.items.reactions'],
+                        ['copyable', 'boolean', 'false', 'components.chat.propGroups.bubble.items.copyable'],
+                        ['editable', 'boolean', 'false', 'components.chat.propGroups.bubble.items.editable'],
+                        ['deletable', 'boolean', 'false', 'components.chat.propGroups.bubble.items.deletable'],
+                        ['actionButtons', 'ChatActionItem[]', '[]', 'components.chat.propGroups.bubble.items.actionButtons'],
+                        ['actionsLayout', "'toolbar' | 'dropdown' | 'split' | 'below'", "'toolbar'", 'components.chat.propGroups.bubble.items.actionsLayout'],
+                        ['actionsVisibility', "'hover' | 'always'", "'hover'", 'components.chat.propGroups.bubble.items.actionsVisibility'],
+                        ['buttons', 'ChatActionItem[]', '[]', 'components.chat.propGroups.bubble.items.buttons'],
+                        ['buttonsSlot', 'ReactNode', '—', 'components.chat.propGroups.bubble.items.buttonsSlot'],
+                        ['buttonsPlacement', "'below' | 'inside'", "'below'", 'components.chat.propGroups.bubble.items.buttonsPlacement'],
+                        ['onAction', '(action: string, payload: unknown, item: ChatActionItem) => void', '—', 'components.chat.propGroups.bubble.items.onAction'],
+                        ['onEdit', '(id: string | undefined, text: string) => void', '—', 'components.chat.propGroups.bubble.items.onEdit'],
+                        ['onDelete', '(id: string | undefined, text: string) => void', '—', 'components.chat.propGroups.bubble.items.onDelete'],
                         ['onReactionClick', '(emoji: string, nextActive: boolean, nextCount: number) => void', '—', 'components.chat.propGroups.bubble.items.onReactionClick'],
                         ['onRetry', '() => void', '—', 'components.chat.propGroups.bubble.items.onRetry'],
                         ['header', 'ReactNode', '—', 'components.chat.propGroups.bubble.items.header'],
@@ -346,6 +523,18 @@ TSX,
                         ['label', 'string', '—', 'components.chat.propGroups.helpers.items.label'],
                         ['tail', 'boolean', 'true', 'components.chat.propGroups.helpers.items.tail'],
                         ['label (ChatDate)', 'ReactNode', '—', 'components.chat.propGroups.helpers.items.dateLabel'],
+                    ],
+                ],
+                [
+                    'id' => 'part-props',
+                    'titleKey' => 'components.chat.propGroups.parts.title',
+                    'descKey' => 'components.chat.propGroups.parts.desc',
+                    'items' => [
+                        ['variant (ChatHeader)', "'default' | 'transparent' | 'glass' | 'muted'", "'default'", 'components.chat.propGroups.parts.items.headerVariant'],
+                        ['padding (ChatContent)', "'none' | 'sm' | 'md' | 'lg'", 'auto', 'components.chat.propGroups.parts.items.contentPadding'],
+                        ['align / gap (ChatContent)', "'split'|'left'|'right' / 'sm'|'md'|'lg'", 'inherit', 'components.chat.propGroups.parts.items.contentAlign'],
+                        ['emptyState / emptyTitle (ChatContent)', 'ReactNode / string', 'inherit', 'components.chat.propGroups.parts.items.contentEmpty'],
+                        ['variant (ChatFooter)', "'default' | 'transparent' | 'floating' | 'glass' | 'muted'", "'default'", 'components.chat.propGroups.parts.items.footerVariant'],
                     ],
                 ],
             ],

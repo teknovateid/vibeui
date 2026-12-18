@@ -105,9 +105,9 @@ BLADE;
     $interactiveAlignSnippet = <<<'BLADE'
 <div x-data="{ align: 'split' }" class="space-y-3">
     <div class="inline-flex gap-1.5">
-        <vibe:button size="xs" ::variant="align === 'split' ? 'primary' : 'secondary'" @click="align = 'split'">Split</vibe:button>
-        <vibe:button size="xs" ::variant="align === 'left' ? 'primary' : 'secondary'" @click="align = 'left'">All Left</vibe:button>
-        <vibe:button size="xs" ::variant="align === 'right' ? 'primary' : 'secondary'" @click="align = 'right'">All Right</vibe:button>
+        <button type="button" class="inline-flex items-center justify-center rounded-lg px-2.5 h-7 text-xs font-medium transition-colors cursor-pointer" :class="align === 'split' ? 'bg-primary text-primary-foreground shadow-2xs' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'" @click="align = 'split'">Split</button>
+        <button type="button" class="inline-flex items-center justify-center rounded-lg px-2.5 h-7 text-xs font-medium transition-colors cursor-pointer" :class="align === 'left' ? 'bg-primary text-primary-foreground shadow-2xs' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'" @click="align = 'left'">All Left</button>
+        <button type="button" class="inline-flex items-center justify-center rounded-lg px-2.5 h-7 text-xs font-medium transition-colors cursor-pointer" :class="align === 'right' ? 'bg-primary text-primary-foreground shadow-2xs' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'" @click="align = 'right'">All Right</button>
     </div>
 
     <vibe:chat :surface="true" x-bind:class="'vibe-chat-' + align">
@@ -140,12 +140,133 @@ BLADE;
 
     $variantsSnippet = <<<'BLADE'
 <vibe:chat :surface="true">
+    <vibe:chat.bubble position="start" variant="auto" name="Auto (Incoming)">Resolves to secondary</vibe:chat.bubble>
+    <vibe:chat.bubble position="end" variant="auto" name="Auto (Outgoing)">Resolves to primary</vibe:chat.bubble>
     <vibe:chat.bubble position="start" variant="default" name="Default">Card surface</vibe:chat.bubble>
     <vibe:chat.bubble position="end" variant="primary" name="Primary">Primary surface</vibe:chat.bubble>
+    <vibe:chat.bubble position="start" variant="secondary" name="Secondary">Secondary surface</vibe:chat.bubble>
     <vibe:chat.bubble position="end" variant="soft" name="Soft AI">Tinted accent</vibe:chat.bubble>
+    <vibe:chat.bubble position="start" variant="bordered" name="Bordered">Transparent bordered surface</vibe:chat.bubble>
     <vibe:chat.bubble position="start" variant="minimal" name="Minimal">Minimal prose bubble</vibe:chat.bubble>
+    <vibe:chat.bubble position="start" variant="info" :showAvatar="false">Info notice</vibe:chat.bubble>
     <vibe:chat.bubble position="start" variant="success" :showAvatar="false">Deployment passed</vibe:chat.bubble>
+    <vibe:chat.bubble position="start" variant="warning" :tail="false" :showAvatar="false">Webhook latency elevated</vibe:chat.bubble>
     <vibe:chat.bubble position="start" variant="destructive" :tail="false" :showAvatar="false">Webhook failed</vibe:chat.bubble>
+</vibe:chat>
+BLADE;
+
+    $sizesSnippet = <<<'BLADE'
+<vibe:chat :surface="true">
+    <vibe:chat.bubble position="start" size="sm" name="Compact">Small bubble (`size="sm"`)</vibe:chat.bubble>
+    <vibe:chat.bubble position="start" size="md" name="Default">Medium bubble (`size="md"`)</vibe:chat.bubble>
+    <vibe:chat.bubble position="end" size="lg" name="Large" :tail="false">Large uniform corners (`:tail="false"`)</vibe:chat.bubble>
+</vibe:chat>
+BLADE;
+
+    $repliesSnippet = <<<'BLADE'
+<vibe:chat :surface="true">
+    <vibe:chat.bubble id="orig-msg" position="start" name="Nina" time="10:02">
+        Screenshot UI audit dan PDF laporan sudah saya unggah.
+    </vibe:chat.bubble>
+
+    {{-- 1. Inset card (default) with thumbnail, attachment & clickable jump --}}
+    <vibe:chat.bubble
+        position="end"
+        name="You"
+        time="10:04"
+        replyStyle="inset"
+        :reply="[
+            'id' => 'orig-msg',
+            'author' => 'Nina',
+            'time' => '10:02',
+            'text' => 'Screenshot UI audit dan PDF laporan sudah saya unggah.',
+            'attachment' => 'ui-audit-v4.pdf',
+            'image' => $previewImage,
+        ]"
+    >
+        Sudah aku cek — klik kutipan di atas untuk melompat ke pesan Nina.
+    </vibe:chat.bubble>
+
+    {{-- 2. Above floating style & Minimal inline quote --}}
+    <vibe:chat.bubble
+        position="start"
+        name="Alex"
+        replyStyle="above"
+        :reply="['id' => 'orig-msg', 'author' => 'Nina', 'text' => 'Screenshot UI audit & PDF...']"
+    >
+        Gaya floating di atas bubble (`replyStyle="above"`).
+    </vibe:chat.bubble>
+
+    <vibe:chat.bubble
+        position="end"
+        variant="soft"
+        name="Vibe AI"
+        replyStyle="minimal"
+        :reply="['id' => 'orig-msg', 'author' => 'Nina', 'text' => 'Screenshot UI audit']"
+    >
+        Gaya ringkas 1 baris (`replyStyle="minimal"`).
+    </vibe:chat.bubble>
+</vibe:chat>
+BLADE;
+
+    $bubbleActionsSnippet = <<<'BLADE'
+<vibe:chat :surface="true">
+    {{-- 1. Compact Dropdown Actions (kebab menu) --}}
+    <vibe:chat.bubble
+        position="end"
+        :copyable="true"
+        :editable="true"
+        :deletable="true"
+        actionsVisibility="always"
+        actionsLayout="dropdown"
+        :actionButtons="[['label' => 'Pin pesan', 'action' => 'pin', 'icon' => 'pin']]"
+    >
+        Semua aksi utilitas terlipat rapi di dalam dropdown `⋯`.
+    </vibe:chat.bubble>
+
+    {{-- 2. Below actions + Dynamic AI confirmation buttons --}}
+    <vibe:chat.bubble
+        position="start"
+        name="Vibe AI"
+        :copyable="true"
+        actionsLayout="below"
+        buttonsPlacement="inside"
+        :buttons="[
+            ['label' => 'Setujui', 'action' => 'approve', 'variant' => 'primary', 'icon' => 'check'],
+            ['label' => 'Pilih Aksi', 'type' => 'dropdown', 'variant' => 'secondary', 'items' => [
+                ['label' => 'Simpan Draft', 'action' => 'draft', 'icon' => 'pin'],
+                ['separator' => true],
+                ['label' => 'Hapus Saran', 'action' => 'discard', 'variant' => 'destructive', 'icon' => 'trash'],
+            ]],
+            ['type' => 'pill', 'label' => 'Detail', 'action' => 'details', 'variant' => 'secondary'],
+        ]"
+    >
+        Apakah perubahan stok Matcha Latte boleh langsung diterapkan?
+    </vibe:chat.bubble>
+</vibe:chat>
+BLADE;
+
+    $composerStylesSnippet = <<<'BLADE'
+{{-- Modular 3-part layout: header + content + footer --}}
+<vibe:chat id="ai-chat" :surface="true" :fullHeight="true" class="h-[600px]">
+    <vibe:chat.header variant="transparent">
+        <span class="text-sm font-semibold">AI Workspace</span>
+        <vibe:badge variant="secondary" size="xs">transparent</vibe:badge>
+    </vibe:chat.header>
+
+    <vibe:chat.content>
+        <vibe:chat.bubble position="start" variant="minimal" name="Assistant">
+            Bagi `<vibe:chat>` menjadi `header`, `content`, dan `footer` dengan gaya `transparent`, `floating`, `glass`, atau `muted`.
+        </vibe:chat.bubble>
+    </vibe:chat.content>
+
+    <vibe:chat.footer variant="transparent">
+        <vibe:textarea.prompt variant="transparent" name="prompt" />
+        <div class="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>Shift+Enter untuk baris baru</span>
+            <span>Footer komposer menyatu mulus</span>
+        </div>
+    </vibe:chat.footer>
 </vibe:chat>
 BLADE;
 
@@ -464,6 +585,12 @@ BLADE;
             <vibe:preview :title="__('docs/chat.variants.variants_title')" :code="$variantsSnippet">
                 <div class="w-full max-w-2xl">
                     <vibe:chat id="chat-variants-demo" :surface="true">
+                        <vibe:chat.bubble position="start" variant="auto" :avatar="$sarahAvatar" name="Auto (Incoming)">
+                            Automatic incoming tone (`variant="auto"` -> `secondary`).
+                        </vibe:chat.bubble>
+                        <vibe:chat.bubble position="end" variant="auto" :avatar="$youAvatar" name="Auto (Outgoing)">
+                            Automatic outgoing tone (`variant="auto"` -> `primary`).
+                        </vibe:chat.bubble>
                         <vibe:chat.bubble position="start" variant="default" :avatar="$sarahAvatar" name="Default">
                             Card background (`default`) with hairline border.
                         </vibe:chat.bubble>
@@ -493,6 +620,22 @@ BLADE;
                         </vibe:chat.bubble>
                         <vibe:chat.bubble position="start" variant="destructive" :tail="false" :showAvatar="false">
                             Payment authorization declined (`destructive`, `:tail="false"`).
+                        </vibe:chat.bubble>
+                    </vibe:chat>
+                </div>
+            </vibe:preview>
+
+            <vibe:preview :title="__('docs/chat.variants.sizes_title')" :code="$sizesSnippet">
+                <div class="w-full max-w-2xl">
+                    <vibe:chat id="chat-sizes-demo" :surface="true">
+                        <vibe:chat.bubble position="start" size="sm" :avatar="$sarahAvatar" name="Small (sm)">
+                            Compact spacing and `text-xs` (`size="sm"`).
+                        </vibe:chat.bubble>
+                        <vibe:chat.bubble position="start" size="md" :avatar="$alexAvatar" name="Medium (md)">
+                            Standard spacing and `text-sm` (`size="md"`, default).
+                        </vibe:chat.bubble>
+                        <vibe:chat.bubble position="end" size="lg" :avatar="$youAvatar" name="Large (lg) • No Tail" :tail="false" status="read">
+                            Roomy padding (`size="lg"`) with uniform rounded corners (`:tail="false"`).
                         </vibe:chat.bubble>
                     </vibe:chat>
                 </div>
@@ -529,7 +672,171 @@ BLADE;
         </div>
     </x-docs.ui.section>
 
-    {{-- 3. Rich Features --}}
+    {{-- 3. Quoted Replies --}}
+    <x-docs.ui.section
+        id="replies"
+        :title="__('docs/chat.replies.title')"
+        :description="__('docs/chat.replies.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/chat.replies.styles_title')" :code="$repliesSnippet">
+            <div class="w-full max-w-2xl">
+                <vibe:chat id="chat-replies-demo" :surface="true">
+                    <vibe:chat.bubble id="docs-reply-source-nina" position="start" :avatar="$ninaAvatar" name="Nina" role="PM" time="10:02">
+                        Can you review the revised token contrast & PDF summary before launch?
+                    </vibe:chat.bubble>
+
+                    <vibe:chat.bubble
+                        position="end"
+                        :avatar="$youAvatar"
+                        name="You"
+                        time="10:04"
+                        status="read"
+                        replyStyle="inset"
+                        :reply="[
+                            'id' => 'docs-reply-source-nina',
+                            'author' => 'Nina',
+                            'time' => '10:02',
+                            'text' => 'Can you review the revised token contrast & PDF summary before launch?',
+                            'attachment' => 'ui-audit-v4.pdf',
+                            'image' => $previewImage,
+                        ]"
+                    >
+                        Inset card (`replyStyle="inset"`) with inner pill bar, attachment badge, thumbnail & click-to-jump!
+                    </vibe:chat.bubble>
+
+                    <vibe:chat.bubble
+                        position="start"
+                        :avatar="$alexAvatar"
+                        name="Alex"
+                        time="10:06"
+                        replyStyle="above"
+                        :reply="[
+                            'id' => 'docs-reply-source-nina',
+                            'author' => 'Nina',
+                            'time' => '10:02',
+                            'text' => 'Can you review the revised token contrast & PDF summary before launch?',
+                        ]"
+                    >
+                        Floating quote positioned cleanly above the bubble (`replyStyle="above"`).
+                    </vibe:chat.bubble>
+
+                    <vibe:chat.bubble
+                        position="end"
+                        variant="soft"
+                        :avatar="['name' => 'Vibe AI', 'color' => 'primary']"
+                        name="Vibe AI"
+                        time="10:07"
+                        replyStyle="minimal"
+                        :reply="[
+                            'id' => 'docs-reply-source-nina',
+                            'author' => 'Nina',
+                            'text' => 'Can you review the revised token contrast & PDF summary before launch?',
+                        ]"
+                    >
+                        Compact single-line reference (`replyStyle="minimal"`).
+                    </vibe:chat.bubble>
+                </vibe:chat>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 4. Bubble Actions & Dynamic AI Buttons --}}
+    <x-docs.ui.section
+        id="bubble-actions"
+        :title="__('docs/chat.bubble_actions.title')"
+        :description="__('docs/chat.bubble_actions.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/chat.bubble_actions.layouts_title')" :code="$bubbleActionsSnippet">
+            <div
+                class="w-full max-w-2xl"
+                x-data="{ lastEvent: '' }"
+                @vibe:chat-action="lastEvent = $event.detail?.action + ($event.detail?.payload ? ' (' + JSON.stringify($event.detail.payload) + ')' : ''); window.$vibe?.toast?.info?.('Action: ' + $event.detail?.action);"
+                @vibe:chat-edit="window.$vibe?.toast?.info?.('Edit requested')"
+                @vibe:chat-delete="window.$vibe?.toast?.warning?.('Delete requested')"
+            >
+                <vibe:chat id="chat-actions-layouts-demo" :surface="true">
+                    <vibe:chat.bubble
+                        id="actions-toolbar-ex"
+                        position="end"
+                        name="Toolbar Capsule"
+                        :avatar="$youAvatar"
+                        :copyable="true"
+                        :editable="true"
+                        :deletable="true"
+                        actionsVisibility="always"
+                        actionsLayout="toolbar"
+                        :actionButtons="[['label' => 'Pin', 'action' => 'pin', 'icon' => 'pin', 'placement' => 'menu']]"
+                    >
+                        <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted/60">actionsLayout="toolbar"</code> keeps icon actions &amp; menu inside one clean floating capsule.
+                    </vibe:chat.bubble>
+
+                    <vibe:chat.bubble
+                        id="actions-dropdown-ex"
+                        position="end"
+                        name="Dropdown Menu"
+                        :avatar="$youAvatar"
+                        :copyable="true"
+                        :editable="true"
+                        :deletable="true"
+                        actionsVisibility="always"
+                        actionsLayout="dropdown"
+                        :actionButtons="[['label' => 'Bookmark', 'action' => 'bookmark', 'icon' => 'pin']]"
+                    >
+                        <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted/60">actionsLayout="dropdown"</code> collapses all utilities into a crisp <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted/60">⋯</code> <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted/60">&lt;vibe:dropdown&gt;</code>.
+                    </vibe:chat.bubble>
+
+                    <vibe:chat.bubble
+                        id="actions-split-ex"
+                        position="start"
+                        name="Split Capsule"
+                        :avatar="$sarahAvatar"
+                        :copyable="true"
+                        :editable="true"
+                        :deletable="true"
+                        actionsVisibility="always"
+                        actionsLayout="split"
+                        :actionButtons="[['label' => 'Follow up', 'action' => 'followup', 'icon' => 'sparkles']]"
+                    >
+                        <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted/60">actionsLayout="split"</code> pairs 1-click Copy with a <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted/60">⋯</code> dropdown for everything else.
+                    </vibe:chat.bubble>
+
+                    <vibe:chat.bubble
+                        id="actions-ai-dynamic-ex"
+                        position="start"
+                        name="Vibe AI"
+                        role="Copilot"
+                        variant="soft"
+                        :avatar="['name' => 'Vibe AI', 'color' => 'primary']"
+                        :copyable="true"
+                        actionsVisibility="always"
+                        actionsLayout="below"
+                        :actionButtons="[['label' => 'Regenerate', 'action' => 'regenerate', 'icon' => 'refresh']]"
+                        buttonsPlacement="inside"
+                        :buttons="[
+                            ['label' => 'Setujui Tool Call', 'action' => 'approve-tool', 'variant' => 'primary', 'icon' => 'check', 'payload' => ['scope' => 'stock']],
+                            ['label' => 'Mode Eksekusi', 'type' => 'dropdown', 'variant' => 'secondary', 'icon' => 'sliders', 'items' => [
+                                ['label' => 'Dry Run (Preview)', 'action' => 'mode-dry', 'icon' => 'sparkles'],
+                                ['label' => 'Apply Immediately', 'action' => 'mode-apply', 'icon' => 'check'],
+                                ['separator' => true],
+                                ['label' => 'Tolak & Laporkan', 'action' => 'mode-reject', 'variant' => 'destructive', 'icon' => 'x'],
+                            ]],
+                            ['type' => 'pill', 'label' => 'Lihat Log', 'action' => 'view-log', 'variant' => 'secondary'],
+                            ['type' => 'icon', 'title' => 'Helpful', 'action' => 'helpful', 'icon' => 'thumbs-up'],
+                        ]"
+                    >
+                        `actionsLayout="below"` + `:buttons` (`primary`, `dropdown`, `pill`, `icon`) for AI confirmations.
+                        <x-slot:footer>
+                            <span x-show="lastEvent" x-text="'Triggered: ' + lastEvent"></span>
+                        </x-slot:footer>
+                    </vibe:chat.bubble>
+                </vibe:chat>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 5. Rich Features --}}
     <x-docs.ui.section
         id="rich"
         :title="__('docs/chat.rich.title')"
@@ -540,18 +847,8 @@ BLADE;
             <div class="w-full max-w-2xl">
                 <vibe:chat id="chat-rich-demo" :surface="true">
                     <vibe:chat.date label="Yesterday" />
-                    <vibe:chat.bubble position="start" :avatar="$ninaAvatar" name="Nina" role="PM" time="17:45">
+                    <vibe:chat.bubble id="rich-nina-msg" position="start" :avatar="$ninaAvatar" name="Nina" role="PM" time="17:45" :copyable="true" actionsLayout="toolbar">
                         Can you share the latest dashboard screenshot plus the audit PDF?
-                        <x-slot:actions>
-                            <vibe:button
-                                size="xs"
-                                variant="secondary"
-                                x-data="{}"
-                                @click="window.navigator?.clipboard?.writeText?.('Can you share the latest dashboard screenshot plus the audit PDF?'); window.$vibe?.toast?.success?.('Copied message to clipboard');"
-                            >
-                                Copy
-                            </vibe:button>
-                        </x-slot:actions>
                     </vibe:chat.bubble>
 
                     <vibe:chat.date label="Today" />
@@ -561,7 +858,14 @@ BLADE;
                         name="You"
                         time="09:10"
                         status="read"
-                        :reply="['author' => 'Nina', 'text' => 'Can you share the latest dashboard screenshot plus the audit PDF?']"
+                        :reply="[
+                            'id' => 'rich-nina-msg',
+                            'author' => 'Nina',
+                            'time' => '17:45',
+                            'text' => 'Can you share the latest dashboard screenshot plus the audit PDF?',
+                            'image' => $previewImage,
+                            'attachment' => '2 files',
+                        ]"
                         :attachments="$richAttachments"
                         :reactions="[['emoji' => '👍', 'count' => 4, 'active' => true], ['emoji' => '🚀', 'count' => 2]]"
                     >
@@ -586,7 +890,7 @@ BLADE;
                 x-data="window.vibeDocsChatTextareaDemo()"
                 class="w-full max-w-2xl"
             >
-                <vibe:chat id="chat-composer-textarea-demo" :surface="true" :autoScroll="true" log-class="h-72">
+                <vibe:chat id="chat-composer-textarea-demo" :surface="true" :autoScroll="true" :fullHeight="true" class="h-[580px]">
                     <x-slot:header>
                         <div class="flex flex-wrap items-center justify-between w-full gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -619,6 +923,18 @@ BLADE;
                     </vibe:chat.bubble>
                     <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="10:03" status="read">
                         Testing the standard Textarea composer inside &lt;vibe:chat&gt;.
+                    </vibe:chat.bubble>
+                    <vibe:chat.bubble position="end" :grouped="true" :avatar="$youAvatar" time="10:03" status="read">
+                        We also want to verify how multiple turns scroll cleanly above the docked composer.
+                    </vibe:chat.bubble>
+                    <vibe:chat.bubble position="start" :avatar="$ninaAvatar" name="Nina" role="Support" time="10:04">
+                        Great! Try switching between Split, Left, and Right alignment above or pressing Enter to send a new message.
+                    </vibe:chat.bubble>
+                    <vibe:chat.bubble position="start" :grouped="true" :avatar="$ninaAvatar" time="10:04">
+                        Consecutive grouped messages keep avatar alignment automatically.
+                    </vibe:chat.bubble>
+                    <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="10:05" status="read">
+                        Looks crisp — autoScroll keeps the newest reply anchored in view.
                     </vibe:chat.bubble>
 
                     <template x-for="msg in messages" :key="msg.id">
@@ -700,7 +1016,7 @@ BLADE;
                 @vibe:prompt-submit="handlePrompt($event.detail)"
                 class="w-full max-w-2xl"
             >
-                <vibe:chat id="chat-composer-prompt-demo" :surface="true" :autoScroll="true" log-class="h-72">
+                <vibe:chat id="chat-composer-prompt-demo" :surface="true" :autoScroll="true" :fullHeight="true" class="h-[600px]">
                     <x-slot:header>
                         <div class="flex flex-wrap items-center justify-between w-full gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -738,6 +1054,33 @@ BLADE;
                         :reactions="[['emoji' => '✨', 'count' => 1]]"
                     >
                         Drop screenshots or PDF files anywhere, paste from clipboard (Ctrl/Cmd+V), and ask any question.
+                    </vibe:chat.bubble>
+                    <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="10:16" status="read">
+                        Can you review our checkout spacing and contrast before we ship v1.9?
+                    </vibe:chat.bubble>
+                    <vibe:chat.bubble
+                        position="start"
+                        variant="soft"
+                        :avatar="['name' => 'Vibe AI', 'color' => 'primary', 'indicator' => 'online']"
+                        name="Vibe AI"
+                        role="Copilot"
+                        time="10:16"
+                    >
+                        Checked your cards and summary panel: primary CTA contrast passes AA cleanly, and increasing vertical padding between line items improves scanability.
+                    </vibe:chat.bubble>
+                    <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="10:17" status="read">
+                        Perfect. Drop another screenshot here if we want to compare mobile breakpoints!
+                    </vibe:chat.bubble>
+                    <vibe:chat.bubble
+                        position="start"
+                        variant="soft"
+                        :avatar="['name' => 'Vibe AI', 'color' => 'primary', 'indicator' => 'online']"
+                        name="Vibe AI"
+                        role="Copilot"
+                        time="10:18"
+                        :reactions="[['emoji' => '👍', 'count' => 2]]"
+                    >
+                        Ready whenever you are — send or paste any image to inspect it with ImageLightbox.
                     </vibe:chat.bubble>
 
                     <template x-for="msg in messages" :key="msg.id">
@@ -824,6 +1167,434 @@ BLADE;
                             @vibe:prompt-stop="stopStream()"
                         />
                     </x-slot:composer>
+                </vibe:chat>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 6. Full-Height Assistant, Extras, Rich Text & Livewire + @blaze Guide --}}
+    <x-docs.ui.section
+        id="livewire-dan-blaze"
+        :title="__('docs/chat.livewire_ai.title')"
+        :description="__('docs/chat.livewire_ai.desc')"
+        divider
+    >
+        <div class="space-y-6">
+            <vibe:preview :title="__('docs/chat.livewire_ai.preview_title')">
+                <vibe:preview.code>
+@@php
+    $mentionCatalog = [
+        [
+            'id' => 'matcha',
+            'label' => 'Matcha Latte',
+            'subtitle' => 'Beverage',
+            'category' => 'Menu',
+            'trigger' => '@',
+            // 'avatar' => 'https://example.com/matcha.jpg', // opsional thumbnail
+            'children' => [
+                ['id' => 'matcha-oat', 'label' => 'Matcha Latte — Oat Milk', 'subtitle' => 'Rp 36.000'],
+                ['id' => 'matcha-almond', 'label' => 'Matcha Latte — Almond Milk', 'subtitle' => 'Rp 38.000'],
+            ],
+        ],
+        ['id' => 'croissant', 'label' => 'Butter Croissant', 'subtitle' => 'Bakery', 'category' => 'Menu', 'trigger' => '@'],
+        ['id' => 'cmd-stock', 'label' => 'stock-report', 'subtitle' => 'Cek stok menipis', 'category' => 'Command', 'trigger' => '/'],
+        ['id' => 'tag-seasonal', 'label' => 'menu-musiman', 'subtitle' => 'Koleksi menu musiman', 'category' => 'Tag', 'trigger' => '#'],
+    ];
+@@endphp
+
+<\vibe:chat id="ai-assistant" :surface="true" :fullHeight="true" :autoScroll="true" class="h-160">
+    <\vibe:chat.bubble
+        position="start"
+        name="Smart Cafe AI"
+        role="MCP"
+        :rich="true"
+        :copyable="true"
+        actionsLayout="below"
+        :actionButtons="[
+            ['label' => 'Regenerate', 'action' => 'regenerate', 'icon' => 'refresh'],
+            ['label' => 'Pin', 'action' => 'pin', 'icon' => 'pin', 'placement' => 'menu'],
+        ]"
+        buttonsPlacement="inside"
+        :buttons="[
+            ['label' => 'Setujui & Tambah', 'action' => 'approve-order', 'variant' => 'primary', 'icon' => 'check', 'payload' => ['qty' => 2]],
+            ['label' => 'Ubah Varian', 'type' => 'dropdown', 'variant' => 'secondary', 'icon' => 'sliders', 'items' => [
+                ['label' => 'Oat Milk (Rp 36.000)', 'action' => 'set-variant', 'payload' => ['variant' => 'Oat Milk'], 'icon' => 'sparkles'],
+                ['label' => 'Almond Milk (Rp 38.000)', 'action' => 'set-variant', 'payload' => ['variant' => 'Almond Milk'], 'icon' => 'sparkles'],
+                ['separator' => true],
+                ['label' => 'Tanpa Tambahan', 'action' => 'set-variant', 'payload' => ['variant' => 'Regular']],
+            ]],
+            ['label' => 'Batalkan', 'action' => 'cancel-order', 'variant' => 'ghost', 'icon' => 'x'],
+            ['type' => 'pill', 'label' => 'Lihat Resep', 'action' => 'view-recipe', 'variant' => 'secondary'],
+        ]"
+    >
+        Rekomendasi **Matcha Latte**:
+        - Gunakan susu oat untuk rasa lebih creamy
+        - Cek stok di [Katalog Produk](/products/matcha)
+        <\x-slot:extras>
+            <\vibe:card class="p-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-semibold">Uji Matcha Latte</p>
+                        <p class="text-[11px] text-muted-foreground">Rp 32.000 • Stok 14</p>
+                    </div>
+                    <\vibe:button size="xs" variant="secondary" :disabled="$busy" wire:click="addProduct(@@js($product))">
+                        Tambah
+                    </\vibe:button>
+                </div>
+            </\vibe:card>
+        </\x-slot:extras>
+        <\x-slot:footer>
+            <span>2 alat MCP dipanggil</span>
+        </\x-slot:footer>
+    </\vibe:chat.bubble>
+
+    <\vibe:chat.bubble
+        id="msg-failed"
+        position="end"
+        status="error"
+        errorMessage="Koneksi MCP timeout (504)."
+        :copyable="true"
+        :editable="true"
+        :deletable="true"
+        actionsVisibility="always"
+        actionsLayout="dropdown"
+        :actionButtons="[['label' => 'Pin pesan', 'action' => 'pin', 'icon' => 'pin']]"
+        @@vibe:chat-retry="Livewire.dispatch('retry-message', { id: $event.detail.id })"
+    >
+        Tolong cek pesanan meja 4
+        <\x-slot:footer>
+            <span>Model: Fast</span>
+        </\x-slot:footer>
+    </\vibe:chat.bubble>
+
+    <\x-slot:composer>
+        <\vibe:textarea.prompt
+            name="prompt"
+            filesName="attachments"
+            accept="image/*,.pdf,.md,.txt"
+            :maxFiles="4"
+            maxSize="5MB"
+            loadingMode="spinner"
+            :mentionTriggers="['@', '/', '#']"
+            :mentions="$mentionCatalog"
+            :suggestions="['Cek stok hari ini', 'Ringkas penjualan']"
+        />
+    </\x-slot:composer>
+</\vibe:chat>
+                </vibe:preview.code>
+
+                <div
+                    class="w-full max-w-2xl h-160"
+                    x-data="{
+                        aiStatus: 'pending',
+                        selectedVariant: 'Oat Milk',
+                        lastAction: ''
+                    }"
+                    @vibe:chat-action="
+                        const d = $event.detail || {};
+                        if (d.action === 'approve-order') {
+                            aiStatus = 'approved';
+                            lastAction = 'Pesanan (' + selectedVariant + ') disetujui';
+                        } else if (d.action === 'cancel-order') {
+                            aiStatus = 'cancelled';
+                            lastAction = 'Dibatalkan pengguna';
+                        } else if (d.action === 'set-variant' && d.payload?.variant) {
+                            selectedVariant = d.payload.variant;
+                            aiStatus = 'pending';
+                            lastAction = 'Varian diubah ke ' + d.payload.variant;
+                        } else if (d.action) {
+                            lastAction = 'Aksi: ' + d.action;
+                        }
+                    "
+                >
+                    <vibe:chat id="chat-fullheight-preview" :surface="true" :fullHeight="true" :autoScroll="true">
+                        <x-slot:header>
+                            <div class="flex items-center justify-between w-full">
+                                <span class="text-sm font-semibold text-foreground">Assistant Full-Height Preview</span>
+                                <vibe:badge variant="secondary" size="xs">fullHeight="true"</vibe:badge>
+                            </div>
+                        </x-slot:header>
+
+                        <vibe:chat.date label="Today" />
+
+                        <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="10:28" status="read">
+                            Halo Vibe AI, tolong cek ringkasan penjualan minuman terlaris pagi ini.
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="start" :avatar="['name' => 'Vibe AI', 'color' => 'primary']" name="Vibe AI" role="MCP" time="10:28">
+                            Pagi ini Matcha Latte memimpin dengan 38 cup terjual, disusul Es Kopi Susu (29 cup) dan Butter Croissant (21 pcs).
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="10:29" status="read">
+                            Sip! Menu apa yang paling cocok direkomendasikan untuk stok varian susu oat?
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="start" :avatar="['name' => 'Vibe AI', 'color' => 'primary']" name="Vibe AI" role="MCP" time="10:29">
+                            Saya siapkan rekomendasi pesanan &amp; opsi varian di bawah agar bisa langsung disetujui satu klik.
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble
+                            id="preview-ai-msg"
+                            position="start"
+                            name="Vibe AI"
+                            role="MCP"
+                            time="10:30"
+                            :rich="true"
+                            :copyable="true"
+                            actionsLayout="below"
+                            :actionButtons="[
+                                ['label' => 'Regenerate', 'action' => 'regenerate', 'icon' => 'refresh'],
+                                ['label' => 'Pin', 'action' => 'pin', 'icon' => 'pin', 'placement' => 'menu'],
+                            ]"
+                            buttonsPlacement="inside"
+                            :buttons="[
+                                ['label' => 'Setujui & Tambah', 'action' => 'approve-order', 'variant' => 'primary', 'icon' => 'check', 'payload' => ['qty' => 2]],
+                                ['label' => 'Ubah Varian', 'type' => 'dropdown', 'variant' => 'secondary', 'icon' => 'sliders', 'items' => [
+                                    ['label' => 'Oat Milk (Rp 36.000)', 'action' => 'set-variant', 'payload' => ['variant' => 'Oat Milk'], 'icon' => 'sparkles'],
+                                    ['label' => 'Almond Milk (Rp 38.000)', 'action' => 'set-variant', 'payload' => ['variant' => 'Almond Milk'], 'icon' => 'sparkles'],
+                                    ['separator' => true],
+                                    ['label' => 'Tanpa Tambahan', 'action' => 'set-variant', 'payload' => ['variant' => 'Regular']],
+                                ]],
+                                ['label' => 'Batalkan', 'action' => 'cancel-order', 'variant' => 'ghost', 'icon' => 'x'],
+                                ['type' => 'pill', 'label' => 'Lihat Resep', 'action' => 'view-recipe', 'variant' => 'secondary'],
+                            ]"
+                        >
+                            Rekomendasi **Matcha Latte**:
+                            - Gunakan susu oat untuk tekstur lebih lembut
+                            - Detail resep ada di [Dokumen Menu](/docs/blade/chat)
+                            <x-slot:extras>
+                                <div class="rounded-xl border border-border/80 bg-card p-3 flex items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-semibold text-foreground truncate">Uji Matcha Latte</p>
+                                        <p class="text-[11px] text-muted-foreground">
+                                            <span x-text="selectedVariant">Oat Milk</span> • <span x-text="lastAction || 'Menunggu konfirmasi'">Menunggu konfirmasi</span>
+                                        </p>
+                                    </div>
+                                    <vibe:badge
+                                        size="xs"
+                                        x-bind:class="aiStatus === 'approved' ? 'bg-success/15 text-success border-success/30' : (aiStatus === 'cancelled' ? 'bg-destructive/15 text-destructive border-destructive/30' : '')"
+                                        variant="secondary"
+                                        x-text="aiStatus === 'approved' ? 'Approved' : (aiStatus === 'cancelled' ? 'Cancelled' : 'Pending')"
+                                    >Pending</vibe:badge>
+                                </div>
+                            </x-slot:extras>
+                            <x-slot:footer>
+                                <span>Tool: catalog_lookup</span>
+                            </x-slot:footer>
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble
+                            id="preview-retry-msg"
+                            position="end"
+                            name="You"
+                            time="10:31"
+                            status="error"
+                            errorMessage="Timeout menghubungi server."
+                            :copyable="true"
+                            :editable="true"
+                            :deletable="true"
+                            actionsVisibility="always"
+                            actionsLayout="dropdown"
+                            :actionButtons="[['label' => 'Pin pesan', 'action' => 'pin', 'icon' => 'pin']]"
+                        >
+                            Tampilkan stok varian oat ukuran Large
+                            <x-slot:footer>
+                                <span>Draft tersimpan</span>
+                            </x-slot:footer>
+                        </vibe:chat.bubble>
+
+                        <x-slot:composer>
+                            <vibe:textarea.prompt
+                                id="chat-fullheight-prompt"
+                                name="chat_fullheight_prompt"
+                                filesName="chat_fullheight_files"
+                                accept="image/*,.pdf,.md,.txt"
+                                :maxFiles="4"
+                                maxSize="5MB"
+                                :placeholder="__('docs/chat.livewire_ai.prompt_placeholder')"
+                                loadingMode="spinner"
+                                :mentionTriggers="['@', '/', '#']"
+                                :mentions="[
+                                    ['id' => 'matcha', 'label' => 'Matcha Latte', 'subtitle' => 'Beverage', 'category' => 'Menu', 'trigger' => '@', 'children' => [
+                                        ['id' => 'matcha-oat', 'label' => 'Matcha Latte — Oat Milk', 'subtitle' => 'Rp 36.000'],
+                                        ['id' => 'matcha-almond', 'label' => 'Matcha Latte — Almond Milk', 'subtitle' => 'Rp 38.000'],
+                                    ]],
+                                    ['id' => 'croissant', 'label' => 'Butter Croissant', 'subtitle' => 'Bakery', 'category' => 'Menu', 'trigger' => '@'],
+                                    ['id' => 'kopi-susu', 'label' => 'Es Kopi Susu', 'subtitle' => 'Signature Coffee', 'category' => 'Menu', 'trigger' => '@'],
+                                    ['id' => 'cmd-stock', 'label' => 'stock-report', 'subtitle' => 'Cek stok menipis', 'category' => 'Command', 'trigger' => '/'],
+                                    ['id' => 'cmd-sales', 'label' => 'sales-summary', 'subtitle' => 'Ringkas penjualan hari ini', 'category' => 'Command', 'trigger' => '/'],
+                                    ['id' => 'cmd-promo', 'label' => 'promo-bundle', 'subtitle' => 'Buat paket promo', 'category' => 'Command', 'trigger' => '/'],
+                                    ['id' => 'tag-seasonal', 'label' => 'menu-musiman', 'subtitle' => 'Koleksi menu musiman', 'category' => 'Tag', 'trigger' => '#'],
+                                    ['id' => 'tag-vip', 'label' => 'meja-vip', 'subtitle' => 'Pesanan area VIP', 'category' => 'Tag', 'trigger' => '#'],
+                                ]"
+                                :suggestions="['Cek stok hari ini', 'Ringkas penjualan']"
+                            />
+                        </x-slot:composer>
+                    </vibe:chat>
+                </div>
+            </vibe:preview>
+
+            <vibe:alert variant="info" :title="__('docs/chat.livewire_ai.blaze_title')">
+                {{ __('docs/chat.livewire_ai.blaze_desc') }}
+            </vibe:alert>
+        </div>
+    </x-docs.ui.section>
+
+    {{-- Composer, Header & Footer Surface Variants --}}
+    <x-docs.ui.section
+        id="composer-styles"
+        :title="__('docs/chat.composer_styles.title')"
+        :description="__('docs/chat.composer_styles.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/chat.composer_styles.preview_title')" :code="$composerStylesSnippet">
+            @php
+                $surfaceVariantOptions = [
+                    ['value' => 'default', 'label' => __('docs/chat.composer_styles.default_label')],
+                    ['value' => 'transparent', 'label' => __('docs/chat.composer_styles.transparent_label')],
+                    ['value' => 'floating', 'label' => __('docs/chat.composer_styles.floating_label')],
+                    ['value' => 'glass', 'label' => __('docs/chat.composer_styles.glass_label')],
+                    ['value' => 'muted', 'label' => __('docs/chat.composer_styles.muted_label')],
+                ];
+            @endphp
+            <div
+                class="w-full max-w-2xl"
+                x-data="{ headerMode: 'transparent', footerMode: 'transparent' }"
+                @vibe-select-change="
+                    if ($event.detail?.name === 'chat_header_mode' && $event.detail?.value) headerMode = $event.detail.value;
+                    if ($event.detail?.name === 'chat_footer_mode' && $event.detail?.value) footerMode = $event.detail.value;
+                "
+                x-effect="
+                    const root = $el.querySelector('#chat-composer-styles-demo');
+                    if (!root) return;
+                    const hdr = root.querySelector('.vibe-chat-header');
+                    const ftr = root.querySelector('.vibe-chat-footer');
+                    const box = root.querySelector('.vibe-prompt-composer');
+                    const strip = (el, cls) => cls.forEach(c => el && el.classList.remove(c));
+                    const apply = (el, add) => add.forEach(c => el && el.classList.add(c));
+                    const allHdr = ['vibe-chat-header-floating', 'absolute', 'inset-x-3', 'top-3', 'z-20', 'rounded-xl', 'border', 'border-border/75', 'px-4', 'py-3', 'px-3.5', 'py-2.5', 'first:rounded-t-[inherit]', 'bg-card/85', 'shadow-md', 'shadow-black/15', 'border-b', 'border-b-0', 'border-border/80', 'border-border/50', 'bg-muted/25', 'bg-muted/40', 'bg-background/55', 'bg-transparent', 'backdrop-blur-md'];
+                    const allFtr = ['vibe-chat-footer-floating', 'relative', 'absolute', 'inset-x-0', 'bottom-0', 'pt-4', 'pt-8', 'pointer-events-none', '[&>*]:pointer-events-auto', 'bg-linear-to-t', 'from-card', 'via-card/85', 'to-transparent', 'border-t', 'border-t-0', 'border-border/80', 'border-border/75', 'border-border/50', 'bg-background/60', 'bg-background/55', 'bg-muted/30', 'bg-transparent', 'backdrop-blur-md'];
+                    const allBox = ['bg-background', 'bg-transparent', 'bg-card/65', 'bg-muted/60', 'backdrop-blur-md', 'border-input', 'border-border/70', 'border-transparent', 'shadow-2xs', 'shadow-sm'];
+                    strip(hdr, allHdr); strip(ftr, allFtr); strip(box, allBox);
+                    if (headerMode === 'transparent') {
+                        apply(hdr, ['px-4', 'py-3', 'first:rounded-t-[inherit]', 'border-b-0', 'bg-transparent']);
+                    } else if (headerMode === 'floating') {
+                        apply(hdr, ['vibe-chat-header-floating', 'absolute', 'inset-x-3', 'top-3', 'z-20', 'rounded-xl', 'border', 'border-border/75', 'px-3.5', 'py-2.5', 'bg-card/85', 'backdrop-blur-md', 'shadow-md', 'shadow-black/15']);
+                    } else if (headerMode === 'glass') {
+                        apply(hdr, ['px-4', 'py-3', 'first:rounded-t-[inherit]', 'border-b', 'border-border/50', 'bg-background/55', 'backdrop-blur-md']);
+                    } else if (headerMode === 'muted') {
+                        apply(hdr, ['px-4', 'py-3', 'first:rounded-t-[inherit]', 'border-b', 'border-border/75', 'bg-muted/40']);
+                    } else {
+                        apply(hdr, ['px-4', 'py-3', 'first:rounded-t-[inherit]', 'border-b', 'border-border/80', 'bg-muted/25']);
+                    }
+                    if (footerMode === 'transparent') {
+                        apply(ftr, ['relative', 'border-t-0', 'bg-transparent']);
+                        apply(box, ['bg-transparent', 'border-border/70']);
+                    } else if (footerMode === 'floating') {
+                        apply(ftr, ['vibe-chat-footer-floating', 'absolute', 'inset-x-0', 'bottom-0', 'border-t-0', 'pt-8', 'pointer-events-none', '[&>*]:pointer-events-auto', 'bg-linear-to-t', 'from-card', 'via-card/85', 'to-transparent']);
+                        apply(box, ['bg-card/65', 'backdrop-blur-md', 'border-border/70', 'shadow-sm']);
+                    } else if (footerMode === 'glass') {
+                        apply(ftr, ['relative', 'border-t', 'border-border/50', 'bg-background/55', 'backdrop-blur-md']);
+                        apply(box, ['bg-card/65', 'backdrop-blur-md', 'border-border/70']);
+                    } else if (footerMode === 'muted') {
+                        apply(ftr, ['relative', 'border-t', 'border-border/75', 'bg-muted/30']);
+                        apply(box, ['bg-background', 'border-input', 'shadow-2xs']);
+                    } else {
+                        apply(ftr, ['relative', 'border-t', 'border-border/80', 'bg-background/60']);
+                        apply(box, ['bg-background', 'border-input', 'shadow-2xs']);
+                    }
+                "
+            >
+                <vibe:chat
+                    id="chat-composer-styles-demo"
+                    :surface="true"
+                    :fullHeight="true"
+                    class="h-[600px]"
+                >
+                    <vibe:chat.header variant="transparent">
+                        <div class="flex items-center justify-between gap-3 w-full">
+                            <span class="text-xs font-semibold text-foreground truncate">Chat Shell Surface</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[11px] text-muted-foreground">Header</span>
+                                <vibe:select
+                                    id="chat-header-mode-select"
+                                    name="chat_header_mode"
+                                    size="xs"
+                                    variant="filled"
+                                    wrapperClass="w-32!"
+                                    value="transparent"
+                                    :clearable="false"
+                                    :options="$surfaceVariantOptions"
+                                    aria-label="Header variant"
+                                />
+                            </div>
+                        </div>
+                    </vibe:chat.header>
+
+                    <vibe:chat.content>
+                        <vibe:chat.date label="Today" />
+
+                        <vibe:chat.bubble position="start" variant="minimal" :avatar="['name' => 'Vibe AI', 'color' => 'primary']" name="Vibe AI" time="09:42">
+                            Gunakan struktur modular <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted">&lt;vibe:chat.header&gt;</code>, <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted">&lt;vibe:chat.content&gt;</code>, dan <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted">&lt;vibe:chat.footer&gt;</code> bersama <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted">&lt;vibe:textarea.prompt variant="transparent|glass|minimal" /&gt;</code>.
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="09:43" status="read">
+                            Sekarang layout header, content &amp; footer rapi seperti sheet dan card!
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="start" variant="secondary" :avatar="['name' => 'Vibe AI', 'color' => 'primary']" name="Vibe AI" time="09:44">
+                            Saat mode <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted">floating</code> aktif, header dan komposer melayang di atas area scroll dengan efek blur dan fade gradasi.
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="09:45" status="read">
+                            Scroll utas pesan ini untuk melihat gelembung mengalir halus di balik komposer.
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="end" :grouped="true" :avatar="$youAvatar" time="09:45" status="read">
+                            Mode <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted">transparent</code> juga menghilangkan garis pemisah agar terasa seperti satu kanvas utuh.
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="start" variant="minimal" :avatar="['name' => 'Vibe AI', 'color' => 'primary']" name="Vibe AI" time="09:46">
+                            Betul! Anda bisa mencampur varian berbeda, misalnya header <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted">glass</code> dengan footer <code class="font-mono text-xs px-1 py-0.5 rounded bg-muted">floating</code> sesuai karakter aplikasi.
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="09:47" status="read">
+                            Mantap, tinggi ruang scroll sekarang juga lebih lega untuk percakapan panjang.
+                        </vibe:chat.bubble>
+
+                        <vibe:chat.bubble position="start" variant="soft" :avatar="['name' => 'Vibe AI', 'color' => 'primary']" name="Vibe AI" time="09:48">
+                            Pilih varian langsung dari Select di header atau footer untuk mencampur tampilan secara independen.
+                        </vibe:chat.bubble>
+                    </vibe:chat.content>
+
+                    <vibe:chat.footer variant="transparent">
+                        <vibe:textarea.prompt
+                            id="chat-composer-styles-prompt"
+                            name="chat_composer_styles_prompt"
+                            variant="transparent"
+                            :showAttachButton="true"
+                            :showPasteHint="false"
+                            :suggestions="['Mode Transparan', 'Mode Glass']"
+                        />
+                        <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground px-0.5">
+                            <span>Shift+Enter untuk baris baru</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span>Footer</span>
+                                <vibe:select
+                                    id="chat-footer-mode-select"
+                                    name="chat_footer_mode"
+                                    size="xs"
+                                    variant="filled"
+                                    placement="top"
+                                    wrapperClass="w-32!"
+                                    value="transparent"
+                                    :clearable="false"
+                                    :options="$surfaceVariantOptions"
+                                    aria-label="Footer variant"
+                                />
+                            </div>
+                        </div>
+                    </vibe:chat.footer>
                 </vibe:chat>
             </div>
         </vibe:preview>

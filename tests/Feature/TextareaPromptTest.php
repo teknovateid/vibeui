@@ -184,3 +184,86 @@ test('docs textarea page renders prompt composer examples across en and id local
             ->assertSee(__('vibe/textarea.drop_overlay', [], $locale), false);
     }
 });
+
+test('textarea prompt omits empty conditional header, supports hasContext, loadingMode spinner, suggestions, and mentions without data- attributes', function () {
+    app()->setLocale('en');
+
+    $emptyHeaderHtml = Blade::render(<<<'BLADE'
+<vibe:textarea.prompt name="p_empty_hdr">
+    <x-slot:header>@if(false)<span>Never</span>@endif</x-slot:header>
+    <x-slot:toolbarStart>@if(false)<span>NoTools</span>@endif</x-slot:toolbarStart>
+</vibe:textarea.prompt>
+BLADE);
+
+    expect($emptyHeaderHtml)
+        ->not->toContain('border-b border-border/60 flex items-center justify-between')
+        ->toContain(__('vibe/textarea.paste_hint', [], 'en'));
+
+    $spinnerMentionHtml = Blade::render(<<<'BLADE'
+<vibe:textarea.prompt
+    id="ai-prompt"
+    name="prompt"
+    :hasContext="true"
+    :canSubmitWhenEmpty="true"
+    :loading="true"
+    loadingMode="spinner"
+    :suggestions="['Check stock', ['label' => 'Sales', 'prompt' => 'Show daily sales']]"
+    :mentions="[
+        ['id' => 'm1', 'label' => 'Matcha', 'children' => [['id' => 'm1-oat', 'label' => 'Oat Milk']]],
+    ]"
+    :selectedMentions="[['id' => 'm1', 'label' => 'Matcha', 'trigger' => '@']]"
+    :mentionTriggers="['@', '/']"
+/>
+BLADE);
+
+    expect($spinnerMentionHtml)
+        ->toContain('vibe:prompt:loading="1"')
+        ->toContain('vibe:prompt:loading-mode="spinner"')
+        ->toContain('vibe:prompt:has-context="1"')
+        ->toContain('vibe:prompt:can-submit-empty="1"')
+        ->toContain('vibe-prompt-suggestions')
+        ->toContain('Check stock')
+        ->toContain('vibe-prompt-mentions-popover')
+        ->toContain('role="combobox"')
+        ->toContain('role="listbox"')
+        ->toContain('aria-autocomplete="list"')
+        ->toContain('vibe-prompt-mention-chips')
+        ->toContain('vibe-badge')
+        ->toContain(__('vibe/textarea.sending_button', [], 'en'))
+        ->not->toContain('bg-accent')
+        ->not->toContain('data-');
+
+    $variantsHtml = Blade::render(<<<'BLADE'
+<div>
+    <vibe:textarea.prompt id="tp-trans" name="tp_trans" variant="transparent" />
+    <vibe:textarea.prompt id="tp-glass" name="tp_glass" variant="glass" />
+    <vibe:textarea.prompt id="tp-min" name="tp_min" variant="minimal" />
+</div>
+BLADE);
+
+    expect($variantsHtml)
+        ->toContain('bg-transparent border border-border/70')
+        ->toContain('bg-card/65 backdrop-blur-md border border-border/70')
+        ->toContain('bg-transparent border border-transparent hover:bg-muted/30')
+        ->not->toContain('data-');
+
+    $partialsSource = File::get(resource_path('views/vibe/partials/prompt-mentions.blade.php'));
+    $jsSource = File::get(resource_path('js/vibe/textarea.js'));
+
+    expect($partialsSource)
+        ->toContain('role="listbox"')
+        ->toContain('role="option"')
+        ->toContain('<vibe:badge')
+        ->toContain('bg-secondary text-secondary-foreground')
+        ->not->toContain('bg-accent')
+        ->not->toContain('data-');
+
+    expect($jsSource)
+        ->toContain('vibe:prompt-reset')
+        ->toContain('vibe:prompt-sync')
+        ->toContain('vibe:prompt-mention-search')
+        ->toContain('vibe:prompt-mention-select')
+        ->toContain('vibe:prompt-mention-remove')
+        ->toContain('vibe:prompt-suggestion')
+        ->not->toContain('data-');
+});

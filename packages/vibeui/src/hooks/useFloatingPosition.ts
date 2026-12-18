@@ -49,6 +49,10 @@ function resetFloatingElement(el: HTMLElement | null) {
     el.style.width = '';
     el.style.minWidth = '';
     el.style.maxWidth = '';
+    el.style.background = '';
+    el.style.border = '';
+    el.style.padding = '';
+    el.style.overflow = '';
     anyEl._vibeFixed = false;
 }
 
@@ -86,6 +90,10 @@ export function useFloatingPosition({
             floating.style.position = 'fixed';
             floating.style.inset = 'auto';
             floating.style.margin = '0';
+            floating.style.background = 'transparent';
+            floating.style.border = '0';
+            floating.style.padding = '0';
+            floating.style.overflow = 'visible';
             floating.style.maxWidth = 'calc(100vw - 16px)';
             if (matchAnchorWidth) {
                 const targetW = anchorRect.width > 0 ? `${Math.round(anchorRect.width)}px` : '10rem';
