@@ -2,6 +2,13 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.17.6] - 2026-12-18
+
+### 🚀 Features
+- feat: add zoom functionality to image lightbox and enhance media download handling (99313a1e)
+- feat(slider): add support for custom rounded utility classes in viewport and track (6e425d7f)
+
+
 ## [0.17.5] - 2026-12-16
 
 ### 🚀 Features
