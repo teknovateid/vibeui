@@ -248,7 +248,7 @@ BLADE;
 
     $composerStylesSnippet = <<<'BLADE'
 {{-- Modular 3-part layout: header + content + footer --}}
-<vibe:chat id="ai-chat" :surface="true" :fullHeight="true" class="h-[600px]">
+<vibe:chat id="ai-chat" :surface="true" :fullHeight="true" class="h-150">
     <vibe:chat.header variant="transparent">
         <span class="text-sm font-semibold">AI Workspace</span>
         <vibe:badge variant="secondary" size="xs">transparent</vibe:badge>
@@ -890,7 +890,7 @@ BLADE;
                 x-data="window.vibeDocsChatTextareaDemo()"
                 class="w-full max-w-2xl"
             >
-                <vibe:chat id="chat-composer-textarea-demo" :surface="true" :autoScroll="true" :fullHeight="true" class="h-[580px]">
+                <vibe:chat id="chat-composer-textarea-demo" :surface="true" :autoScroll="true" :fullHeight="true" class="h-145">
                     <x-slot:header>
                         <div class="flex flex-wrap items-center justify-between w-full gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -1016,7 +1016,7 @@ BLADE;
                 @vibe:prompt-submit="handlePrompt($event.detail)"
                 class="w-full max-w-2xl"
             >
-                <vibe:chat id="chat-composer-prompt-demo" :surface="true" :autoScroll="true" :fullHeight="true" class="h-[600px]">
+                <vibe:chat id="chat-composer-prompt-demo" :surface="true" :autoScroll="true" :fullHeight="true" class="h-150">
                     <x-slot:header>
                         <div class="flex flex-wrap items-center justify-between w-full gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -1509,7 +1509,7 @@ BLADE;
                     id="chat-composer-styles-demo"
                     :surface="true"
                     :fullHeight="true"
-                    class="h-[600px]"
+                    class="h-150"
                 >
                     <vibe:chat.header variant="transparent">
                         <div class="flex items-center justify-between gap-3 w-full">

@@ -136,12 +136,12 @@
     {{-- Default Inset Card Style --}}
     @if ($hasSlot)
         <div class="vibe-chat-reply vibe-chat-reply-inset mb-2 rounded-xl px-2.5 py-2 flex items-stretch gap-2.5 text-xs transition-colors {{ $insetTone }}">
-            <span aria-hidden="true" class="w-[3px] rounded-full shrink-0 {{ $accentTone }}"></span>
+            <span aria-hidden="true" class="w-0.75 rounded-full shrink-0 {{ $accentTone }}"></span>
             <div class="min-w-0 flex-1">{{ $slot }}</div>
         </div>
     @elseif ($href !== '')
         <a href="{{ $href }}" class="vibe-chat-reply vibe-chat-reply-inset mb-2 rounded-xl px-2.5 py-2 flex items-stretch gap-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $insetTone }}">
-            <span aria-hidden="true" class="w-[3px] rounded-full shrink-0 {{ $accentTone }}"></span>
+            <span aria-hidden="true" class="w-0.75 rounded-full shrink-0 {{ $accentTone }}"></span>
             <div class="min-w-0 flex-1 space-y-0.5">
                 @if ($author !== '' || $time !== '')
                     <div class="flex items-center gap-1.5 min-w-0">
@@ -180,7 +180,7 @@
             @click.stop="$el.dispatchEvent(new CustomEvent('vibe:chat-reply-click', { bubbles: true, detail: { targetId: @js($targetId), reply: @js($cfg) } }))"
             class="vibe-chat-reply vibe-chat-reply-inset mb-2 rounded-xl px-2.5 py-2 flex items-stretch gap-2.5 text-xs text-left w-full cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {{ $insetTone }}"
         >
-            <span aria-hidden="true" class="w-[3px] rounded-full shrink-0 {{ $accentTone }}"></span>
+            <span aria-hidden="true" class="w-0.75 rounded-full shrink-0 {{ $accentTone }}"></span>
             <div class="min-w-0 flex-1 space-y-0.5">
                 @if ($author !== '' || $time !== '')
                     <div class="flex items-center gap-1.5 min-w-0">
@@ -214,7 +214,7 @@
         </button>
     @else
         <div class="vibe-chat-reply vibe-chat-reply-inset mb-2 rounded-xl px-2.5 py-2 flex items-stretch gap-2.5 text-xs transition-colors {{ $insetTone }}">
-            <span aria-hidden="true" class="w-[3px] rounded-full shrink-0 {{ $accentTone }}"></span>
+            <span aria-hidden="true" class="w-0.75 rounded-full shrink-0 {{ $accentTone }}"></span>
             <div class="min-w-0 flex-1 space-y-0.5">
                 @if ($author !== '' || $time !== '')
                     <div class="flex items-center gap-1.5 min-w-0">
