@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Chat, ChatBubble, ChatContent, ChatFooter, ChatHeader } from '../Chat';
+import { Chat, ChatBubble, ChatConfirm, ChatContent, ChatFooter, ChatHeader } from '../Chat';
 import { TextareaPrompt } from '../TextareaPrompt';
 
 describe('React Chat, ChatBubble & TextareaPrompt', () => {
@@ -329,5 +329,122 @@ describe('React Chat, ChatBubble & TextareaPrompt', () => {
         expect(emptyLog.className).toContain('p-6');
         expect(screen.getByText('Empty Thread')).toBeInTheDocument();
         expect(screen.getByText('Send a message to start')).toBeInTheDocument();
+    });
+
+    it('renders ChatConfirm variants (action, code, question, summary), guards double-submit, handles TTL expiry, and locks TextareaPrompt when blocking', async () => {
+        const onDecision = vi.fn();
+
+        const { rerender } = render(
+            <Chat surface fullHeight>
+                <ChatContent>
+                    <ChatConfirm
+                        id="rc-action"
+                        type="action"
+                        risk="warning"
+                        tool="mcp.pos.discount"
+                        title="Apply 25% discount"
+                        params={{ invoice: 'INV-1', percent: 25 }}
+                        editableParams
+                        allowSessionRemember
+                        blocking
+                        onDecision={onDecision}
+                    />
+                    <ChatConfirm
+                        id="rc-code"
+                        type="code"
+                        title="Run migration"
+                        filename="Terminal"
+                        language="bash"
+                        code="php artisan migrate"
+                        autoResolve
+                    />
+                    <ChatConfirm
+                        id="rc-question"
+                        type="question"
+                        title="Pick milk"
+                        options={[
+                            { value: 'oat', label: 'Oat Milk' },
+                            { value: 'fresh', label: 'Fresh Milk' },
+                        ]}
+                        allowOther
+                        autoResolve
+                    />
+                    <ChatConfirm
+                        id="rc-summary"
+                        type="summary"
+                        title="Order #12"
+                        summary={[{ label: 'Matcha', value: 'Rp 36.000' }]}
+                        total={{ label: 'Total', value: 'Rp 36.000' }}
+                        autoResolve
+                    />
+                </ChatContent>
+                <ChatFooter>
+                    <TextareaPrompt name="blocked_composer" />
+                </ChatFooter>
+            </Chat>,
+        );
+
+        // Blocking card locks sibling TextareaPrompt
+        const promptTextarea = screen.getByRole('textbox') as HTMLTextAreaElement;
+        expect(promptTextarea).toBeDisabled();
+        expect(screen.getByText('Please respond to the pending confirmation before sending a new message.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'View confirmation' })).toBeInTheDocument();
+
+        // Double-submit guard on pending confirmation (no autoResolve & synchronous ref lock)
+        const approveBtn = screen.getByRole('button', { name: 'Approve' });
+        fireEvent.click(approveBtn);
+        fireEvent.click(approveBtn);
+        expect(onDecision).toHaveBeenCalledTimes(1);
+
+        // Code variant uses Highlight
+        expect(document.querySelector('.vibe-highlight')).toBeTruthy();
+        expect(screen.getByText('php artisan migrate')).toBeInTheDocument();
+
+        // Question variant disables submit until chosen, then resolves to compact locked view
+        const submitAnswerBtn = screen.getByRole('button', { name: 'Submit answer' });
+        expect(submitAnswerBtn).toBeDisabled();
+        fireEvent.click(screen.getByLabelText('Oat Milk'));
+        expect(submitAnswerBtn).not.toBeDisabled();
+        fireEvent.click(submitAnswerBtn);
+        expect(screen.getByText('Answered')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Submit answer' })).toBeNull();
+
+        // Summary variant renders dl + total
+        expect(screen.getByText('Rp 36.000', { selector: 'dd' })).toBeInTheDocument();
+
+        // Resolving blocking card externally unlocks TextareaPrompt
+        rerender(
+            <Chat surface fullHeight>
+                <ChatContent>
+                    <ChatConfirm
+                        id="rc-action"
+                        type="action"
+                        status="approved"
+                        title="Apply 25% discount"
+                        resolvedBy="Fahril"
+                        blocking
+                    />
+                </ChatContent>
+                <ChatFooter>
+                    <TextareaPrompt name="blocked_composer" />
+                </ChatFooter>
+            </Chat>,
+        );
+        expect(screen.getByRole('textbox')).not.toBeDisabled();
+
+        // TTL expiry test
+        vi.useFakeTimers();
+        try {
+            const onExpire = vi.fn();
+            render(<ChatConfirm id="rc-ttl" title="Timed check" ttl={2} onExpire={onExpire} />);
+            expect(screen.getByText('00:02')).toBeInTheDocument();
+            act(() => {
+                vi.advanceTimersByTime(2500);
+            });
+            expect(onExpire).toHaveBeenCalledWith('rc-ttl');
+            expect(screen.getAllByText('Expired').length).toBeGreaterThanOrEqual(1);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

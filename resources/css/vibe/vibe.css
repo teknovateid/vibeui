@@ -1312,6 +1312,33 @@ textarea:user-invalid {
         }
     }
 
+    /* Human-in-the-Loop Chat Confirmation Card */
+    .vibe-chat-confirm-details summary {
+        list-style: none;
+    }
+
+    .vibe-chat-confirm-details summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .vibe-chat-confirm-details[open] .vibe-chat-confirm-chevron {
+        transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vibe-chat-confirm-chevron {
+            transition: none;
+        }
+    }
+
+    .vibe-chat-extras .vibe-chat-confirm-row {
+        margin: 0;
+    }
+
+    .vibe-chat-extras .vibe-chat-confirm-row > .vibe-chat-col {
+        max-width: 100%;
+    }
+
     .vibe-calendar-filters {
         display: flex;
         flex-wrap: wrap;

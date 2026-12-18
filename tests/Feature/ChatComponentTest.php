@@ -255,7 +255,7 @@ BLADE);
     $docsHtml = view('docs.chat.index')->render();
     expect($docsHtml)
         ->toContain('h-160')
-        ->toContain('h-[600px]')
+        ->toContain('h-150')
         ->toContain('id="chat-composer-styles-demo"')
         ->toContain('id="chat-composer-styles-prompt"')
         ->toContain('id="chat-fullheight-prompt"')

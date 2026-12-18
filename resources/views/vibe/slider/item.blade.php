@@ -264,7 +264,7 @@
             @endif
 
             @if (isset($overlay))
-                <div class="{{ trim('absolute inset-0 z-10 flex flex-col justify-end p-4 sm:p-6 ' . $overlayClass) }}">
+                <div class="{{ trim('vibe-slider-overlay absolute inset-0 z-10 flex flex-col justify-end ' . $overlayClass) }}">
                     {{ $overlay }}
                 </div>
             @elseif ($isOverlayText && $hasStructuredText)

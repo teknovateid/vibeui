@@ -1032,3 +1032,110 @@ test('slider forwards custom rounded utility classes to viewport, track, and CSS
         ->toContain('border-radius: inherit;')
         ->toContain('border-radius: 0px;');
 });
+
+test('slider applies fixed-height cascade rules in @layer utilities and safe overlay/caption clearance variables for inside indicators and controls', function () {
+    $bottomInsideBanner = Blade::render(<<<'BLADE'
+        <vibe:slider
+            variant="flush"
+            gap="none"
+            aspect="16/9"
+            indicators="pills"
+            indicatorsPosition="bottom-inside"
+            controlsPosition="inside"
+            class="rounded-2xl h-64 sm:h-80 lg:h-96"
+        >
+            <vibe:slider.item src="/img/1.jpg" title="Promo" textPosition="overlay-bottom" :scrim="true">
+                <x-slot:actions>
+                    <vibe:button size="sm" variant="primary">Order Now</vibe:button>
+                </x-slot:actions>
+            </vibe:slider.item>
+            <vibe:slider.item src="/img/2.jpg">
+                <x-slot:overlay>
+                    <span>Custom Overlay CTA</span>
+                </x-slot:overlay>
+            </vibe:slider.item>
+        </vibe:slider>
+    BLADE);
+
+    expect($bottomInsideBanner)
+        ->toContain('vibe-slider-has-height')
+        ->toContain('--vibe-slider-bottom-inset: 2.25rem;')
+        ->toContain('--vibe-slider-controls-inset: 2.5rem;')
+        ->toContain('vibe-slider-caption-overlay-bottom')
+        ->toContain('vibe-slider-overlay')
+        ->toContain('Order Now')
+        ->toContain('Custom Overlay CTA');
+
+    $topInsideHtml = Blade::render(<<<'BLADE'
+        <vibe:slider indicators="dots" indicatorsPosition="top-inside" :controls="false" class="h-72">
+            <vibe:slider.item src="/img/1.jpg" title="Top Overlay" textPosition="overlay-top" />
+        </vibe:slider>
+    BLADE);
+
+    expect($topInsideHtml)
+        ->toContain('--vibe-slider-top-inset: 2.25rem;')
+        ->toContain('vibe-slider-caption-overlay-top')
+        ->not->toContain('--vibe-slider-bottom-inset:')
+        ->not->toContain('--vibe-slider-controls-inset:');
+
+    $thumbProgressHtml = Blade::render(<<<'BLADE'
+        <vibe:slider indicators="thumbnails" indicatorsPosition="bottom-inside" :controls="false">
+            <vibe:slider.item src="/img/1.jpg" title="Thumb" />
+        </vibe:slider>
+        <vibe:slider indicators="progress" indicatorsPosition="top-inside" :controls="false">
+            <vibe:slider.item src="/img/2.jpg" title="Progress" />
+        </vibe:slider>
+        <vibe:slider indicators="dots" indicatorsPosition="left-inside" :controls="false">
+            <vibe:slider.item src="/img/3.jpg" title="Left" />
+        </vibe:slider>
+        <vibe:slider indicators="dots" indicatorsPosition="right-inside" :controls="false">
+            <vibe:slider.item src="/img/4.jpg" title="Right" />
+        </vibe:slider>
+    BLADE);
+
+    expect($thumbProgressHtml)
+        ->toContain('--vibe-slider-bottom-inset: 4rem;')
+        ->toContain('--vibe-slider-top-inset: 1rem;')
+        ->toContain('--vibe-slider-inline-start-inset: 2.25rem;')
+        ->toContain('--vibe-slider-inline-end-inset: 2.25rem;');
+
+    // Outside indicators & card mode must NOT receive inside bottom/top insets
+    $outsideHtml = Blade::render(<<<'BLADE'
+        <vibe:slider indicators="dots" indicatorsPosition="bottom" :controls="false" class="h-80">
+            <x-slot:header><span>Header</span></x-slot:header>
+            <vibe:slider.item src="/img/1.jpg" title="Outside Indicators" />
+            <x-slot:footer><span>Footer</span></x-slot:footer>
+        </vibe:slider>
+    BLADE);
+
+    expect($outsideHtml)
+        ->toContain('vibe-slider-has-height')
+        ->toContain('vibe-slider-outside-chrome')
+        ->not->toContain('--vibe-slider-bottom-inset:')
+        ->not->toContain('--vibe-slider-top-inset:');
+
+    $cardModeHtml = Blade::render(<<<'BLADE'
+        <vibe:slider indicators="dots" indicatorsPosition="bottom" :controls="false">
+            <vibe:slider.item title="Card Mode" description="Non-overlay card slide" textPosition="card" />
+        </vibe:slider>
+    BLADE);
+
+    expect($cardModeHtml)
+        ->toContain('vibe-slider-caption')
+        ->toContain('p-4 sm:p-5 text-card-foreground')
+        ->not->toContain('vibe-slider-caption-overlay-');
+
+    // Vertical & stacked fixed height + CSS verification
+    $css = file_get_contents(resource_path('css/vibe/slider.css'));
+    expect($css)
+        ->toContain('@layer utilities')
+        ->toContain('.vibe-slider.vibe-slider-has-height > .vibe-slider-body')
+        ->toContain('.vibe-slider.vibe-slider-has-height.vibe-slider-effect-stacked .vibe-slider-viewport > .vibe-slider-track')
+        ->toContain('grid-template-rows: minmax(0, 1fr);')
+        ->toContain('.vibe-slider.vibe-slider-has-height.vibe-slider-vertical .vibe-slider-track > .vibe-slider-item')
+        ->toContain('max-height: 100%;')
+        ->toContain(':where(.vibe-slider-caption-overlay-bottom)')
+        ->toContain(':where(.vibe-slider-overlay)')
+        ->toContain('calc(var(--vibe-slider-overlay-pad) + var(--vibe-slider-bottom-inset, 0px))')
+        ->toContain('calc(var(--vibe-slider-overlay-pad) + var(--vibe-slider-top-inset, 0px))');
+});

@@ -197,6 +197,9 @@ export function vibePromptTextarea(config = {}) {
         clientError: '',
         statusMessage: '',
         isDisabled: Boolean(config.disabled),
+        isLockedByConfirm: Boolean(config.locked),
+        lockMessage: config.lockMessage || (i18n.locked_banner || 'Confirmation required before continuing.'),
+        lockTargetId: config.lockTargetId || '',
         isReadonly: Boolean(config.readonly),
         isLoading: Boolean(config.loading),
         loadingMode: config.loadingMode === 'spinner' ? 'spinner' : 'stop',
@@ -246,8 +249,12 @@ export function vibePromptTextarea(config = {}) {
                 || this.canSubmitWhenEmpty;
         },
 
+        get isEffectivelyDisabled() {
+            return this.isDisabled || this.isLockedByConfirm;
+        },
+
         get canSubmit() {
-            return !this.isDisabled && !this.isReadonly && !this.isLoading && this.hasContent;
+            return !this.isEffectivelyDisabled && !this.isReadonly && !this.isLoading && this.hasContent;
         },
 
         get mentionListboxId() {
@@ -298,6 +305,8 @@ export function vibePromptTextarea(config = {}) {
                         'vibe:prompt:has-context',
                         'vibe:prompt:can-submit-empty',
                         'vibe:prompt:disabled',
+                        'vibe:prompt:locked',
+                        'vibe:prompt:lock-message',
                         'vibe:prompt:readonly',
                         'vibe:prompt:mention-loading',
                     ],
@@ -327,6 +336,20 @@ export function vibePromptTextarea(config = {}) {
                     this.syncFromDom();
                     this.syncPropsFromDom();
                 };
+                const onLockEvt = (event) => {
+                    if (!matchesPrompt(event)) return;
+                    const detail = event?.detail || {};
+                    this.isLockedByConfirm = Boolean(detail.locked);
+                    if (detail.message !== undefined && detail.message !== '') {
+                        this.lockMessage = String(detail.message);
+                    } else if (!this.lockMessage) {
+                        this.lockMessage = i18n.locked_banner || 'Confirmation required before continuing.';
+                    }
+                    this.lockTargetId = detail.targetId ? String(detail.targetId) : '';
+                    if (this.isLockedByConfirm) {
+                        this.closeMentions();
+                    }
+                };
                 const onOutsideClick = (event) => {
                     if (this.mentionOpen && this.$el && !this.$el.contains(event.target)) {
                         this.closeMentions();
@@ -336,9 +359,11 @@ export function vibePromptTextarea(config = {}) {
                 [this.$el, window].filter(Boolean).forEach((target) => {
                     target.addEventListener('vibe:prompt-reset', onResetEvt);
                     target.addEventListener('vibe:prompt-sync', onSyncEvt);
+                    target.addEventListener('vibe:prompt-lock', onLockEvt);
                     this._cleanupFns.push(() => {
                         target.removeEventListener('vibe:prompt-reset', onResetEvt);
                         target.removeEventListener('vibe:prompt-sync', onSyncEvt);
+                        target.removeEventListener('vibe:prompt-lock', onLockEvt);
                     });
                 });
                 document.addEventListener('click', onOutsideClick);
@@ -468,6 +493,11 @@ export function vibePromptTextarea(config = {}) {
             this.hasContext = readBool('vibe:prompt:has-context', this.hasContext);
             this.canSubmitWhenEmpty = readBool('vibe:prompt:can-submit-empty', this.canSubmitWhenEmpty);
             this.isDisabled = readBool('vibe:prompt:disabled', this.isDisabled);
+            this.isLockedByConfirm = readBool('vibe:prompt:locked', this.isLockedByConfirm);
+            if (this.$el.hasAttribute('vibe:prompt:lock-message')) {
+                const msg = this.$el.getAttribute('vibe:prompt:lock-message');
+                if (msg) this.lockMessage = msg;
+            }
             this.isReadonly = readBool('vibe:prompt:readonly', this.isReadonly);
             if (this.$el.hasAttribute('vibe:prompt:loading-mode')) {
                 const mode = this.$el.getAttribute('vibe:prompt:loading-mode');
@@ -536,8 +566,36 @@ export function vibePromptTextarea(config = {}) {
         },
 
         openPicker() {
-            if (this.isDisabled || this.isReadonly) return;
+            if (this.isEffectivelyDisabled || this.isReadonly) return;
             this.$refs.fileInput?.click();
+        },
+
+        jumpToBlockingConfirm() {
+            const scope = this.$el?.closest('.vibe-chat') || document;
+            let target = null;
+            if (this.lockTargetId) {
+                const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+                    ? CSS.escape(this.lockTargetId)
+                    : this.lockTargetId.replace(/([^a-zA-Z0-9_-])/g, '\\$1');
+                target = scope.querySelector(`#${escaped}`) || document.getElementById(this.lockTargetId);
+            }
+            if (!target) {
+                target = scope.querySelector('[vibe\\:confirm][vibe\\:confirm\\:blocking="1"]:not([vibe\\:confirm\\:status="approved"]):not([vibe\\:confirm\\:status="rejected"]):not([vibe\\:confirm\\:status="answered"]):not([vibe\\:confirm\\:status="skipped"]):not([vibe\\:confirm\\:status="expired"])');
+            }
+            if (!target) return;
+            const reduced = typeof window !== 'undefined'
+                && typeof window.matchMedia === 'function'
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (typeof target.scrollIntoView === 'function') {
+                target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+            }
+            const focusable = target.querySelector('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), summary');
+            if (focusable && typeof focusable.focus === 'function') {
+                focusable.focus({ preventScroll: true });
+            } else {
+                if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+                target.focus?.({ preventScroll: true });
+            }
         },
 
         handleFileChange(event) {
@@ -548,20 +606,20 @@ export function vibePromptTextarea(config = {}) {
         syncDragging() {
             this.isDragging =
                 Boolean(this.allowDrop) &&
-                !this.isDisabled &&
+                !this.isEffectivelyDisabled &&
                 !this.isReadonly &&
                 (this._composerDragging || this._pageDragging);
         },
 
         handleDragEnter() {
-            if (!this.allowDrop || this.isDisabled || this.isReadonly) return;
+            if (!this.allowDrop || this.isEffectivelyDisabled || this.isReadonly) return;
             this.dragDepth += 1;
             this._composerDragging = true;
             this.syncDragging();
         },
 
         handleDragOver() {
-            if (!this.allowDrop || this.isDisabled || this.isReadonly) return;
+            if (!this.allowDrop || this.isEffectivelyDisabled || this.isReadonly) return;
             this._composerDragging = true;
             this.syncDragging();
         },
@@ -576,7 +634,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         handleDrop(event) {
-            if (!this.allowDrop || this.isDisabled || this.isReadonly) return;
+            if (!this.allowDrop || this.isEffectivelyDisabled || this.isReadonly) return;
             this.dragDepth = 0;
             this._windowDragDepth = 0;
             this._composerDragging = false;
@@ -596,7 +654,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         handlePaste(event) {
-            if (!this.allowPaste || this.isDisabled || this.isReadonly) return;
+            if (!this.allowPaste || this.isEffectivelyDisabled || this.isReadonly) return;
             const cd = event.clipboardData;
             if (!cd) return;
 
@@ -835,7 +893,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         detectMention() {
-            if (!this.mentionsEnabled || this.isDisabled || this.isReadonly) return;
+            if (!this.mentionsEnabled || this.isEffectivelyDisabled || this.isReadonly) return;
             const el = this.$refs?.textarea;
             if (!el) return;
 
@@ -1024,7 +1082,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         removeMention(index) {
-            if (this.isDisabled || this.isReadonly) return;
+            if (this.isEffectivelyDisabled || this.isReadonly) return;
             const item = this.selectedMentions[index];
             if (!item) return;
 
@@ -1045,7 +1103,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         applySuggestion(suggestion) {
-            if (this.isDisabled || this.isReadonly) return;
+            if (this.isEffectivelyDisabled || this.isReadonly) return;
             const promptText = typeof suggestion === 'string'
                 ? suggestion
                 : String(suggestion?.prompt ?? suggestion?.label ?? '');
@@ -1085,7 +1143,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         handleKeydown(event) {
-            if (this.isDisabled || this.isReadonly) return;
+            if (this.isEffectivelyDisabled || this.isReadonly) return;
 
             if (this.mentionsEnabled && this.mentionOpen) {
                 const items = this.filteredMentionItems;
@@ -1155,7 +1213,7 @@ export function vibePromptTextarea(config = {}) {
         },
 
         handleActionClick(event) {
-            if (this.isDisabled) {
+            if (this.isEffectivelyDisabled) {
                 event.preventDefault();
                 return;
             }

@@ -64,6 +64,35 @@
         </div>
 
         <div class="space-y-2.5">
+            <h3 id="api-confirm" class="text-base font-semibold text-foreground">{{ __('docs/chat.props.confirm_title') }}</h3>
+            <x-docs.ui.props-table :items="[
+                ['id', 'string | null', 'auto', __('docs/chat.props.confirm_items.id')],
+                ['type', '\'action\' | \'code\' | \'question\' | \'summary\'', '\'action\'', __('docs/chat.props.confirm_items.type')],
+                ['status', '\'pending\' | \'submitting\' | \'approved\' | \'answered\' | \'rejected\' | \'skipped\' | \'expired\' | \'error\'', '\'pending\'', __('docs/chat.props.confirm_items.status')],
+                ['risk', '\'info\' | \'warning\' | \'destructive\'', '\'info\'', __('docs/chat.props.confirm_items.risk')],
+                ['title', 'string | null', 'null', __('docs/chat.props.confirm_items.title')],
+                ['description', 'string | null', 'null', __('docs/chat.props.confirm_items.description')],
+                ['tool', 'string | null', 'null', __('docs/chat.props.confirm_items.tool')],
+                ['params', 'array | string | null', 'null', __('docs/chat.props.confirm_items.params')],
+                ['editableParams', 'bool', 'false', __('docs/chat.props.confirm_items.editableParams')],
+                ['allowSessionRemember', 'bool', 'false', __('docs/chat.props.confirm_items.allowSessionRemember')],
+                ['code', 'string | null', 'null', __('docs/chat.props.confirm_items.code')],
+                ['options', 'array', '[]', __('docs/chat.props.confirm_items.options')],
+                ['multiple', 'bool', 'false', __('docs/chat.props.confirm_items.multiple')],
+                ['optionsLayout', '\'list\' | \'chips\'', '\'list\'', __('docs/chat.props.confirm_items.optionsLayout')],
+                ['allowOther', 'bool', 'false', __('docs/chat.props.confirm_items.allowOther')],
+                ['allowSkip', 'bool', 'false', __('docs/chat.props.confirm_items.allowSkip')],
+                ['summary', 'array', '[]', __('docs/chat.props.confirm_items.summary')],
+                ['total', 'array | string | null', 'null', __('docs/chat.props.confirm_items.total')],
+                ['expiresAt / ttl', 'string | int | null', 'null', __('docs/chat.props.confirm_items.expiresAt')],
+                ['blocking', 'bool', 'false', __('docs/chat.props.confirm_items.blocking')],
+                ['autoResolve', 'bool', 'false', __('docs/chat.props.confirm_items.autoResolve')],
+                ['embedded', 'bool', 'false', __('docs/chat.props.confirm_items.embedded')],
+                ['escapeToReject', 'bool', 'false', __('docs/chat.props.confirm_items.escapeToReject')],
+            ]" />
+        </div>
+
+        <div class="space-y-2.5">
             <h3 id="api-helpers" class="text-base font-semibold text-foreground">{{ __('docs/chat.props.helpers_title') }}</h3>
             <x-docs.ui.props-table :items="[
                 ['position', '\'start\' | \'end\' | \'left\' | \'right\'', '\'start\'', __('docs/chat.props.helper_items.typing_position')],
@@ -117,6 +146,9 @@
                 ['vibe:chat-scroll', '{ id?, instant?, force? }', __('docs/chat.props.dom_events.scroll')],
                 ['vibe:chat-optimistic', '{ id?, text, name?, showTyping?, typingLabel? }', __('docs/chat.props.dom_events.optimistic')],
                 ['vibe:chat-optimistic-clear', '{ id? }', __('docs/chat.props.dom_events.optimistic_clear')],
+                ['vibe:chat-confirm', '{ id, type, tool, decision, payload, remember, edited }', __('docs/chat.props.dom_events.confirm')],
+                ['vibe:chat-confirm-expired', '{ id, type, tool }', __('docs/chat.props.dom_events.confirm_expired')],
+                ['vibe:chat-confirm-update', '{ id, status, errorMessage?, resolvedBy?, resolvedAt?, resolvedSummary? }', __('docs/chat.props.dom_events.confirm_update')],
             ]" />
         </div>
     </div>

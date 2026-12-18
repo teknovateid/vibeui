@@ -207,6 +207,49 @@
     $clipOnRoot = $customRoundedClasses !== '' && !$hasOuterChrome && $gapValue === '0px' && $isSingleFlushCols;
     $forwardRoundedClasses = $clipOnRoot ? '' : $customRoundedClasses;
 
+    // Automatic safe overlay/caption clearance variables when indicators or controls live inside the viewport
+    $rootInsetVars = [];
+    if ($resolvedIndicators !== 'none' && in_array($indicatorsPosition, ['bottom-inside', 'inside'], true)) {
+        $rootInsetVars['--vibe-slider-bottom-inset'] = match ($resolvedIndicators) {
+            'thumbnails' => '4rem',
+            'progress' => '1rem',
+            default => '2.25rem',
+        };
+    } elseif ($counter && $resolvedCounterPosition === 'bottom-right') {
+        $rootInsetVars['--vibe-slider-bottom-inset'] = '2rem';
+    }
+
+    if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'top-inside') {
+        $rootInsetVars['--vibe-slider-top-inset'] = match ($resolvedIndicators) {
+            'thumbnails' => '4rem',
+            'progress' => '1rem',
+            default => '2.25rem',
+        };
+    } elseif (
+        ($counter && in_array($resolvedCounterPosition, ['top-left', 'top-right'], true))
+        || $showFloatingFullscreen
+        || ($showPlayButton && $controlsPosition !== 'top-right')
+    ) {
+        $rootInsetVars['--vibe-slider-top-inset'] = '2.25rem';
+    }
+
+    if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'left-inside') {
+        $rootInsetVars['--vibe-slider-inline-start-inset'] = '2.25rem';
+    }
+    if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'right-inside') {
+        $rootInsetVars['--vibe-slider-inline-end-inset'] = '2.25rem';
+    }
+    if ($showControls && $controlsPosition === 'inside') {
+        $rootInsetVars['--vibe-slider-controls-inset'] = '2.5rem';
+    }
+
+    $rootInsetStyle = '';
+    foreach ($rootInsetVars as $varName => $varVal) {
+        $rootInsetStyle .= "{$varName}: {$varVal}; ";
+    }
+    $consumerStyle = trim((string) $attributes->get('style', ''));
+    $mergedRootStyle = trim($rootInsetStyle . $consumerStyle);
+
     $rootStateClasses = trim(implode(' ', array_filter([
         'vibe-slider group/slider relative w-full select-none',
         $variantClasses,
@@ -321,7 +364,8 @@
     @mouseleave="onMouseLeave()"
     @focusin="onFocusIn()"
     @focusout="onFocusOut($event)"
-    {{ $attributes->twMerge(['class' => $rootStateClasses]) }}
+    @if ($mergedRootStyle !== '') style="{{ $mergedRootStyle }}" @endif
+    {{ $attributes->except('style')->twMerge(['class' => $rootStateClasses]) }}
 >
     {{-- Optional Header Slot (supports custom titles & placed controls) --}}
     @if (isset($header))
@@ -333,14 +377,14 @@
     {{-- Top Outside Indicators --}}
     @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'top')
         @if ($hasIndicatorsSlot)
-            <div class="{{ trim('mb-3 ' . $indicatorsClass) }}">{{ $indicators }}</div>
+            <div class="{{ trim('vibe-slider-outside-chrome mb-3 ' . $indicatorsClass) }}">{{ $indicators }}</div>
         @else
             <vibe:slider.indicators
                 :type="$resolvedIndicators"
                 :variant="$resolvedIndicatorVariant"
                 :indicatorClass="$indicatorClass"
                 :activeClass="$activeIndicatorClass"
-                class="{{ trim('mb-3 ' . $indicatorsClass) }}"
+                class="{{ trim('vibe-slider-outside-chrome mb-3 ' . $indicatorsClass) }}"
             />
         @endif
     @endif
@@ -563,7 +607,7 @@
         @endif
 
         {{-- Bottom Inside Indicators --}}
-        @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'bottom-inside')
+        @if ($resolvedIndicators !== 'none' && in_array($indicatorsPosition, ['bottom-inside', 'inside'], true))
             <div class="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-4">
                 <div class="pointer-events-auto">
                     @if ($hasIndicatorsSlot)
@@ -661,14 +705,14 @@
     {{-- Bottom Outside Indicators --}}
     @if ($resolvedIndicators !== 'none' && $indicatorsPosition === 'bottom')
         @if ($hasIndicatorsSlot)
-            <div class="{{ trim('mt-3 ' . $indicatorsClass) }}">{{ $indicators }}</div>
+            <div class="{{ trim('vibe-slider-outside-chrome mt-3 ' . $indicatorsClass) }}">{{ $indicators }}</div>
         @else
             <vibe:slider.indicators
                 :type="$resolvedIndicators"
                 :variant="$resolvedIndicatorVariant"
                 :indicatorClass="$indicatorClass"
                 :activeClass="$activeIndicatorClass"
-                class="{{ trim('mt-3 ' . $indicatorsClass) }}"
+                class="{{ trim('vibe-slider-outside-chrome mt-3 ' . $indicatorsClass) }}"
             />
         @endif
     @endif

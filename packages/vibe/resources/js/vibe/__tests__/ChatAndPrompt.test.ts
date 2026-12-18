@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { vibeChat } from '../chat';
+import { vibeChat, vibeChatConfirm } from '../chat';
 import { vibePromptTextarea } from '../textarea';
 
 function mountPromptHarness(configOverrides: Record<string, unknown> = {}) {
@@ -261,5 +261,139 @@ describe('Blade vibePromptTextarea & vibeChat JS engine', () => {
         window.dispatchEvent(new CustomEvent('vibe:chat-optimistic-clear', { detail: { id: 'live-chat' } }));
         expect(optimistic.children).toHaveLength(0);
         chat.destroy();
+    });
+
+    it('guards against double-submit, handles inline param edits, question validation, TTL expiry, and blocking lock with textarea.prompt', () => {
+        vi.useFakeTimers();
+        try {
+            const chatRoot = document.createElement('div');
+            const log = document.createElement('div');
+            chatRoot.appendChild(log);
+
+            const promptRoot = document.createElement('div');
+            promptRoot.setAttribute('vibe:textarea:prompt', 'blocking-prompt');
+            const promptTextarea = document.createElement('textarea');
+            promptRoot.appendChild(promptTextarea);
+            chatRoot.appendChild(promptRoot);
+
+            const confirmRoot = document.createElement('div');
+            confirmRoot.setAttribute('vibe:confirm', 'confirm-1');
+            confirmRoot.setAttribute('vibe:confirm:blocking', '1');
+            confirmRoot.setAttribute('vibe:confirm:status', 'pending');
+            log.appendChild(confirmRoot);
+            document.body.appendChild(chatRoot);
+
+            const chat = vibeChat({ id: 'hitl-chat', autoScroll: true }) as Record<string, any>;
+            chat.$el = chatRoot;
+            chat.$refs = { log };
+            chat.init();
+
+            const prompt = vibePromptTextarea({ id: 'blocking-prompt' }) as Record<string, any>;
+            prompt.$el = promptRoot;
+            prompt.$refs = { textarea: promptTextarea };
+            prompt.$nextTick = (cb: () => void) => cb();
+            prompt.init();
+
+            const confirm = vibeChatConfirm({
+                id: 'confirm-1',
+                type: 'action',
+                tool: 'mcp.pos.discount',
+                params: { percent: 25, reason: 'VIP' },
+                editableParams: true,
+                blocking: true,
+                blockingMessage: 'Respond first',
+            }) as Record<string, any>;
+            confirm.$el = confirmRoot;
+            confirm.$nextTick = (cb: () => void) => cb();
+            confirm.init();
+
+            // Blocking locks prompt immediately
+            expect(prompt.isLockedByConfirm).toBe(true);
+            expect(prompt.isEffectivelyDisabled).toBe(true);
+            expect(prompt.lockMessage).toBe('Respond first');
+
+            // Double-submit guard: rapid approve twice emits only 1 event and switches synchronously to submitting
+            const confirmEvents: Array<any> = [];
+            confirmRoot.addEventListener('vibe:chat-confirm', (e: Event) => {
+                confirmEvents.push((e as CustomEvent).detail);
+            });
+
+            confirm.updateParamValue('percent', '15', 'number');
+            confirm.remember = true;
+            confirm.submitDecision('approved');
+            confirm.submitDecision('approved');
+
+            expect(confirm.status).toBe('submitting');
+            expect(confirmEvents).toHaveLength(1);
+            expect(confirmEvents[0]).toMatchObject({
+                id: 'confirm-1',
+                decision: 'approved',
+                remember: true,
+                edited: true,
+                payload: { percent: 15, reason: 'VIP' },
+            });
+
+            // External resolution unlocks prompt & transitions confirm to terminal state
+            window.dispatchEvent(
+                new CustomEvent('vibe:chat-confirm-update', {
+                    detail: { id: 'confirm-1', status: 'approved', resolvedBy: 'Fahril' },
+                }),
+            );
+            expect(confirm.isTerminal).toBe(true);
+            expect(confirm.resolvedBy).toBe('Fahril');
+            expect(prompt.isLockedByConfirm).toBe(false);
+
+            // Question validation + autoResolve
+            const qEl = document.createElement('div');
+            const qConfirm = vibeChatConfirm({
+                id: 'q-1',
+                type: 'question',
+                autoResolve: true,
+                options: [
+                    { value: 'oat', label: 'Oat Milk' },
+                    { value: 'fresh', label: 'Fresh Milk' },
+                ],
+            }) as Record<string, any>;
+            qConfirm.$el = qEl;
+            qConfirm.$nextTick = (cb: () => void) => cb();
+            qConfirm.init();
+
+            expect(qConfirm.canSubmitQuestion).toBe(false);
+            qConfirm.submitDecision('answered');
+            expect(qConfirm.status).toBe('pending');
+            qConfirm.selected = 'oat';
+            expect(qConfirm.canSubmitQuestion).toBe(true);
+            qConfirm.submitDecision('answered');
+            expect(qConfirm.status).toBe('answered');
+            expect(qConfirm.resolvedSummary).toBe('Oat Milk');
+
+            // TTL Countdown -> expired
+            const ttlEl = document.createElement('div');
+            const expiredEvents: Array<any> = [];
+            ttlEl.addEventListener('vibe:chat-confirm-expired', (e: Event) => {
+                expiredEvents.push((e as CustomEvent).detail);
+            });
+            const ttlConfirm = vibeChatConfirm({
+                id: 'ttl-1',
+                ttl: 2,
+            }) as Record<string, any>;
+            ttlConfirm.$el = ttlEl;
+            ttlConfirm.$nextTick = (cb: () => void) => cb();
+            ttlConfirm.init();
+
+            expect(ttlConfirm.status).toBe('pending');
+            vi.advanceTimersByTime(2500);
+            expect(ttlConfirm.status).toBe('expired');
+            expect(ttlConfirm.isTerminal).toBe(true);
+            expect(expiredEvents).toHaveLength(1);
+
+            ttlConfirm.destroy();
+            qConfirm.destroy();
+            confirm.destroy();
+            prompt.destroy();
+            chat.destroy();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

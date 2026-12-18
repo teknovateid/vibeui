@@ -29,4 +29,6 @@ return [
     'file_max_files_error' => 'Maksimal :count file diperbolehkan.',
     'file_max_size_error' => "Ukuran file ':name' melebihi batas :max.",
     'file_type_error' => "File ':name' tidak sesuai format yang diizinkan (:accept).",
+    'locked_banner' => 'Konfirmasi diperlukan sebelum melanjutkan.',
+    'locked_jump' => 'Lihat konfirmasi',
 ];

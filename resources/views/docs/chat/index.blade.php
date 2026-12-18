@@ -1596,6 +1596,213 @@ BLADE;
                         </div>
                     </vibe:chat.footer>
                 </vibe:chat>
+        </div>
+    </vibe:preview>
+</x-docs.ui.section>
+
+    {{-- Human-in-the-Loop / AI Confirmation (<vibe:chat.confirm>) --}}
+    <x-docs.ui.section
+        id="confirm"
+        :title="__('docs/chat.confirm.title')"
+        :description="__('docs/chat.confirm.desc')"
+        divider
+    >
+        @php
+            $confirmDocsSnippet = <<<'BLADE'
+<vibe:chat :surface="true" :autoScroll="true" :fullHeight="true" class="h-160" @vibe:chat-confirm="$wire.decide($event.detail)">
+    <vibe:chat.content>
+        {{-- 1. MCP Tool Approval (with Edit Parameters + Session Remember + Blocking Composer) --}}
+        <vibe:chat.confirm
+            id="confirm-discount"
+            type="action"
+            risk="warning"
+            tool="mcp.pos.apply_discount"
+            title="Terapkan diskon 25% ke Order #INV-2041"
+            description="Mengubah total tagihan dan mencatat log audit."
+            :params="['invoice_id' => 'INV-2041', 'discount_percent' => 25, 'reason' => 'Member loyalty']"
+            :editableParams="true"
+            :allowSessionRemember="true"
+            :blocking="true"
+            :autoResolve="true"
+        />
+
+        {{-- 2. Code / Diff Confirmation (powered by <vibe:highlight>) --}}
+        <vibe:chat.confirm
+            id="confirm-diff"
+            type="code"
+            risk="destructive"
+            title="Terapkan perubahan batas rate limiter API"
+            filename="config/vibe.php"
+            language="diff"
+            :lineNumbers="true"
+            :code="$diffPatch"
+            :autoResolve="true"
+        />
+
+        {{-- 3. Interactive Clarification Card (Chips + Other + Skip) --}}
+        <vibe:chat.confirm
+            id="confirm-milk"
+            type="question"
+            title="Pilih jenis susu untuk Matcha Latte"
+            optionsLayout="chips"
+            :allowOther="true"
+            :allowSkip="true"
+            :options="[
+                ['value' => 'oat', 'label' => 'Oat Milk', 'badge' => '+Rp 6.000'],
+                ['value' => 'almond', 'label' => 'Almond Milk', 'badge' => '+Rp 8.000'],
+                ['value' => 'fresh', 'label' => 'Fresh Milk'],
+            ]"
+            :autoResolve="true"
+        />
+
+        {{-- 4. Order / Mutation Summary Confirmation --}}
+        <vibe:chat.confirm
+            id="confirm-order"
+            type="summary"
+            risk="warning"
+            title="Konfirmasi pesanan meja #12"
+            :summary="[
+                ['label' => 'Uji Matcha Latte (Oat Milk)', 'value' => 'Rp 36.000', 'meta' => '2x · Less Ice'],
+                ['label' => 'Butter Croissant', 'value' => 'Rp 32.000', 'meta' => '1x · Warmed'],
+            ]"
+            :total="['label' => 'Total Pembayaran', 'value' => 'Rp 104.000']"
+            :autoResolve="true"
+        />
+    </vibe:chat.content>
+
+    <vibe:chat.footer>
+        <vibe:textarea.prompt name="confirm_prompt" />
+    </vibe:chat.footer>
+</vibe:chat>
+BLADE;
+            $confirmDiffPatch = "--- a/config/vibe.php\n+++ b/config/vibe.php\n-    'rate_limit' => 60,\n+    'rate_limit' => 120,";
+        @endphp
+
+        <vibe:preview :title="__('docs/chat.confirm.preview_title')" :code="$confirmDocsSnippet">
+            <div
+                class="w-full max-w-2xl"
+                x-data="{
+                    lastEvent: null,
+                    demoKey: 1,
+                    resetConfirmDemo() {
+                        this.lastEvent = null;
+                        this.demoKey += 1;
+                    }
+                }"
+                @vibe:chat-confirm="lastEvent = $event.detail"
+            >
+                <vibe:chat
+                    id="chat-confirm-docs-demo"
+                    :surface="true"
+                    :fullHeight="true"
+                    :autoScroll="true"
+                    class="h-[680px]"
+                >
+                    <vibe:chat.header>
+                        <div class="flex items-center justify-between gap-2 w-full">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-sm font-semibold text-foreground truncate">AI Agent Approval Flow</span>
+                                <vibe:badge variant="secondary" size="xs">Human-in-the-Loop</vibe:badge>
+                            </div>
+                            <span x-show="lastEvent" x-cloak class="text-[11px] font-mono text-muted-foreground truncate" x-text="lastEvent ? (lastEvent.id + ': ' + lastEvent.decision) : ''"></span>
+                        </div>
+                    </vibe:chat.header>
+
+                    <vibe:chat.content>
+                        <vibe:chat.bubble position="end" :avatar="$youAvatar" name="You" time="10:30" status="read">
+                            Berikan diskon 25% ke #INV-2041, siapkan patch rate limiter, tanyakan pilihan susu, dan buat ringkasan order meja #12.
+                        </vibe:chat.bubble>
+
+                        {{-- 1. Action / MCP Tool Approval (blocking until resolved!) --}}
+                        <vibe:chat.confirm
+                            id="docs-confirm-action"
+                            locale="id"
+                            type="action"
+                            risk="warning"
+                            tool="mcp.pos.apply_discount"
+                            title="Terapkan diskon 25% ke Order #INV-2041"
+                            description="AI akan mengubah total tagihan pelanggan. Setujui atau tolak kartu ini untuk membuka komposer di bawah."
+                            :params="['invoice_id' => 'INV-2041', 'discount_percent' => 25, 'reason' => 'Member loyalty']"
+                            :editableParams="true"
+                            :allowSessionRemember="true"
+                            :blocking="true"
+                            :autoResolve="true"
+                        />
+
+                        {{-- 2. Code / Diff Confirmation --}}
+                        <vibe:chat.confirm
+                            id="docs-confirm-code"
+                            locale="id"
+                            type="code"
+                            risk="destructive"
+                            title="Perbarui batas rate limiter API"
+                            description="Pratinjau diff terintegrasi langsung dengan komponen vibe:highlight."
+                            filename="config/vibe.php"
+                            language="diff"
+                            :lineNumbers="true"
+                            :code="$confirmDiffPatch"
+                            :autoResolve="true"
+                        />
+
+                        {{-- 3. Interactive Question Card --}}
+                        <vibe:chat.confirm
+                            id="docs-confirm-question"
+                            locale="id"
+                            type="question"
+                            title="Pilih jenis susu untuk Matcha Latte"
+                            description="Pilih satu opsi atau ketik jawaban khusus di Lainnya."
+                            optionsLayout="chips"
+                            :allowOther="true"
+                            :allowSkip="true"
+                            :options="[
+                                ['value' => 'oat', 'label' => 'Oat Milk', 'badge' => '+Rp 6.000'],
+                                ['value' => 'almond', 'label' => 'Almond Milk', 'badge' => '+Rp 8.000'],
+                                ['value' => 'fresh', 'label' => 'Fresh Milk'],
+                            ]"
+                            :autoResolve="true"
+                        />
+
+                        {{-- 4. Order / Mutation Summary Confirmation --}}
+                        <vibe:chat.confirm
+                            id="docs-confirm-summary"
+                            locale="id"
+                            type="summary"
+                            risk="warning"
+                            title="Konfirmasi pesanan meja #12"
+                            :summary="[
+                                ['label' => 'Uji Matcha Latte (Oat Milk)', 'value' => 'Rp 36.000', 'meta' => '2x · Less Ice'],
+                                ['label' => 'Butter Croissant', 'value' => 'Rp 32.000', 'meta' => '1x · Warmed'],
+                                ['label' => 'Pajak & Layanan (10%)', 'value' => 'Rp 10.400'],
+                            ]"
+                            :total="['label' => 'Total Pembayaran', 'value' => 'Rp 114.400']"
+                            note="Pesanan tidak dapat dibatalkan setelah diproses dapur."
+                            :autoResolve="true"
+                        />
+
+                        {{-- Compact Locked Example --}}
+                        <vibe:chat.confirm
+                            id="docs-confirm-locked"
+                            locale="id"
+                            type="action"
+                            status="approved"
+                            tool="mcp.pos.sync_menu"
+                            title="Sinkronisasi katalog menu"
+                            :params="['outlet' => 'Flagship Jakarta', 'force' => false]"
+                            resolvedBy="Fahril"
+                            resolvedAt="10:28"
+                            resolvedSummary="Diizinkan untuk sesi ini"
+                        />
+                    </vibe:chat.content>
+
+                    <vibe:chat.footer>
+                        <vibe:textarea.prompt
+                            id="docs-confirm-prompt"
+                            name="docs_confirm_prompt"
+                            locale="id"
+                            placeholder="Komposer otomatis terbuka setelah konfirmasi blocking disetujui/ditolak..."
+                        />
+                    </vibe:chat.footer>
+                </vibe:chat>
             </div>
         </vibe:preview>
     </x-docs.ui.section>

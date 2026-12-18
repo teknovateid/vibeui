@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { Badge } from './Badge';
+import { useOptionalChatBlockingContext } from './ChatBlockingContext';
 import { FieldLabel, FieldMessage, buildDescribedBy } from './Field';
 import { useFieldError } from './Form';
 import { ImageLightbox } from './Image';
@@ -71,6 +72,8 @@ export interface TextareaPromptProps
     clearOnSubmit?: boolean;
     hasContext?: boolean;
     canSubmitWhenEmpty?: boolean;
+    locked?: boolean;
+    lockMessage?: string;
     suggestions?: Array<string | TextareaPromptSuggestion> | React.ReactNode;
     suggestionAutoSubmit?: boolean;
     onSuggestionSelect?: (item: TextareaPromptSuggestion) => void;
@@ -142,6 +145,8 @@ const PROMPT_I18N = {
         fileTypeError: "File ':name' does not match accepted formats (:accept).",
         unsupportedFileTitle: 'Unsupported file',
         unsupportedDropError: 'Only supported files can be dropped here.',
+        lockedBanner: 'Confirmation required before continuing.',
+        lockedJump: 'View confirmation',
     },
     id: {
         placeholder: 'Tulis prompt apa saja, atau tempel / seret file ke sini...',
@@ -171,6 +176,8 @@ const PROMPT_I18N = {
         fileTypeError: "File ':name' tidak sesuai format yang diizinkan (:accept).",
         unsupportedFileTitle: 'File tidak didukung',
         unsupportedDropError: 'Hanya file yang didukung yang dapat dilepas di sini.',
+        lockedBanner: 'Konfirmasi diperlukan sebelum melanjutkan.',
+        lockedJump: 'Lihat konfirmasi',
     },
 } as const;
 
@@ -318,6 +325,8 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
             clearOnSubmit = false,
             hasContext = false,
             canSubmitWhenEmpty = false,
+            locked = false,
+            lockMessage,
             suggestions,
             suggestionAutoSubmit = false,
             onSuggestionSelect,
@@ -362,7 +371,11 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
         const resolvedFilesId = filesId ?? `${promptId}-files`;
         const formError = useFieldError(errorName ?? name ?? '');
         const toast = useOptionalVibeToast();
-        const i18n = PROMPT_I18N[resolvePromptLocale(locale)];
+        const blockingCtx = useOptionalChatBlockingContext();
+        const i18n = PROMPT_I18N[resolvePromptLocale(locale || blockingCtx?.locale)];
+        const isLockedByConfirm = Boolean(locked) || Boolean(blockingCtx?.isLocked);
+        const resolvedLockMessage = lockMessage || blockingCtx?.lockMessage || i18n.lockedBanner;
+        const effectiveDisabled = disabled || isLockedByConfirm;
 
         const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
         const setTextareaRef = React.useCallback(
@@ -448,14 +461,14 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
     const resolvedDropLabel = dropLabel ?? i18n.dropOverlay;
     const resolvedMentionEmptyText = mentionEmptyText ?? i18n.mentionsEmpty;
 
-    const isDragging = allowDrop && !disabled && !readOnly && (composerDragging || pageDragging);
+    const isDragging = allowDrop && !effectiveDisabled && !readOnly && (composerDragging || pageDragging);
     const hasContent =
         currentText.trim().length > 0 ||
         currentFiles.length > 0 ||
         currentSelectedMentions.length > 0 ||
         hasContext ||
         canSubmitWhenEmpty;
-    const canSubmit = !disabled && !readOnly && !loading && hasContent;
+    const canSubmit = !effectiveDisabled && !readOnly && !loading && hasContent;
 
     const filteredMentionItems = React.useMemo(() => {
         const source =
@@ -1281,15 +1294,49 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                 className="sr-only"
             />
 
+            {isLockedByConfirm ? (
+                <div
+                    role="note"
+                    className="vibe-prompt-lock-banner mb-2 flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+                >
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                        <span className="size-1.5 rounded-full bg-warning shrink-0" aria-hidden="true" />
+                        <svg
+                            className="size-3.5 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        <span className="truncate text-foreground/85">{resolvedLockMessage}</span>
+                    </span>
+                    {blockingCtx ? (
+                        <button
+                            type="button"
+                            onClick={() => blockingCtx.jumpToBlocking()}
+                            className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-border/80 bg-background text-foreground hover:bg-muted px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            {i18n.lockedJump}
+                        </button>
+                    ) : null}
+                </div>
+            ) : null}
+
             <div
                 onDragEnter={(e) => {
-                    if (!allowDrop || disabled || readOnly) return;
+                    if (!allowDrop || effectiveDisabled || readOnly) return;
                     e.preventDefault();
                     composerDragDepthRef.current += 1;
                     setComposerDragging(true);
                 }}
                 onDragOver={(e) => {
-                    if (!allowDrop || disabled || readOnly) return;
+                    if (!allowDrop || effectiveDisabled || readOnly) return;
                     e.preventDefault();
                     setComposerDragging(true);
                 }}
@@ -1302,7 +1349,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     }
                 }}
                 onDrop={(e) => {
-                    if (!allowDrop || disabled || readOnly) return;
+                    if (!allowDrop || effectiveDisabled || readOnly) return;
                     e.preventDefault();
                     composerDragDepthRef.current = 0;
                     windowDragDepthRef.current = 0;
@@ -1322,8 +1369,8 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     variantClasses[variant],
                     getFieldAnimationClass(animation, hasError),
                     isDragging && 'ring-4 ring-primary/10',
-                    disabled && 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed',
-                    readOnly && !disabled && 'bg-muted/20',
+                    effectiveDisabled && 'opacity-50 pointer-events-none bg-muted/40 cursor-not-allowed',
+                    readOnly && !effectiveDisabled && 'bg-muted/20',
                     className,
                 )}
             >
@@ -1574,7 +1621,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     rows={rows}
                     required={required}
                     maxLength={maxLength}
-                    disabled={disabled}
+                    disabled={effectiveDisabled}
                     readOnly={readOnly}
                     placeholder={resolvedPlaceholder}
                     value={currentText}
@@ -1733,7 +1780,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                         {showAttachButton ? (
                             <button
                                 type="button"
-                                disabled={disabled || readOnly}
+                                disabled={effectiveDisabled || readOnly}
                                 onClick={() => fileInputRef.current?.click()}
                                 aria-label={resolvedAttachAria}
                                 title={resolvedAttachAria}
@@ -1790,7 +1837,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                             submitButton ?? (
                                 <button
                                     type={loading ? 'button' : submitType}
-                                    disabled={disabled || (loading && loadingMode === 'spinner')}
+                                    disabled={effectiveDisabled || (loading && loadingMode === 'spinner')}
                                     aria-busy={loading && loadingMode === 'spinner' ? 'true' : 'false'}
                                     aria-disabled={!canSubmit && !(loading && loadingMode === 'stop') ? 'true' : 'false'}
                                     aria-label={
@@ -1808,7 +1855,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                                             : resolvedSubmitAria
                                     }
                                     onClick={(event) => {
-                                        if (disabled) {
+                                        if (effectiveDisabled) {
                                             event.preventDefault();
                                             return;
                                         }

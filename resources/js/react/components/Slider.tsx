@@ -448,14 +448,14 @@ export const SliderItem = React.forwardRef<HTMLDivElement, SliderItemProps>(
                     'flex flex-col gap-1',
                     alignCls,
                     textPosition === 'card'
-                        ? cn('px-4 py-3 bg-card/95 border-t border-border/60 text-foreground', contentClassName)
+                        ? cn('vibe-slider-caption px-4 py-3 bg-card/95 border-t border-border/60 text-foreground', contentClassName)
                         : cn(
-                              'pointer-events-none absolute inset-x-0 z-10 p-4 text-white',
+                              'vibe-slider-caption pointer-events-none absolute inset-x-0 z-10 text-white',
                               textPosition === 'overlay-top'
-                                  ? cn('top-0', scrim && 'bg-linear-to-b from-black/75 via-black/40 to-transparent')
+                                  ? cn('vibe-slider-caption-overlay-top top-0', scrim && 'bg-linear-to-b from-black/75 via-black/40 to-transparent')
                                   : textPosition === 'overlay-center'
-                                    ? cn('inset-y-0 flex justify-center', scrim && 'bg-black/45')
-                                    : cn('bottom-0', scrim && 'bg-linear-to-t from-black/80 via-black/45 to-transparent'),
+                                    ? cn('vibe-slider-caption-overlay-center inset-y-0 flex justify-center', scrim && 'bg-black/45')
+                                    : cn('vibe-slider-caption-overlay-bottom bottom-0', scrim && 'bg-linear-to-t from-black/80 via-black/45 to-transparent'),
                               overlayClassName,
                           ),
                 )}
@@ -1396,7 +1396,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
 
     const topControlsHeader =
         controlsPosition === 'top-right' || indicatorsPosition === 'top' || counter ? (
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="vibe-slider-outside-chrome mb-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     {counter && totalSlides > 0 && (
                         <span className="inline-flex items-center rounded-md bg-muted/80 px-2 py-0.5 text-xs font-mono text-muted-foreground">
@@ -1434,6 +1434,21 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
     const clipOnRoot = Boolean(customRoundedClasses) && !hasOuterChrome && gap === 'none' && isSingleFlushCols;
     const forwardRoundedClasses = clipOnRoot ? '' : customRoundedClasses;
 
+    const insetStyle: Record<string, string> = {};
+    if (renderedIndicators && (indicatorsPosition === 'bottom-inside' || indicatorsPosition === 'inside')) {
+        insetStyle['--vibe-slider-bottom-inset'] =
+            resolvedIndicators === 'thumbnails' ? '4rem' : resolvedIndicators === 'progress' ? '1rem' : '2.25rem';
+    }
+    if (renderedIndicators && indicatorsPosition === 'top-inside') {
+        insetStyle['--vibe-slider-top-inset'] =
+            resolvedIndicators === 'thumbnails' ? '4rem' : resolvedIndicators === 'progress' ? '1rem' : '2.25rem';
+    } else if (customSlots.fullscreen) {
+        insetStyle['--vibe-slider-top-inset'] = '2.25rem';
+    }
+    if (showSideControls) {
+        insetStyle['--vibe-slider-controls-inset'] = '2.5rem';
+    }
+
     return (
         <SliderContext.Provider value={ctxValue}>
             <section
@@ -1464,7 +1479,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                     forwardRoundedClasses && 'vibe-slider-custom-radius',
                     className,
                 )}
-                style={{ ...trackStyle, ...style }}
+                style={{ ...trackStyle, ...insetStyle, ...style }}
                 {...props}
             >
                 {topControlsHeader}
@@ -1564,7 +1579,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
                 {(showPlayButton || (indicatorsPosition === 'bottom' && renderedIndicators) || (showGroupedControls && controlsPosition !== 'top-right')) && (
                     <div
                         className={cn(
-                            'mt-3 flex flex-wrap items-center gap-3',
+                            'vibe-slider-outside-chrome mt-3 flex flex-wrap items-center gap-3',
                             controlsPosition === 'bottom-right' || controlsPosition === 'bottom-between'
                                 ? 'justify-between'
                                 : controlsPosition === 'bottom-left'

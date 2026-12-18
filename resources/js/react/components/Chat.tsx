@@ -3,6 +3,18 @@ import { cn } from '../lib/cn';
 import { Avatar, type AvatarColor } from './Avatar';
 import { Badge } from './Badge';
 import { Button, type ButtonSize, type ButtonVariant } from './Button';
+import { ChatBlockingContext, type ChatBlockingContextValue } from './ChatBlockingContext';
+import {
+    ChatConfirm,
+    type ChatConfirmDecision,
+    type ChatConfirmEventDetail,
+    type ChatConfirmOption,
+    type ChatConfirmProps,
+    type ChatConfirmRisk,
+    type ChatConfirmStatus,
+    type ChatConfirmSummaryItem,
+    type ChatConfirmType,
+} from './ChatConfirm';
 import {
     Dropdown,
     DropdownItem,
@@ -812,6 +824,10 @@ export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
         };
         el.addEventListener('scroll', onScroll, { passive: true });
         el.addEventListener('load', onMediaLoad, true);
+        const onDetailsToggle = () => {
+            if (isNearBottomRef.current) scrollLogToBottom(false);
+        };
+        el.addEventListener('toggle', onDetailsToggle, true);
 
         let ro: ResizeObserver | null = null;
         if (typeof ResizeObserver !== 'undefined') {
@@ -824,6 +840,7 @@ export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
         return () => {
             el.removeEventListener('scroll', onScroll);
             el.removeEventListener('load', onMediaLoad, true);
+            el.removeEventListener('toggle', onDetailsToggle, true);
             ro?.disconnect();
         };
     }, [autoScroll, logEl, scrollLogToBottom]);
@@ -978,6 +995,94 @@ export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
         };
     }, [headerVariant, composerVariant, footerVariant, children]);
 
+    const blockingEntriesRef = React.useRef<Map<string, { message: string; element: HTMLElement | null }>>(new Map());
+    const [blockingState, setBlockingState] = React.useState<{ isLocked: boolean; lockMessage: string }>({
+        isLocked: false,
+        lockMessage: '',
+    });
+
+    const syncBlockingState = React.useCallback(() => {
+        const first = blockingEntriesRef.current.values().next().value as { message: string } | undefined;
+        const nextLocked = blockingEntriesRef.current.size > 0;
+        const nextMsg = first?.message || '';
+        setBlockingState((prev) =>
+            prev.isLocked === nextLocked && prev.lockMessage === nextMsg
+                ? prev
+                : { isLocked: nextLocked, lockMessage: nextMsg },
+        );
+    }, []);
+
+    const registerBlocking = React.useCallback(
+        (confirmId: string, message: string, element: HTMLElement | null) => {
+            const existing = blockingEntriesRef.current.get(confirmId);
+            if (existing && existing.message === message && existing.element === element) return;
+            blockingEntriesRef.current.set(confirmId, { message, element });
+            syncBlockingState();
+        },
+        [syncBlockingState],
+    );
+
+    const unregisterBlocking = React.useCallback(
+        (confirmId: string) => {
+            if (!blockingEntriesRef.current.has(confirmId)) return;
+            blockingEntriesRef.current.delete(confirmId);
+            syncBlockingState();
+        },
+        [syncBlockingState],
+    );
+
+    const jumpToBlocking = React.useCallback(() => {
+        const first = blockingEntriesRef.current.entries().next().value as
+            | [string, { message: string; element: HTMLElement | null }]
+            | undefined;
+        if (!first) return;
+        const target = first[1].element ?? document.getElementById(first[0]);
+        if (!target) return;
+        const reduced =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (typeof target.scrollIntoView === 'function') {
+            target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        }
+        const focusable = target.querySelector<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), summary',
+        );
+        if (focusable) {
+            focusable.focus({ preventScroll: true });
+        } else {
+            if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
+        }
+    }, []);
+
+    const notifyConfirmResize = React.useCallback(() => {
+        if (autoScroll && isNearBottomRef.current) {
+            scrollLogToBottom(false);
+        }
+    }, [autoScroll, scrollLogToBottom]);
+
+    const blockingCtxValue = React.useMemo<ChatBlockingContextValue>(
+        () => ({
+            isLocked: blockingState.isLocked,
+            lockMessage: blockingState.lockMessage,
+            locale: resolvedLocale,
+            registerBlocking,
+            unregisterBlocking,
+            jumpToBlocking,
+            notifyConfirmResize,
+        }),
+        [
+            blockingState.isLocked,
+            blockingState.lockMessage,
+            resolvedLocale,
+            registerBlocking,
+            unregisterBlocking,
+            jumpToBlocking,
+            notifyConfirmResize,
+        ],
+    );
+
     const setRefs = React.useCallback(
         (node: HTMLDivElement | null) => {
             rootRef.current = node;
@@ -992,7 +1097,8 @@ export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
 
     return (
         <ChatContext.Provider value={ctxValue}>
-            <div
+            <ChatBlockingContext.Provider value={blockingCtxValue}>
+                <div
                 ref={setRefs}
                 id={chatId}
                 className={cn(
@@ -1087,6 +1193,7 @@ export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
                     </div>
                 ) : null}
             </div>
+            </ChatBlockingContext.Provider>
         </ChatContext.Provider>
     );
 });
@@ -2652,3 +2759,15 @@ export const ChatDate = React.forwardRef<HTMLDivElement, ChatDateProps>(function
     );
 });
 ChatDate.displayName = 'ChatDate';
+
+export {
+    ChatConfirm,
+    type ChatConfirmProps,
+    type ChatConfirmType,
+    type ChatConfirmStatus,
+    type ChatConfirmRisk,
+    type ChatConfirmDecision,
+    type ChatConfirmOption,
+    type ChatConfirmSummaryItem,
+    type ChatConfirmEventDetail,
+};

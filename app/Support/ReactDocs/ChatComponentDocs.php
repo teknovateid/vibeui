@@ -426,6 +426,48 @@ const catalogItems: TextareaPromptMentionItem[] = [
 </div>
 TSX,
                 ],
+                [
+                    'id' => 'confirm',
+                    'titleKey' => 'components.chat.sections.confirm.title',
+                    'descKey' => 'components.chat.sections.confirm.desc',
+                    'center' => true,
+                    'previews' => [
+                        [
+                            'titleKey' => 'components.chat.sections.confirm.preview_title',
+                            'center' => true,
+                            'demo' => 'chat-confirm',
+                            'code' => <<<'TSX'
+import { Chat, ChatContent, ChatFooter, ChatConfirm, TextareaPrompt } from 'vibeui';
+
+export function AgentApprovalThread() {
+  return (
+    <Chat surface fullHeight autoScroll className="h-160">
+      <ChatContent>
+        <ChatConfirm
+          id="call_discount_01"
+          type="action"
+          risk="warning"
+          tool="mcp.pos.apply_discount"
+          title="Apply 25% discount to #INV-2041"
+          params={{ invoice_id: 'INV-2041', discount_percent: 25 }}
+          editableParams
+          allowSessionRemember
+          blocking
+          onDecision={async (detail) => {
+            await fetch('/api/ai/approvals', { method: 'POST', body: JSON.stringify(detail) });
+          }}
+        />
+      </ChatContent>
+      <ChatFooter>
+        <TextareaPrompt name="prompt" />
+      </ChatFooter>
+    </Chat>
+  );
+}
+TSX,
+                        ],
+                    ],
+                ],
             ],
             'propGroups' => [
                 [
@@ -535,6 +577,31 @@ TSX,
                         ['align / gap (ChatContent)', "'split'|'left'|'right' / 'sm'|'md'|'lg'", 'inherit', 'components.chat.propGroups.parts.items.contentAlign'],
                         ['emptyState / emptyTitle (ChatContent)', 'ReactNode / string', 'inherit', 'components.chat.propGroups.parts.items.contentEmpty'],
                         ['variant (ChatFooter)', "'default' | 'transparent' | 'floating' | 'glass' | 'muted'", "'default'", 'components.chat.propGroups.parts.items.footerVariant'],
+                    ],
+                ],
+                [
+                    'id' => 'confirm-props',
+                    'titleKey' => 'components.chat.propGroups.confirm.title',
+                    'descKey' => 'components.chat.propGroups.confirm.desc',
+                    'items' => [
+                        ['type', "'action' | 'code' | 'question' | 'summary'", "'action'", 'components.chat.propGroups.confirm.items.type'],
+                        ['status', "'pending' | 'submitting' | 'approved' | 'answered' | 'rejected' | 'skipped' | 'expired' | 'error'", "'pending'", 'components.chat.propGroups.confirm.items.status'],
+                        ['risk', "'info' | 'warning' | 'destructive'", "'info'", 'components.chat.propGroups.confirm.items.risk'],
+                        ['tool', 'string | null', 'null', 'components.chat.propGroups.confirm.items.tool'],
+                        ['params', 'Record<string, unknown> | string | null', 'null', 'components.chat.propGroups.confirm.items.params'],
+                        ['editableParams', 'boolean', 'false', 'components.chat.propGroups.confirm.items.editableParams'],
+                        ['allowSessionRemember', 'boolean', 'false', 'components.chat.propGroups.confirm.items.allowSessionRemember'],
+                        ['code', 'string | null', 'null', 'components.chat.propGroups.confirm.items.code'],
+                        ['options', 'Array<string | ChatConfirmOption>', '[]', 'components.chat.propGroups.confirm.items.options'],
+                        ['multiple', 'boolean', 'false', 'components.chat.propGroups.confirm.items.multiple'],
+                        ['optionsLayout', "'list' | 'chips'", "'list'", 'components.chat.propGroups.confirm.items.optionsLayout'],
+                        ['allowOther', 'boolean', 'false', 'components.chat.propGroups.confirm.items.allowOther'],
+                        ['summary', 'ChatConfirmSummaryItem[]', '[]', 'components.chat.propGroups.confirm.items.summary'],
+                        ['total', '{ label?: string; value: string } | string | null', 'null', 'components.chat.propGroups.confirm.items.total'],
+                        ['expiresAt / ttl', 'string | number | null', 'null', 'components.chat.propGroups.confirm.items.expiresAt'],
+                        ['blocking', 'boolean', 'false', 'components.chat.propGroups.confirm.items.blocking'],
+                        ['autoResolve', 'boolean', 'false', 'components.chat.propGroups.confirm.items.autoResolve'],
+                        ['onDecision', '(detail: ChatConfirmEventDetail) => void | Promise<void>', '—', 'components.chat.propGroups.confirm.items.onDecision'],
                     ],
                 ],
             ],

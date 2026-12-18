@@ -304,6 +304,7 @@ import {
     ChatComposerPromptDemo,
     ChatComposerStylesDemo,
     ChatComposerTextareaDemo,
+    ChatConfirmDemo,
     ChatFullHeightAssistantDemo,
     ChatGroupingStatusDemo,
     ChatOverviewDemo,
@@ -1043,4 +1044,5 @@ export const REACT_DEMO_REGISTRY: Record<string, React.ComponentType> = {
     'chat-composer-prompt': ChatComposerPromptDemo,
     'chat-composer-styles': ChatComposerStylesDemo,
     'chat-fullheight-assistant': ChatFullHeightAssistantDemo,
+    'chat-confirm': ChatConfirmDemo,
 };

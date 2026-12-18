@@ -8,6 +8,7 @@ import {
     ChatContent,
     ChatFooter,
     ChatBubble,
+    ChatConfirm,
     ChatDate,
     ChatTyping,
     Select,
@@ -19,6 +20,7 @@ import {
     type ChatBubbleSize,
     type ChatBubbleStatus,
     type ChatComposerVariant,
+    type ChatConfirmEventDetail,
     type ChatReaction,
     type ChatSurfaceVariant,
 } from '../index';
@@ -1374,6 +1376,129 @@ export function ChatFullHeightAssistantDemo() {
                 >
                     Tampilkan stok varian oat ukuran Large
                 </ChatBubble>
+            </Chat>
+        </div>
+    );
+}
+
+const DIFF_SAMPLE = `--- a/config/vibe.php
++++ b/config/vibe.php
+-    'rate_limit' => 60,
++    'rate_limit' => 120,`;
+
+export function ChatConfirmDemo() {
+    const toast = useVibeToast();
+    const [lastEvent, setLastEvent] = React.useState<ChatConfirmEventDetail | null>(null);
+
+    return (
+        <div className="w-full max-w-2xl h-165">
+            <Chat surface fullHeight autoScroll locale="id">
+                <ChatHeader>
+                    <div className="flex items-center justify-between gap-2 w-full">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-sm font-semibold text-foreground truncate">
+                                AI Agent Approval Flow
+                            </span>
+                            <Badge variant="secondary" size="xs">
+                                Human-in-the-Loop
+                            </Badge>
+                        </div>
+                        {lastEvent ? (
+                            <span className="text-[11px] font-mono text-muted-foreground truncate">
+                                {lastEvent.id}: {lastEvent.decision}
+                            </span>
+                        ) : null}
+                    </div>
+                </ChatHeader>
+
+                <ChatContent>
+                    <ChatBubble position="end" name="You" time="10:30" status="read">
+                        Terapkan diskon #INV-2041, siapkan diff rate limit, tanya varian susu, dan ringkas order #12.
+                    </ChatBubble>
+
+                    <ChatConfirm
+                        id="react-confirm-action"
+                        type="action"
+                        risk="warning"
+                        tool="mcp.pos.apply_discount"
+                        title="Terapkan diskon 25% ke Order #INV-2041"
+                        description="Setujui atau tolak kartu blocking ini untuk membuka komposer di bawah."
+                        params={{ invoice_id: 'INV-2041', discount_percent: 25, reason: 'Member loyalty' }}
+                        editableParams
+                        allowSessionRemember
+                        blocking
+                        autoResolve
+                        onDecision={(detail) => {
+                            setLastEvent(detail);
+                            toast.info(`${detail.id}: ${detail.decision}`);
+                        }}
+                    />
+
+                    <ChatConfirm
+                        id="react-confirm-code"
+                        type="code"
+                        risk="destructive"
+                        title="Perbarui batas rate limiter API"
+                        filename="config/vibe.php"
+                        language="diff"
+                        lineNumbers
+                        code={DIFF_SAMPLE}
+                        autoResolve
+                        onDecision={(detail) => setLastEvent(detail)}
+                    />
+
+                    <ChatConfirm
+                        id="react-confirm-question"
+                        type="question"
+                        title="Pilih jenis susu untuk Matcha Latte"
+                        optionsLayout="chips"
+                        allowOther
+                        allowSkip
+                        options={[
+                            { value: 'oat', label: 'Oat Milk', badge: '+Rp 6.000' },
+                            { value: 'almond', label: 'Almond Milk', badge: '+Rp 8.000' },
+                            { value: 'fresh', label: 'Fresh Milk' },
+                        ]}
+                        autoResolve
+                        onDecision={(detail) => setLastEvent(detail)}
+                    />
+
+                    <ChatConfirm
+                        id="react-confirm-summary"
+                        type="summary"
+                        risk="warning"
+                        title="Konfirmasi pesanan meja #12"
+                        summary={[
+                            { label: 'Uji Matcha Latte (Oat Milk)', value: 'Rp 36.000', meta: '2x · Less Ice' },
+                            { label: 'Butter Croissant', value: 'Rp 32.000', meta: '1x · Warmed' },
+                        ]}
+                        total={{ label: 'Total Pembayaran', value: 'Rp 104.000' }}
+                        autoResolve
+                        onDecision={(detail) => setLastEvent(detail)}
+                    />
+
+                    <ChatConfirm
+                        id="react-confirm-locked"
+                        type="action"
+                        status="approved"
+                        tool="mcp.pos.sync_menu"
+                        title="Sinkronisasi katalog menu"
+                        params={{ outlet: 'Flagship Jakarta', force: false }}
+                        resolvedBy="Fahril"
+                        resolvedAt="10:28"
+                        resolvedSummary="Allowed for session"
+                    />
+                </ChatContent>
+
+                <ChatFooter>
+                    <TextareaPrompt
+                        name="react_confirm_prompt"
+                        placeholder="Komposer otomatis terbuka setelah konfirmasi blocking diselesaikan..."
+                        onSubmitPrompt={({ value }) => {
+                            toast.success(`Sent: ${value}`);
+                        }}
+                    />
+                </ChatFooter>
             </Chat>
         </div>
     );

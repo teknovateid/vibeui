@@ -657,6 +657,82 @@ BLADE;
                 ]" class="max-w-2xl mx-auto" />
             </div>
         </vibe:preview>
+
+        <vibe:preview vibe:toc:ignore title="Fixed Height (`h-*`) + `aspect` + Inset Pills & Overlay CTA Clearance">
+            <vibe:preview.code>
+<vibe:slider
+    id="slider-fixed-height-clearance-demo"
+    variant="flush"
+    gap="none"
+    aspect="16/9"
+    indicators="pills"
+    indicatorsPosition="bottom-inside"
+    controlsPosition="inside"
+    class="rounded-2xl h-64 sm:h-80 lg:h-96 max-w-3xl mx-auto"
+>
+    <vibe:slider.item
+        src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1200&auto=format&fit=crop&q=80"
+        title="Seasonal Signature Matcha"
+        description="Fixed height smoothly overrides aspect ratio without clipping overlay buttons or overlapping bottom-inside pills."
+        textPosition="overlay-bottom"
+        :scrim="true"
+    >
+        <x-slot:actions>
+            <vibe:button size="sm" variant="primary">Order Now</vibe:button>
+            <vibe:button size="sm" variant="secondary">View Menu</vibe:button>
+        </x-slot:actions>
+    </vibe:slider.item>
+    <vibe:slider.item
+        src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&auto=format&fit=crop&q=80"
+        title="Freshly Baked Every Morning"
+        description="Responsive clearance keeps CTAs cleanly above inset indicators on 360px mobile through 1440px desktop."
+        textPosition="overlay-bottom"
+        :scrim="true"
+    >
+        <x-slot:actions>
+            <vibe:button size="sm" variant="primary">Explore Bakery</vibe:button>
+        </x-slot:actions>
+    </vibe:slider.item>
+</vibe:slider>
+            </vibe:preview.code>
+
+            <div class="w-full p-4 sm:p-6">
+                <vibe:slider
+                    id="slider-fixed-height-clearance-demo"
+                    variant="flush"
+                    gap="none"
+                    aspect="16/9"
+                    indicators="pills"
+                    indicatorsPosition="bottom-inside"
+                    controlsPosition="inside"
+                    class="rounded-2xl h-64 sm:h-80 lg:h-96 max-w-3xl mx-auto"
+                >
+                    <vibe:slider.item
+                        src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1200&auto=format&fit=crop&q=80"
+                        title="Seasonal Signature Matcha"
+                        description="Fixed height smoothly overrides aspect ratio without clipping overlay buttons or overlapping bottom-inside pills."
+                        textPosition="overlay-bottom"
+                        :scrim="true"
+                    >
+                        <x-slot:actions>
+                            <vibe:button size="sm" variant="primary">Order Now</vibe:button>
+                            <vibe:button size="sm" variant="secondary">View Menu</vibe:button>
+                        </x-slot:actions>
+                    </vibe:slider.item>
+                    <vibe:slider.item
+                        src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&auto=format&fit=crop&q=80"
+                        title="Freshly Baked Every Morning"
+                        description="Responsive clearance keeps CTAs cleanly above inset indicators on 360px mobile through 1440px desktop."
+                        textPosition="overlay-bottom"
+                        :scrim="true"
+                    >
+                        <x-slot:actions>
+                            <vibe:button size="sm" variant="primary">Explore Bakery</vibe:button>
+                        </x-slot:actions>
+                    </vibe:slider.item>
+                </vibe:slider>
+            </div>
+        </vibe:preview>
     </x-docs.ui.section>
 
     {{-- 5. Animation Variants Showcase (Separated Previews) --}}
