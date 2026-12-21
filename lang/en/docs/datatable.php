@@ -223,6 +223,14 @@ return [
         'livewire_desc' => 'Chain `setResizableColumnsEnabled()`, `setColumnReorderEnabled()`, `setDensityToggleEnabled()`, and `setLayoutStorageKey()` inside `configure()`.',
     ],
 
+    'sticky_pinned' => [
+        'title' => 'Sticky Header, Scrollable Body, Sticky Footer & Pinned Columns',
+        'desc' => 'Keep toolbar search and pagination fixed outside while scrolling strictly within the table container via `setStickyHeaderEnabled()`, `setStickyFooterEnabled()`, `setTableMaxHeight()`, and frozen left/right columns via `setPinnedColumns()`.',
+        'preview_title' => 'Preview: Sticky Header/Footer & Pinned Left/Right Columns',
+        'livewire_title' => 'Livewire Component',
+        'livewire_desc' => 'Chain `setStickyHeaderEnabled()`, `setStickyFooterEnabled()`, `setTableMaxHeight(\'320px\')`, and `setPinnedColumns([\'id\' => \'left\', \'name\' => \'left\', \'created_at\' => \'right\'])` inside `configure()`.',
+    ],
+
     'full_spec' => [
         'title' => 'Full-Spec Enterprise DataTable (All-in-One)',
         'desc' => 'Production blueprint combining zebra rows, debounced global search, per-column search (`secondaryHeader`), toolbar popover filters (`email_verified_at` & domain), inline editable columns, database-persisted Detail & Edit modals, right-click row context menu, floating bulk dock (real CSV export, bulk status toggle, Select All & Shift+Drag), safe delete demo, dynamic column selector, footer summary metrics, and lazy loading.',
@@ -277,6 +285,10 @@ return [
                 'set_density_toggle_enabled' => 'Shows a compact Density switcher (`compact | default | relaxed`) inside the DataTable toolbar.',
                 'set_density' => 'Sets the initial row density (`compact`, `default`, or `relaxed`).',
                 'set_layout_storage_key' => 'Persists resized column widths in `localStorage` under `<key>:widths` across reloads and Livewire morphs.',
+                'set_sticky_header_enabled' => 'Pins `<thead>` inside the DataTable scroll container while keeping toolbar controls and pagination outside.',
+                'set_sticky_footer_enabled' => 'Pins `<tfoot>` summary or header-as-footer row cleanly to the bottom of the scroll viewport.',
+                'set_table_max_height' => 'Sets bounded `--vibe-table-max-height` on `.vibe-datatable-wrapper` so only table rows scroll vertically (`overflow: auto`).',
+                'set_pinned_columns' => 'Pins column slugs/fields horizontally to `left` or `right` (auto-pinning bulk checkbox column left when left pins are active).',
                 'editable_column' => 'Shortcut helper in `VibeDataTableComponent` to build an inline `EditableColumn` instance.',
             ],
         ],

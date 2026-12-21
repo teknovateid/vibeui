@@ -2082,3 +2082,58 @@ export function TableReorderResizeDemo() {
         </div>
     );
 }
+
+export function TableStickyPinnedDemo() {
+    const services = [
+        { id: 'SVC-01', name: 'Auth Gateway', region: 'ap-southeast-1', team: 'Platform Security', url: 'https://auth.edge.internal/v2/token', sla: '99.99%', status: 'Healthy', variant: 'success' as const },
+        { id: 'SVC-02', name: 'Billing Worker', region: 'ap-southeast-3', team: 'Revenue Core', url: 'https://billing.edge.internal/v1/ledger', sla: '99.95%', status: 'Healthy', variant: 'success' as const },
+        { id: 'SVC-03', name: 'Webhook Relay', region: 'us-east-1', team: 'Integrations', url: 'https://hooks.edge.internal/v2/dispatch', sla: '99.50%', status: 'Degraded', variant: 'warning' as const },
+        { id: 'SVC-04', name: 'Media Transcoder', region: 'eu-west-1', team: 'Content Pipeline', url: 'https://media.edge.internal/v1/encode', sla: '99.98%', status: 'Healthy', variant: 'success' as const },
+        { id: 'SVC-05', name: 'Search Indexer', region: 'ap-southeast-1', team: 'Discovery', url: 'https://search.edge.internal/v3/query', sla: '99.99%', status: 'Healthy', variant: 'success' as const },
+        { id: 'SVC-06', name: 'Notification Bus', region: 'us-west-2', team: 'Messaging', url: 'https://notify.edge.internal/v1/push', sla: '99.90%', status: 'Healthy', variant: 'success' as const },
+        { id: 'SVC-07', name: 'Report Generator', region: 'ap-southeast-1', team: 'Analytics', url: 'https://reports.edge.internal/v1/export', sla: '99.85%', status: 'Healthy', variant: 'success' as const },
+        { id: 'SVC-08', name: 'Audit Archive', region: 'eu-central-1', team: 'Compliance', url: 'https://audit.edge.internal/v1/events', sla: '99.99%', status: 'Healthy', variant: 'success' as const },
+    ];
+
+    return (
+        <div className="w-full space-y-2">
+            <p className="text-xs text-muted-foreground">
+                Scroll vertically for sticky header/footer and horizontally to verify left/right pinned columns.
+            </p>
+            <Table stickyHeader stickyFooter maxHeight="280px" variant="striped">
+                <TableHeader>
+                    <TableRow>
+                        <TableHead pin="left" width={92}>ID</TableHead>
+                        <TableHead pin="left" width={175}>Service</TableHead>
+                        <TableHead width={160}>Region</TableHead>
+                        <TableHead width={180}>Owner Team</TableHead>
+                        <TableHead width={270}>Internal Endpoint</TableHead>
+                        <TableHead width={130}>Monthly SLA</TableHead>
+                        <TableHead pin="right" width={120} align="right">Status</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {services.map((svc) => (
+                        <TableRow key={svc.id}>
+                            <TableCell className="font-mono text-xs" nowrap>{svc.id}</TableCell>
+                            <TableCell variant="strong" nowrap>{svc.name}</TableCell>
+                            <TableCell variant="muted" nowrap>{svc.region}</TableCell>
+                            <TableCell variant="muted" nowrap>{svc.team}</TableCell>
+                            <TableCell className="font-mono text-xs" nowrap>{svc.url}</TableCell>
+                            <TableCell className="font-mono text-xs" nowrap>{svc.sla}</TableCell>
+                            <TableCell align="right" nowrap>
+                                <Badge variant={svc.variant} className="rounded-full">{svc.status}</Badge>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+                <TableFooter>
+                    <TableRow>
+                        <TableCell colSpan={6}>Total Monitored Services</TableCell>
+                        <TableCell align="right" className="font-mono">{services.length} active</TableCell>
+                    </TableRow>
+                </TableFooter>
+            </Table>
+        </div>
+    );
+}

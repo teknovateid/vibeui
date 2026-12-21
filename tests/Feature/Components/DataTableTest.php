@@ -899,11 +899,46 @@ JS;
                 ->get('/docs/blade/datatable')
                 ->assertStatus(200)
                 ->assertSee('id="reorder-resize"', false)
+                ->assertSee('id="sticky-pinned"', false)
                 ->assertSee('DemoLayoutTable', false)
+                ->assertSee('DemoStickyPinnedTable', false)
                 ->assertSee('setResizableColumnsEnabled', false)
                 ->assertSee('setColumnReorderEnabled', false)
                 ->assertSee('setDensityToggleEnabled', false)
-                ->assertSee('setLayoutStorageKey', false);
+                ->assertSee('setLayoutStorageKey', false)
+                ->assertSee('setStickyHeaderEnabled', false)
+                ->assertSee('setStickyFooterEnabled', false)
+                ->assertSee('setTableMaxHeight', false)
+                ->assertSee('setPinnedColumns', false);
         }
+    });
+
+    it('supports stickyHeader, stickyFooter, tableMaxHeight, pinned columns, and DemoStickyPinnedTable', function () {
+        $component = \Livewire\Livewire::test(\App\Livewire\DemoStickyPinnedTable::class)
+            ->assertStatus(200);
+
+        $html = $component->html();
+        expect($html)
+            ->toContain('sticky_pinned_table')
+            ->toContain('vibe-table-scrollable overflow-auto')
+            ->not->toContain('overflow-x-auto')
+            ->not->toContain('border-collapse')
+            ->toContain('--vibe-table-max-height: 320px;')
+            ->toContain('vibe-datatable-sticky-header')
+            ->toContain('vibe-datatable-sticky-footer')
+            ->toContain('vibe-datatable-has-pinned')
+            ->toContain('vibe:datatable:pinned="true"')
+            ->toContain('vibe:datatable:pin="left"')
+            ->toContain('vibe:datatable:pin="right"')
+            ->toContain('vibe-table-pin-left')
+            ->toContain('vibe-table-pin-right');
+
+        $layoutComp = \Livewire\Livewire::test(\App\Livewire\DemoLayoutTable::class)
+            ->assertStatus(200)
+            ->call('updateColumnOrder', ['email', 'name', 'id', 'created-at']);
+
+        $orderedHtml = $layoutComp->html();
+        expect(strpos($orderedHtml, 'vibe:datatable:col-key="email"'))
+            ->toBeLessThan(strpos($orderedHtml, 'vibe:datatable:col-key="id"'));
     });
 });

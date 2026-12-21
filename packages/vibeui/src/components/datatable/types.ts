@@ -90,6 +90,7 @@ export interface DataTableColumn<T> {
     maxWidth?: number;
     resizable?: boolean;
     reorderable?: boolean;
+    pin?: 'left' | 'right';
 }
 
 export interface DataTableFilterOption {
@@ -361,10 +362,13 @@ export interface DataTableProps<T = Record<string, unknown>> {
     columnSelectHiddenOn?: 'mobile' | 'tablet' | null;
     collapsibleColumns?: boolean;
 
-    /** Secondary Header & Footer */
+    /** Footer / Sticky Layout */
     secondaryHeader?: boolean;
     footer?: boolean;
     useHeaderAsFooter?: boolean;
+    stickyHeader?: boolean;
+    stickyFooter?: boolean;
+    maxHeight?: number | string;
 
     /** Bulk Actions & Selection */
     bulkActions?: Array<DataTableBulkAction<T>>;

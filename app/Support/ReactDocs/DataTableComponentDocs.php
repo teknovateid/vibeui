@@ -372,6 +372,29 @@ TSX,
 TSX,
                 ],
                 [
+                    'id' => 'sticky-pinned',
+                    'titleKey' => 'components.datatable.sections.sticky_pinned.title',
+                    'descKey' => 'components.datatable.sections.sticky_pinned.desc',
+                    'center' => false,
+                    'demo' => 'datatable-sticky-pinned',
+                    'code' => <<<'TSX'
+<DataTable
+  rows={users}
+  columns={[
+    { key: 'id', title: 'ID', width: 78, pin: 'left', footer: (visible) => `Rows: ${visible.length}` },
+    { key: 'name', title: 'Name', width: 190, pin: 'left', sortable: true },
+    { key: 'email', title: 'Email', width: 260, sortable: true },
+    { key: 'status', title: 'Status', width: 120, align: 'right', pin: 'right', footer: 'Pinned Right' },
+  ]}
+  stickyHeader
+  stickyFooter
+  maxHeight="320px"
+  footer
+  striped
+/>
+TSX,
+                ],
+                [
                     'id' => 'full-spec',
                     'titleKey' => 'components.datatable.sections.full_spec.title',
                     'descKey' => 'components.datatable.sections.full_spec.desc',
@@ -421,6 +444,9 @@ TSX,
                 ['secondaryHeader', 'boolean', 'false', 'components.datatable.props.secondaryHeader'],
                 ['footer', 'boolean', 'false', 'components.datatable.props.footer'],
                 ['useHeaderAsFooter', 'boolean', 'false', 'components.datatable.props.useHeaderAsFooter'],
+                ['stickyHeader', 'boolean', 'false', 'components.datatable.props.stickyHeader'],
+                ['stickyFooter', 'boolean', 'false', 'components.datatable.props.stickyFooter'],
+                ['maxHeight', 'number | string', '—', 'components.datatable.props.maxHeight'],
                 ['bulkActions', 'DataTableBulkAction<T>[]', '[]', 'components.datatable.props.bulkActions'],
                 ['bulkActionsAsDropdown', 'boolean', 'false', 'components.datatable.props.bulkActionsAsDropdown'],
                 ['hideBulkActionsWhenEmpty', 'boolean', 'true', 'components.datatable.props.hideBulkActionsWhenEmpty'],
@@ -474,6 +500,7 @@ TSX,
                         ['maxWidth', 'number', 'components.datatable.propGroups.column.items.maxWidth'],
                         ['resizable', 'boolean', 'components.datatable.propGroups.column.items.resizable'],
                         ['reorderable', 'boolean', 'components.datatable.propGroups.column.items.reorderable'],
+                        ['pin', "'left' | 'right'", 'components.datatable.propGroups.column.items.pin'],
                     ],
                 ],
                 [

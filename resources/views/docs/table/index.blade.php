@@ -507,5 +507,83 @@
         </vibe:preview>
     </x-docs.ui.section>
 
+    {{-- 8. Sticky Header, Scrollable Body, Sticky Footer & Pinned Columns --}}
+    <x-docs.ui.section
+        id="sticky-pinned"
+        :title="__('docs/table.sticky_pinned.title')"
+        :description="__('docs/table.sticky_pinned.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/table.sticky_pinned.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:table sticky-header sticky-footer max-height="280px" variant="striped">
+    <\vibe:table.header>
+        <\vibe:table.column pin="left" width="90">{{ __('docs/table.sticky_pinned.col_id') }}</\vibe:table.column>
+        <\vibe:table.column pin="left" width="180">{{ __('docs/table.sticky_pinned.col_service') }}</\vibe:table.column>
+        <\vibe:table.column width="180">{{ __('docs/table.sticky_pinned.col_region') }}</\vibe:table.column>
+        <\vibe:table.column width="220">{{ __('docs/table.sticky_pinned.col_owner') }}</\vibe:table.column>
+        <\vibe:table.column width="220">{{ __('docs/table.sticky_pinned.col_endpoint') }}</\vibe:table.column>
+        <\vibe:table.column pin="right" width="120" align="right">{{ __('docs/table.sticky_pinned.col_status') }}</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell>SVC-01</\vibe:table.cell>
+            <\vibe:table.cell variant="strong">Auth Gateway</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">ap-southeast-1</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">Platform Security</\vibe:table.cell>
+            <\vibe:table.cell class="font-mono text-xs">https://auth.edge.internal/v2/token</\vibe:table.cell>
+            <\vibe:table.cell align="right"><\vibe:badge variant="success" class="rounded-full">Healthy</\vibe:badge></\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+    <\vibe:table.footer>
+        <\vibe:table.cell colspan="5">{{ __('docs/table.sticky_pinned.total_label') }}</\vibe:table.cell>
+        <\vibe:table.cell align="right" class="font-mono">8 services</\vibe:table.cell>
+    </\vibe:table.footer>
+</\vibe:table>
+            </vibe:preview.code>
+
+            <div class="w-full space-y-2">
+                <p class="text-xs text-muted-foreground">{{ __('docs/table.sticky_pinned.hint') }}</p>
+                <vibe:table sticky-header sticky-footer max-height="280px" variant="striped">
+                    <vibe:table.header>
+                        <vibe:table.column pin="left" width="90">{{ __('docs/table.sticky_pinned.col_id') }}</vibe:table.column>
+                        <vibe:table.column pin="left" width="180">{{ __('docs/table.sticky_pinned.col_service') }}</vibe:table.column>
+                        <vibe:table.column width="170">{{ __('docs/table.sticky_pinned.col_region') }}</vibe:table.column>
+                        <vibe:table.column width="200">{{ __('docs/table.sticky_pinned.col_owner') }}</vibe:table.column>
+                        <vibe:table.column width="280">{{ __('docs/table.sticky_pinned.col_endpoint') }}</vibe:table.column>
+                        <vibe:table.column width="160">{{ __('docs/table.sticky_pinned.col_sla') }}</vibe:table.column>
+                        <vibe:table.column pin="right" width="120" align="right">{{ __('docs/table.sticky_pinned.col_status') }}</vibe:table.column>
+                    </vibe:table.header>
+                    <vibe:table.rows>
+                        @foreach ([
+                            ['SVC-01', 'Auth Gateway', 'ap-southeast-1', 'Platform Security', 'https://auth.edge.internal/v2/token', '99.99%', 'Healthy', 'success'],
+                            ['SVC-02', 'Billing Worker', 'ap-southeast-3', 'Revenue Core', 'https://billing.edge.internal/v1/ledger', '99.95%', 'Healthy', 'success'],
+                            ['SVC-03', 'Webhook Relay', 'us-east-1', 'Integrations', 'https://hooks.edge.internal/v2/dispatch', '99.50%', 'Degraded', 'warning'],
+                            ['SVC-04', 'Media Transcoder', 'eu-west-1', 'Content Pipeline', 'https://media.edge.internal/v1/encode', '99.98%', 'Healthy', 'success'],
+                            ['SVC-05', 'Search Indexer', 'ap-southeast-1', 'Discovery', 'https://search.edge.internal/v3/query', '99.99%', 'Healthy', 'success'],
+                            ['SVC-06', 'Notification Bus', 'us-west-2', 'Messaging', 'https://notify.edge.internal/v1/push', '99.90%', 'Healthy', 'success'],
+                            ['SVC-07', 'Report Generator', 'ap-southeast-1', 'Analytics', 'https://reports.edge.internal/v1/export', '99.85%', 'Healthy', 'success'],
+                            ['SVC-08', 'Audit Archive', 'eu-central-1', 'Compliance', 'https://audit.edge.internal/v1/events', '99.99%', 'Healthy', 'success'],
+                        ] as [$svcId, $svcName, $region, $owner, $endpoint, $sla, $statusLabel, $badgeVariant])
+                            <vibe:table.row>
+                                <vibe:table.cell class="font-mono text-xs" nowrap>{{ $svcId }}</vibe:table.cell>
+                                <vibe:table.cell variant="strong" nowrap>{{ $svcName }}</vibe:table.cell>
+                                <vibe:table.cell variant="muted" nowrap>{{ $region }}</vibe:table.cell>
+                                <vibe:table.cell variant="muted" nowrap>{{ $owner }}</vibe:table.cell>
+                                <vibe:table.cell class="font-mono text-xs" nowrap>{{ $endpoint }}</vibe:table.cell>
+                                <vibe:table.cell class="font-mono text-xs" nowrap>{{ $sla }}</vibe:table.cell>
+                                <vibe:table.cell align="right" nowrap><vibe:badge :variant="$badgeVariant" class="rounded-full">{{ $statusLabel }}</vibe:badge></vibe:table.cell>
+                            </vibe:table.row>
+                        @endforeach
+                    </vibe:table.rows>
+                    <vibe:table.footer>
+                        <vibe:table.cell colspan="6">{{ __('docs/table.sticky_pinned.total_label') }}</vibe:table.cell>
+                        <vibe:table.cell align="right" class="font-mono">8 services</vibe:table.cell>
+                    </vibe:table.footer>
+                </vibe:table>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
     @include('docs.table.partials.api-reference')
 </x-docs.ui.page>

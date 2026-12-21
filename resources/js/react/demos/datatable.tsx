@@ -1054,3 +1054,38 @@ export function DataTableFullSpecDemo() {
         </div>
     );
 }
+
+export function DataTableStickyPinnedDemo() {
+    const columns: Array<DataTableColumn<DemoUserRow>> = [
+        { key: 'id', title: 'ID', width: 84, sortable: true, pin: 'left', footer: (visible) => `Rows: ${visible.length}` },
+        { key: 'name', title: 'Name', width: 210, sortable: true, pin: 'left' },
+        { key: 'username', title: 'Username', width: 180, render: (r) => <span className="font-mono text-xs">@{r.username}</span> },
+        { key: 'email', title: 'Email', width: 300, sortable: true },
+        { key: 'phone', title: 'Phone', width: 200 },
+        { key: 'role', title: 'Role', width: 150, sortable: true, render: (r) => <RoleBadge role={r.role} /> },
+        { key: 'created_at', title: 'Joined', width: 180, sortable: true },
+        {
+            key: 'status',
+            title: 'Status',
+            width: 130,
+            align: 'right',
+            pin: 'right',
+            render: (r) => <StatusBadge status={r.status} />,
+            footer: 'Pinned Right',
+        },
+    ];
+
+    return (
+        <DataTable
+            rows={LARGE_USERS.slice(0, 30)}
+            columns={columns}
+            stickyHeader
+            stickyFooter
+            maxHeight="320px"
+            footer
+            striped
+            perPage={15}
+            perPageOptions={[10, 15, 30]}
+        />
+    );
+}

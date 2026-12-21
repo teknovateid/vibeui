@@ -147,11 +147,27 @@ return [
         'col_latency' => 'Latensi (Tetap)',
     ],
 
+    'sticky_pinned' => [
+        'title' => 'Header Melekat, Scroll Konten, Footer Melekat & Kolom Tersemat',
+        'desc' => 'Batasi guliran khusus pada area isi tabel menggunakan `sticky-header`, `sticky-footer`, dan `max-height`, lalu sematkan kolom penting di tepi kiri (`pin="left"`) atau kanan (`pin="right"`) dengan latar sel solid dan offset kumulatif otomatis.',
+        'preview_title' => 'Preview: Sticky Header/Footer & Kolom Pin Kiri/Kanan',
+        'hint' => 'Gulir tabel secara vertikal untuk melihat header & footer tetap melekat, lalu gulir horizontal agar ID + Layanan tetap di kiri dan Status tetap di kanan.',
+        'col_id' => 'ID',
+        'col_service' => 'Layanan',
+        'col_region' => 'Region',
+        'col_owner' => 'Tim Pemilik',
+        'col_endpoint' => 'Endpoint Internal',
+        'col_sla' => 'SLA Bulanan',
+        'col_status' => 'Status',
+        'total_label' => 'Total Layanan Terpantau',
+    ],
+
     'api' => [
         'title' => 'Referensi API',
         'desc' => 'Props, subkomponen, dan custom event yang diverifikasi langsung dari `resources/views/vibe/table/*.blade.php`.',
         'main_title' => 'Props <vibe:table>',
         'header_title' => 'Props <vibe:table.header>',
+        'footer_title' => 'Props <vibe:table.footer>',
         'column_title' => 'Props <vibe:table.column>',
         'row_title' => 'Props <vibe:table.row>',
         'cell_title' => 'Props <vibe:table.cell>',
@@ -173,9 +189,15 @@ return [
             ['reorderRows', 'bool', 'false', 'Mengaktifkan pengurutan ulang baris via drag-and-drop dan keyboard menggunakan pegangan grip.'],
             ['reorderColumns', 'bool', 'false', 'Mengaktifkan pengurutan ulang header kolom via drag-and-drop dan keyboard (terproteksi dari sel gabungan).'],
             ['storageKey', 'string | null', 'null', 'Kunci prefix `localStorage` opsional untuk menyimpan lebar kolom, urutan, dan kepadatan.'],
+            ['stickyHeader', 'bool', 'false', 'Menempelkan `<thead>` di tepi atas kontainer gulir tabel (`position: sticky; inset-block-start: 0`).'],
+            ['stickyFooter', 'bool', 'false', 'Menempelkan `<tfoot>` di tepi bawah kontainer gulir tabel (`position: sticky; inset-block-end: 0`).'],
+            ['maxHeight', 'string | int | null', 'null', 'Membatasi tinggi area gulir vertikal isi tabel (mis. `400px`, `24rem`, `70dvh`) dengan `overflow: auto`.'],
         ],
         'header_props' => [
             ['sticky', 'bool', 'false', 'Menempelkan baris header (`sticky top-0 bg-table-header z-10`) saat digulir.'],
+        ],
+        'footer_props' => [
+            ['sticky', 'bool', 'false', 'Menempelkan baris footer (`sticky bottom-0 bg-table-footer z-15`) di tepi bawah saat digulir.'],
         ],
         'column_props' => [
             ['align', "'left' | 'center' | 'right'", "'left'", 'Perataan teks horizontal pada sel header `<th>`.'],
@@ -188,6 +210,7 @@ return [
             ['maxWidth', 'int | null', 'null', 'Batas lebar maksimum khusus kolom ini (piksel) saat di-resize.'],
             ['resizable', 'bool', 'warisan', 'Menimpa nilai `<vibe:table resizable>` khusus untuk kolom ini.'],
             ['reorderable', 'bool', 'true', 'Set `false` untuk mengecualikan kolom ini dari reorder drag/keyboard.'],
+            ['pin', "'left' | 'right' | null", 'null', 'Menyematkan kolom header dan menyinkronkan sel kolom terkait saat digulir horizontal lengkap dengan bayangan tepi.'],
         ],
         'row_props' => [
             ['selected', 'bool', 'false', 'Memberi warna latar aksen aktif menandakan baris terpilih.'],
@@ -199,6 +222,7 @@ return [
             ['align', "'left' | 'center' | 'right'", "'left'", 'Perataan teks horizontal pada sel data `<td>`.'],
             ['variant', "'default' | 'strong' | 'muted'", "'default'", 'Varian ketebalan dan kontras teks sel (`strong` tebal atau `muted`).'],
             ['nowrap', 'bool', 'false', 'Menambahkan `whitespace-nowrap` mencegah teks turun baris.'],
+            ['pin', "'left' | 'right' | null", 'null', 'Petunjuk semat sel SSR opsional yang ikut tersinkron bersama `<vibe:table.column pin="...">`.'],
         ],
         'empty_props' => [
             ['title', 'string', "Terlokalisasi (`__('vibe/table.no_data')`)", 'Judul utama pesan kosong di tengah baris tabel.'],

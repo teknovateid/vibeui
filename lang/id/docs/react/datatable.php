@@ -65,6 +65,10 @@ return [
                 'title' => 'Resize Kolom, Reorder & Pengatur Kepadatan',
                 'desc' => 'Gabungkan `resizableColumns`, `reorderableColumns` (drag/keyboard header + tombol Naik/Turun/Reset di dropdown Kolom), `showDensityToggle` (`compact | default | relaxed`), serta persistensi `storageKey`.',
             ],
+            'sticky_pinned' => [
+                'title' => 'Header Melekat, Scroll Konten, Footer Melekat & Kolom Tersemat',
+                'desc' => 'Pertahankan toolbar pencarian, filter, dan paginasi tetap diam di luar sementara guliran terisolasi di dalam area tabel melalui `stickyHeader`, `stickyFooter`, dan `maxHeight` lengkap dengan kolom tersemat (`pin: \'left\' | \'right\'`).',
+            ],
             'performance' => [
                 'title' => 'Performa Dataset Besar, Per-Page All & Lazy Loading (`lazy`)',
                 'desc' => 'Menangani ratusan hingga ribuan baris client secara responsif dengan opsi `perPageOptions={[25, 50, 100, 250, -1]}` (`All`) serta penundaan muat berbasis `IntersectionObserver` (`lazy`).',
@@ -102,6 +106,9 @@ return [
             'secondaryHeader' => 'Mengaktifkan baris secondary header langsung di bawah judul kolom untuk pencarian per kolom.',
             'footer' => 'Mengaktifkan baris ringkasan `<tfoot>` atau pencarian kolom di footer.',
             'useHeaderAsFooter' => 'Mengulang judul kolom header yang dapat diurutkan ke dalam `<tfoot>`.',
+            'stickyHeader' => 'Menempelkan `<thead>` di atas area gulir DataTable sementara toolbar dan paginasi tetap diam di luar.',
+            'stickyFooter' => 'Menempelkan baris ringkasan `<tfoot>` di bagian bawah kontainer gulir tabel.',
+            'maxHeight' => 'Membatasi guliran vertikal khusus pada `.vibe-datatable-wrapper` (`overflow: auto`), mis. `320`, `24rem`, atau `70dvh`.',
             'bulkActions' => 'Daftar aksi massal yang mengaktifkan kolom centang dan dock pill mengambang.',
             'bulkActionsAsDropdown' => 'Merender aksi massal ke dalam menu dropdown alih-alih tombol pill terpisah.',
             'hideBulkActionsWhenEmpty' => 'Menyembunyikan dock aksi massal sebelum ada baris yang dipilih.',
@@ -154,6 +161,7 @@ return [
                     'maxWidth' => 'Batas lebar maksimum khusus kolom ini (piksel) saat di-resize.',
                     'resizable' => 'Set `false` untuk mengecualikan kolom ini dari resize saat `resizableColumns` aktif.',
                     'reorderable' => 'Set `false` untuk mengecualikan kolom ini dari reorder saat `reorderableColumns` aktif.',
+                    'pin' => 'Menyematkan kolom (`left` atau `right`) saat digulir horizontal lengkap dengan offset kumulatif otomatis dan bayangan tepi.',
                 ],
             ],
             'editable' => [

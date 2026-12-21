@@ -1640,6 +1640,36 @@ HTML;
         </div>
     </x-docs.ui.section>
 
+    {{-- Sticky Header, Scrollable Body, Sticky Footer & Pinned Columns --}}
+    <x-docs.ui.section
+        id="sticky-pinned"
+        :title="__('docs/datatable.sticky_pinned.title')"
+        :description="__('docs/datatable.sticky_pinned.desc')"
+        divider
+    >
+        @php
+            $stickyPinnedComponent = \App\Livewire\DemoStickyPinnedTable::class;
+            $stickyPinnedBladeCode = <<<HTML
+            <vibe:datatable :component="\\App\\Livewire\\DemoStickyPinnedTable::class" lazy />
+            HTML;
+            $stickyPinnedPhpCode = trim((string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(app_path('Livewire/DemoStickyPinnedTable.php'))));
+        @endphp
+
+        <vibe:preview :title="__('docs/datatable.sticky_pinned.preview_title')" :center="false" :code="$stickyPinnedBladeCode">
+            <div class="w-full">
+                <vibe:datatable :component="$stickyPinnedComponent" lazy />
+            </div>
+        </vibe:preview>
+
+        <div class="space-y-3">
+            <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.sticky_pinned.livewire_title') }}</h3>
+            <p class="text-xs text-muted-foreground">
+                {!! \App\Support\DocsText::inline(__('docs/datatable.sticky_pinned.livewire_desc')) !!}
+            </p>
+            <vibe:highlight language="php" title="app/Livewire/DemoStickyPinnedTable.php" :lineNumbers="true" :code="$stickyPinnedPhpCode" />
+        </div>
+    </x-docs.ui.section>
+
     {{-- Full-Spec Enterprise DataTable (All-in-One) --}}
     <x-docs.ui.section
         id="full-spec-datatable"
@@ -1724,6 +1754,10 @@ HTML;
                         ['$this->setDensityToggleEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_density_toggle_enabled')],
                         ['$this->setDensity(\'compact\'|\'default\'|\'relaxed\')', __('docs/datatable.api_reference.configure_table.methods.set_density')],
                         ['$this->setLayoutStorageKey(\'key\')', __('docs/datatable.api_reference.configure_table.methods.set_layout_storage_key')],
+                        ['$this->setStickyHeaderEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_sticky_header_enabled')],
+                        ['$this->setStickyFooterEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_sticky_footer_enabled')],
+                        ['$this->setTableMaxHeight(\'420px\')', __('docs/datatable.api_reference.configure_table.methods.set_table_max_height')],
+                        ['$this->setPinnedColumns([\'id\' => \'left\'])', __('docs/datatable.api_reference.configure_table.methods.set_pinned_columns')],
                         ['$this->editableColumn(\'Name\', \'name\')', __('docs/datatable.api_reference.configure_table.methods.editable_column')],
                     ]"
                 />

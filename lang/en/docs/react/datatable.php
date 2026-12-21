@@ -65,6 +65,10 @@ return [
                 'title' => 'Column Resize, Reorder & Density Toggle',
                 'desc' => 'Combine `resizableColumns`, `reorderableColumns` (header drag/keyboard + Columns dropdown Up/Down/Reset), `showDensityToggle` (`compact | default | relaxed`), and `storageKey` persistence.',
             ],
+            'sticky_pinned' => [
+                'title' => 'Sticky Header, Scrollable Body, Sticky Footer & Pinned Columns',
+                'desc' => 'Keep toolbar search, filters, and pagination fixed outside while scrolling strictly within the table viewport via `stickyHeader`, `stickyFooter`, and `maxHeight`, paired with frozen columns (`pin: \'left\' | \'right\'`).',
+            ],
             'performance' => [
                 'title' => 'Large Dataset Scale, Per-Page All & Lazy Viewport Loading (`lazy`)',
                 'desc' => 'Handles 250+ client rows effortlessly with `perPageOptions={[25, 50, 100, 250, -1]}` (`All`) and defers mounting via `IntersectionObserver` skeleton placeholders (`lazy`).',
@@ -102,6 +106,9 @@ return [
             'secondaryHeader' => 'Enables a secondary header row directly beneath column titles for per-column search controls.',
             'footer' => 'Enables `<tfoot>` summary calculations or footer column search controls.',
             'useHeaderAsFooter' => 'Mirrors sortable header column titles inside `<tfoot>`.',
+            'stickyHeader' => 'Pins `<thead>` inside the DataTable scroll container while keeping toolbar controls and pagination outside.',
+            'stickyFooter' => 'Pins `<tfoot>` summary rows cleanly to the bottom edge of the table scroll viewport.',
+            'maxHeight' => 'Bounds vertical scrolling strictly inside `.vibe-datatable-wrapper` (`overflow: auto`), e.g. `320`, `24rem`, or `70dvh`.',
             'bulkActions' => 'Mass row action definitions enabling checkbox selection and floating sticky pill dock.',
             'bulkActionsAsDropdown' => 'Renders bulk actions inside a dropdown menu button instead of individual pill buttons.',
             'hideBulkActionsWhenEmpty' => 'Hides the floating bulk dock until at least one row is selected.',
@@ -154,6 +161,7 @@ return [
                     'maxWidth' => 'Per-column maximum width override in pixels when resizing.',
                     'resizable' => 'Set `false` to opt this column out of resizing when `resizableColumns` is enabled.',
                     'reorderable' => 'Set `false` to opt this column out of column reordering when `reorderableColumns` is enabled.',
+                    'pin' => 'Pins the column (`left` or `right`) horizontally with automatic cumulative pixel offsets and edge shadows.',
                 ],
             ],
             'editable' => [

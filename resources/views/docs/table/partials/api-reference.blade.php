@@ -15,6 +15,11 @@
         </div>
 
         <div class="space-y-3">
+            <h3 id="api-table-footer-props" class="text-base font-semibold text-foreground">{{ __('docs/table.api.footer_title') }}</h3>
+            <x-docs.ui.props-table :items="__('docs/table.api.footer_props')" />
+        </div>
+
+        <div class="space-y-3">
             <h3 id="api-table-column-props" class="text-base font-semibold text-foreground">{{ __('docs/table.api.column_title') }}</h3>
             <x-docs.ui.props-table :items="__('docs/table.api.column_props')" />
         </div>

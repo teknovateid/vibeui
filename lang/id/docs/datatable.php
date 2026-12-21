@@ -223,6 +223,14 @@ return [
         'livewire_desc' => 'Rantai `setResizableColumnsEnabled()`, `setColumnReorderEnabled()`, `setDensityToggleEnabled()`, dan `setLayoutStorageKey()` di dalam `configure()`.',
     ],
 
+    'sticky_pinned' => [
+        'title' => 'Header Melekat, Scroll Konten, Footer Melekat & Kolom Tersemat',
+        'desc' => 'Jaga toolbar pencarian dan paginasi tetap diam di luar sementara guliran vertikal & horizontal terisolasi pada area konten tabel melalui `setStickyHeaderEnabled()`, `setStickyFooterEnabled()`, `setTableMaxHeight()`, serta kolom semat kiri/kanan via `setPinnedColumns()`.',
+        'preview_title' => 'Preview: Sticky Header/Footer & Kolom Pin Kiri/Kanan',
+        'livewire_title' => 'Komponen Livewire',
+        'livewire_desc' => 'Rantai `setStickyHeaderEnabled()`, `setStickyFooterEnabled()`, `setTableMaxHeight(\'320px\')`, dan `setPinnedColumns([\'id\' => \'left\', \'name\' => \'left\', \'created_at\' => \'right\'])` di dalam `configure()`.',
+    ],
+
     'full_spec' => [
         'title' => 'DataTable Full-Spec Enterprise (All-in-One)',
         'desc' => 'Blueprint lengkap siap produksi yang menggabungkan baris zebra, global search debounced, search di setiap kolom (`secondaryHeader`), filter popover toolbar (`email_verified_at` & domain), kolom editable inline, modal Detail & Edit tersimpan ke database, context menu klik kanan pada baris, floating bulk dock (Ekspor CSV nyata, Aktifkan/Nonaktifkan massal, Pilih Semua & Shift+Drag), simulasi hapus aman, column selector dinamis, ringkasan footer, dan lazy loading.',
@@ -277,6 +285,10 @@ return [
                 'set_density_toggle_enabled' => 'Menampilkan tombol pengatur Kepadatan (`compact | default | relaxed`) di toolbar DataTable.',
                 'set_density' => 'Menetapkan kepadatan baris awal (`compact`, `default`, atau `relaxed`).',
                 'set_layout_storage_key' => 'Menyimpan lebar kolom hasil resize di `localStorage` dengan kunci `<key>:widths` melewati reload dan morph Livewire.',
+                'set_sticky_header_enabled' => 'Menempelkan `<thead>` di tepi atas area gulir DataTable sementara toolbar dan paginasi tetap diam di luar.',
+                'set_sticky_footer_enabled' => 'Menempelkan baris ringkasan `<tfoot>` di tepi bawah kontainer gulir tabel.',
+                'set_table_max_height' => 'Membatasi tinggi kontainer gulir `--vibe-table-max-height` agar hanya isi baris tabel yang menggulir (`overflow: auto`).',
+                'set_pinned_columns' => 'Menyematkan slug/field kolom ke tepi `left` atau `right` saat digulir horizontal (otomatis menyematkan kolom checkbox bulk di kiri bila ada pin kiri).',
                 'editable_column' => 'Helper praktis di `VibeDataTableComponent` untuk membuat instance kolom `EditableColumn`.',
             ],
         ],

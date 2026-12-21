@@ -626,7 +626,45 @@ test('vibe:table renders resize, reorder, density size control, ARIA separator, 
             ->assertStatus(200)
             ->assertSee('id="reorder"', false)
             ->assertSee('id="resize-density"', false)
+            ->assertSee('id="sticky-pinned"', false)
             ->assertSee('docs-table-layout', false);
     }
+});
+
+test('vibe:table supports sticky-header, sticky-footer, max-height scrollable wrapper, and pinned columns', function () {
+    $html = Blade::render(<<<'BLADE'
+        <vibe:table sticky-header sticky-footer max-height="320">
+            <vibe:table.header>
+                <vibe:table.column pin="left">ID</vibe:table.column>
+                <vibe:table.column>Name</vibe:table.column>
+                <vibe:table.column pin="right" align="right">Status</vibe:table.column>
+            </vibe:table.header>
+            <vibe:table.rows>
+                <vibe:table.row>
+                    <vibe:table.cell pin="left">1</vibe:table.cell>
+                    <vibe:table.cell>Alice</vibe:table.cell>
+                    <vibe:table.cell pin="right" align="right">Active</vibe:table.cell>
+                </vibe:table.row>
+            </vibe:table.rows>
+            <vibe:table.footer :sticky="true">
+                <vibe:table.cell colspan="2">Total</vibe:table.cell>
+                <vibe:table.cell align="right">1 row</vibe:table.cell>
+            </vibe:table.footer>
+        </vibe:table>
+    BLADE);
+
+    expect($html)
+        ->toContain('vibe-table-scrollable overflow-auto')
+        ->toContain('--vibe-table-max-height: 320px;')
+        ->toContain('vibe-table-sticky-header')
+        ->toContain('vibe-table-sticky-footer')
+        ->toContain('vibe-table-has-pinned')
+        ->toContain('vibe:table:sticky-header="true"')
+        ->toContain('vibe:table:sticky-footer="true"')
+        ->toContain('vibe-table-pin-left')
+        ->toContain('vibe-table-pin-right')
+        ->toContain('vibe:table:pin="left"')
+        ->toContain('vibe:table:pin="right"')
+        ->toContain('sticky bottom-0 bg-table-footer');
 });
 

@@ -5,11 +5,13 @@ import {
     Table,
     TableHeader,
     TableBody,
+    TableFooter,
     TableRow,
     TableHead,
     TableCell,
     DataTable,
 } from '../index';
+import { syncPinnedColumnOffsets } from '../components/datatable/usePinnedColumns';
 
 const SAMPLE_ROWS = [
     { id: '1', name: 'Alice', role: 'Admin' },
@@ -283,5 +285,124 @@ describe('DataTable reorder, resize & density', () => {
         } finally {
             rafSpy.mockRestore();
         }
+    });
+
+    it('renders stickyHeader, stickyFooter, maxHeight scrollable wrapper, and pinned columns on Table and DataTable', () => {
+        const tblRender = render(
+            <Table stickyHeader stickyFooter maxHeight={340}>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead pin="left" width={80}>ID</TableHead>
+                        <TableHead pin="left" width={160}>Name</TableHead>
+                        <TableHead>Notes</TableHead>
+                        <TableHead pin="right" width={120}>Status</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow value="1">
+                        <TableCell>1</TableCell>
+                        <TableCell>Alice</TableCell>
+                        <TableCell>Primary tenant</TableCell>
+                        <TableCell>Active</TableCell>
+                    </TableRow>
+                </TableBody>
+                <TableFooter sticky>
+                    <TableRow>
+                        <TableCell colSpan={3}>Total</TableCell>
+                        <TableCell>1 row</TableCell>
+                    </TableRow>
+                </TableFooter>
+            </Table>
+        );
+
+        const tblWrapper = tblRender.container.querySelector('.vibe-table-wrapper') as HTMLElement;
+        const tbl = tblRender.container.querySelector('table') as HTMLTableElement;
+        const tblFoot = tblRender.container.querySelector('tfoot') as HTMLElement;
+        expect(tblWrapper.classList.contains('vibe-table-scrollable')).toBe(true);
+        expect(tblWrapper.style.getPropertyValue('--vibe-table-max-height')).toBe('340px');
+        expect(tbl.classList.contains('vibe-table-sticky-header')).toBe(true);
+        expect(tbl.classList.contains('vibe-table-sticky-footer')).toBe(true);
+        expect(tbl.classList.contains('vibe-table-has-pinned')).toBe(true);
+        expect(tblFoot.classList.contains('sticky')).toBe(true);
+
+        const bodyCells = tblRender.container.querySelectorAll('tbody tr:first-child > td');
+        expect(bodyCells[0].classList.contains('vibe-table-pin-left')).toBe(true);
+        expect(bodyCells[1].classList.contains('vibe-table-pin-left-edge')).toBe(true);
+        expect(bodyCells[2].classList.contains('vibe-table-pin-left')).toBe(false);
+        expect(bodyCells[3].classList.contains('vibe-table-pin-right-edge')).toBe(true);
+        tblRender.unmount();
+
+        const dtRender = render(
+            <DataTable
+                rows={SAMPLE_ROWS}
+                columns={[
+                    { key: 'id', title: 'ID', width: 80, pin: 'left', footer: 'Count' },
+                    { key: 'name', title: 'Name', width: 180, pin: 'left', sortable: true },
+                    { key: 'role', title: 'Role', width: 120, pin: 'right', footer: 'End' },
+                ]}
+                bulkActions={[{ key: 'export', label: 'Export', onClick: () => {} }]}
+                stickyHeader
+                stickyFooter
+                maxHeight="28rem"
+                footer
+                pagination={false}
+            />
+        );
+
+        const dtWrapper = dtRender.container.querySelector('.vibe-datatable-wrapper') as HTMLElement;
+        const dt = dtRender.container.querySelector('table') as HTMLTableElement;
+        expect(dtWrapper.classList.contains('vibe-table-scrollable')).toBe(true);
+        expect(dtWrapper.style.getPropertyValue('--vibe-table-max-height')).toBe('28rem');
+        expect(dt.classList.contains('vibe-datatable-sticky-header')).toBe(true);
+        expect(dt.classList.contains('vibe-datatable-sticky-footer')).toBe(true);
+        expect(dt.classList.contains('vibe-datatable-has-pinned')).toBe(true);
+
+        // Bulk selection column auto-pins left ahead of 'id' when left pins are active
+        const dtHeaders = dtRender.container.querySelectorAll('thead th');
+        expect(dtHeaders[0].classList.contains('vibe-table-pin-left')).toBe(true);
+        expect(dtHeaders[1].classList.contains('vibe-table-pin-left')).toBe(true);
+        expect(dtHeaders[2].classList.contains('vibe-table-pin-left-edge')).toBe(true);
+        expect(dtHeaders[3].classList.contains('vibe-table-pin-right-edge')).toBe(true);
+    });
+
+    it('computes cumulative --vibe-pin-offset values and skips merged colspan rows cleanly', () => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'vibe-table-wrapper vibe-table-scrollable';
+        wrapper.innerHTML = `
+            <table class="vibe-table">
+                <thead>
+                    <tr>
+                        <th data-vibe-pin="left">ID</th>
+                        <th data-vibe-pin="left">Name</th>
+                        <th>Email</th>
+                        <th data-vibe-pin="right">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>Alice</td><td>a@example.com</td><td>OK</td></tr>
+                    <tr><td colspan="4">Expanded Summary</td></tr>
+                </tbody>
+            </table>
+        `;
+        const ths = Array.from(wrapper.querySelectorAll('thead th'));
+        const widths = [80, 150, 220, 110];
+        ths.forEach((th, idx) => {
+            th.getBoundingClientRect = () => ({ left: 0, top: 0, right: widths[idx], bottom: 40, width: widths[idx], height: 40, x: 0, y: 0, toJSON() {} });
+        });
+
+        const table = wrapper.querySelector('table') as HTMLTableElement;
+        syncPinnedColumnOffsets(table);
+
+        expect(table.classList.contains('vibe-table-has-pinned')).toBe(true);
+        const tds = wrapper.querySelectorAll('tbody tr:first-child td');
+        expect((tds[0] as HTMLElement).style.getPropertyValue('--vibe-pin-offset')).toBe('0px');
+        expect((tds[1] as HTMLElement).style.getPropertyValue('--vibe-pin-offset')).toBe('80px');
+        expect(tds[1].classList.contains('vibe-table-pin-left-edge')).toBe(true);
+        expect(tds[2].classList.contains('vibe-table-pin-left')).toBe(false);
+        expect((tds[3] as HTMLElement).style.getPropertyValue('--vibe-pin-offset')).toBe('0px');
+        expect(tds[3].classList.contains('vibe-table-pin-right-edge')).toBe(true);
+
+        const mergedTd = wrapper.querySelector('tbody tr:nth-child(2) td') as HTMLElement;
+        expect(mergedTd.classList.contains('vibe-table-pin-left')).toBe(false);
     });
 });

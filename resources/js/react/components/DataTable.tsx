@@ -36,6 +36,7 @@ import type {
     DataTableState,
 } from './datatable/types';
 import { useShiftDragRowSelection } from './datatable/useShiftDragRowSelection';
+import { usePinnedColumns } from './datatable/usePinnedColumns';
 import { useTableColumnResize, type TableColumnResizeLimits } from './datatable/useTableColumnResize';
 
 const DEFAULT_LABELS: Required<DataTableLabels> = {
@@ -209,6 +210,7 @@ interface DataTableRowProps<T> {
     isDropTop: boolean;
     isDropBottom: boolean;
     hasBulkActions: boolean;
+    hasLeftPinned: boolean;
     hasCollapsedCols: boolean;
     collapsibleCols: Array<DataTableColumn<T>>;
     displayedColumns: Array<DataTableColumn<T>>;
@@ -246,6 +248,7 @@ const MemoDataTableRow = React.memo(function DataTableRowInner<T>({
     isDropTop,
     isDropBottom,
     hasBulkActions,
+    hasLeftPinned,
     hasCollapsedCols,
     collapsibleCols,
     displayedColumns,
@@ -334,7 +337,13 @@ const MemoDataTableRow = React.memo(function DataTableRowInner<T>({
                 ) : null}
 
                 {hasBulkActions ? (
-                    <td className="vibe-datatable-bulk-cell w-14 min-w-14 px-2 py-3.5 text-center align-middle text-foreground select-none">
+                    <td
+                        data-vibe-pin={hasLeftPinned ? 'left' : undefined}
+                        className={cn(
+                            'vibe-datatable-bulk-cell w-14 min-w-14 px-2 py-3.5 text-center align-middle text-foreground select-none',
+                            hasLeftPinned && 'vibe-table-pin-left',
+                        )}
+                    >
                         {rowSelectable ? (
                             <div className="flex items-center justify-center">
                                 <Checkbox
@@ -405,6 +414,7 @@ const MemoDataTableRow = React.memo(function DataTableRowInner<T>({
                                 if (hit) return;
                                 onCellRowClick(row, rowIndex, safeHref);
                             }}
+                            data-vibe-pin={col.pin}
                             className={cn(
                                 isEditable
                                     ? cn(
@@ -414,6 +424,7 @@ const MemoDataTableRow = React.memo(function DataTableRowInner<T>({
                                     : 'py-3.5 px-4 align-middle text-foreground whitespace-nowrap',
                                 getAlignClass(col.align),
                                 getCollapseHideClass(col.collapse),
+                                col.pin && `vibe-table-pin-${col.pin}`,
                                 customTd,
                                 perCellClass,
                             )}
@@ -507,6 +518,9 @@ export function DataTable<T = Record<string, unknown>>({
     secondaryHeader = false,
     footer = false,
     useHeaderAsFooter = false,
+    stickyHeader = false,
+    stickyFooter = false,
+    maxHeight,
     bulkActions = [],
     bulkActionsAsDropdown = false,
     hideBulkActionsWhenEmpty = true,
@@ -1545,6 +1559,22 @@ export function DataTable<T = Record<string, unknown>>({
         onAnnounce: setStatusAnnouncement,
     });
 
+    const normalizedMaxHeight =
+        maxHeight !== undefined && maxHeight !== null && String(maxHeight).trim() !== ''
+            ? typeof maxHeight === 'number' || /^\d+(?:\.\d+)?$/.test(String(maxHeight).trim())
+                ? `${String(maxHeight).trim()}px`
+                : String(maxHeight).trim()
+            : undefined;
+    const hasPinnedColumns = displayedColumns.some((c) => c.pin === 'left' || c.pin === 'right');
+    const hasLeftPinned = displayedColumns.some((c) => c.pin === 'left');
+    const hasExplicitHeightClass = /(?:^|\s)(?:!?(?:max-h|h)-)/.test(wrapperClassName ?? '');
+    const isScrollableViewport = Boolean(normalizedMaxHeight || stickyHeader || stickyFooter || hasExplicitHeightClass);
+
+    usePinnedColumns(tableRef, {
+        hasPinnedClass: 'vibe-datatable-has-pinned',
+        deps: [displayedColumns, activeColumnWidths, activeDensity, hasBulkActions, hasCollapsedCols, reordering, loading, currentRows.length],
+    });
+
     const hasAnyDeclaredColWidth = React.useMemo(
         () => displayedColumns.some((c) => c.width !== undefined && c.width !== null),
         [displayedColumns],
@@ -1694,6 +1724,7 @@ export function DataTable<T = Record<string, unknown>>({
                 key={`${keyPrefix}-${col.key}`}
                 scope="col"
                 data-vibe-col-key={col.key}
+                data-vibe-pin={col.pin}
                 aria-sort={ariaSort}
                 onPointerDown={
                     isColReorderable
@@ -1708,7 +1739,8 @@ export function DataTable<T = Record<string, unknown>>({
                     'py-3 px-4 text-xs font-semibold uppercase tracking-wider text-table-header-foreground select-none whitespace-nowrap',
                     getAlignClass(col.align),
                     getCollapseHideClass(col.collapse),
-                    (isColResizable || isColReorderable) && 'relative',
+                    !col.pin && (isColResizable || isColReorderable) && 'relative',
+                    col.pin && `vibe-table-pin-${col.pin}`,
                     customTh,
                     col.headerClassName,
                 )}
@@ -2013,8 +2045,10 @@ export function DataTable<T = Record<string, unknown>>({
                 role="region"
                 tabIndex={0}
                 aria-label={typeof caption === 'string' ? caption : 'Data table'}
+                style={normalizedMaxHeight ? ({ '--vibe-table-max-height': normalizedMaxHeight } as React.CSSProperties) : undefined}
                 className={cn(
-                    'vibe-datatable-wrapper w-full overflow-x-auto border border-table-border bg-card text-card-foreground shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'vibe-datatable-wrapper w-full border border-table-border bg-card text-card-foreground shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    isScrollableViewport ? 'vibe-table-scrollable overflow-auto' : 'overflow-x-auto',
                     wrapperClassName,
                 )}
             >
@@ -2029,6 +2063,9 @@ export function DataTable<T = Record<string, unknown>>({
                         resizableColumns && 'vibe-datatable-resizable',
                         reorderableColumns && 'vibe-datatable-col-reorder',
                         hasExplicitWidths && 'vibe-datatable-resized',
+                        stickyHeader && 'vibe-datatable-sticky-header',
+                        stickyFooter && 'vibe-datatable-sticky-footer',
+                        hasPinnedColumns && 'vibe-datatable-has-pinned',
                         isStriped && 'vibe-datatable-striped',
                         isBordered && BORDERED_CLASSES,
                         tableClassName,
@@ -2074,7 +2111,11 @@ export function DataTable<T = Record<string, unknown>>({
                             {hasBulkActions ? (
                                 <th
                                     scope="col"
-                                    className="w-14 min-w-14 px-2 py-3 text-center align-middle font-semibold text-table-header-foreground whitespace-nowrap select-none"
+                                    data-vibe-pin={hasLeftPinned ? 'left' : undefined}
+                                    className={cn(
+                                        'w-14 min-w-14 px-2 py-3 text-center align-middle font-semibold text-table-header-foreground whitespace-nowrap select-none',
+                                        hasLeftPinned && 'vibe-table-pin-left',
+                                    )}
                                 >
                                     {renderBulkHeaderControl(true)}
                                 </th>
@@ -2098,16 +2139,23 @@ export function DataTable<T = Record<string, unknown>>({
                     <tbody className={cn('divide-y divide-table-border text-sm', tbodyClassName)}>
                         {hasSecondaryHeader ? (
                             <tr className="border-b border-table-border bg-muted/20">
-                                {hasBulkActions ? <td className="p-2 border-b border-table-border" /> : null}
+                                {hasBulkActions ? (
+                                    <td
+                                        data-vibe-pin={hasLeftPinned ? 'left' : undefined}
+                                        className={cn('p-2 border-b border-table-border', hasLeftPinned && 'vibe-table-pin-left')}
+                                    />
+                                ) : null}
                                 {hasCollapsedCols ? (
                                     <td className={cn('p-2 border-b border-table-border', collapseToggleCellBreakpoint)} />
                                 ) : null}
                                 {displayedColumns.map((col) => (
                                     <td
                                         key={`sh-${col.key}`}
+                                        data-vibe-pin={col.pin}
                                         className={cn(
                                             'p-2 align-middle border-b border-table-border',
                                             getCollapseHideClass(col.collapse),
+                                            col.pin && `vibe-table-pin-${col.pin}`,
                                         )}
                                     >
                                         {renderSecondaryOrFooterControl(col, 'secondaryHeader')}
@@ -2180,6 +2228,7 @@ export function DataTable<T = Record<string, unknown>>({
                                         isDropTop={isDropTop}
                                         isDropBottom={isDropBottom}
                                         hasBulkActions={hasBulkActions}
+                                        hasLeftPinned={hasLeftPinned}
                                         hasCollapsedCols={hasCollapsedCols}
                                         collapsibleCols={collapsibleCols}
                                         displayedColumns={displayedColumns}
@@ -2211,15 +2260,22 @@ export function DataTable<T = Record<string, unknown>>({
                         <tfoot className="border-t border-table-border bg-table-footer text-xs font-semibold uppercase tracking-wider text-table-header-foreground">
                             {hasFooterRow ? (
                                 <tr className="border-t border-table-border bg-table-footer text-xs font-semibold tracking-wider text-muted-foreground">
-                                    {hasBulkActions ? <td className="py-3 px-4" /> : null}
+                                    {hasBulkActions ? (
+                                        <td
+                                            data-vibe-pin={hasLeftPinned ? 'left' : undefined}
+                                            className={cn('py-3 px-4', hasLeftPinned && 'vibe-table-pin-left')}
+                                        />
+                                    ) : null}
                                     {hasCollapsedCols ? <td className={cn('py-3 px-4', collapseToggleCellBreakpoint)} /> : null}
                                     {displayedColumns.map((col) => (
                                         <td
                                             key={`ft-${col.key}`}
+                                            data-vibe-pin={col.pin}
                                             className={cn(
                                                 'py-3 px-4 text-xs font-semibold tracking-wider text-muted-foreground whitespace-nowrap',
                                                 getAlignClass(col.align),
                                                 getCollapseHideClass(col.collapse),
+                                                col.pin && `vibe-table-pin-${col.pin}`,
                                                 col.footerClassName,
                                             )}
                                         >
@@ -2231,7 +2287,14 @@ export function DataTable<T = Record<string, unknown>>({
                             {useHeaderAsFooter && !reordering ? (
                                 <tr className="border-t border-table-border bg-table-header text-xs font-semibold uppercase tracking-wider text-table-header-foreground">
                                     {hasBulkActions ? (
-                                        <th scope="col" className="w-14 min-w-14 px-2 py-3 text-center align-middle font-semibold text-table-header-foreground whitespace-nowrap select-none">
+                                        <th
+                                            scope="col"
+                                            data-vibe-pin={hasLeftPinned ? 'left' : undefined}
+                                            className={cn(
+                                                'w-14 min-w-14 px-2 py-3 text-center align-middle font-semibold text-table-header-foreground whitespace-nowrap select-none',
+                                                hasLeftPinned && 'vibe-table-pin-left',
+                                            )}
+                                        >
                                             {renderBulkHeaderControl(false)}
                                         </th>
                                     ) : null}

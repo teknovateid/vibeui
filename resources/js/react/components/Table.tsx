@@ -3,6 +3,7 @@ import { cn } from '../lib/cn';
 import { useOptionalVibeAlert } from './Alert';
 import { Button } from './Button';
 import { useShiftDragRowSelection } from './datatable/useShiftDragRowSelection';
+import { usePinnedColumns } from './datatable/usePinnedColumns';
 import { useTableColumnResize, type TableColumnResizeLimits } from './datatable/useTableColumnResize';
 import { Modal } from './Modal';
 
@@ -65,6 +66,9 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
     reorderColumns?: boolean;
     onColumnReorder?: (fromIndex: number, toIndex: number, orderedKeys: string[]) => void;
     storageKey?: string;
+    stickyHeader?: boolean;
+    stickyFooter?: boolean;
+    maxHeight?: number | string;
     confirmUnselectLabels?: {
         title?: string;
         message?: string;
@@ -177,6 +181,9 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
         reorderColumns = false,
         onColumnReorder,
         storageKey,
+        stickyHeader = false,
+        stickyFooter = false,
+        maxHeight,
         confirmUnselectLabels,
         dragLabels,
         children,
@@ -800,10 +807,25 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
         // Maintained declaratively through layout sync above
     }, []);
 
+    const normalizedMaxHeight =
+        maxHeight !== undefined && maxHeight !== null && String(maxHeight).trim() !== ''
+            ? typeof maxHeight === 'number' || /^\d+(?:\.\d+)?$/.test(String(maxHeight).trim())
+                ? `${String(maxHeight).trim()}px`
+                : String(maxHeight).trim()
+            : undefined;
+    const hasExplicitHeightClass = /(?:^|\s)(?:!?(?:max-h|h)-)/.test(`${wrapperClassName ?? ''} ${containerClass ?? ''}`);
+    const isScrollableViewport = Boolean(normalizedMaxHeight || stickyHeader || stickyFooter || hasExplicitHeightClass);
+    const overflowClass = isScrollableViewport ? 'vibe-table-scrollable overflow-auto' : 'overflow-x-auto';
+
+    usePinnedColumns(tableRef, {
+        hasPinnedClass: 'vibe-table-has-pinned',
+        deps: [columnKeysOrder, activeColumnWidths, activeSize, children],
+    });
+
     const containerSurface =
         variant === 'flush'
-            ? 'vibe-table-flush w-full overflow-x-auto'
-            : 'w-full overflow-x-auto border border-table-border bg-card text-card-foreground shadow-2xs';
+            ? `vibe-table-flush w-full ${overflowClass}`
+            : `w-full ${overflowClass} border border-table-border bg-card text-card-foreground shadow-2xs`;
 
     const variantClasses = (() => {
         if (variant === 'striped') return '[&_tbody_tr:nth-child(even)]:bg-muted/40 dark:[&_tbody_tr:nth-child(even)]:bg-muted/20';
@@ -882,6 +904,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
                 role="region"
                 tabIndex={0}
                 aria-label={typeof caption === 'string' ? caption : 'Table'}
+                style={normalizedMaxHeight ? ({ '--vibe-table-max-height': normalizedMaxHeight } as React.CSSProperties) : undefined}
                 className={cn(
                     'vibe-table-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     containerSurface,
@@ -902,6 +925,8 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
                         resizable && 'vibe-table-resizable',
                         reorderColumns && 'vibe-table-col-reorder',
                         hasExplicitWidths && 'vibe-table-resized',
+                        stickyHeader && 'vibe-table-sticky-header',
+                        stickyFooter && 'vibe-table-sticky-footer',
                         variantClasses,
                         hoverable && '[&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-table-row-hover',
                         className,
@@ -1012,19 +1037,28 @@ export const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAtt
 
 TableBody.displayName = 'TableBody';
 
-export const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-    function TableFooter({ className, ...props }, ref) {
-        return (
-            <TableSectionContext.Provider value="footer">
-                <tfoot
-                    ref={ref}
-                    className={cn('vibe-table-footer border-t-2 border-table-border bg-table-footer font-medium text-xs text-table-header-foreground', className)}
-                    {...props}
-                />
-            </TableSectionContext.Provider>
-        );
-    },
-);
+export interface TableFooterProps extends React.HTMLAttributes<HTMLTableSectionElement> {
+    sticky?: boolean;
+}
+
+export const TableFooter = React.forwardRef<HTMLTableSectionElement, TableFooterProps>(function TableFooter(
+    { sticky = false, className, ...props },
+    ref,
+) {
+    return (
+        <TableSectionContext.Provider value="footer">
+            <tfoot
+                ref={ref}
+                className={cn(
+                    'vibe-table-footer border-t-2 border-table-border bg-table-footer font-medium text-xs text-table-header-foreground',
+                    sticky && 'sticky bottom-0 bg-table-footer z-15 shadow-2xs',
+                    className,
+                )}
+                {...props}
+            />
+        </TableSectionContext.Provider>
+    );
+});
 
 TableFooter.displayName = 'TableFooter';
 
@@ -1122,6 +1156,7 @@ export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElem
     maxWidth?: number;
     resizable?: boolean;
     reorderable?: boolean;
+    pin?: 'left' | 'right';
 }
 
 export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(function TableHead(
@@ -1137,6 +1172,7 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         maxWidth,
         resizable,
         reorderable,
+        pin,
         scope,
         style,
         className,
@@ -1181,11 +1217,14 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
             ? { width: typeof width === 'number' ? `${width}px` : width, ...style }
             : style;
 
+    const resolvedPin = pin === 'left' || pin === 'right' ? pin : undefined;
+
     return (
         <th
             ref={mergeRefs(thRef, ref)}
             scope={scope ?? 'col'}
             data-vibe-col-key={resolvedKey || undefined}
+            data-vibe-pin={resolvedPin}
             aria-sort={sortable && activeSorted && activeDirection ? (activeDirection === 'asc' ? 'ascending' : 'descending') : undefined}
             style={mergedStyle}
             onPointerDown={
@@ -1201,7 +1240,8 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
                 'vibe-table-column font-semibold text-foreground select-none transition-colors whitespace-nowrap',
                 alignClass,
                 sortable && 'vibe-table-column-sortable group/col hover:text-foreground/90 cursor-pointer',
-                (isResizable || isReorderable) && 'relative',
+                !resolvedPin && (isResizable || isReorderable) && 'relative',
+                resolvedPin && `vibe-table-pin-${resolvedPin}`,
                 sortedClass,
                 className,
             )}
@@ -1319,19 +1359,29 @@ export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElem
     align?: 'left' | 'center' | 'right';
     variant?: 'default' | 'strong' | 'muted';
     nowrap?: boolean;
+    pin?: 'left' | 'right';
 }
 
 export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(function TableCell(
-    { align = 'left', variant = 'default', nowrap = false, className, ...props },
+    { align = 'left', variant = 'default', nowrap = false, pin, className, ...props },
     ref,
 ) {
+    const resolvedPin = pin === 'left' || pin === 'right' ? pin : undefined;
     const alignClass = align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left';
     const variantClass = variant === 'strong' ? 'font-semibold text-foreground' : variant === 'muted' ? 'text-muted-foreground' : 'text-foreground';
 
     return (
         <td
             ref={ref}
-            className={cn('vibe-table-cell align-middle', alignClass, variantClass, nowrap && 'whitespace-nowrap', className)}
+            data-vibe-pin={resolvedPin}
+            className={cn(
+                'vibe-table-cell align-middle',
+                alignClass,
+                variantClass,
+                nowrap && 'whitespace-nowrap',
+                resolvedPin && `vibe-table-pin-${resolvedPin}`,
+                className,
+            )}
             {...props}
         />
     );

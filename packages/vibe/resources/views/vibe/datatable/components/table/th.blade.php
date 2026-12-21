@@ -1,5 +1,5 @@
 @aware(['isTailwind', 'isBootstrap'])
-@props(['column', 'index'])
+@props(['column', 'index', 'inFooter' => false])
 
 @php
     $allThAttributes = $this->getAllThAttributes($column);
@@ -9,8 +9,9 @@
     $customIconAttributes = $this->getThSortIconAttributes($column);
     $direction = $column->hasField() ? $this->getSort($column->getColumnSelectName()) : $this->getSort($column->getSlug()) ?? null;
     $isColumnSortable = $this->sortingIsEnabled() && ($column->isSortable() || $column->getSortCallback());
-    $enableColResize = method_exists($this, 'getResizableColumnsStatus') && $this->getResizableColumnsStatus();
-    $enableColReorder = method_exists($this, 'getColumnReorderStatus') && $this->getColumnReorderStatus();
+    $enableColResize = ! $inFooter && method_exists($this, 'getResizableColumnsStatus') && $this->getResizableColumnsStatus();
+    $enableColReorder = ! $inFooter && method_exists($this, 'getColumnReorderStatus') && $this->getColumnReorderStatus();
+    $pinSide = method_exists($this, 'getColumnPinSide') ? $this->getColumnPinSide($column) : null;
     $colSlug = (string) $column->getSlug();
     $resizeAria = str_replace(':name', (string) $column->getTitle(), __('vibe/datatable.resize_column'));
 @endphp
@@ -18,6 +19,7 @@
 <th
     scope="col"
     vibe:datatable:col-key="{{ $colSlug }}"
+    @if ($pinSide) vibe:datatable:pin="{{ $pinSide }}" @endif
     @if ($isColumnSortable && ($direction === 'asc' || $direction === 'desc'))
         aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}"
     @endif
@@ -25,7 +27,8 @@
     $attributes->merge($customThAttributes)
         ->class([
             'py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider text-table-header-foreground select-none whitespace-nowrap' => ($customThAttributes['default-styling'] ?? true) || ($customThAttributes['default'] ?? true),
-            'relative' => $enableColResize || $enableColReorder,
+            'relative' => ! $pinSide && ($enableColResize || $enableColReorder),
+            "vibe-table-pin-{$pinSide}" => (bool) $pinSide,
             'hidden' => $column->shouldCollapseAlways(),
             'hidden md:table-cell' => $column->shouldCollapseOnMobile(),
             'hidden lg:table-cell' => $column->shouldCollapseOnTablet(),

@@ -327,6 +327,7 @@ export {
     type TableSize,
     type TableVariant,
     type TableHeaderProps,
+    type TableFooterProps,
     type TableRowProps,
     type TableHeadProps,
     type TableCellProps,

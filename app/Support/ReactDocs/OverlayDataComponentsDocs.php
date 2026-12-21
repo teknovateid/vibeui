@@ -2833,6 +2833,34 @@ TSX,
 </Table>
 TSX,
                     ],
+                    [
+                        'id' => 'sticky-pinned',
+                        'titleKey' => 'components.table.sections.sticky_pinned.title',
+                        'descKey' => 'components.table.sections.sticky_pinned.desc',
+                        'demo' => 'table-sticky-pinned',
+                        'code' => <<<'TSX'
+<Table stickyHeader stickyFooter maxHeight="280px" variant="striped">
+  <TableHeader>
+    <TableRow>
+      <TableHead pin="left" width={92}>ID</TableHead>
+      <TableHead pin="left" width={175}>Service</TableHead>
+      <TableHead width={160}>Region</TableHead>
+      <TableHead width={270}>Internal Endpoint</TableHead>
+      <TableHead pin="right" width={120} align="right">Status</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>...</TableRow>
+  </TableBody>
+  <TableFooter>
+    <TableRow>
+      <TableCell colSpan={4}>Total Services</TableCell>
+      <TableCell align="right">8 active</TableCell>
+    </TableRow>
+  </TableFooter>
+</Table>
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['variant', "'default' | 'striped' | 'bordered' | 'flush'", "'default'", 'components.table.props.variant'],
@@ -2849,6 +2877,9 @@ TSX,
                     ['reorderColumns', 'boolean', 'false', 'components.table.props.reorderColumns'],
                     ['onColumnReorder', '(fromIndex: number, toIndex: number, orderedKeys: string[]) => void', '—', 'components.table.props.onColumnReorder'],
                     ['storageKey', 'string', '—', 'components.table.props.storageKey'],
+                    ['stickyHeader', 'boolean', 'false', 'components.table.props.stickyHeader'],
+                    ['stickyFooter', 'boolean', 'false', 'components.table.props.stickyFooter'],
+                    ['maxHeight', 'number | string', '—', 'components.table.props.maxHeight'],
                     ['hoverable', 'boolean', 'true', 'components.table.props.hoverable'],
                     ['caption', 'ReactNode', '—', 'components.table.props.caption'],
                     ['selectable', 'boolean', 'false', 'components.table.props.selectable'],
@@ -2870,10 +2901,10 @@ TSX,
                         'items' => [
                             ['TableHeader', 'sticky?: boolean', 'components.table.propGroups.subcomponents.items.TableHeader'],
                             ['TableBody', 'HTMLAttributes<HTMLTableSectionElement>', 'components.table.propGroups.subcomponents.items.TableBody'],
-                            ['TableFooter', 'HTMLAttributes<HTMLTableSectionElement>', 'components.table.propGroups.subcomponents.items.TableFooter'],
+                            ['TableFooter', 'sticky?: boolean', 'components.table.propGroups.subcomponents.items.TableFooter'],
                             ['TableRow', 'selected?, clickable?, value?: string | number', 'components.table.propGroups.subcomponents.items.TableRow'],
-                            ['TableHead', 'align?, sortable?, sorted?, direction?, onSort?', 'components.table.propGroups.subcomponents.items.TableHead'],
-                            ['TableCell', "align?, variant?: 'default' | 'strong' | 'muted', nowrap?", 'components.table.propGroups.subcomponents.items.TableCell'],
+                            ['TableHead', "align?, sortable?, sorted?, direction?, onSort?, pin?: 'left' | 'right'", 'components.table.propGroups.subcomponents.items.TableHead'],
+                            ['TableCell', "align?, variant?: 'default' | 'strong' | 'muted', nowrap?, pin?: 'left' | 'right'", 'components.table.propGroups.subcomponents.items.TableCell'],
                             ['TableEmpty', 'colSpan, title?, description?, icon?, children?', 'components.table.propGroups.subcomponents.items.TableEmpty'],
                             ['TablePagination', 'page, totalPages, onPageChange, totalItems?', 'components.table.propGroups.subcomponents.items.TablePagination'],
                         ],

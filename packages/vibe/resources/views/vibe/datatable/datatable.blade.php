@@ -170,8 +170,9 @@
                                         <x-livewire-tables::table.th.collapsed-columns />
                                     @endif
 
-                                    @tableloop($this->selectedVisibleColumns as $index => $column)
-                                        <x-livewire-tables::table.th wire:key="{{ $tableName.'-table-foot-'.$index }}" :$column :$index />
+                                    @php($orderedFooterColumns = method_exists($this, 'getOrderedSelectedVisibleColumns') ? $this->getOrderedSelectedVisibleColumns() : $this->selectedVisibleColumns)
+                                    @tableloop($orderedFooterColumns as $index => $column)
+                                        <x-livewire-tables::table.th wire:key="{{ $tableName.'-table-foot-'.$column->getSlug() }}" :$column :$index :inFooter="true" />
                                     @endtableloop
                                 </tr>
                             @endif

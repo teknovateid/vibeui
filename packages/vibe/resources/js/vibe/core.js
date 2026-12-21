@@ -2427,6 +2427,106 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
     };
 }
 
+const pinnedColumnObservers = new WeakMap();
+const pinnedScrollWrappers = new WeakSet();
+
+function syncPinnedWrapperScrollEdges(wrapper) {
+    if (!wrapper) return;
+    const maxScroll = Math.max(0, wrapper.scrollWidth - wrapper.clientWidth);
+    const absLeft = Math.abs(wrapper.scrollLeft);
+    wrapper.classList.toggle('vibe-table-scroll-start', maxScroll > 2 && absLeft > 2);
+    wrapper.classList.toggle('vibe-table-scroll-end', maxScroll > 2 && (maxScroll - absLeft) > 2);
+}
+
+export function syncPinnedTableColumns(tableEl, options = {}) {
+    if (!tableEl) return;
+    const pinAttr = options.pinAttr || 'vibe:table:pin';
+    const hasPinnedClass = options.hasPinnedClass || 'vibe-table-has-pinned';
+
+    const headerRow = tableEl.querySelector(':scope > thead > tr:first-child');
+    const ths = headerRow ? Array.from(headerRow.children).filter((el) => el.tagName === 'TH') : [];
+    if (ths.length === 0) return;
+
+    const specs = ths.map((th, idx) => {
+        const raw = th.getAttribute(pinAttr);
+        const side = raw === 'left' || raw === 'right'
+            ? raw
+            : (th.classList.contains('vibe-table-pin-left') ? 'left' : (th.classList.contains('vibe-table-pin-right') ? 'right' : null));
+        const hidden = typeof getComputedStyle === 'function' && getComputedStyle(th).display === 'none';
+        const width = hidden ? 0 : (th.getBoundingClientRect().width || th.offsetWidth || 0);
+        return { idx, side, hidden, width, offset: 0, edge: false };
+    });
+
+    let leftAcc = 0;
+    let lastLeftIdx = -1;
+    for (let i = 0; i < specs.length; i++) {
+        const s = specs[i];
+        if (!s.hidden && s.side === 'left') {
+            s.offset = Math.round(leftAcc);
+            leftAcc += s.width;
+            lastLeftIdx = i;
+        }
+    }
+    if (lastLeftIdx >= 0) specs[lastLeftIdx].edge = true;
+
+    let rightAcc = 0;
+    let firstRightIdx = -1;
+    for (let i = specs.length - 1; i >= 0; i--) {
+        const s = specs[i];
+        if (!s.hidden && s.side === 'right') {
+            s.offset = Math.round(rightAcc);
+            rightAcc += s.width;
+            firstRightIdx = i;
+        }
+    }
+    if (firstRightIdx >= 0) specs[firstRightIdx].edge = true;
+
+    const hasAnyPinned = specs.some((s) => s.side === 'left' || s.side === 'right');
+    tableEl.classList.toggle(hasPinnedClass, hasAnyPinned);
+
+    const rows = Array.from(tableEl.querySelectorAll(':scope > thead > tr, :scope > tbody > tr, :scope > tfoot > tr'));
+    rows.forEach((tr) => {
+        const cells = Array.from(tr.children);
+        if (cells.some((c) => Number(c.getAttribute('colspan') || 1) > 1)) return;
+        for (let i = 0; i < specs.length && i < cells.length; i++) {
+            const cell = cells[i];
+            const spec = specs[i];
+            cell.classList.toggle('vibe-table-pin-left', spec.side === 'left');
+            cell.classList.toggle('vibe-table-pin-right', spec.side === 'right');
+            cell.classList.toggle('vibe-table-pin-left-edge', spec.side === 'left' && spec.edge);
+            cell.classList.toggle('vibe-table-pin-right-edge', spec.side === 'right' && spec.edge);
+            if (spec.side) {
+                cell.style.setProperty('--vibe-pin-offset', `${spec.offset}px`);
+            } else {
+                cell.style.removeProperty('--vibe-pin-offset');
+            }
+        }
+    });
+
+    const wrapper = tableEl.parentElement;
+    if (wrapper) {
+        if (wrapper.classList.contains('vibe-table-scrollable')) {
+            const theadH = headerRow?.parentElement?.getBoundingClientRect().height || 0;
+            const tfootH = tableEl.querySelector(':scope > tfoot')?.getBoundingClientRect().height || 0;
+            if (theadH > 0) wrapper.style.setProperty('--vibe-table-sticky-top', `${Math.ceil(theadH)}px`);
+            if (tfootH > 0) wrapper.style.setProperty('--vibe-table-sticky-bottom', `${Math.ceil(tfootH)}px`);
+        }
+        if (hasAnyPinned) {
+            syncPinnedWrapperScrollEdges(wrapper);
+            if (!pinnedScrollWrappers.has(wrapper)) {
+                pinnedScrollWrappers.add(wrapper);
+                wrapper.addEventListener('scroll', () => syncPinnedWrapperScrollEdges(wrapper), { passive: true });
+            }
+        }
+    }
+
+    if (hasAnyPinned && typeof ResizeObserver !== 'undefined' && !pinnedColumnObservers.has(tableEl)) {
+        const ro = new ResizeObserver(() => syncPinnedTableColumns(tableEl, options));
+        ro.observe(tableEl);
+        pinnedColumnObservers.set(tableEl, ro);
+    }
+}
+
 export const VibeCore = {
     getPrefix,
     extractEventTarget,
@@ -2472,6 +2572,7 @@ export const VibeCore = {
     initChoiceGroups,
     hasOpenBlockingOverlay,
     attachShiftDragRowSelection,
+    syncPinnedTableColumns,
 };
 
 if (typeof window !== 'undefined') {

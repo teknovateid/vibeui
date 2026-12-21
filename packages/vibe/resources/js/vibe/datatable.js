@@ -3,7 +3,7 @@
  * Self-contained module loaded via @pushOnce('head', 'vibe-datatable-scripts').
  */
 
-import { attachShiftDragRowSelection } from './core.js';
+import { attachShiftDragRowSelection, syncPinnedTableColumns } from './core.js';
 
 export function registerLivewireTableComponents(Alpine = window.Alpine, force = false) {
     if (!Alpine || typeof Alpine.data !== 'function') return;
@@ -1417,6 +1417,7 @@ function initDataTableEnhancements(root = document) {
                 tableEl._vibeDtWidths[st.key] = st.currentWidth;
                 if (st.colEl) st.colEl.style.width = `${st.currentWidth}px`;
                 dtSyncTableWidth(tableEl, st.colIdx, tableEl._vibeDtWidths);
+                syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:datatable:pin', hasPinnedClass: 'vibe-datatable-has-pinned' });
                 commitWidths();
             } else if (st.colEl) {
                 const prev = tableEl._vibeDtWidths[st.key];
@@ -1427,6 +1428,7 @@ function initDataTableEnhancements(root = document) {
                 } else {
                     dtSyncTableWidth(tableEl, -1, tableEl._vibeDtWidths);
                 }
+                syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:datatable:pin', hasPinnedClass: 'vibe-datatable-has-pinned' });
             }
         };
 
@@ -1619,6 +1621,7 @@ function initDataTableEnhancements(root = document) {
                     const fromDomIdx = entries[fromKeyIdx].idx;
                     const toDomIdx = entries[Math.max(0, Math.min(entries.length - 1, toKeyIdx))].idx;
                     dtCommitColumnOrder(tableEl, keys, fromDomIdx, toDomIdx);
+                    syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:datatable:pin', hasPinnedClass: 'vibe-datatable-has-pinned' });
                     tableEl.dispatchEvent(new CustomEvent('vibe-datatable-column-reorder', {
                         bubbles: true,
                         detail: { order: keys },
@@ -1769,6 +1772,7 @@ function initDataTableEnhancements(root = document) {
                     const [moved] = keys.splice(fromKeyIdx, 1);
                     keys.splice(toKeyIdx, 0, moved);
                     dtCommitColumnOrder(tableEl, keys, entries[fromKeyIdx].idx, entries[toKeyIdx].idx);
+                    syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:datatable:pin', hasPinnedClass: 'vibe-datatable-has-pinned' });
                     tableEl.dispatchEvent(new CustomEvent('vibe-datatable-column-reorder', {
                         bubbles: true,
                         detail: { order: keys },
@@ -1780,6 +1784,15 @@ function initDataTableEnhancements(root = document) {
                 }
             }
         });
+    });
+
+    const stickyOrPinnedTables = new Set();
+    if (scope instanceof Element && scope.matches('table[vibe\\:datatable\\:pinned="true"], table.vibe-datatable-sticky-header, table.vibe-datatable-sticky-footer')) {
+        stickyOrPinnedTables.add(scope);
+    }
+    scope.querySelectorAll('table[vibe\\:datatable\\:pinned="true"], table.vibe-datatable-sticky-header, table.vibe-datatable-sticky-footer').forEach((t) => stickyOrPinnedTables.add(t));
+    stickyOrPinnedTables.forEach((tableEl) => {
+        syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:datatable:pin', hasPinnedClass: 'vibe-datatable-has-pinned' });
     });
 }
 

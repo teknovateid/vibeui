@@ -9,13 +9,16 @@
 @endphp
 
 @if ($this->bulkActionsAreEnabled() && $this->hasBulkActions())
+    @php($hasLeftPin = method_exists($this, 'hasLeftPinnedColumns') && $this->hasLeftPinnedColumns())
     <th 
         scope="col" 
         wire:key="{{ $tableName }}-thead-bulk-actions"
+        @if ($hasLeftPin) vibe:datatable:pin="left" @endif
         {{ 
             $attributes->merge($customAttributes)
                 ->class([
                     'w-14 min-w-14 px-2 py-3 text-center align-middle text-table-header-foreground font-medium text-xs select-none' => ($customAttributes['default-styling'] ?? true) || ($customAttributes['default'] ?? true),
+                    'vibe-table-pin-left' => $hasLeftPin,
                 ])
                 ->except(['default', 'default-colors', 'default-styling'])
         }}

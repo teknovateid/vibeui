@@ -147,11 +147,27 @@ return [
         'col_latency' => 'Latency (Fixed)',
     ],
 
+    'sticky_pinned' => [
+        'title' => 'Sticky Header, Scrollable Body, Sticky Footer & Pinned Columns',
+        'desc' => 'Constrain scrolling cleanly inside the table body using `sticky-header`, `sticky-footer`, and `max-height`, and freeze critical `left` or `right` columns using `pin="left|right"` with opaque cell backgrounds and automatic cumulative pixel offsets.',
+        'preview_title' => 'Preview: Sticky Header/Footer & Pinned Left/Right Columns',
+        'hint' => 'Scroll vertically inside the table to verify sticky header/footer, and scroll horizontally to see ID + Service pinned left and Status pinned right.',
+        'col_id' => 'ID',
+        'col_service' => 'Service',
+        'col_region' => 'Region',
+        'col_owner' => 'Owner Team',
+        'col_endpoint' => 'Internal Endpoint',
+        'col_sla' => 'Monthly SLA',
+        'col_status' => 'Status',
+        'total_label' => 'Total Monitored Services',
+    ],
+
     'api' => [
         'title' => 'API Reference',
         'desc' => 'Props, subcomponents, and selection events verified directly from `resources/views/vibe/table/*.blade.php`.',
         'main_title' => '<vibe:table> Props',
         'header_title' => '<vibe:table.header> Props',
+        'footer_title' => '<vibe:table.footer> Props',
         'column_title' => '<vibe:table.column> Props',
         'row_title' => '<vibe:table.row> Props',
         'cell_title' => '<vibe:table.cell> Props',
@@ -173,9 +189,15 @@ return [
             ['reorderRows', 'bool', 'false', 'Enables opt-in row drag-and-drop and keyboard reordering via grip handles.'],
             ['reorderColumns', 'bool', 'false', 'Enables opt-in column header drag-and-drop and keyboard reordering (guarded against merged cells).'],
             ['storageKey', 'string | null', 'null', 'Optional `localStorage` key prefix persisting column widths, order, and density size.'],
+            ['stickyHeader', 'bool', 'false', 'Pins `<thead>` to the top edge of the scrollable table wrapper (`position: sticky; inset-block-start: 0`).'],
+            ['stickyFooter', 'bool', 'false', 'Pins `<tfoot>` to the bottom edge of the scrollable table wrapper (`position: sticky; inset-block-end: 0`).'],
+            ['maxHeight', 'string | int | null', 'null', 'Constrains vertical overflow to the table content container (e.g. `400px`, `24rem`, `70dvh`) with `overflow: auto`.'],
         ],
         'header_props' => [
             ['sticky', 'bool', 'false', 'Pins header row (`sticky top-0 bg-table-header z-10`) inside scrollable wrappers.'],
+        ],
+        'footer_props' => [
+            ['sticky', 'bool', 'false', 'Pins footer row (`sticky bottom-0 bg-table-footer z-15`) inside scrollable wrappers.'],
         ],
         'column_props' => [
             ['align', "'left' | 'center' | 'right'", "'left'", 'Horizontal text alignment inside the `<th>` header cell.'],
@@ -188,6 +210,7 @@ return [
             ['maxWidth', 'int | null', 'null', 'Per-column maximum width override in pixels when resizing.'],
             ['resizable', 'bool', 'inherited', 'Overrides parent `<vibe:table resizable>` for this specific column.'],
             ['reorderable', 'bool', 'true', 'Set `false` to opt this column out of drag/keyboard column reordering.'],
+            ['pin', "'left' | 'right' | null", 'null', 'Freezes the column header and automatically syncs matching column cells horizontally with cumulative edge shadows.'],
         ],
         'row_props' => [
             ['selected', 'bool', 'false', 'Applies highlighted primary tint background marking row selection.'],
@@ -199,6 +222,7 @@ return [
             ['align', "'left' | 'center' | 'right'", "'left'", 'Horizontal text alignment applied to the `<td>` cell.'],
             ['variant', "'default' | 'strong' | 'muted'", "'default'", 'Text weight and contrast preset (`strong` bold foreground vs `muted`).'],
             ['nowrap', 'bool', 'false', 'Applies `whitespace-nowrap` preventing cell copy line breaks.'],
+            ['pin', "'left' | 'right' | null", 'null', 'Optional SSR cell freeze hint synced cleanly alongside `<vibe:table.column pin="...">`.'],
         ],
         'empty_props' => [
             ['title', 'string', "Localized (`__('vibe/table.no_data')`)", 'Heading message rendered centered inside the empty table row.'],

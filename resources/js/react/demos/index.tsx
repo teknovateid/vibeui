@@ -90,6 +90,7 @@ import {
     TableSelectionDemo,
     TableSortableDemo,
     TableStickyEmptyDemo,
+    TableStickyPinnedDemo,
     TableVariantDemo,
 } from './core';
 import {
@@ -499,6 +500,7 @@ import {
     DataTableReorderDemo,
     DataTableReorderResizeDemo,
     DataTableServerInertiaDemo,
+    DataTableStickyPinnedDemo,
     DataTableVariantDemo,
 } from './datatable';
 
@@ -662,6 +664,7 @@ export const REACT_DEMO_REGISTRY: Record<string, React.ComponentType> = {
     'table-sortable': TableSortableDemo,
     'table-selection': TableSelectionDemo,
     'table-reorder-resize': TableReorderResizeDemo,
+    'table-sticky-pinned': TableStickyPinnedDemo,
     'table-empty': TableEmptyDemo,
     'datatable-overview': DataTableOverviewDemo,
     'datatable-bordered': withProps(DataTableVariantDemo, { bordered: true }),
@@ -682,6 +685,7 @@ export const REACT_DEMO_REGISTRY: Record<string, React.ComponentType> = {
     'datatable-header-as-footer': withProps(DataTableFooterDemo, { headerAsFooter: true }),
     'datatable-reorder': DataTableReorderDemo,
     'datatable-reorder-resize': DataTableReorderResizeDemo,
+    'datatable-sticky-pinned': DataTableStickyPinnedDemo,
     'datatable-performance-lazy': DataTablePerformanceLazyDemo,
     'datatable-server-inertia': DataTableServerInertiaDemo,
     'datatable-full-spec': DataTableFullSpecDemo,
