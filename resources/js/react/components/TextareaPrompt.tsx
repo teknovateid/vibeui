@@ -293,7 +293,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
             onSubmitPrompt,
             onStop,
             placeholder,
-            rows = 2,
+            rows = 1,
             maxHeight = '12rem',
             size = 'md',
             variant = 'primary',
@@ -1096,32 +1096,32 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
 
     const [textareaPad, toolbarPad] =
         size === 'sm'
-            ? ['px-3 pt-2.5 pb-1.5 text-xs', 'px-2.5 pb-2 pt-1']
+            ? ['px-3 pt-2 pb-1 text-xs leading-relaxed', 'px-2 pb-1.5 pt-0.5']
             : size === 'lg'
-              ? ['px-4 pt-3.5 pb-2 text-base', 'px-3.5 pb-3 pt-1.5']
-              : ['px-3.5 pt-3 pb-1.5 text-sm', 'px-3 pb-2.5 pt-1'];
+              ? ['px-4 pt-3 pb-1.5 text-base leading-relaxed', 'px-3 pb-2.5 pt-1']
+              : ['px-3.5 pt-2.5 pb-1 text-sm leading-relaxed', 'px-2.5 pb-2 pt-1'];
 
     const variantClasses: Record<TextareaPromptVariant, string> = {
         default: hasError
-            ? 'bg-background border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-background border border-input shadow-2xs hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-card dark:bg-muted/35 border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-card dark:bg-muted/35 border border-border/90 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] dark:shadow-none hover:border-foreground/20 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         primary: hasError
-            ? 'bg-background border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-background border border-input shadow-2xs hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-card dark:bg-muted/35 border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-card dark:bg-muted/35 border border-border/90 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] dark:shadow-none hover:border-foreground/20 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         outline: hasError
-            ? 'bg-background border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-background border border-input shadow-2xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20',
+            ? 'bg-card dark:bg-muted/35 border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-card dark:bg-muted/35 border border-border/90 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] dark:shadow-none hover:border-foreground/20 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         filled: hasError
-            ? 'bg-destructive/10 border border-destructive focus-within:bg-background focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-muted/60 border border-transparent hover:bg-muted/80 focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-destructive/10 border border-destructive focus-within:bg-card focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-muted/60 border border-transparent hover:bg-muted/80 focus-within:bg-card dark:focus-within:bg-muted/45 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         transparent: hasError
-            ? 'bg-transparent border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-transparent border border-border/70 hover:border-border focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-transparent border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-transparent border border-border/70 hover:border-border focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         glass: hasError
-            ? 'bg-card/60 backdrop-blur-md border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-card/65 backdrop-blur-md border border-border/70 shadow-sm hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-card/60 backdrop-blur-md border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-card/65 backdrop-blur-md border border-border/70 shadow-sm hover:border-foreground/20 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         minimal: hasError
-            ? 'bg-transparent border border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            ? 'bg-transparent border border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
             : 'bg-transparent border border-transparent hover:bg-muted/30 focus-within:bg-background/70 focus-within:border-border/70',
     };
 
@@ -1140,19 +1140,19 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     return (
                         <div key={`${file.name}-${file.size}-${idx}`} className="relative group/att shrink-0">
                             {isImage ? (
-                                <div className="size-16 rounded-xl border border-border bg-muted overflow-hidden shadow-2xs">
+                                <div className="size-16 rounded-xl border border-border bg-muted overflow-hidden shadow-2xs ring-1 ring-inset ring-foreground/5">
                                     {lightbox ? (
                                         <button
                                             type="button"
                                             onClick={() => setLightboxFile({ src: previewUrl, alt: file.name, size: file.size })}
                                             aria-label={previewAria}
                                             title={file.name}
-                                            className="block size-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                            className="block size-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             <img
                                                 src={previewUrl}
                                                 alt={file.name}
-                                                className="size-full object-cover transition-transform duration-150 group-hover/att:scale-105"
+                                                className="size-full object-cover transition-transform duration-200 group-hover/att:scale-105"
                                             />
                                         </button>
                                     ) : (
@@ -1204,7 +1204,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                                     }}
                                     aria-label={removeAria}
                                     title={removeAria}
-                                    className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-background border border-border shadow-xs flex items-center justify-center text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-all cursor-pointer opacity-95 sm:opacity-0 sm:group-hover/att:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary before:content-[''] before:absolute before:-inset-1"
+                                    className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-background/95 dark:bg-card/95 border border-border/90 shadow-sm flex items-center justify-center text-muted-foreground hover:text-destructive hover:border-destructive/50 hover:bg-background transition-all cursor-pointer opacity-90 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:content-[''] before:absolute before:-inset-1"
                                 >
                                     <svg
                                         className="size-3"
@@ -1612,7 +1612,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     </div>
                 ) : null}
 
-                {previewPosition !== 'bottom' && renderAttachments('px-3 pt-3 pb-1')}
+                {previewPosition !== 'bottom' && renderAttachments('px-3.5 pt-3 pb-0.5')}
 
                 <textarea
                     ref={setTextareaRef}
@@ -1766,7 +1766,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                     {...props}
                 />
 
-                {previewPosition === 'bottom' && renderAttachments('px-3 pb-2 pt-1')}
+                {previewPosition === 'bottom' && renderAttachments('px-3.5 pb-1.5 pt-1')}
 
                 <div
                     ref={toolbarRef}
@@ -1785,8 +1785,8 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                                 aria-label={resolvedAttachAria}
                                 title={resolvedAttachAria}
                                 className={cn(
-                                    'inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50',
-                                    attachLabel ? 'px-2.5' : 'px-2',
+                                    'inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+                                    attachLabel ? 'px-2.5' : 'size-8',
                                 )}
                             >
                                 <svg
@@ -1808,7 +1808,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                         {toolbarStart ? (
                             toolbarStart
                         ) : showPasteHint && currentFiles.length === 0 ? (
-                            <span className="hidden sm:inline text-[11px] text-muted-foreground/75 select-none truncate">
+                            <span className="hidden sm:inline text-[11px] text-muted-foreground/65 select-none truncate">
                                 {enterToSubmit ? i18n.pasteHint : i18n.pasteHintNoEnter}
                             </span>
                         ) : null}
@@ -1817,7 +1817,7 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                             <button
                                 type="button"
                                 onClick={clearFiles}
-                                className="inline-flex items-center min-h-7 px-2 rounded-full text-[11px] font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                className="inline-flex items-center min-h-7 px-2 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {i18n.clearFiles}
                             </button>
@@ -1877,15 +1877,15 @@ export const TextareaPrompt = React.forwardRef<HTMLTextAreaElement, TextareaProm
                                         void submit();
                                     }}
                                     className={cn(
-                                        'inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 rounded-full text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
+                                        'inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 rounded-full text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
                                         submitLabel ? 'px-3.5' : 'size-8',
                                         loading
                                             ? loadingMode === 'spinner'
                                                 ? 'bg-muted text-muted-foreground opacity-80 cursor-wait'
                                                 : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer shadow-xs'
                                             : canSubmit
-                                              ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs'
-                                              : 'bg-muted text-muted-foreground opacity-60 cursor-not-allowed',
+                                              ? 'bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 cursor-pointer shadow-xs'
+                                              : 'bg-muted/80 text-muted-foreground/60 cursor-not-allowed',
                                     )}
                                 >
                                     {loading && loadingMode === 'spinner' ? (

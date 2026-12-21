@@ -1153,12 +1153,50 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                         }
                                                     }}
                                                     className={cn(
-                                                        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed',
+                                                        'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed',
                                                         selectedState
                                                             ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
                                                             : 'bg-card text-foreground border-border/80 hover:bg-muted/60',
                                                     )}
                                                 >
+                                                    {multiple ? (
+                                                        <span
+                                                            className={cn(
+                                                                'size-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors',
+                                                                selectedState
+                                                                    ? 'border-primary-foreground/60 bg-primary-foreground text-primary'
+                                                                    : 'border-muted-foreground/45 bg-transparent',
+                                                            )}
+                                                            aria-hidden="true"
+                                                        >
+                                                            <svg
+                                                                className={cn('size-2.5', selectedState ? 'opacity-100' : 'opacity-0')}
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth={3}
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            >
+                                                                <polyline points="20 6 9 17 4 12" />
+                                                            </svg>
+                                                        </span>
+                                                    ) : (
+                                                        <span
+                                                            className={cn(
+                                                                'size-3.5 rounded-full border flex items-center justify-center shrink-0 transition-colors',
+                                                                selectedState ? 'border-primary-foreground/80' : 'border-muted-foreground/45',
+                                                            )}
+                                                            aria-hidden="true"
+                                                        >
+                                                            <span
+                                                                className={cn(
+                                                                    'size-1.5 rounded-full transition-transform duration-150',
+                                                                    selectedState ? 'bg-primary-foreground scale-100' : 'scale-0',
+                                                                )}
+                                                            />
+                                                        </span>
+                                                    )}
                                                     <span>{opt.label}</span>
                                                     {opt.badge ? <span className="text-[10px] opacity-80 tabular-nums">{opt.badge}</span> : null}
                                                 </button>
@@ -1178,13 +1216,51 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                     });
                                                 }}
                                                 className={cn(
-                                                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed',
+                                                    'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed',
                                                     otherSelected
                                                         ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
                                                         : 'bg-card text-foreground border-border/80 hover:bg-muted/60',
                                                 )}
                                             >
-                                                {otherLabel || i18n.otherLabel}
+                                                {multiple ? (
+                                                    <span
+                                                        className={cn(
+                                                            'size-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors',
+                                                            otherSelected
+                                                                ? 'border-primary-foreground/60 bg-primary-foreground text-primary'
+                                                                : 'border-muted-foreground/45 bg-transparent',
+                                                        )}
+                                                        aria-hidden="true"
+                                                    >
+                                                        <svg
+                                                            className={cn('size-2.5', otherSelected ? 'opacity-100' : 'opacity-0')}
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth={3}
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        >
+                                                            <polyline points="20 6 9 17 4 12" />
+                                                        </svg>
+                                                    </span>
+                                                ) : (
+                                                    <span
+                                                        className={cn(
+                                                            'size-3.5 rounded-full border flex items-center justify-center shrink-0 transition-colors',
+                                                            otherSelected ? 'border-primary-foreground/80' : 'border-muted-foreground/45',
+                                                        )}
+                                                        aria-hidden="true"
+                                                    >
+                                                        <span
+                                                            className={cn(
+                                                                'size-1.5 rounded-full transition-transform duration-150',
+                                                                otherSelected ? 'bg-primary-foreground scale-100' : 'scale-0',
+                                                            )}
+                                                        />
+                                                    </span>
+                                                )}
+                                                <span>{otherLabel || i18n.otherLabel}</span>
                                             </button>
                                         ) : null}
                                     </div>
@@ -1201,30 +1277,64 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                     htmlFor={optId}
                                                     className={cn(
                                                         'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors cursor-pointer select-none',
-                                                        checked ? 'border-primary/60 bg-primary/8' : 'border-border/70 bg-card/70 dark:bg-background/40 hover:bg-muted/45',
+                                                        checked
+                                                            ? 'border-primary/70 bg-primary/8 ring-1 ring-primary/15'
+                                                            : 'border-border/75 bg-card/70 dark:bg-background/40 hover:bg-muted/45',
                                                     )}
                                                 >
-                                                    <input
-                                                        id={optId}
-                                                        type={multiple ? 'checkbox' : 'radio'}
-                                                        name={`${confirmId}-choice`}
-                                                        value={opt.value}
-                                                        checked={checked}
-                                                        disabled={isLocked || opt.disabled}
-                                                        onChange={(e) => {
-                                                            if (multiple) {
-                                                                setSelectedMulti((prev) =>
-                                                                    e.target.checked
-                                                                        ? [...prev, opt.value]
-                                                                        : prev.filter((x) => x !== opt.value),
-                                                                );
-                                                            } else {
-                                                                setSelectedSingle(opt.value);
-                                                                setOtherSelected(false);
-                                                            }
-                                                        }}
-                                                        className="mt-0.5 size-4 shrink-0 border-input accent-primary cursor-pointer focus-visible:ring-2 focus-visible:ring-ring"
-                                                    />
+                                                    <span className="relative mt-0.5 inline-flex size-4 shrink-0 items-center justify-center">
+                                                        <input
+                                                            id={optId}
+                                                            type={multiple ? 'checkbox' : 'radio'}
+                                                            name={`${confirmId}-choice`}
+                                                            value={opt.value}
+                                                            checked={checked}
+                                                            disabled={isLocked || opt.disabled}
+                                                            onChange={(e) => {
+                                                                if (multiple) {
+                                                                    setSelectedMulti((prev) =>
+                                                                        e.target.checked
+                                                                            ? [...prev, opt.value]
+                                                                            : prev.filter((x) => x !== opt.value),
+                                                                    );
+                                                                } else {
+                                                                    setSelectedSingle(opt.value);
+                                                                    setOtherSelected(false);
+                                                                }
+                                                            }}
+                                                            className="peer sr-only"
+                                                        />
+                                                        {multiple ? (
+                                                            <span
+                                                                className="size-4 rounded-[5px] border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                                                aria-hidden="true"
+                                                            >
+                                                                <svg
+                                                                    className={cn('size-2.5 transition-opacity', checked ? 'opacity-100' : 'opacity-0')}
+                                                                    viewBox="0 0 24 24"
+                                                                    fill="none"
+                                                                    stroke="currentColor"
+                                                                    strokeWidth={3}
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                >
+                                                                    <polyline points="20 6 9 17 4 12" />
+                                                                </svg>
+                                                            </span>
+                                                        ) : (
+                                                            <span
+                                                                className="size-4 rounded-full border border-border bg-background flex items-center justify-center transition-colors peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                                                aria-hidden="true"
+                                                            >
+                                                                <span
+                                                                    className={cn(
+                                                                        'size-2 rounded-full bg-primary transition-transform duration-150',
+                                                                        checked ? 'scale-100' : 'scale-0',
+                                                                    )}
+                                                                />
+                                                            </span>
+                                                        )}
+                                                    </span>
                                                     <span className="flex-1 min-w-0">
                                                         <span className="flex items-center justify-between gap-2">
                                                             <span className="text-xs font-medium text-foreground">{opt.label}</span>
@@ -1249,22 +1359,56 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                 htmlFor={`${confirmId}-opt-other`}
                                                 className={cn(
                                                     'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors cursor-pointer select-none',
-                                                    otherSelected ? 'border-primary/60 bg-primary/8' : 'border-border/70 bg-card/70 dark:bg-background/40 hover:bg-muted/45',
+                                                    otherSelected
+                                                        ? 'border-primary/70 bg-primary/8 ring-1 ring-primary/15'
+                                                        : 'border-border/75 bg-card/70 dark:bg-background/40 hover:bg-muted/45',
                                                 )}
                                             >
-                                                <input
-                                                    id={`${confirmId}-opt-other`}
-                                                    type={multiple ? 'checkbox' : 'radio'}
-                                                    name={`${confirmId}-choice`}
-                                                    value="__other__"
-                                                    checked={otherSelected}
-                                                    disabled={isLocked}
-                                                    onChange={(e) => {
-                                                        setOtherSelected(e.target.checked);
-                                                        if (!multiple && e.target.checked) setSelectedSingle('');
-                                                    }}
-                                                    className="mt-0.5 size-4 shrink-0 border-input accent-primary cursor-pointer focus-visible:ring-2 focus-visible:ring-ring"
-                                                />
+                                                <span className="relative mt-0.5 inline-flex size-4 shrink-0 items-center justify-center">
+                                                    <input
+                                                        id={`${confirmId}-opt-other`}
+                                                        type={multiple ? 'checkbox' : 'radio'}
+                                                        name={`${confirmId}-choice`}
+                                                        value="__other__"
+                                                        checked={otherSelected}
+                                                        disabled={isLocked}
+                                                        onChange={(e) => {
+                                                            setOtherSelected(e.target.checked);
+                                                            if (!multiple && e.target.checked) setSelectedSingle('');
+                                                        }}
+                                                        className="peer sr-only"
+                                                    />
+                                                    {multiple ? (
+                                                        <span
+                                                            className="size-4 rounded-[5px] border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                                            aria-hidden="true"
+                                                        >
+                                                            <svg
+                                                                className={cn('size-2.5 transition-opacity', otherSelected ? 'opacity-100' : 'opacity-0')}
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth={3}
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            >
+                                                                <polyline points="20 6 9 17 4 12" />
+                                                            </svg>
+                                                        </span>
+                                                    ) : (
+                                                        <span
+                                                            className="size-4 rounded-full border border-border bg-background flex items-center justify-center transition-colors peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                                            aria-hidden="true"
+                                                        >
+                                                            <span
+                                                                className={cn(
+                                                                    'size-2 rounded-full bg-primary transition-transform duration-150',
+                                                                    otherSelected ? 'scale-100' : 'scale-0',
+                                                                )}
+                                                            />
+                                                        </span>
+                                                    )}
+                                                </span>
                                                 <span className="flex-1 min-w-0 text-xs font-medium text-foreground">
                                                     {otherLabel || i18n.otherLabel}
                                                 </span>

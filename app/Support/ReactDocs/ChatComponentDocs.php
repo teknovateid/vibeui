@@ -457,6 +457,28 @@ export function AgentApprovalThread() {
             await fetch('/api/ai/approvals', { method: 'POST', body: JSON.stringify(detail) });
           }}
         />
+        <ChatConfirm
+          id="q_milk_radio"
+          type="question"
+          title="Pilih jenis susu"
+          optionsLayout="list"
+          allowOther
+          options={[
+            { value: 'oat', label: 'Oat Milk', badge: '+Rp 6.000' },
+            { value: 'fresh', label: 'Fresh Milk' },
+          ]}
+        />
+        <ChatConfirm
+          id="q_toppings_checkbox"
+          type="question"
+          title="Pilih topping tambahan"
+          multiple
+          optionsLayout="list"
+          options={[
+            { value: 'espresso', label: 'Extra Shot', badge: '+Rp 8.000' },
+            { value: 'cheese_foam', label: 'Cheese Foam', badge: '+Rp 7.000' },
+          ]}
+        />
       </ChatContent>
       <ChatFooter>
         <TextareaPrompt name="prompt" />

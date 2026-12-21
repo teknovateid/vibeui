@@ -1451,13 +1451,59 @@ export function ChatConfirmDemo() {
                         id="react-confirm-question"
                         type="question"
                         title="Pilih jenis susu untuk Matcha Latte"
-                        optionsLayout="chips"
+                        description="Pilih satu opsi radio atau ketik jawaban khusus di Lainnya."
+                        optionsLayout="list"
                         allowOther
                         allowSkip
                         options={[
-                            { value: 'oat', label: 'Oat Milk', badge: '+Rp 6.000' },
-                            { value: 'almond', label: 'Almond Milk', badge: '+Rp 8.000' },
-                            { value: 'fresh', label: 'Fresh Milk' },
+                            {
+                                value: 'oat',
+                                label: 'Oat Milk',
+                                description: 'Lembut dan creamy, cocok untuk matcha',
+                                badge: '+Rp 6.000',
+                            },
+                            {
+                                value: 'almond',
+                                label: 'Almond Milk',
+                                description: 'Lebih ringan dengan aroma kacang',
+                                badge: '+Rp 8.000',
+                            },
+                            {
+                                value: 'fresh',
+                                label: 'Fresh Milk',
+                                description: 'Susu segar standar',
+                            },
+                        ]}
+                        autoResolve
+                        onDecision={(detail) => setLastEvent(detail)}
+                    />
+
+                    <ChatConfirm
+                        id="react-confirm-question-multi"
+                        type="question"
+                        title="Pilih topping & penyesuaian tambahan"
+                        description="Pilih satu atau lebih opsi checkbox sebelum mengirim jawaban."
+                        multiple
+                        optionsLayout="list"
+                        allowOther
+                        options={[
+                            {
+                                value: 'espresso',
+                                label: 'Extra Espresso Shot',
+                                description: 'Tambah 1 shot arabika',
+                                badge: '+Rp 8.000',
+                            },
+                            {
+                                value: 'cheese_foam',
+                                label: 'Cheese Foam',
+                                description: 'Lapisan krim keju gurih di atas',
+                                badge: '+Rp 7.000',
+                            },
+                            {
+                                value: 'less_sugar',
+                                label: 'Less Sugar & Less Ice',
+                                description: 'Kurangi gula 50% dan es batu',
+                            },
                         ]}
                         autoResolve
                         onDecision={(detail) => setLastEvent(detail)}

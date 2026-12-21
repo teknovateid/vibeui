@@ -83,6 +83,26 @@ BLADE);
         ->not->toContain('<ul')
         ->not->toContain('data-');
 
+    $questionMultiListHtml = Blade::render(<<<'BLADE'
+<vibe:chat.confirm
+    id="c-q-multi-list"
+    type="question"
+    title="Select add-ons"
+    :multiple="true"
+    optionsLayout="list"
+    :options="[
+        ['value' => 'shot', 'label' => 'Extra Shot', 'badge' => '+Rp 8.000'],
+        ['value' => 'foam', 'label' => 'Cheese Foam'],
+    ]"
+/>
+BLADE);
+
+    expect($questionMultiListHtml)
+        ->toContain('type="checkbox"')
+        ->toContain('Extra Shot')
+        ->toContain('Cheese Foam')
+        ->not->toContain('data-');
+
     $questionChipsHtml = Blade::render(<<<'BLADE'
 <vibe:chat.confirm
     id="c-q-chips"
@@ -214,6 +234,8 @@ BLADE);
     expect($docsHtml)
         ->toContain('id="confirm"')
         ->toContain('id="chat-confirm-docs-demo"')
+        ->toContain('id="docs-confirm-question"')
+        ->toContain('id="docs-confirm-question-multi"')
         ->toContain('id="api-confirm"')
         ->not->toContain('Undefined variable');
 });

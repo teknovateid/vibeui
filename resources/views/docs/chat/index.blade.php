@@ -1639,18 +1639,34 @@ BLADE;
             :autoResolve="true"
         />
 
-        {{-- 3. Interactive Clarification Card (Chips + Other + Skip) --}}
+        {{-- 3a. Interactive Clarification Card (Radio Single-Select + Other + Skip) --}}
         <vibe:chat.confirm
             id="confirm-milk"
             type="question"
             title="Pilih jenis susu untuk Matcha Latte"
-            optionsLayout="chips"
+            optionsLayout="list"
             :allowOther="true"
             :allowSkip="true"
             :options="[
-                ['value' => 'oat', 'label' => 'Oat Milk', 'badge' => '+Rp 6.000'],
-                ['value' => 'almond', 'label' => 'Almond Milk', 'badge' => '+Rp 8.000'],
-                ['value' => 'fresh', 'label' => 'Fresh Milk'],
+                ['value' => 'oat', 'label' => 'Oat Milk', 'description' => 'Lembut dan creamy, cocok untuk matcha', 'badge' => '+Rp 6.000'],
+                ['value' => 'almond', 'label' => 'Almond Milk', 'description' => 'Lebih ringan dengan aroma kacang', 'badge' => '+Rp 8.000'],
+                ['value' => 'fresh', 'label' => 'Fresh Milk', 'description' => 'Susu segar standar'],
+            ]"
+            :autoResolve="true"
+        />
+
+        {{-- 3b. Interactive Clarification Card (Checkbox Multi-Select) --}}
+        <vibe:chat.confirm
+            id="confirm-toppings"
+            type="question"
+            title="Pilih topping & penyesuaian tambahan"
+            :multiple="true"
+            optionsLayout="list"
+            :allowOther="true"
+            :options="[
+                ['value' => 'espresso', 'label' => 'Extra Espresso Shot', 'description' => 'Tambah 1 shot arabika', 'badge' => '+Rp 8.000'],
+                ['value' => 'cheese_foam', 'label' => 'Cheese Foam', 'description' => 'Lapisan krim keju gurih di atas', 'badge' => '+Rp 7.000'],
+                ['value' => 'less_sugar', 'label' => 'Less Sugar & Less Ice', 'description' => 'Kurangi gula 50% dan es batu'],
             ]"
             :autoResolve="true"
         />
@@ -1744,20 +1760,38 @@ BLADE;
                             :autoResolve="true"
                         />
 
-                        {{-- 3. Interactive Question Card --}}
+                        {{-- 3a. Interactive Question Card (Radio Single-Select) --}}
                         <vibe:chat.confirm
                             id="docs-confirm-question"
                             locale="id"
                             type="question"
                             title="Pilih jenis susu untuk Matcha Latte"
-                            description="Pilih satu opsi atau ketik jawaban khusus di Lainnya."
-                            optionsLayout="chips"
+                            description="Pilih satu opsi radio atau ketik jawaban khusus di Lainnya."
+                            optionsLayout="list"
                             :allowOther="true"
                             :allowSkip="true"
                             :options="[
-                                ['value' => 'oat', 'label' => 'Oat Milk', 'badge' => '+Rp 6.000'],
-                                ['value' => 'almond', 'label' => 'Almond Milk', 'badge' => '+Rp 8.000'],
-                                ['value' => 'fresh', 'label' => 'Fresh Milk'],
+                                ['value' => 'oat', 'label' => 'Oat Milk', 'description' => 'Lembut dan creamy, cocok untuk matcha', 'badge' => '+Rp 6.000'],
+                                ['value' => 'almond', 'label' => 'Almond Milk', 'description' => 'Lebih ringan dengan aroma kacang', 'badge' => '+Rp 8.000'],
+                                ['value' => 'fresh', 'label' => 'Fresh Milk', 'description' => 'Susu segar standar'],
+                            ]"
+                            :autoResolve="true"
+                        />
+
+                        {{-- 3b. Interactive Question Card (Checkbox Multi-Select) --}}
+                        <vibe:chat.confirm
+                            id="docs-confirm-question-multi"
+                            locale="id"
+                            type="question"
+                            title="Pilih topping & penyesuaian tambahan"
+                            description="Pilih satu atau lebih opsi checkbox sebelum mengirim jawaban."
+                            :multiple="true"
+                            optionsLayout="list"
+                            :allowOther="true"
+                            :options="[
+                                ['value' => 'espresso', 'label' => 'Extra Espresso Shot', 'description' => 'Tambah 1 shot arabika', 'badge' => '+Rp 8.000'],
+                                ['value' => 'cheese_foam', 'label' => 'Cheese Foam', 'description' => 'Lapisan krim keju gurih di atas', 'badge' => '+Rp 7.000'],
+                                ['value' => 'less_sugar', 'label' => 'Less Sugar & Less Ice', 'description' => 'Kurangi gula 50% dan es batu'],
                             ]"
                             :autoResolve="true"
                         />
