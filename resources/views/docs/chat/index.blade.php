@@ -1712,7 +1712,7 @@ BLADE;
                     :surface="true"
                     :fullHeight="true"
                     :autoScroll="true"
-                    class="h-[680px]"
+                    class="h-170"
                 >
                     <vibe:chat.header>
                         <div class="flex items-center justify-between gap-2 w-full">

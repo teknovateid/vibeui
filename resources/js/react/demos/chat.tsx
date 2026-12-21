@@ -1131,7 +1131,7 @@ export function ChatComposerStylesDemo() {
 
     return (
         <div className="w-full max-w-2xl">
-            <Chat surface fullHeight className="h-[600px]">
+            <Chat surface fullHeight className="h-150">
                 <ChatHeader variant={headerMode}>
                     <div className="flex items-center justify-between gap-3 w-full">
                         <span className="text-xs font-semibold text-foreground truncate">Chat Shell Surface</span>

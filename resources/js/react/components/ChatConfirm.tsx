@@ -1162,7 +1162,7 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                     {multiple ? (
                                                         <span
                                                             className={cn(
-                                                                'size-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors',
+                                                                'size-3.5 rounded-lg border flex items-center justify-center shrink-0 transition-colors',
                                                                 selectedState
                                                                     ? 'border-primary-foreground/60 bg-primary-foreground text-primary'
                                                                     : 'border-muted-foreground/45 bg-transparent',
@@ -1225,7 +1225,7 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                 {multiple ? (
                                                     <span
                                                         className={cn(
-                                                            'size-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors',
+                                                            'size-3.5 rounded-lg border flex items-center justify-center shrink-0 transition-colors',
                                                             otherSelected
                                                                 ? 'border-primary-foreground/60 bg-primary-foreground text-primary'
                                                                 : 'border-muted-foreground/45 bg-transparent',
@@ -1306,7 +1306,7 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                         />
                                                         {multiple ? (
                                                             <span
-                                                                className="size-4 rounded-[5px] border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                                                className="size-4 rounded-xl border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
                                                                 aria-hidden="true"
                                                             >
                                                                 <svg
@@ -1380,7 +1380,7 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                     />
                                                     {multiple ? (
                                                         <span
-                                                            className="size-4 rounded-[5px] border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                                            className="size-4 rounded-xl border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
                                                             aria-hidden="true"
                                                         >
                                                             <svg
@@ -1497,7 +1497,7 @@ export const ChatConfirm = React.forwardRef<HTMLDivElement, ChatConfirmProps>(fu
                                                 className="peer sr-only"
                                             />
                                             <span
-                                                className="size-4 rounded-[5px] border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                                className="size-4 rounded-xl border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
                                                 aria-hidden="true"
                                             >
                                                 <svg

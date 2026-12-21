@@ -549,7 +549,7 @@
                         @click="openPicker()"
                         @disabled($isDisabled || $isLockedByConfirm || $isReadonly)
                         :disabled="isEffectivelyDisabled || isReadonly"
-                        class="inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 {{ $attachLabel ? 'px-2.5' : 'size-8' }} rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                        class="inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 {{ $attachLabel ? 'px-2.5' : 'size-8' }} rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                         aria-label="{{ $resolvedAttachAria }}"
                         title="{{ $resolvedAttachAria }}"
                     >
