@@ -237,11 +237,33 @@
                         :aria-checked="isOptionSelected(@js($optVal)) ? 'true' : 'false'"
                         :disabled="isLocked || {{ $optDisabled ? 'true' : 'false' }}"
                         @click="toggleChipOption(@js($optVal))"
-                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
                         :class="isOptionSelected(@js($optVal))
                             ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
                             : 'bg-background text-foreground border-border hover:bg-muted/60'"
                     >
+                        @if ($multiple)
+                            <span
+                                class="size-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors"
+                                :class="isOptionSelected(@js($optVal)) ? 'border-primary-foreground/60 bg-primary-foreground text-primary' : 'border-muted-foreground/45 bg-transparent'"
+                                aria-hidden="true"
+                            >
+                                <svg class="size-2.5" :class="isOptionSelected(@js($optVal)) ? 'opacity-100' : 'opacity-0'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                        @else
+                            <span
+                                class="size-3.5 rounded-full border flex items-center justify-center shrink-0 transition-colors"
+                                :class="isOptionSelected(@js($optVal)) ? 'border-primary-foreground/80' : 'border-muted-foreground/45'"
+                                aria-hidden="true"
+                            >
+                                <span
+                                    class="size-1.5 rounded-full transition-transform duration-150"
+                                    :class="isOptionSelected(@js($optVal)) ? 'bg-primary-foreground scale-100' : 'scale-0'"
+                                ></span>
+                            </span>
+                        @endif
                         <span>{{ $optLabel }}</span>
                         @if ($optBadge)
                             <span class="text-[10px] opacity-80 tabular-nums">{{ $optBadge }}</span>
@@ -256,11 +278,33 @@
                         :aria-checked="otherSelected ? 'true' : 'false'"
                         :disabled="isLocked"
                         @click="otherSelected = !otherSelected; if (!multiple && otherSelected) { selected = ''; }"
-                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
                         :class="otherSelected
                             ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
                             : 'bg-background text-foreground border-border hover:bg-muted/60'"
                     >
+                        @if ($multiple)
+                            <span
+                                class="size-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors"
+                                :class="otherSelected ? 'border-primary-foreground/60 bg-primary-foreground text-primary' : 'border-muted-foreground/45 bg-transparent'"
+                                aria-hidden="true"
+                            >
+                                <svg class="size-2.5" :class="otherSelected ? 'opacity-100' : 'opacity-0'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                        @else
+                            <span
+                                class="size-3.5 rounded-full border flex items-center justify-center shrink-0 transition-colors"
+                                :class="otherSelected ? 'border-primary-foreground/80' : 'border-muted-foreground/45'"
+                                aria-hidden="true"
+                            >
+                                <span
+                                    class="size-1.5 rounded-full transition-transform duration-150"
+                                    :class="otherSelected ? 'bg-primary-foreground scale-100' : 'scale-0'"
+                                ></span>
+                            </span>
+                        @endif
                         <span>{{ $otherLabel }}</span>
                     </button>
                 @endif
@@ -280,19 +324,50 @@
                         for="{{ $optId }}"
                         class="flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors cursor-pointer select-none"
                         :class="isOptionSelected(@js($optVal))
-                            ? 'border-primary/60 bg-primary/8'
-                            : 'border-border/70 bg-card/70 dark:bg-background/40 hover:bg-muted/45'"
+                            ? 'border-primary/70 bg-primary/8 ring-1 ring-primary/15'
+                            : 'border-border/75 bg-card/70 dark:bg-background/40 hover:bg-muted/45'"
                     >
-                        <input
-                            id="{{ $optId }}"
-                            name="{{ $confirmId }}-choice{{ $multiple ? '[]' : '' }}"
-                            type="{{ $multiple ? 'checkbox' : 'radio' }}"
-                            value="{{ $optVal }}"
-                            x-model="selected"
-                            :disabled="isLocked || {{ $optDisabled ? 'true' : 'false' }}"
-                            @if (!$multiple) @change="otherSelected = false" @endif
-                            class="mt-0.5 size-4 shrink-0 border-input accent-primary cursor-pointer focus-visible:ring-2 focus-visible:ring-ring"
-                        />
+                        <span class="relative mt-0.5 inline-flex size-4 shrink-0 items-center justify-center">
+                            <input
+                                id="{{ $optId }}"
+                                name="{{ $confirmId }}-choice{{ $multiple ? '[]' : '' }}"
+                                type="{{ $multiple ? 'checkbox' : 'radio' }}"
+                                value="{{ $optVal }}"
+                                x-model="selected"
+                                :disabled="isLocked || {{ $optDisabled ? 'true' : 'false' }}"
+                                @if (!$multiple) @change="otherSelected = false" @endif
+                                class="peer sr-only"
+                            />
+                            @if ($multiple)
+                                <span
+                                    class="size-4 rounded-[5px] border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                    aria-hidden="true"
+                                >
+                                    <svg
+                                        class="size-2.5 transition-opacity"
+                                        :class="isOptionSelected(@js($optVal)) ? 'opacity-100' : 'opacity-0'"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="3"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </span>
+                            @else
+                                <span
+                                    class="size-4 rounded-full border border-border bg-background flex items-center justify-center transition-colors peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                    aria-hidden="true"
+                                >
+                                    <span
+                                        class="size-2 rounded-full bg-primary transition-transform duration-150"
+                                        :class="isOptionSelected(@js($optVal)) ? 'scale-100' : 'scale-0'"
+                                    ></span>
+                                </span>
+                            @endif
+                        </span>
                         <span class="flex-1 min-w-0">
                             <span class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-medium text-foreground">{{ $optLabel }}</span>
@@ -312,25 +387,56 @@
                     <label
                         for="{{ $otherCheckId }}"
                         class="flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors cursor-pointer select-none"
-                        :class="otherSelected ? 'border-primary/60 bg-primary/8' : 'border-border/70 bg-card/70 dark:bg-background/40 hover:bg-muted/45'"
+                        :class="otherSelected ? 'border-primary/70 bg-primary/8 ring-1 ring-primary/15' : 'border-border/75 bg-card/70 dark:bg-background/40 hover:bg-muted/45'"
                     >
-                        <input
-                            id="{{ $otherCheckId }}"
-                            type="{{ $multiple ? 'checkbox' : 'radio' }}"
-                            name="{{ $confirmId }}-choice{{ $multiple ? '[]' : '' }}"
-                            value="__other__"
-                            :checked="otherSelected"
-                            :disabled="isLocked"
-                            @change="
-                                if (multiple) {
-                                    otherSelected = $event.target.checked;
-                                } else {
-                                    otherSelected = $event.target.checked;
-                                    if (otherSelected) selected = '';
-                                }
-                            "
-                            class="mt-0.5 size-4 shrink-0 border-input accent-primary cursor-pointer focus-visible:ring-2 focus-visible:ring-ring"
-                        />
+                        <span class="relative mt-0.5 inline-flex size-4 shrink-0 items-center justify-center">
+                            <input
+                                id="{{ $otherCheckId }}"
+                                type="{{ $multiple ? 'checkbox' : 'radio' }}"
+                                name="{{ $confirmId }}-choice{{ $multiple ? '[]' : '' }}"
+                                value="__other__"
+                                :checked="otherSelected"
+                                :disabled="isLocked"
+                                @change="
+                                    if (multiple) {
+                                        otherSelected = $event.target.checked;
+                                    } else {
+                                        otherSelected = $event.target.checked;
+                                        if (otherSelected) selected = '';
+                                    }
+                                "
+                                class="peer sr-only"
+                            />
+                            @if ($multiple)
+                                <span
+                                    class="size-4 rounded-[5px] border border-border bg-background flex items-center justify-center transition-colors peer-checked:bg-primary peer-checked:border-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                    aria-hidden="true"
+                                >
+                                    <svg
+                                        class="size-2.5 transition-opacity"
+                                        :class="otherSelected ? 'opacity-100' : 'opacity-0'"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="3"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </span>
+                            @else
+                                <span
+                                    class="size-4 rounded-full border border-border bg-background flex items-center justify-center transition-colors peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-disabled:opacity-50"
+                                    aria-hidden="true"
+                                >
+                                    <span
+                                        class="size-2 rounded-full bg-primary transition-transform duration-150"
+                                        :class="otherSelected ? 'scale-100' : 'scale-0'"
+                                    ></span>
+                                </span>
+                            @endif
+                        </span>
                         <span class="flex-1 min-w-0 text-xs font-medium text-foreground">{{ $otherLabel }}</span>
                     </label>
                 @endif

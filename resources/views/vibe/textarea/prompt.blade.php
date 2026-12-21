@@ -6,7 +6,7 @@
     'name' => null,
     'value' => null,
     'placeholder' => null,
-    'rows' => 2,
+    'rows' => 1,
     'maxHeight' => '12rem',
     'size' => 'md', // sm, md, lg
     'variant' => 'primary', // primary, outline, filled, transparent, glass, minimal
@@ -170,30 +170,30 @@
     $resolvedMentionEmptyText = $mentionEmptyText ?? $tx('mentions_empty', 'No matches found');
 
     [$shellRadius, $textareaPad, $toolbarPad] = match ($size) {
-        'sm' => ['vibe-prompt-sm', 'px-3 pt-2.5 pb-1.5 text-xs', 'px-2.5 pb-2 pt-1'],
-        'lg' => ['', 'px-4 pt-3.5 pb-2 text-base', 'px-3.5 pb-3 pt-1.5'],
-        default => ['', 'px-3.5 pt-3 pb-1.5 text-sm', 'px-3 pb-2.5 pt-1'],
+        'sm' => ['vibe-prompt-sm', 'px-3 pt-2 pb-1 text-xs leading-relaxed', 'px-2 pb-1.5 pt-0.5'],
+        'lg' => ['', 'px-4 pt-3 pb-1.5 text-base leading-relaxed', 'px-3 pb-2.5 pt-1'],
+        default => ['', 'px-3.5 pt-2.5 pb-1 text-sm leading-relaxed', 'px-2.5 pb-2 pt-1'],
     };
 
     $variantClasses = match ($variant) {
         'filled' => $hasError
-            ? 'bg-destructive/10 border border-destructive focus-within:bg-background focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-muted/60 border border-transparent hover:bg-muted/80 focus-within:bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-destructive/10 border border-destructive focus-within:bg-card focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-muted/60 border border-transparent hover:bg-muted/80 focus-within:bg-card dark:focus-within:bg-muted/45 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         'outline' => $hasError
-            ? 'bg-background border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-background border border-input shadow-2xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20',
+            ? 'bg-card dark:bg-muted/35 border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-card dark:bg-muted/35 border border-border/90 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] dark:shadow-none hover:border-foreground/20 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         'transparent' => $hasError
-            ? 'bg-transparent border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-transparent border border-border/70 hover:border-border focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-transparent border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-transparent border border-border/70 hover:border-border focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         'glass' => $hasError
-            ? 'bg-card/60 backdrop-blur-md border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-card/65 backdrop-blur-md border border-border/70 shadow-sm hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-card/60 backdrop-blur-md border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-card/65 backdrop-blur-md border border-border/70 shadow-sm hover:border-foreground/20 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
         'minimal' => $hasError
-            ? 'bg-transparent border border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
+            ? 'bg-transparent border border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
             : 'bg-transparent border border-transparent hover:bg-muted/30 focus-within:bg-background/70 focus-within:border-border/70',
         default => $hasError
-            ? 'bg-background border border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive/20'
-            : 'bg-background border border-input shadow-2xs hover:border-primary/40 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+            ? 'bg-card dark:bg-muted/35 border border-destructive focus-within:border-destructive focus-within:ring-1 focus-within:ring-destructive/20'
+            : 'bg-card dark:bg-muted/35 border border-border/90 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] dark:shadow-none hover:border-foreground/20 focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-foreground/8',
     };
 
     $animationClass = match ($animation) {
@@ -486,7 +486,7 @@
                 :lightbox="$lightbox"
                 :previewAria="$tx('preview_image_aria')"
                 :removeAria="$tx('remove_file_aria')"
-                paddingClass="px-3 pt-3 pb-1"
+                paddingClass="px-3.5 pt-3 pb-0.5"
             />
         @endif
 
@@ -529,7 +529,7 @@
                 :lightbox="$lightbox"
                 :previewAria="$tx('preview_image_aria')"
                 :removeAria="$tx('remove_file_aria')"
-                paddingClass="px-3 pb-2 pt-1"
+                paddingClass="px-3.5 pb-1.5 pt-1"
             />
         @endif
 
@@ -549,7 +549,7 @@
                         @click="openPicker()"
                         @disabled($isDisabled || $isLockedByConfirm || $isReadonly)
                         :disabled="isEffectivelyDisabled || isReadonly"
-                        class="inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 {{ $attachLabel ? 'px-2.5' : 'px-2' }} rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50"
+                        class="inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 {{ $attachLabel ? 'px-2.5' : 'size-8' }} rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                         aria-label="{{ $resolvedAttachAria }}"
                         title="{{ $resolvedAttachAria }}"
                     >
@@ -565,7 +565,7 @@
                 @if ($hasToolbarStartSlot)
                     {{ $toolbarStart }}
                 @elseif ($showPasteHint)
-                    <span x-show="files.length === 0" class="hidden sm:inline text-[11px] text-muted-foreground/75 select-none truncate">
+                    <span x-show="files.length === 0" class="hidden sm:inline text-[11px] text-muted-foreground/65 select-none truncate">
                         {{ $enterToSubmit ? $tx('paste_hint') : $tx('paste_hint_no_enter') }}
                     </span>
                 @endif
@@ -575,7 +575,7 @@
                     x-show="files.length > 1 && !isDisabled && !isReadonly"
                     x-cloak
                     @click="clearFiles()"
-                    class="inline-flex items-center min-h-7 px-2 rounded-full text-[11px] font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    class="inline-flex items-center min-h-7 px-2 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     {{ $tx('clear_files') }}
                 </button>
@@ -604,14 +604,14 @@
                         :aria-disabled="(!canSubmit && !(isLoading && loadingMode === 'stop')) ? 'true' : 'false'"
                         :aria-label="isLoading ? (loadingMode === 'spinner' ? @js($resolvedSendingLabel) : @js($resolvedStopLabel)) : @js($resolvedSubmitLabel)"
                         :title="isLoading ? (loadingMode === 'spinner' ? @js($resolvedSendingLabel) : @js($resolvedStopLabel)) : @js($resolvedSubmitLabel)"
-                        class="inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 {{ $submitLabel ? 'px-3.5' : 'size-8' }} rounded-full text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                        class="inline-flex items-center justify-center gap-1.5 min-w-8 min-h-8 {{ $submitLabel ? 'px-3.5' : 'size-8' }} rounded-full text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                         :class="isLoading
                             ? (loadingMode === 'spinner'
                                 ? 'bg-muted text-muted-foreground opacity-80 cursor-wait'
                                 : 'bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer shadow-xs')
                             : (canSubmit
-                                ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs'
-                                : 'bg-muted text-muted-foreground opacity-60 cursor-not-allowed')"
+                                ? 'bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 cursor-pointer shadow-xs'
+                                : 'bg-muted/80 text-muted-foreground/60 cursor-not-allowed')"
                     >
                         <template x-if="isLoading && loadingMode === 'spinner'">
                             <svg class="size-4 animate-spin shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -656,7 +656,7 @@
     <p role="status" aria-live="polite" class="sr-only" x-text="statusMessage"></p>
 
     {{-- Server Validation Error / Helper Info --}}
-    <vibe:partials.field-message :id="$id" :hasError="$hasError" :errorMessage="$errorMessage" :info="$info" marginClass="mt-1.5" />
+    <vibe:partials.field-message :id="$id" :hasError="$hasError" :errorMessage="$errorMessage" :info="$info" marginClass="mt-2 px-1" />
 
     {{-- Client-Side File Validation Error --}}
     <p x-show="clientError" x-cloak role="alert" class="mt-1.5 text-xs font-medium text-destructive flex items-center gap-1">
