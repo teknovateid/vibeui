@@ -663,4 +663,155 @@ abstract class VibeDataTableComponent extends DataTableComponent
     {
         return $this->layoutStorageKey;
     }
+
+    /**
+     * Sticky thead / tfoot and bounded vertical scroll viewport height.
+     */
+    protected bool $stickyHeaderStatus = false;
+
+    protected bool $stickyFooterStatus = false;
+
+    protected ?string $tableMaxHeight = null;
+
+    /** @var array<string, 'left'|'right'> */
+    protected array $pinnedColumns = [];
+
+    public function setStickyHeaderStatus(bool $status): self
+    {
+        $this->stickyHeaderStatus = $status;
+
+        return $this;
+    }
+
+    public function setStickyHeaderEnabled(): self
+    {
+        return $this->setStickyHeaderStatus(true);
+    }
+
+    public function setStickyHeaderDisabled(): self
+    {
+        return $this->setStickyHeaderStatus(false);
+    }
+
+    public function getStickyHeaderStatus(): bool
+    {
+        return $this->stickyHeaderStatus;
+    }
+
+    public function setStickyFooterStatus(bool $status): self
+    {
+        $this->stickyFooterStatus = $status;
+
+        return $this;
+    }
+
+    public function setStickyFooterEnabled(): self
+    {
+        return $this->setStickyFooterStatus(true);
+    }
+
+    public function setStickyFooterDisabled(): self
+    {
+        return $this->setStickyFooterStatus(false);
+    }
+
+    public function getStickyFooterStatus(): bool
+    {
+        return $this->stickyFooterStatus;
+    }
+
+    public function setTableMaxHeight(int|string|null $height): self
+    {
+        if ($height === null) {
+            $this->tableMaxHeight = null;
+
+            return $this;
+        }
+        $raw = trim((string) $height);
+        $this->tableMaxHeight = $raw === '' ? null : (is_numeric($raw) ? "{$raw}px" : $raw);
+
+        return $this;
+    }
+
+    public function getTableMaxHeight(): ?string
+    {
+        return $this->tableMaxHeight;
+    }
+
+    /**
+     * Pin specific columns ('left' or 'right') inside the horizontal table scroll viewport.
+     *
+     * @param  array<string, string>  $pinned
+     */
+    public function setPinnedColumns(array $pinned): self
+    {
+        $normalized = [];
+        foreach ($pinned as $slug => $side) {
+            $key = trim((string) $slug);
+            $dir = strtolower(trim((string) $side));
+            if ($key !== '' && in_array($dir, ['left', 'right'], true)) {
+                $normalized[$key] = $dir;
+            }
+        }
+        $this->pinnedColumns = $normalized;
+
+        return $this;
+    }
+
+    public function setPinnedColumn(string $slug, string $side = 'left'): self
+    {
+        $dir = strtolower(trim($side));
+        if (! in_array($dir, ['left', 'right'], true)) {
+            throw new \InvalidArgumentException("Unsupported pin side [{$side}]. Allowed: left, right.");
+        }
+        $key = trim($slug);
+        if ($key !== '') {
+            $this->pinnedColumns[$key] = $dir;
+        }
+
+        return $this;
+    }
+
+    /** @return array<string, 'left'|'right'> */
+    public function getPinnedColumns(): array
+    {
+        return $this->pinnedColumns;
+    }
+
+    public function hasPinnedColumns(): bool
+    {
+        return $this->pinnedColumns !== [];
+    }
+
+    public function hasLeftPinnedColumns(): bool
+    {
+        return in_array('left', $this->pinnedColumns, true);
+    }
+
+    public function getColumnPinSide($column): ?string
+    {
+        if ($this->pinnedColumns === [] || ! $column) {
+            return null;
+        }
+
+        $candidates = [];
+        if (method_exists($column, 'getSlug')) {
+            $candidates[] = (string) $column->getSlug();
+        }
+        if (method_exists($column, 'getField') && $column->hasField()) {
+            $candidates[] = (string) $column->getField();
+        }
+        if (method_exists($column, 'getTitle')) {
+            $candidates[] = \Illuminate\Support\Str::slug((string) $column->getTitle(), '_');
+            $candidates[] = \Illuminate\Support\Str::slug((string) $column->getTitle(), '-');
+        }
+
+        foreach ($candidates as $candidate) {
+            if ($candidate !== '' && isset($this->pinnedColumns[$candidate])) {
+                return $this->pinnedColumns[$candidate];
+            }
+        }
+
+        return null;
+    }
 }

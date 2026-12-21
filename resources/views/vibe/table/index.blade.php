@@ -14,13 +14,24 @@
     'reorderColumns' => false,
     'storageKey' => null,
     'showSizeControl' => false,
+    'stickyHeader' => false,
+    'stickyFooter' => false,
+    'maxHeight' => null,
 ])
 
 @php
     $resolvedSize = in_array($size, ['sm', 'md', 'lg'], true) ? $size : ($dense ? 'sm' : 'md');
+    $normalizedMaxHeight = ($maxHeight !== null && trim((string) $maxHeight) !== '')
+        ? (is_numeric($maxHeight) ? trim((string) $maxHeight) . 'px' : trim((string) $maxHeight))
+        : null;
+    $hasSlotPins = str_contains((string) $slot, 'vibe-table-pin-');
+    $hasExplicitContainerHeight = preg_match('/(?:^|\s)(?:!?(?:max-h|h)-)/', (string) $containerClass) === 1;
+    $isScrollable = $normalizedMaxHeight !== null || (bool) $stickyHeader || (bool) $stickyFooter || $hasExplicitContainerHeight;
+    $overflowClass = $isScrollable ? 'vibe-table-scrollable overflow-auto' : 'overflow-x-auto';
+
     $baseContainerClasses = match ($variant) {
-        'flush' => 'vibe-table-flush w-full overflow-x-auto',
-        default => 'w-full overflow-x-auto border border-table-border bg-card text-card-foreground shadow-2xs',
+        'flush' => "vibe-table-flush w-full {$overflowClass}",
+        default => "w-full {$overflowClass} border border-table-border bg-card text-card-foreground shadow-2xs",
     };
 
     $containerCompiledClasses = trim("vibe-table-wrapper {$baseContainerClasses} {$containerClass}");
@@ -41,8 +52,13 @@
     $selectableClasses = $selectable ? 'vibe-table-selectable vibe-datatable-drag-select' : '';
     $resizableClasses = $resizable ? 'vibe-table-resizable' : '';
     $reorderClasses = trim(($reorderRows ? 'vibe-table-reorder-rows' : '') . ' ' . ($reorderColumns ? 'vibe-table-col-reorder vibe-table-reorder-columns' : ''));
+    $stickyClasses = trim(
+        ($stickyHeader ? 'vibe-table-sticky-header' : '') . ' ' .
+        ($stickyFooter ? 'vibe-table-sticky-footer' : '') . ' ' .
+        ($hasSlotPins ? 'vibe-table-has-pinned' : '')
+    );
 
-    $tableCompiledClasses = trim("{$baseTableClasses} {$sizeClasses} {$variantClasses} {$hoverClasses} {$selectableClasses} {$resizableClasses} {$reorderClasses}");
+    $tableCompiledClasses = trim("{$baseTableClasses} {$sizeClasses} {$variantClasses} {$hoverClasses} {$selectableClasses} {$resizableClasses} {$reorderClasses} {$stickyClasses}");
     $sizeOptions = [
         'sm' => __('vibe/table.size_sm'),
         'md' => __('vibe/table.size_md'),
@@ -82,11 +98,19 @@
     </div>
 @endif
 
-<div class="{{ $containerCompiledClasses }} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" role="region" tabindex="0" aria-label="{{ $caption ?: 'Table' }}">
+<div
+    class="{{ $containerCompiledClasses }} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    @if ($normalizedMaxHeight !== null) style="--vibe-table-max-height: {{ $normalizedMaxHeight }};" @endif
+    role="region"
+    tabindex="0"
+    aria-label="{{ $caption ?: 'Table' }}"
+>
     <div class="vibe-table-status sr-only" role="status" aria-live="polite" vibe:table:status></div>
     <table
         {{ $attributes->twMerge(['class' => $tableCompiledClasses]) }}
         vibe:table:size="{{ $resolvedSize }}"
+        @if($stickyHeader) vibe:table:sticky-header="true" @endif
+        @if($stickyFooter) vibe:table:sticky-footer="true" @endif
         @if($selectable)
             vibe:table:selectable="true"
             vibe:table:drag-label-select="{{ __('vibe/table.drag_selecting') }}"

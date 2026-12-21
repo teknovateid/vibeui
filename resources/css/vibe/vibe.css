@@ -52,7 +52,9 @@
 
 /* Custom Accessible Scrollbar (WCAG 1.4.11 >= 3:1 thumb contrast) */
 .scrollbar,
-.scrollbar-always {
+.scrollbar-always,
+.vibe-table-wrapper.vibe-table-scrollable,
+.vibe-datatable-wrapper.vibe-table-scrollable {
     --vibe-scrollbar-thumb: #71717a;
     --vibe-scrollbar-track: transparent;
     scrollbar-width: thin;
@@ -62,13 +64,38 @@
 .dark .scrollbar,
 .dark .scrollbar-always,
 :where(.dark, .dark *) .scrollbar,
-:where(.dark, .dark *) .scrollbar-always {
+:where(.dark, .dark *) .scrollbar-always,
+.canvas-theme-dark .scrollbar,
+.canvas-theme-dark .scrollbar-always,
+:where(.canvas-theme-dark, .canvas-theme-dark *) .scrollbar,
+:where(.canvas-theme-dark, .canvas-theme-dark *) .scrollbar-always,
+.dark .vibe-table-wrapper.vibe-table-scrollable,
+.dark .vibe-datatable-wrapper.vibe-table-scrollable,
+:where(.dark, .dark *) .vibe-table-wrapper.vibe-table-scrollable,
+:where(.dark, .dark *) .vibe-datatable-wrapper.vibe-table-scrollable,
+.canvas-theme-dark .vibe-table-wrapper.vibe-table-scrollable,
+.canvas-theme-dark .vibe-datatable-wrapper.vibe-table-scrollable,
+:where(.canvas-theme-dark, .canvas-theme-dark *) .vibe-table-wrapper.vibe-table-scrollable,
+:where(.canvas-theme-dark, .canvas-theme-dark *) .vibe-datatable-wrapper.vibe-table-scrollable {
     --vibe-scrollbar-thumb: #8e8e93;
+}
+
+.canvas-theme-light .scrollbar,
+.canvas-theme-light .scrollbar-always,
+:where(.canvas-theme-light, .canvas-theme-light *) .scrollbar,
+:where(.canvas-theme-light, .canvas-theme-light *) .scrollbar-always,
+.canvas-theme-light .vibe-table-wrapper.vibe-table-scrollable,
+.canvas-theme-light .vibe-datatable-wrapper.vibe-table-scrollable,
+:where(.canvas-theme-light, .canvas-theme-light *) .vibe-table-wrapper.vibe-table-scrollable,
+:where(.canvas-theme-light, .canvas-theme-light *) .vibe-datatable-wrapper.vibe-table-scrollable {
+    --vibe-scrollbar-thumb: #71717a;
 }
 
 @media (prefers-contrast: more) {
     .scrollbar,
-    .scrollbar-always {
+    .scrollbar-always,
+    .vibe-table-wrapper.vibe-table-scrollable,
+    .vibe-datatable-wrapper.vibe-table-scrollable {
         --vibe-scrollbar-thumb: #09090b;
         --vibe-scrollbar-track: #f4f4f5;
     }
@@ -76,9 +103,33 @@
     .dark .scrollbar,
     .dark .scrollbar-always,
     :where(.dark, .dark *) .scrollbar,
-    :where(.dark, .dark *) .scrollbar-always {
+    :where(.dark, .dark *) .scrollbar-always,
+    .canvas-theme-dark .scrollbar,
+    .canvas-theme-dark .scrollbar-always,
+    :where(.canvas-theme-dark, .canvas-theme-dark *) .scrollbar,
+    :where(.canvas-theme-dark, .canvas-theme-dark *) .scrollbar-always,
+    .dark .vibe-table-wrapper.vibe-table-scrollable,
+    .dark .vibe-datatable-wrapper.vibe-table-scrollable,
+    :where(.dark, .dark *) .vibe-table-wrapper.vibe-table-scrollable,
+    :where(.dark, .dark *) .vibe-datatable-wrapper.vibe-table-scrollable,
+    .canvas-theme-dark .vibe-table-wrapper.vibe-table-scrollable,
+    .canvas-theme-dark .vibe-datatable-wrapper.vibe-table-scrollable,
+    :where(.canvas-theme-dark, .canvas-theme-dark *) .vibe-table-wrapper.vibe-table-scrollable,
+    :where(.canvas-theme-dark, .canvas-theme-dark *) .vibe-datatable-wrapper.vibe-table-scrollable {
         --vibe-scrollbar-thumb: #fafafa;
         --vibe-scrollbar-track: #09090b;
+    }
+
+    .canvas-theme-light .scrollbar,
+    .canvas-theme-light .scrollbar-always,
+    :where(.canvas-theme-light, .canvas-theme-light *) .scrollbar,
+    :where(.canvas-theme-light, .canvas-theme-light *) .scrollbar-always,
+    .canvas-theme-light .vibe-table-wrapper.vibe-table-scrollable,
+    .canvas-theme-light .vibe-datatable-wrapper.vibe-table-scrollable,
+    :where(.canvas-theme-light, .canvas-theme-light *) .vibe-table-wrapper.vibe-table-scrollable,
+    :where(.canvas-theme-light, .canvas-theme-light *) .vibe-datatable-wrapper.vibe-table-scrollable {
+        --vibe-scrollbar-thumb: #09090b;
+        --vibe-scrollbar-track: #f4f4f5;
     }
 }
 
@@ -91,7 +142,9 @@
     scrollbar-color: var(--vibe-scrollbar-thumb) var(--vibe-scrollbar-track);
 }
 
-.scrollbar-always {
+.scrollbar-always,
+.vibe-table-wrapper.vibe-table-scrollable,
+.vibe-datatable-wrapper.vibe-table-scrollable {
     scrollbar-color: var(--vibe-scrollbar-thumb) var(--vibe-scrollbar-track);
 }
 
@@ -103,12 +156,16 @@
 
 @supports not (scrollbar-color: auto) {
     .scrollbar,
-    .scrollbar-always {
+    .scrollbar-always,
+    .vibe-table-wrapper.vibe-table-scrollable,
+    .vibe-datatable-wrapper.vibe-table-scrollable {
         scrollbar-width: auto;
     }
 
     .scrollbar::-webkit-scrollbar,
-    .scrollbar-always::-webkit-scrollbar {
+    .scrollbar-always::-webkit-scrollbar,
+    .vibe-table-wrapper.vibe-table-scrollable::-webkit-scrollbar,
+    .vibe-datatable-wrapper.vibe-table-scrollable::-webkit-scrollbar {
         width: 6px;
         height: 6px;
     }
@@ -121,7 +178,9 @@
     }
 
     .scrollbar::-webkit-scrollbar-track,
-    .scrollbar-always::-webkit-scrollbar-track {
+    .scrollbar-always::-webkit-scrollbar-track,
+    .vibe-table-wrapper.vibe-table-scrollable::-webkit-scrollbar-track,
+    .vibe-datatable-wrapper.vibe-table-scrollable::-webkit-scrollbar-track {
         background: var(--vibe-scrollbar-track);
     }
 
@@ -132,13 +191,17 @@
 
     .scrollbar:hover::-webkit-scrollbar-thumb,
     .scrollbar:focus-within::-webkit-scrollbar-thumb,
-    .scrollbar-always::-webkit-scrollbar-thumb {
+    .scrollbar-always::-webkit-scrollbar-thumb,
+    .vibe-table-wrapper.vibe-table-scrollable::-webkit-scrollbar-thumb,
+    .vibe-datatable-wrapper.vibe-table-scrollable::-webkit-scrollbar-thumb {
         background-color: var(--vibe-scrollbar-thumb);
         border-radius: 9999px;
     }
 
     .scrollbar:hover::-webkit-scrollbar-thumb:hover,
-    .scrollbar-always::-webkit-scrollbar-thumb:hover {
+    .scrollbar-always::-webkit-scrollbar-thumb:hover,
+    .vibe-table-wrapper.vibe-table-scrollable::-webkit-scrollbar-thumb:hover,
+    .vibe-datatable-wrapper.vibe-table-scrollable::-webkit-scrollbar-thumb:hover {
         background-color: var(--foreground, #09090b);
     }
 }
@@ -1787,16 +1850,16 @@ table.vibe-table-shift-ready tbody td:not(:has(a[href], button:not(.vibe-editabl
         padding-inline: 1.25rem !important;
     }
 
-    table.vibe-table-resizable thead th,
-    table.vibe-datatable-resizable thead th,
-    table.vibe-table-col-reorder thead th,
-    table.vibe-datatable-col-reorder thead th {
+    table:is(.vibe-table-resizable, .vibe-datatable-resizable, .vibe-table-col-reorder, .vibe-datatable-col-reorder) thead th:not(.vibe-table-pin-left, .vibe-table-pin-right) {
         position: relative;
+    }
+
+    table:is(.vibe-table-resizable, .vibe-datatable-resizable, .vibe-table-col-reorder, .vibe-datatable-col-reorder) thead th {
         transition: background-color 140ms ease;
     }
 
     table:is(.vibe-table-resizable, .vibe-datatable-resizable, .vibe-table-col-reorder, .vibe-datatable-col-reorder) thead th:is(:hover, :focus-within) {
-        background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
+        background-color: color-mix(in oklab, var(--table-header) 92%, var(--foreground) 8%);
     }
 
     table.vibe-table-resized,
@@ -1950,6 +2013,170 @@ table.vibe-table-shift-ready tbody td:not(:has(a[href], button:not(.vibe-editabl
     th.vibe-table-col-drop-end:dir(rtl) {
         background-position: left center;
     }
+
+    /* Scrollable Table Container (Sticky Header, Sticky Footer, Pinned Columns) */
+    .vibe-table-wrapper.vibe-table-scrollable,
+    .vibe-datatable-wrapper.vibe-table-scrollable {
+        overflow: auto;
+        max-block-size: var(--vibe-table-max-height, min(32rem, 70dvh));
+        overscroll-behavior: contain;
+        scroll-padding-block-start: var(--vibe-table-sticky-top, 3.5rem);
+        scroll-padding-block-end: var(--vibe-table-sticky-bottom, 3.5rem);
+        scroll-padding-inline: 1rem;
+    }
+
+    table:is(
+        .vibe-table-sticky-header,
+        .vibe-table-sticky-footer,
+        .vibe-table-has-pinned,
+        .vibe-datatable-sticky-header,
+        .vibe-datatable-sticky-footer,
+        .vibe-datatable-has-pinned
+    ) > tbody > tr:not(:last-child) > :is(th, td) {
+        border-bottom: 1px solid var(--table-border);
+    }
+
+    /* Prevent double borders on bordered sticky/pinned tables (outer frame sits on wrapper) */
+    table:is(
+        .vibe-table-sticky-header,
+        .vibe-table-sticky-footer,
+        .vibe-table-has-pinned,
+        .vibe-datatable-sticky-header,
+        .vibe-datatable-sticky-footer,
+        .vibe-datatable-has-pinned
+    )[class*="border-table-border"] :is(th, td) {
+        border-top-width: 0;
+        border-inline-start-width: 0;
+    }
+
+    table:is(
+        .vibe-table-sticky-header,
+        .vibe-table-sticky-footer,
+        .vibe-table-has-pinned,
+        .vibe-datatable-sticky-header,
+        .vibe-datatable-sticky-footer,
+        .vibe-datatable-has-pinned
+    )[class*="border-table-border"] > * > tr > :is(th, td):last-child {
+        border-inline-end-width: 0;
+    }
+
+    /* Preserve declared column widths cleanly when horizontal scroll + pinned columns are enabled */
+    table:is(.vibe-table-has-pinned, .vibe-datatable-has-pinned):not(.vibe-table-resized, .vibe-datatable-resized) {
+        min-width: 100%;
+        width: max-content;
+    }
+
+    table:is(.vibe-table-sticky-header, .vibe-datatable-sticky-header) > thead {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 15;
+        background-color: var(--table-header);
+    }
+
+    table:is(.vibe-table-sticky-header, .vibe-datatable-sticky-header) > thead > tr > th {
+        background-color: var(--table-header);
+        border-bottom: 1px solid var(--table-border);
+    }
+
+    table:is(.vibe-table-sticky-footer, .vibe-datatable-sticky-footer) > tfoot {
+        position: sticky;
+        inset-block-end: 0;
+        z-index: 15;
+        background-color: var(--table-footer);
+    }
+
+    table:is(.vibe-table-sticky-footer, .vibe-datatable-sticky-footer) > tfoot > tr > :is(th, td) {
+        background-color: var(--table-footer);
+        border-top: 1px solid var(--table-border);
+    }
+
+    /* Pinned Columns (Left & Right Sticky Freeze) */
+    table > * > tr > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+        position: sticky;
+        z-index: 5;
+    }
+
+    table > * > tr > :is(th, td).vibe-table-pin-left {
+        inset-inline-start: var(--vibe-pin-offset, 0px);
+    }
+
+    table > * > tr > :is(th, td).vibe-table-pin-right {
+        inset-inline-end: var(--vibe-pin-offset, 0px);
+    }
+
+    table > tbody > tr > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+        background-color: var(--card);
+    }
+
+    table:is(.vibe-datatable-striped, [class*="even\\):bg-muted"]) > tbody > tr:nth-child(even) > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+        background-color: color-mix(in oklab, var(--card) 92%, var(--muted) 8%);
+    }
+
+    table > tbody > tr:hover > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+        background-color: var(--table-row-hover);
+    }
+
+    table > tbody > tr:is(.is-selected, [aria-selected="true"], :has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked)):not(.vibe-row-drag-deselecting) > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+        background-color: color-mix(in oklab, var(--card) 89%, var(--primary) 11%);
+    }
+
+    table > tbody > tr:is(.is-selected, [aria-selected="true"], :has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked)):not(.vibe-row-drag-deselecting):hover > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+        background-color: color-mix(in oklab, var(--card) 85%, var(--primary) 15%);
+    }
+
+    table > thead > tr > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+        z-index: 20;
+        background-color: var(--table-header);
+    }
+
+    table > tfoot > tr > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+        z-index: 20;
+        background-color: var(--table-footer);
+    }
+
+    .vibe-table-scroll-start > table > * > tr > :is(th, td).vibe-table-pin-left-edge {
+        border-inline-end: 1px solid var(--table-border);
+        box-shadow: 4px 0 8px -4px rgb(0 0 0 / 0.14);
+    }
+
+    .vibe-table-scroll-start > table > * > tr > :is(th, td).vibe-table-pin-left-edge:dir(rtl) {
+        box-shadow: -4px 0 8px -4px rgb(0 0 0 / 0.14);
+    }
+
+    .vibe-table-scroll-end > table > * > tr > :is(th, td).vibe-table-pin-right-edge {
+        border-inline-start: 1px solid var(--table-border);
+        box-shadow: -4px 0 8px -4px rgb(0 0 0 / 0.14);
+    }
+
+    .vibe-table-scroll-end > table > * > tr > :is(th, td).vibe-table-pin-right-edge:dir(rtl) {
+        box-shadow: 4px 0 8px -4px rgb(0 0 0 / 0.14);
+    }
+
+    @supports (container-type: scroll-state) {
+        .vibe-table-wrapper.vibe-table-scrollable,
+        .vibe-datatable-wrapper.vibe-table-scrollable {
+            container-type: scroll-state;
+            container-name: vibe-table-scroll;
+        }
+
+        @container vibe-table-scroll scroll-state(scrollable: block-start) {
+            /* Preserve declared column widths cleanly when horizontal scroll + pinned columns are enabled */
+    table:is(.vibe-table-has-pinned, .vibe-datatable-has-pinned):not(.vibe-table-resized, .vibe-datatable-resized) {
+        min-width: 100%;
+        width: max-content;
+    }
+
+    table:is(.vibe-table-sticky-header, .vibe-datatable-sticky-header) > thead {
+                box-shadow: 0 3px 10px -2px rgb(0 0 0 / 0.12);
+            }
+        }
+
+        @container vibe-table-scroll scroll-state(scrollable: block-end) {
+            table:is(.vibe-table-sticky-footer, .vibe-datatable-sticky-footer) > tfoot {
+                box-shadow: 0 -3px 10px -2px rgb(0 0 0 / 0.12);
+            }
+        }
+    }
 }
 
 body.vibe-body-col-resizing,
@@ -2012,6 +2239,36 @@ body.vibe-body-table-reordering * {
 
     th.vibe-table-col-drop-end:dir(rtl) {
         background-position: left center;
+    }
+
+    table:is(.vibe-table-sticky-header, .vibe-datatable-sticky-header) > thead th {
+        border-bottom: 1px solid CanvasText;
+    }
+
+    table:is(.vibe-table-sticky-footer, .vibe-datatable-sticky-footer) > tfoot :is(th, td) {
+        border-top: 1px solid CanvasText;
+    }
+
+    table > * > tr > :is(th, td).vibe-table-pin-left-edge {
+        border-inline-end: 1px solid CanvasText;
+    }
+
+    table > * > tr > :is(th, td).vibe-table-pin-right-edge {
+        border-inline-start: 1px solid CanvasText;
+    }
+}
+
+@layer utilities {
+    table:is(
+        .vibe-table-sticky-header,
+        .vibe-table-sticky-footer,
+        .vibe-table-has-pinned,
+        .vibe-datatable-sticky-header,
+        .vibe-datatable-sticky-footer,
+        .vibe-datatable-has-pinned
+    ) {
+        border-collapse: separate;
+        border-spacing: 0;
     }
 }
 

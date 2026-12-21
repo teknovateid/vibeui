@@ -7,12 +7,15 @@
 @endphp
 
 @if ($this->showBulkActionsSections())
+    @php($hasLeftPin = method_exists($this, 'hasLeftPinnedColumns') && $this->hasLeftPinnedColumns())
     <td
         wire:key="{{ $tableName }}-tbody-td-bulk-actions-td-{{ $row->{$primaryKey} }}"
+        @if ($hasLeftPin) vibe:datatable:pin="left" @endif
         {{ 
             $attributes->merge($tdAttributes)
                 ->class([
                     'vibe-datatable-bulk-cell',
+                    'vibe-table-pin-left' => $hasLeftPin,
                     'w-14 min-w-14 px-2 py-3.5 text-center align-middle text-foreground select-none' => ($tdAttributes['default'] ?? true),
                 ])
                 ->except(['default', 'default-styling', 'default-colors']) 

@@ -4,7 +4,7 @@
  * and opt-in Shift+Drag multi-row selection for <vibe:table selectable>.
  */
 
-import { attachShiftDragRowSelection } from './core.js';
+import { attachShiftDragRowSelection, syncPinnedTableColumns } from './core.js';
 
 const SELECTED_ROW_CLASSES = [
     'is-selected',
@@ -196,6 +196,7 @@ function moveColumnByIndex(tableEl, fromIdx, toIdx) {
         const refCell = toIdx > fromIdx ? (cells[toIdx + 1] || null) : (cells[toIdx] || null);
         moveNodeBefore(tr, srcCell, refCell);
     });
+    syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:table:pin', hasPinnedClass: 'vibe-table-has-pinned' });
     return true;
 }
 
@@ -247,6 +248,7 @@ export function initResizableTables(root = document) {
                 widths[st.key] = st.currentWidth;
                 if (st.colEl) st.colEl.style.width = `${st.currentWidth}px`;
                 syncTableWidthFromColgroup(tableEl, st.colIdx, widths);
+                syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:table:pin', hasPinnedClass: 'vibe-table-has-pinned' });
                 commitWidths();
                 announceTableStatus(tableEl, `Column width set to ${st.currentWidth}px`);
             } else {
@@ -260,6 +262,7 @@ export function initResizableTables(root = document) {
                 } else {
                     syncTableWidthFromColgroup(tableEl, -1, widths);
                 }
+                syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:table:pin', hasPinnedClass: 'vibe-table-has-pinned' });
                 announceTableStatus(tableEl, tableEl.getAttribute('vibe:table:label-reorder-cancelled') || 'Resize cancelled');
             }
         };
@@ -280,6 +283,7 @@ export function initResizableTables(root = document) {
                         dragState.colEl.style.width = `${dragState.currentWidth}px`;
                     }
                     syncTableWidthFromColgroup(tableEl, dragState.colIdx, widths);
+                    syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:table:pin', hasPinnedClass: 'vibe-table-has-pinned' });
                 });
                 if (!ran && dragState === st) {
                     st.rafId = id;
@@ -910,6 +914,7 @@ export function vibeSetTableSize(el, size) {
         bubbles: true,
         detail: { size: resolved },
     }));
+    syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:table:pin', hasPinnedClass: 'vibe-table-has-pinned' });
 }
 
 export function vibeResetTableLayout(el) {
@@ -919,6 +924,7 @@ export function vibeResetTableLayout(el) {
     writeTableStorage(storageKey, 'widths', null);
     writeTableStorage(storageKey, 'colOrder', null);
     applyColumnWidthsToTable(tableEl, {});
+    syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:table:pin', hasPinnedClass: 'vibe-table-has-pinned' });
     tableEl.dispatchEvent(new CustomEvent('vibe-table-column-resize', {
         bubbles: true,
         detail: { widths: {} },
@@ -926,10 +932,24 @@ export function vibeResetTableLayout(el) {
     announceTableStatus(tableEl, 'Table layout reset');
 }
 
+export function initPinnedTables(root = document) {
+    if (typeof document === 'undefined') return;
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+    const tables = new Set();
+    if (scope.matches?.('table.vibe-table')) tables.add(scope);
+    scope.querySelectorAll('table.vibe-table').forEach((t) => tables.add(t));
+    tables.forEach((tableEl) => {
+        if (tableEl.querySelector('[vibe\\:table\\:pin], .vibe-table-pin-left, .vibe-table-pin-right') || tableEl.closest('.vibe-table-scrollable')) {
+            syncPinnedTableColumns(tableEl, { pinAttr: 'vibe:table:pin', hasPinnedClass: 'vibe-table-has-pinned' });
+        }
+    });
+}
+
 export function initTables(root = document) {
     initSelectableTables(root);
     initResizableTables(root);
     initReorderableTables(root);
+    initPinnedTables(root);
 }
 
 export function vibeSortTable(el) {
@@ -1255,6 +1275,7 @@ if (typeof window !== 'undefined') {
         initSelectable: initSelectableTables,
         initResizable: initResizableTables,
         initReorderable: initReorderableTables,
+        initPinned: initPinnedTables,
     };
 
     if (typeof document !== 'undefined') {

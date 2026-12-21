@@ -16,6 +16,7 @@
     'minWidth' => null,
     'maxWidth' => null,
     'reorderable' => null,
+    'pin' => null, // left, right
 ])
 
 @php
@@ -23,6 +24,7 @@
     $isResizable = $explicitResizable !== null ? $explicitResizable : (bool) $resizable;
     $isReorderable = $reorderable === null ? (bool) $reorderColumns : (bool) $reorderable;
     $resolvedMinWidth = $minWidth !== null ? (int) $minWidth : (int) $minColumnWidth;
+    $resolvedPin = in_array($pin, ['left', 'right'], true) ? $pin : null;
 
     $alignClasses = match ($align) {
         'center' => 'text-center',
@@ -33,9 +35,10 @@
     $baseClasses = 'vibe-table-column font-semibold text-foreground select-none transition-colors whitespace-nowrap';
     $sortableClasses = $sortable ? 'vibe-table-column-sortable group/col hover:text-foreground/90 cursor-pointer' : '';
     $sortedClass = ($sorted && $direction === 'asc') ? 'is-sorted-asc' : (($sorted && $direction === 'desc') ? 'is-sorted-desc' : '');
-    $relClass = ($isResizable || $isReorderable) ? 'relative' : '';
+    $relClass = (!$resolvedPin && ($isResizable || $isReorderable)) ? 'relative' : '';
+    $pinClass = $resolvedPin ? "vibe-table-pin-{$resolvedPin}" : '';
 
-    $compiledClasses = trim("{$baseClasses} {$alignClasses} {$sortableClasses} {$sortedClass} {$relClass}");
+    $compiledClasses = trim("{$baseClasses} {$alignClasses} {$sortableClasses} {$sortedClass} {$relClass} {$pinClass}");
     $initialState = ($sorted && $direction === 'asc') ? 'asc' : (($sorted && $direction === 'desc') ? 'desc' : 'neutral');
     $colLabelText = trim(strip_tags((string) $slot));
     $resolvedColKey = $columnKey ?: ($colLabelText !== '' ? \Illuminate\Support\Str::slug($colLabelText, '_') : null);
@@ -52,6 +55,7 @@
     @if($maxWidth !== null) vibe:table:col-max-width="{{ (int) $maxWidth }}" @endif
     @if($isResizable) vibe:table:col-resizable="true" @endif
     @if($isReorderable) vibe:table:col-reorderable="true" @endif
+    @if($resolvedPin) vibe:table:pin="{{ $resolvedPin }}" @endif
     @if($widthStyle !== '') style="{{ trim($widthStyle . ' ' . $attributes->get('style', '')) }}" @endif
     @if ($sortable)
         vibe:table:sortable="true"
