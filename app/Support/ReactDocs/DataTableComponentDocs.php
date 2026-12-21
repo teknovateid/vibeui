@@ -348,6 +348,30 @@ export function ServerUsersTable({ paginator }: { paginator: { data: User[]; tot
 TSX,
                 ],
                 [
+                    'id' => 'reorder-resize',
+                    'titleKey' => 'components.datatable.sections.reorder_resize.title',
+                    'descKey' => 'components.datatable.sections.reorder_resize.desc',
+                    'center' => false,
+                    'demo' => 'datatable-reorder-resize',
+                    'code' => <<<'TSX'
+<DataTable
+  rows={rows}
+  columns={[
+    { key: 'id', title: 'ID', width: 88, minWidth: 64 },
+    { key: 'name', title: 'Name', width: 200, minWidth: 120, sortable: true },
+    { key: 'role', title: 'Role', width: 130, sortable: true },
+    { key: 'email', title: 'Email', width: 240, sortable: true },
+  ]}
+  resizableColumns
+  reorderableColumns
+  showDensityToggle
+  reorderable
+  storageKey="docs-react-datatable-layout"
+  onReorder={setRows}
+/>
+TSX,
+                ],
+                [
                     'id' => 'full-spec',
                     'titleKey' => 'components.datatable.sections.full_spec.title',
                     'descKey' => 'components.datatable.sections.full_spec.desc',
@@ -403,6 +427,20 @@ TSX,
                 ['dragSelect', 'boolean', 'true', 'components.datatable.props.dragSelect'],
                 ['reorderable', 'boolean', 'false', 'components.datatable.props.reorderable'],
                 ['onReorder', '(orderedRows: T[]) => void | Promise<void>', '—', 'components.datatable.props.onReorder'],
+                ['resizableColumns', 'boolean', 'false', 'components.datatable.props.resizableColumns'],
+                ['minColumnWidth', 'number', '64', 'components.datatable.props.minColumnWidth'],
+                ['columnWidths', 'Record<string, number>', '—', 'components.datatable.props.columnWidths'],
+                ['defaultColumnWidths', 'Record<string, number>', '{}', 'components.datatable.props.defaultColumnWidths'],
+                ['onColumnWidthsChange', '(widths: Record<string, number>) => void', '—', 'components.datatable.props.onColumnWidthsChange'],
+                ['reorderableColumns', 'boolean', 'false', 'components.datatable.props.reorderableColumns'],
+                ['columnOrder', 'string[]', '—', 'components.datatable.props.columnOrder'],
+                ['defaultColumnOrder', 'string[]', '[]', 'components.datatable.props.defaultColumnOrder'],
+                ['onColumnOrderChange', '(order: string[]) => void', '—', 'components.datatable.props.onColumnOrderChange'],
+                ['density', "'compact' | 'default' | 'relaxed'", '—', 'components.datatable.props.density'],
+                ['defaultDensity', "'compact' | 'default' | 'relaxed'", "'default'", 'components.datatable.props.defaultDensity'],
+                ['onDensityChange', '(density: DataTableDensity) => void', '—', 'components.datatable.props.onDensityChange'],
+                ['showDensityToggle', 'boolean', 'false', 'components.datatable.props.showDensityToggle'],
+                ['storageKey', 'string', '—', 'components.datatable.props.storageKey'],
                 ['contextMenuItems', '(row: T) => DataTableContextMenuEntry<T>[]', '—', 'components.datatable.props.contextMenuItems'],
                 ['contextMenu', '(row: T, helpers) => ReactNode', '—', 'components.datatable.props.contextMenu'],
                 ['pagination', 'boolean', 'true', 'components.datatable.props.pagination'],
@@ -431,6 +469,11 @@ TSX,
                         ['columnSearch', 'boolean | DataTableColumnSearchConfig', 'components.datatable.propGroups.column.items.columnSearch'],
                         ['secondaryHeader', 'ReactNode | ((ctx) => ReactNode)', 'components.datatable.propGroups.column.items.secondaryHeader'],
                         ['footer', 'ReactNode | ((visibleRows, filteredRows, ctx) => ReactNode)', 'components.datatable.propGroups.column.items.footer'],
+                        ['width', 'string | number', 'components.datatable.propGroups.column.items.width'],
+                        ['minWidth', 'number', 'components.datatable.propGroups.column.items.minWidth'],
+                        ['maxWidth', 'number', 'components.datatable.propGroups.column.items.maxWidth'],
+                        ['resizable', 'boolean', 'components.datatable.propGroups.column.items.resizable'],
+                        ['reorderable', 'boolean', 'components.datatable.propGroups.column.items.reorderable'],
                     ],
                 ],
                 [

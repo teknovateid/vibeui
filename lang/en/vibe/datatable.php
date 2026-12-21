@@ -33,4 +33,13 @@ return [
     'confirm_unselect_cancel' => 'Cancel',
     'details' => 'Details',
     'toggle_details' => 'Toggle row details',
+    'density' => 'Density',
+    'density_compact' => 'Compact',
+    'density_default' => 'Default',
+    'density_relaxed' => 'Relaxed',
+    'reorder_columns' => 'Reorder columns',
+    'reset_layout' => 'Reset layout',
+    'resize_column' => 'Resize column :name',
+    'move_column_up' => 'Move column earlier',
+    'move_column_down' => 'Move column later',
 ];

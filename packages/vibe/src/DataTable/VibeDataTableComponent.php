@@ -461,4 +461,206 @@ abstract class VibeDataTableComponent extends DataTableComponent
 
         return count($this->bulkActions()) > 0;
     }
+
+    /**
+     * Opt-in column width resizing (client-side <colgroup> + rAF pointer capture).
+     */
+    protected bool $resizableColumnsStatus = false;
+
+    public function setResizableColumnsStatus(bool $status): self
+    {
+        $this->resizableColumnsStatus = $status;
+
+        return $this;
+    }
+
+    public function setResizableColumnsEnabled(): self
+    {
+        return $this->setResizableColumnsStatus(true);
+    }
+
+    public function setResizableColumnsDisabled(): self
+    {
+        return $this->setResizableColumnsStatus(false);
+    }
+
+    public function getResizableColumnsStatus(): bool
+    {
+        return $this->resizableColumnsStatus;
+    }
+
+    /**
+     * Opt-in column reordering (header drag handle + Columns dropdown Up/Down).
+     */
+    protected bool $columnReorderStatus = false;
+
+    /** @var array<int, string> */
+    public array $columnOrder = [];
+
+    public function setColumnReorderStatus(bool $status): self
+    {
+        $this->columnReorderStatus = $status;
+
+        return $this;
+    }
+
+    public function setColumnReorderEnabled(): self
+    {
+        return $this->setColumnReorderStatus(true);
+    }
+
+    public function setColumnReorderDisabled(): self
+    {
+        return $this->setColumnReorderStatus(false);
+    }
+
+    public function getColumnReorderStatus(): bool
+    {
+        return $this->columnReorderStatus;
+    }
+
+    /**
+     * Persist updated column slug order.
+     *
+     * @param  array<int, string>  $order
+     */
+    public function updateColumnOrder(array $order): void
+    {
+        $this->columnOrder = array_values(array_unique(array_filter(array_map('strval', $order), static fn ($v) => $v !== '')));
+    }
+
+    public function moveColumnOrder(string $slug, int $direction): void
+    {
+        $current = array_keys($this->getOrderedColumnsForSelect());
+        $pos = array_search($slug, $current, true);
+        if ($pos === false) {
+            return;
+        }
+        $target = $pos + $direction;
+        if ($target < 0 || $target >= count($current)) {
+            return;
+        }
+        $swap = $current[$target];
+        $current[$target] = $slug;
+        $current[$pos] = $swap;
+        $this->updateColumnOrder($current);
+    }
+
+    public function resetColumnOrder(): void
+    {
+        $this->columnOrder = [];
+    }
+
+    /**
+     * Return selectedVisibleColumns sorted by $this->columnOrder when column reorder is active.
+     */
+    public function getOrderedSelectedVisibleColumns()
+    {
+        $visible = $this->selectedVisibleColumns;
+        if (! $this->columnReorderStatus || empty($this->columnOrder)) {
+            return $visible;
+        }
+
+        $rank = array_flip($this->columnOrder);
+
+        $sorted = collect($visible)->sortBy(static function ($column, $index) use ($rank) {
+            $slug = method_exists($column, 'getSlug') ? (string) $column->getSlug() : (string) $index;
+
+            return $rank[$slug] ?? (1000 + (int) $index);
+        })->values();
+
+        return is_array($visible) ? $sorted->all() : $sorted;
+    }
+
+    /**
+     * Return column select options ordered by $this->columnOrder when column reorder is active.
+     *
+     * @return array<string, string>
+     */
+    public function getOrderedColumnsForSelect(): array
+    {
+        $cols = $this->getColumnsForColumnSelect();
+        if (! is_array($cols)) {
+            $cols = iterator_to_array($cols);
+        }
+        if (! $this->columnReorderStatus || empty($this->columnOrder)) {
+            return $cols;
+        }
+
+        $ordered = [];
+        foreach ($this->columnOrder as $slug) {
+            if (array_key_exists($slug, $cols)) {
+                $ordered[$slug] = $cols[$slug];
+            }
+        }
+        foreach ($cols as $slug => $title) {
+            if (! array_key_exists($slug, $ordered)) {
+                $ordered[$slug] = $title;
+            }
+        }
+
+        return $ordered;
+    }
+
+    /**
+     * Table density size ('compact' | 'default' | 'relaxed').
+     */
+    public string $density = 'default';
+
+    protected bool $densityToggleStatus = false;
+
+    public function setDensity(string $density): self
+    {
+        $normalized = strtolower(trim($density));
+        if (! in_array($normalized, ['compact', 'default', 'relaxed'], true)) {
+            throw new \InvalidArgumentException("Unsupported DataTable density [{$density}]. Allowed: compact, default, relaxed.");
+        }
+        $this->density = $normalized;
+
+        return $this;
+    }
+
+    public function getDensity(): string
+    {
+        return in_array($this->density, ['compact', 'default', 'relaxed'], true) ? $this->density : 'default';
+    }
+
+    public function setDensityToggleStatus(bool $status): self
+    {
+        $this->densityToggleStatus = $status;
+
+        return $this;
+    }
+
+    public function setDensityToggleEnabled(): self
+    {
+        return $this->setDensityToggleStatus(true);
+    }
+
+    public function setDensityToggleDisabled(): self
+    {
+        return $this->setDensityToggleStatus(false);
+    }
+
+    public function getDensityToggleStatus(): bool
+    {
+        return $this->densityToggleStatus;
+    }
+
+    /**
+     * Optional localStorage key for persisting client-side column widths & density.
+     */
+    protected ?string $layoutStorageKey = null;
+
+    public function setLayoutStorageKey(?string $key): self
+    {
+        $this->layoutStorageKey = $key !== null && trim($key) !== '' ? trim($key) : null;
+
+        return $this;
+    }
+
+    public function getLayoutStorageKey(): ?string
+    {
+        return $this->layoutStorageKey;
+    }
 }

@@ -1610,6 +1610,36 @@ HTML;
                 </div>
     </x-docs.ui.section>
 
+    {{-- Reorder Kolom, Resize Lebar & Kepadatan --}}
+    <x-docs.ui.section
+        id="reorder-resize"
+        :title="__('docs/datatable.reorder_resize.title')"
+        :description="__('docs/datatable.reorder_resize.desc')"
+        divider
+    >
+        @php
+            $layoutComponent = \App\Livewire\DemoLayoutTable::class;
+            $layoutBladeCode = <<<HTML
+            <vibe:datatable :component="\\App\\Livewire\\DemoLayoutTable::class" lazy />
+            HTML;
+            $layoutPhpCode = trim((string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(app_path('Livewire/DemoLayoutTable.php'))));
+        @endphp
+
+        <vibe:preview :title="__('docs/datatable.reorder_resize.preview_title')" :center="false" :code="$layoutBladeCode">
+            <div class="w-full">
+                <vibe:datatable :component="$layoutComponent" lazy />
+            </div>
+        </vibe:preview>
+
+        <div class="space-y-3">
+            <h3 vibe:toc:ignore class="toc-ignore text-base font-semibold text-foreground">{{ __('docs/datatable.reorder_resize.livewire_title') }}</h3>
+            <p class="text-xs text-muted-foreground">
+                {!! \App\Support\DocsText::inline(__('docs/datatable.reorder_resize.livewire_desc')) !!}
+            </p>
+            <vibe:highlight language="php" title="app/Livewire/DemoLayoutTable.php" :lineNumbers="true" :code="$layoutPhpCode" />
+        </div>
+    </x-docs.ui.section>
+
     {{-- Full-Spec Enterprise DataTable (All-in-One) --}}
     <x-docs.ui.section
         id="full-spec-datatable"
@@ -1689,6 +1719,11 @@ HTML;
                         ['$this->setPerPageAccepted([10, 25, 50, 100])', __('docs/datatable.api_reference.configure_table.methods.set_per_page_accepted')],
                         ['$this->setColumnSelectStatus(true)', __('docs/datatable.api_reference.configure_table.methods.set_column_select_status')],
                         ['$this->setCollapsingColumnsEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_collapsing_columns_enabled')],
+                        ['$this->setResizableColumnsEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_resizable_columns_enabled')],
+                        ['$this->setColumnReorderEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_column_reorder_enabled')],
+                        ['$this->setDensityToggleEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_density_toggle_enabled')],
+                        ['$this->setDensity(\'compact\'|\'default\'|\'relaxed\')', __('docs/datatable.api_reference.configure_table.methods.set_density')],
+                        ['$this->setLayoutStorageKey(\'key\')', __('docs/datatable.api_reference.configure_table.methods.set_layout_storage_key')],
                         ['$this->editableColumn(\'Name\', \'name\')', __('docs/datatable.api_reference.configure_table.methods.editable_column')],
                     ]"
                 />

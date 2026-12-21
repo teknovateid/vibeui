@@ -3,6 +3,7 @@ import type { EditableOption, EditableVariant } from '../Editable';
 import type { InputSize } from '../Input';
 
 export type DataTableVariant = 'default' | 'striped' | 'zebra' | 'bordered';
+export type DataTableDensity = 'compact' | 'default' | 'relaxed';
 export type DataTableSortDirection = 'asc' | 'desc';
 export type DataTableCollapseMode = 'always' | 'tablet' | 'mobile';
 export type DataTableFilterLayout = 'popover' | 'slide-down';
@@ -84,6 +85,11 @@ export interface DataTableColumn<T> {
     headerClassName?: string;
     cellClassName?: string | ((row: T, rowIndex: number) => string);
     footerClassName?: string;
+    width?: number | string;
+    minWidth?: number;
+    maxWidth?: number;
+    resizable?: boolean;
+    reorderable?: boolean;
 }
 
 export interface DataTableFilterOption {
@@ -238,6 +244,9 @@ export interface DataTableState {
     page: number;
     perPage: number;
     visibleColumns?: string[];
+    columnOrder?: string[];
+    columnWidths?: Record<string, number>;
+    density?: DataTableDensity;
 }
 
 export interface DataTableLabels {
@@ -279,6 +288,17 @@ export interface DataTableLabels {
     confirmDeleteMessage?: string;
     confirmDeleteConfirm?: string;
     confirmDeleteCancel?: string;
+    density?: string;
+    densityCompact?: string;
+    densityDefault?: string;
+    densityRelaxed?: string;
+    reorderColumns?: string;
+    resetColumns?: string;
+    resizeColumn?: string;
+    moveColumnLeft?: string;
+    moveColumnRight?: string;
+    moveRowUp?: string;
+    moveRowDown?: string;
 }
 
 export interface DataTableProps<T = Record<string, unknown>> {
@@ -363,6 +383,28 @@ export interface DataTableProps<T = Record<string, unknown>> {
     /** Row Drag & Drop Reordering */
     reorderable?: boolean;
     onReorder?: (orderedRows: T[]) => void | Promise<void>;
+
+    /** Column Width Resizing */
+    resizableColumns?: boolean;
+    minColumnWidth?: number;
+    columnWidths?: Record<string, number>;
+    defaultColumnWidths?: Record<string, number>;
+    onColumnWidthsChange?: (widths: Record<string, number>) => void;
+
+    /** Column Reordering */
+    reorderableColumns?: boolean;
+    columnOrder?: string[];
+    defaultColumnOrder?: string[];
+    onColumnOrderChange?: (order: string[]) => void;
+
+    /** Table Density / Row Size */
+    density?: DataTableDensity;
+    defaultDensity?: DataTableDensity;
+    onDensityChange?: (density: DataTableDensity) => void;
+    showDensityToggle?: boolean;
+
+    /** Optional localStorage key for persisting column widths, order, and density */
+    storageKey?: string;
 
     /** Right-Click Row Context Menu */
     contextMenu?: (row: T, helpers: { close: () => void }) => React.ReactNode;

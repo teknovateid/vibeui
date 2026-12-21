@@ -123,6 +123,30 @@ return [
         'clear_filters' => 'Reset Filter',
     ],
 
+    'reorder' => [
+        'title' => 'Reorder Baris & Kolom',
+        'desc' => 'Aktifkan pengurutan ulang drag-and-drop dan keyboard (`Space`/`Enter` + panah, `Escape` untuk batal) secara opt-in dengan `reorder-rows` dan `reorder-columns`. Reorder kolom otomatis menolak tabel dengan sel `colspan`/`rowspan`.',
+        'preview_title' => 'Preview: Reorder Baris & Kolom Interaktif',
+        'hint' => 'Seret pegangan grip atau tekan Space/Enter + tombol panah pada pegangan untuk mengurutkan.',
+        'col_task' => 'Tugas',
+        'col_owner' => 'PIC',
+        'col_priority' => 'Prioritas',
+        'row_1' => 'Audit token desain',
+        'row_2' => 'Rilis paginasi API',
+        'row_3' => 'Tulis smoke test',
+    ],
+
+    'resize_density' => [
+        'title' => 'Resize Kolom & Kepadatan (Size)',
+        'desc' => 'Tambahkan `resizable` untuk mengubah lebar kolom berbasis `<colgroup>` lewat pointer/keyboard (`dblclick` atau `Home` untuk reset), `show-size-control` untuk pilihan kepadatan `sm | md | lg`, serta `storage-key` untuk persistensi di `localStorage`.',
+        'preview_title' => 'Preview: Kolom Resizable & Pengatur Kepadatan',
+        'hint' => 'Seret garis pemisah kolom untuk mengubah lebar, klik ganda untuk reset, atau ganti kepadatan di atas. Kolom Latensi menggunakan `:resizable="false"`.',
+        'col_service' => 'Layanan',
+        'col_region' => 'Region',
+        'col_status' => 'Status',
+        'col_latency' => 'Latensi (Tetap)',
+    ],
+
     'api' => [
         'title' => 'Referensi API',
         'desc' => 'Props, subkomponen, dan custom event yang diverifikasi langsung dari `resources/views/vibe/table/*.blade.php`.',
@@ -137,11 +161,18 @@ return [
         'events_headers' => ['Nama Event', 'Payload Detail', 'Keterangan'],
         'main_props' => [
             ['variant', "'default' | 'striped' | 'bordered' | 'flush'", "'default'", 'Preset tampilan garis batas dan efek baris zebra tabel.'],
+            ['size', "'sm' | 'md' | 'lg' | null", 'null', 'Preset kepadatan baris/sel (kompatibel penuh dengan `dense` yang dipetakan ke `sm`).'],
+            ['showSizeControl', 'bool', 'false', 'Menampilkan pengatur kepadatan ringkas dan tombol reset tata letak di atas tabel.'],
             ['dense', 'bool', 'false', 'Mengaktifkan mode padat dengan padding lebih ringkas (`py-2 px-3 text-xs`).'],
             ['hoverable', 'bool', 'true', 'Menambahkan sorotan latar baris `--table-row-hover` saat kursor melintas.'],
             ['caption', 'string | null', 'null', 'Teks keterangan aksesibel `<caption>` opsional di bawah tabel.'],
             ['containerClass', 'string | null', 'null', 'Class CSS tambahan pada kontainer pembungkus `vibe-table-wrapper`.'],
             ['selectable', 'bool', 'false', 'Mengaktifkan seleksi massal Shift+Click & Shift+Drag tersinkron ke `<vibe:checkbox>`.'],
+            ['resizable', 'bool', 'false', 'Mengaktifkan resize lebar kolom berbasis `<colgroup>` dengan pointer capture dan dukungan keyboard.'],
+            ['minColumnWidth', 'int', '64', 'Lebar minimum kolom dalam piksel saat melakukan resize.'],
+            ['reorderRows', 'bool', 'false', 'Mengaktifkan pengurutan ulang baris via drag-and-drop dan keyboard menggunakan pegangan grip.'],
+            ['reorderColumns', 'bool', 'false', 'Mengaktifkan pengurutan ulang header kolom via drag-and-drop dan keyboard (terproteksi dari sel gabungan).'],
+            ['storageKey', 'string | null', 'null', 'Kunci prefix `localStorage` opsional untuk menyimpan lebar kolom, urutan, dan kepadatan.'],
         ],
         'header_props' => [
             ['sticky', 'bool', 'false', 'Menempelkan baris header (`sticky top-0 bg-table-header z-10`) saat digulir.'],
@@ -151,11 +182,18 @@ return [
             ['sortable', 'bool', 'false', 'Merender tombol pemicu sortir interaktif yang memanggil `window.vibeSortTable(this)`.'],
             ['sorted', 'bool', 'false', 'Menandai kolom sedang menjadi acuan pengurutan aktif (`is-sorted-asc` / `is-sorted-desc`).'],
             ['direction', "'asc' | 'desc' | null", 'null', 'Arah `aria-sort` dan ikon panah sortir saat `sorted` aktif.'],
+            ['columnKey', 'string | null', 'null', 'Kunci stabil untuk persistensi lebar kolom dan event reorder.'],
+            ['width', 'string | int | null', 'null', 'Lebar awal kolom yang diterapkan pada elemen `<col>`.'],
+            ['minWidth', 'int | null', 'null', 'Batas lebar minimum khusus kolom ini (piksel) saat di-resize.'],
+            ['maxWidth', 'int | null', 'null', 'Batas lebar maksimum khusus kolom ini (piksel) saat di-resize.'],
+            ['resizable', 'bool', 'warisan', 'Menimpa nilai `<vibe:table resizable>` khusus untuk kolom ini.'],
+            ['reorderable', 'bool', 'true', 'Set `false` untuk mengecualikan kolom ini dari reorder drag/keyboard.'],
         ],
         'row_props' => [
             ['selected', 'bool', 'false', 'Memberi warna latar aksen aktif menandakan baris terpilih.'],
             ['clickable', 'bool', 'false', 'Menambahkan kursor pointer serta efek klik pada baris interaktif.'],
-            ['value', 'string | null', 'null', 'Nilai identifier baris (`vibe:table:value`) pada event `vibe-table-selection-change`.'],
+            ['value', 'string | null', 'null', 'Nilai identifier baris (`vibe:table:value`) pada event `vibe-table-selection-change` dan reorder.'],
+            ['reorderable', 'bool', 'true', 'Set `false` untuk mengecualikan baris ini dari reorder saat `reorderRows` aktif.'],
         ],
         'cell_props' => [
             ['align', "'left' | 'center' | 'right'", "'left'", 'Perataan teks horizontal pada sel data `<td>`.'],
@@ -174,6 +212,11 @@ return [
         ],
         'events' => [
             ['vibe-table-selection-change', '{ values }', 'Dipancarkan setiap kali seleksi baris berubah lewat checkbox, Shift+Click, atau Shift+Drag.'],
+            ['vibe-table-column-resize', '{ widths }', 'Dipancarkan saat perubahan lebar kolom selesai via pointer, keyboard, atau reset.'],
+            ['vibe-table-row-reorder', '{ order, fromIndex, toIndex }', 'Dipancarkan saat urutan baris berubah via drag-and-drop atau keyboard.'],
+            ['vibe-table-column-reorder', '{ order, fromIndex, toIndex }', 'Dipancarkan saat urutan kolom berubah via drag-and-drop atau keyboard.'],
+            ['vibe-table-size-change', '{ size }', 'Dipancarkan saat kepadatan tabel diganti via `showSizeControl` atau `VibeTable.setSize()`.'],
+            ['vibe-table-layout-reset', '{ storageKey }', 'Dipancarkan saat lebar, urutan, dan kepadatan tersimpan dikembalikan ke bawaan.'],
         ],
     ],
 ];

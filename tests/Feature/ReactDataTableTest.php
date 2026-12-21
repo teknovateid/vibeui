@@ -452,6 +452,8 @@ test('react datatable sources expose full exports, accessibility hooks, and conf
 
     expect($indexTs)
         ->toContain('export { DataTable')
+        ->toContain('TableSize')
+        ->toContain('DataTableDensity')
         ->toContain('applyDataTableQuery')
         ->toContain('useDataTableState')
         ->toContain('computeDragRangeSelection')

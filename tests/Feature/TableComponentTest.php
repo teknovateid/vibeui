@@ -575,3 +575,58 @@ JS;
     }
 });
 
+test('vibe:table renders resize, reorder, density size control, ARIA separator, and zero data-* attributes', function () {
+    $html = Blade::render(<<<'BLADE'
+        <vibe:table size="sm" show-size-control resizable reorder-rows reorder-columns storage-key="test-layout">
+            <vibe:table.header>
+                <vibe:table.column column-key="task" width="200" min-width="100">Task</vibe:table.column>
+                <vibe:table.column column-key="fixed" :resizable="false" :reorderable="false">Fixed</vibe:table.column>
+            </vibe:table.header>
+            <vibe:table.rows>
+                <vibe:table.row value="r-1">
+                    <vibe:table.cell>Row 1</vibe:table.cell>
+                    <vibe:table.cell>OK</vibe:table.cell>
+                </vibe:table.row>
+                <vibe:table.row value="r-2" :reorderable="false">
+                    <vibe:table.cell>Row 2</vibe:table.cell>
+                    <vibe:table.cell>Locked</vibe:table.cell>
+                </vibe:table.row>
+            </vibe:table.rows>
+        </vibe:table>
+    BLADE);
+
+    expect($html)
+        ->toContain('vibe-table-size-sm')
+        ->toContain('vibe-table-resizable')
+        ->toContain('vibe:table:resizable="true"')
+        ->toContain('vibe:table:reorder-rows="true"')
+        ->toContain('vibe:table:reorder-columns="true"')
+        ->toContain('vibe:table:storage-key="test-layout"')
+        ->toContain('vibe:table:col-key="task"')
+        ->toContain('vibe:table:col-width="200"')
+        ->toContain('vibe:table:col-min-width="100"')
+        ->toContain('role="separator"')
+        ->toContain('aria-orientation="vertical"')
+        ->toContain('vibe:table:resize-handle')
+        ->toContain('vibe:table:col-handle')
+        ->toContain('vibe:table:row-reorderable="true"')
+        ->not->toContain('data-')
+        ->not->toContain('variant="outline"')
+        ->not->toContain(' pill ');
+
+    // Confirm :resizable="false", :reorderable="false" omit handles cleanly
+    expect(substr_count($html, 'vibe:table:resize-handle'))->toBe(1);
+    expect(substr_count($html, 'vibe:table:col-handle'))->toBe(1);
+    expect(substr_count($html, 'vibe:table:row-reorderable="true"'))->toBe(1);
+
+    $this->withVite();
+    foreach (['en', 'id'] as $locale) {
+        $this->withSession(['locale' => $locale])
+            ->get('/docs/blade/table')
+            ->assertStatus(200)
+            ->assertSee('id="reorder"', false)
+            ->assertSee('id="resize-density"', false)
+            ->assertSee('docs-table-layout', false);
+    }
+});
+

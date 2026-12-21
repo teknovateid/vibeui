@@ -215,6 +215,14 @@ return [
         'placeholder_desc' => 'Vibe UI provides a built-in skeleton table shimmer in `VibeDataTableComponent` to prevent CLS. Override `placeholder()` in your DataTable class for custom loading markup.',
     ],
 
+    'reorder_resize' => [
+        'title' => 'Column Resize, Reorder & Density',
+        'desc' => 'Enable opt-in column width resizing, header drag/keyboard & toolbar column reordering, density switching (`compact | default | relaxed`), and `localStorage` width persistence via `VibeDataTableComponent` fluent methods.',
+        'preview_title' => 'Preview: Resizable, Reorderable & Density Controls',
+        'livewire_title' => 'Livewire Component',
+        'livewire_desc' => 'Chain `setResizableColumnsEnabled()`, `setColumnReorderEnabled()`, `setDensityToggleEnabled()`, and `setLayoutStorageKey()` inside `configure()`.',
+    ],
+
     'full_spec' => [
         'title' => 'Full-Spec Enterprise DataTable (All-in-One)',
         'desc' => 'Production blueprint combining zebra rows, debounced global search, per-column search (`secondaryHeader`), toolbar popover filters (`email_verified_at` & domain), inline editable columns, database-persisted Detail & Edit modals, right-click row context menu, floating bulk dock (real CSV export, bulk status toggle, Select All & Shift+Drag), safe delete demo, dynamic column selector, footer summary metrics, and lazy loading.',
@@ -264,6 +272,11 @@ return [
                 'set_per_page_accepted' => 'Available options in the pagination per-page dropdown.',
                 'set_column_select_status' => 'Enables interactive selector button to dynamically toggle column visibility.',
                 'set_collapsing_columns_enabled' => 'Explicitly enables expandable row detail sections for `collapseAlways()`, `collapseOnTablet()`, and `collapseOnMobile()` columns (enabled by default).',
+                'set_resizable_columns_enabled' => 'Enables opt-in `<colgroup>` column width resizing with pointer capture, keyboard navigation, and double-click reset.',
+                'set_column_reorder_enabled' => 'Enables header drag/keyboard column reordering and Up/Down/Reset controls inside the Columns selector dropdown.',
+                'set_density_toggle_enabled' => 'Shows a compact Density switcher (`compact | default | relaxed`) inside the DataTable toolbar.',
+                'set_density' => 'Sets the initial row density (`compact`, `default`, or `relaxed`).',
+                'set_layout_storage_key' => 'Persists resized column widths in `localStorage` under `<key>:widths` across reloads and Livewire morphs.',
                 'editable_column' => 'Shortcut helper in `VibeDataTableComponent` to build an inline `EditableColumn` instance.',
             ],
         ],

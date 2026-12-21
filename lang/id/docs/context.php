@@ -78,6 +78,7 @@ return [
         'step_3' => '3. Sediakan data payload Alpine $context.data per baris',
         'step_4' => '4. Kembalikan markup Blade menu',
         'edit_action' => 'Edit Baris',
+        'preview_action' => 'Buka Pratinjau',
     ],
 
     'submenu' => [

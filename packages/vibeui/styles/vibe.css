@@ -1734,6 +1734,287 @@ table.vibe-table-shift-ready tbody td:not(:has(a[href], button:not(.vibe-editabl
     cursor: crosshair;
 }
 
+/* Table & DataTable Density Sizes, Column Resize & Reorder */
+@layer components {
+    .vibe-table.vibe-table-size-sm th {
+        padding-block: 0.45rem;
+        padding-inline: 0.75rem;
+    }
+
+    .vibe-table.vibe-table-size-sm td {
+        padding-block: 0.45rem;
+        padding-inline: 0.75rem;
+    }
+
+    .vibe-table.vibe-table-size-sm {
+        font-size: 0.75rem;
+        line-height: 1rem;
+    }
+
+    .vibe-table.vibe-table-size-md th {
+        padding-block: 0.75rem;
+        padding-inline: 1rem;
+    }
+
+    .vibe-table.vibe-table-size-md td {
+        padding-block: 0.875rem;
+        padding-inline: 1rem;
+    }
+
+    .vibe-table.vibe-table-size-lg th {
+        padding-block: 0.95rem;
+        padding-inline: 1.25rem;
+    }
+
+    .vibe-table.vibe-table-size-lg td {
+        padding-block: 1.125rem;
+        padding-inline: 1.25rem;
+    }
+
+    .vibe-table.vibe-table-size-lg {
+        font-size: 0.875rem;
+        line-height: 1.35rem;
+    }
+
+    table.vibe-datatable-density-compact :is(th, td) {
+        padding-block: 0.4rem !important;
+        padding-inline: 0.75rem !important;
+        font-size: 0.75rem;
+    }
+
+    table.vibe-datatable-density-relaxed :is(th, td) {
+        padding-block: 1rem !important;
+        padding-inline: 1.25rem !important;
+    }
+
+    table.vibe-table-resizable thead th,
+    table.vibe-datatable-resizable thead th,
+    table.vibe-table-col-reorder thead th,
+    table.vibe-datatable-col-reorder thead th {
+        position: relative;
+        transition: background-color 140ms ease;
+    }
+
+    table:is(.vibe-table-resizable, .vibe-datatable-resizable, .vibe-table-col-reorder, .vibe-datatable-col-reorder) thead th:is(:hover, :focus-within) {
+        background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
+    }
+
+    table.vibe-table-resized,
+    table.vibe-datatable-resized {
+        table-layout: fixed;
+        width: max-content;
+        min-width: 0;
+    }
+
+    table.vibe-table-resized td,
+    table.vibe-datatable-resized td {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .vibe-table-resize-handle {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        inline-size: 12px;
+        transform: translateX(50%);
+        z-index: 15;
+        cursor: col-resize;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .vibe-table-resize-handle:dir(rtl) {
+        transform: translateX(-50%);
+    }
+
+    thead tr:first-child > th:last-child > .vibe-table-resize-handle {
+        inset-inline-end: 0;
+        transform: none;
+        inline-size: 10px;
+    }
+
+    .vibe-table-resize-handle::after {
+        content: "";
+        display: block;
+        inline-size: 1.5px;
+        block-size: 55%;
+        border-radius: 9999px;
+        background-color: color-mix(in oklab, var(--foreground) 24%, transparent);
+        opacity: 0;
+        transition: opacity 150ms ease, background-color 140ms ease, block-size 140ms ease, inline-size 140ms ease;
+    }
+
+    thead:hover .vibe-table-resize-handle::after,
+    thead:focus-within .vibe-table-resize-handle::after {
+        opacity: 0.5;
+    }
+
+    th:is(:hover, :focus-within) > .vibe-table-resize-handle::after {
+        opacity: 1;
+        inline-size: 2px;
+        block-size: 68%;
+        background-color: color-mix(in oklab, var(--foreground) 45%, transparent);
+    }
+
+    .vibe-table-resize-handle:is(:hover, :focus-visible, .is-resizing)::after {
+        opacity: 1;
+        inline-size: 2.5px;
+        block-size: 100%;
+        background-color: var(--primary);
+    }
+
+    .vibe-table-resize-handle:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+        border-radius: 2px;
+    }
+
+    .vibe-table-reorder-handle {
+        cursor: grab;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .vibe-table-col-handle {
+        position: absolute;
+        inset-inline-start: 0.125rem;
+        inset-block-start: 50%;
+        transform: translateY(-50%);
+        opacity: 0;
+        color: var(--muted-foreground);
+        transition: opacity 140ms ease, color 140ms ease, background-color 140ms ease;
+        z-index: 10;
+    }
+
+    th:is(:hover, :focus-within) > .vibe-table-col-handle {
+        opacity: 0.85;
+        color: var(--foreground);
+    }
+
+    .vibe-table-col-handle:is(:hover, :focus-visible, [aria-pressed="true"]) {
+        opacity: 1;
+        color: var(--primary);
+    }
+
+    .vibe-table-reorder-handle:active,
+    .vibe-table-reorder-handle[aria-pressed="true"] {
+        cursor: grabbing;
+    }
+
+    .vibe-table-row-dragging,
+    .vibe-table-col-dragging {
+        opacity: 0.55;
+    }
+
+    tr.vibe-table-drop-top {
+        background-image: linear-gradient(var(--primary), var(--primary));
+        background-repeat: no-repeat;
+        background-size: 100% 2px;
+        background-position: top;
+    }
+
+    tr.vibe-table-drop-bottom {
+        background-image: linear-gradient(var(--primary), var(--primary));
+        background-repeat: no-repeat;
+        background-size: 100% 2px;
+        background-position: bottom;
+    }
+
+    th.vibe-table-col-drop-start {
+        background-image: linear-gradient(var(--primary), var(--primary));
+        background-repeat: no-repeat;
+        background-size: 2px 100%;
+        background-position: left center;
+    }
+
+    th.vibe-table-col-drop-start:dir(rtl) {
+        background-position: right center;
+    }
+
+    th.vibe-table-col-drop-end {
+        background-image: linear-gradient(var(--primary), var(--primary));
+        background-repeat: no-repeat;
+        background-size: 2px 100%;
+        background-position: right center;
+    }
+
+    th.vibe-table-col-drop-end:dir(rtl) {
+        background-position: left center;
+    }
+}
+
+body.vibe-body-col-resizing,
+body.vibe-body-col-resizing * {
+    cursor: col-resize !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+body.vibe-body-table-reordering,
+body.vibe-body-table-reordering * {
+    cursor: grabbing !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vibe-table-resize-handle::after,
+    .vibe-table-col-handle {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .vibe-table-resize-handle:is(:hover, :focus-visible, .is-resizing)::after {
+        background-color: Highlight;
+    }
+
+    tr.vibe-table-drop-top {
+        background-image: linear-gradient(Highlight, Highlight);
+        background-repeat: no-repeat;
+        background-size: 100% 2px;
+        background-position: top;
+    }
+
+    tr.vibe-table-drop-bottom {
+        background-image: linear-gradient(Highlight, Highlight);
+        background-repeat: no-repeat;
+        background-size: 100% 2px;
+        background-position: bottom;
+    }
+
+    th.vibe-table-col-drop-start {
+        background-image: linear-gradient(Highlight, Highlight);
+        background-repeat: no-repeat;
+        background-size: 2px 100%;
+        background-position: left center;
+    }
+
+    th.vibe-table-col-drop-start:dir(rtl) {
+        background-position: right center;
+    }
+
+    th.vibe-table-col-drop-end {
+        background-image: linear-gradient(Highlight, Highlight);
+        background-repeat: no-repeat;
+        background-size: 2px 100%;
+        background-position: right center;
+    }
+
+    th.vibe-table-col-drop-end:dir(rtl) {
+        background-position: left center;
+    }
+}
+
 .vibe-table-drag-selecting,
 .vibe-table-drag-selecting tbody,
 .vibe-table-drag-selecting tbody td,
@@ -1753,6 +2034,7 @@ table tbody tr.vibe-row-drag-deselecting {
 
 .vibe-table tbody tr.is-selected:not(.vibe-row-drag-deselecting),
 table.vibe-datatable-drag-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
+table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
 table.vibe-datatable-drag-select:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting),
 table.vibe-datatable-bulk-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting) {
     background-color: color-mix(in oklab, var(--primary) 11%, transparent);
@@ -1760,18 +2042,21 @@ table.vibe-datatable-bulk-select tbody tr:has(td.vibe-datatable-bulk-cell input[
 
 .vibe-table tbody tr.is-selected:not(.vibe-row-drag-deselecting):hover,
 table.vibe-datatable-drag-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
+table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
 table.vibe-datatable-drag-select:not(:has(td.vibe-datatable-bulk-cell)) tbody tr:has(td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting):hover,
 table.vibe-datatable-bulk-select tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover {
     background-color: color-mix(in oklab, var(--primary) 15%, transparent);
 }
 
 .vibe-table tbody tr.vibe-row-drag-selecting,
-table.vibe-datatable-drag-select tbody tr.vibe-row-drag-selecting {
+table.vibe-datatable-drag-select tbody tr.vibe-row-drag-selecting,
+table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting {
     background-color: color-mix(in oklab, var(--primary) 22%, transparent);
 }
 
 .vibe-table tbody tr.vibe-row-drag-selecting:hover,
-table.vibe-datatable-drag-select tbody tr.vibe-row-drag-selecting:hover {
+table.vibe-datatable-drag-select tbody tr.vibe-row-drag-selecting:hover,
+table[vibe\:datatable\:drag-select] tbody tr.vibe-row-drag-selecting:hover {
     background-color: color-mix(in oklab, var(--primary) 24%, transparent);
 }
 

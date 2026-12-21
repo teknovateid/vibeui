@@ -215,6 +215,9 @@ function isSelectionCheckboxCell(target: EventTarget | null): boolean {
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) return false;
+    if (target.closest('.vibe-table-resize-handle, .vibe-table-reorder-handle')) {
+        return true;
+    }
     if (isSelectionCheckboxCell(target)) {
         return Boolean(target.closest('a[href], button:not(.vibe-editable-trigger), select, textarea, .vibe-editable-editor'));
     }

@@ -78,6 +78,7 @@ return [
         'step_3' => '3. Supply per-row Alpine $context.data payload',
         'step_4' => '4. Return Blade menu markup',
         'edit_action' => 'Edit Row',
+        'preview_action' => 'Open Preview',
     ],
 
     'submenu' => [

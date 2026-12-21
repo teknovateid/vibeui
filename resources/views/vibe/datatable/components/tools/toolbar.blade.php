@@ -66,6 +66,55 @@
                 </div>
             @endif
 
+            @if (method_exists($this, 'getDensityToggleStatus') && $this->getDensityToggleStatus())
+                @php($currentDensity = method_exists($this, 'getDensity') ? $this->getDensity() : 'default')
+                @php($densityLabel = __('vibe/datatable.density') . ': ' . __('vibe/datatable.density_' . $currentDensity))
+                <div class="shrink-0">
+                    <vibe:dropdown align="right" width="40" keyboard>
+                        <vibe:dropdown.trigger>
+                            <button
+                                type="button"
+                                aria-label="{{ __('vibe/datatable.density') }}"
+                                title="{{ $densityLabel }}"
+                                class="vibe-datatable-control inline-flex items-center justify-center size-9 rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted shadow-2xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring select-none"
+                            >
+                                @if ($currentDensity === 'compact')
+                                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                                        <path d="M4 7h16M4 10.3h16M4 13.7h16M4 17h16"/>
+                                    </svg>
+                                @elseif ($currentDensity === 'relaxed')
+                                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                                        <path d="M4 6h16M4 18h16"/>
+                                    </svg>
+                                @else
+                                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                                        <path d="M4 6.5h16M4 12h16M4 17.5h16"/>
+                                    </svg>
+                                @endif
+                            </button>
+                        </vibe:dropdown.trigger>
+                        <vibe:dropdown.content align="right" width="40" class="p-1">
+                            <div class="px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                                {{ __('vibe/datatable.density') }}
+                            </div>
+                            @foreach (['compact', 'default', 'relaxed'] as $dKey)
+                                <vibe:dropdown.item
+                                    wire:click="setDensity('{{ $dKey }}')"
+                                    class="flex items-center justify-between gap-2 text-xs {{ $currentDensity === $dKey ? 'bg-muted font-medium text-foreground' : '' }}"
+                                >
+                                    <span>{{ __('vibe/datatable.density_' . $dKey) }}</span>
+                                    @if ($currentDensity === $dKey)
+                                        <svg class="size-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M20 6 9 17l-5-5"/>
+                                        </svg>
+                                    @endif
+                                </vibe:dropdown.item>
+                            @endforeach
+                        </vibe:dropdown.content>
+                    </vibe:dropdown>
+                </div>
+            @endif
+
             @if ($this->showPaginationDropdown())
                 <div class="w-1/2 sm:w-auto flex-1 sm:flex-none">
                     <x-livewire-tables::tools.toolbar.items.pagination-dropdown />

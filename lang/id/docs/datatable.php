@@ -215,6 +215,14 @@ return [
         'placeholder_desc' => 'Vibe UI menyediakan skeleton loading table shimmer bawaan di dalam `VibeDataTableComponent` untuk mencegah CLS. Override method `placeholder()` pada class DataTable Anda jika ingin tampilan khusus.',
     ],
 
+    'reorder_resize' => [
+        'title' => 'Resize Kolom, Reorder & Kepadatan',
+        'desc' => 'Aktifkan perubahan lebar kolom, reorder kolom via drag/keyboard header maupun dropdown Kolom, pengatur kepadatan (`compact | default | relaxed`), dan persistensi lebar di `localStorage` melalui method fluent `VibeDataTableComponent`.',
+        'preview_title' => 'Preview: Kolom Resizable, Reorder & Kepadatan',
+        'livewire_title' => 'Komponen Livewire',
+        'livewire_desc' => 'Rantai `setResizableColumnsEnabled()`, `setColumnReorderEnabled()`, `setDensityToggleEnabled()`, dan `setLayoutStorageKey()` di dalam `configure()`.',
+    ],
+
     'full_spec' => [
         'title' => 'DataTable Full-Spec Enterprise (All-in-One)',
         'desc' => 'Blueprint lengkap siap produksi yang menggabungkan baris zebra, global search debounced, search di setiap kolom (`secondaryHeader`), filter popover toolbar (`email_verified_at` & domain), kolom editable inline, modal Detail & Edit tersimpan ke database, context menu klik kanan pada baris, floating bulk dock (Ekspor CSV nyata, Aktifkan/Nonaktifkan massal, Pilih Semua & Shift+Drag), simulasi hapus aman, column selector dinamis, ringkasan footer, dan lazy loading.',
@@ -264,6 +272,11 @@ return [
                 'set_per_page_accepted' => 'Daftar opsi jumlah data per halaman yang tersedia pada dropdown paginasi.',
                 'set_column_select_status' => 'Mengaktifkan tombol selector untuk menyembunyikan atau menampilkan kolom secara dinamis.',
                 'set_collapsing_columns_enabled' => 'Mengaktifkan bagian detail baris kolapsibel secara eksplisit untuk kolom `collapseAlways()`, `collapseOnTablet()`, dan `collapseOnMobile()` (aktif secara bawaan).',
+                'set_resizable_columns_enabled' => 'Mengaktifkan resize lebar kolom berbasis `<colgroup>` dengan pointer capture, keyboard, dan reset klik ganda.',
+                'set_column_reorder_enabled' => 'Mengaktifkan reorder kolom via drag/keyboard header serta tombol Naik/Turun/Reset di dropdown Kolom.',
+                'set_density_toggle_enabled' => 'Menampilkan tombol pengatur Kepadatan (`compact | default | relaxed`) di toolbar DataTable.',
+                'set_density' => 'Menetapkan kepadatan baris awal (`compact`, `default`, atau `relaxed`).',
+                'set_layout_storage_key' => 'Menyimpan lebar kolom hasil resize di `localStorage` dengan kunci `<key>:widths` melewati reload dan morph Livewire.',
                 'editable_column' => 'Helper praktis di `VibeDataTableComponent` untuk membuat instance kolom `EditableColumn`.',
             ],
         ],

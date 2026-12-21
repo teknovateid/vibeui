@@ -2316,6 +2316,9 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         if (!e.shiftKey || e.button !== 0) return;
         if (adapter.isEnabled && !adapter.isEnabled()) return;
         if (isInputOrActiveEditor(e.target)) return;
+        if (e.target?.closest?.('.vibe-table-resize-handle, .vibe-table-reorder-handle, [vibe\\:table\\:resize-handle], [vibe\\:table\\:reorder-handle], [vibe\\:table\\:drag-handle], [vibe\\:table\\:col-handle]')) {
+            return;
+        }
 
         const anchorTr = e.target?.closest?.('tr');
         if (!anchorTr) return;

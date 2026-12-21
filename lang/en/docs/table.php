@@ -123,6 +123,30 @@ return [
         'clear_filters' => 'Clear Filters',
     ],
 
+    'reorder' => [
+        'title' => 'Row & Column Reorder',
+        'desc' => 'Enable opt-in drag-and-drop and keyboard reordering (`Space`/`Enter` + arrows, `Escape` to cancel) using `reorder-rows` and `reorder-columns`. Column reorder automatically guards against `colspan`/`rowspan` merged cells.',
+        'preview_title' => 'Preview: Interactive Row & Column Reorder',
+        'hint' => 'Drag grip handles or press Space/Enter + Arrow keys on a handle to reorder.',
+        'col_task' => 'Task',
+        'col_owner' => 'Owner',
+        'col_priority' => 'Priority',
+        'row_1' => 'Audit design tokens',
+        'row_2' => 'Ship API pagination',
+        'row_3' => 'Write smoke tests',
+    ],
+
+    'resize_density' => [
+        'title' => 'Column Resizing & Density Size',
+        'desc' => 'Add `resizable` for `<colgroup>`-backed pointer/keyboard column resizing (`dblclick` or `Home` resets a column), `show-size-control` for `sm | md | lg` density switching, and `storage-key` to persist preferences in `localStorage`.',
+        'preview_title' => 'Preview: Resizable Columns & Size Switcher',
+        'hint' => 'Drag any column divider to resize, double-click to reset, or switch table density above. Latency column sets `:resizable="false"`.',
+        'col_service' => 'Service',
+        'col_region' => 'Region',
+        'col_status' => 'Status',
+        'col_latency' => 'Latency (Fixed)',
+    ],
+
     'api' => [
         'title' => 'API Reference',
         'desc' => 'Props, subcomponents, and selection events verified directly from `resources/views/vibe/table/*.blade.php`.',
@@ -137,11 +161,18 @@ return [
         'events_headers' => ['Event Name', 'Detail Payload', 'Description'],
         'main_props' => [
             ['variant', "'default' | 'striped' | 'bordered' | 'flush'", "'default'", 'Surface border and alternating row stripe style preset.'],
+            ['size', "'sm' | 'md' | 'lg' | null", 'null', 'Density size preset (backward-compatible with `dense`, which maps to `sm`).'],
+            ['showSizeControl', 'bool', 'false', 'Renders an optional compact density switcher and reset layout button above the table.'],
             ['dense', 'bool', 'false', 'Applies compact vertical and horizontal padding (`py-2 px-3 text-xs`).'],
             ['hoverable', 'bool', 'true', 'Applies `--table-row-hover` row highlight transition on pointer hover.'],
             ['caption', 'string | null', 'null', 'Optional accessible `<caption>` text rendered beneath the table.'],
             ['containerClass', 'string | null', 'null', 'Additional CSS classes appended to the outer `vibe-table-wrapper` container.'],
             ['selectable', 'bool', 'false', 'Enables Shift+Click & Shift+Drag batch selection synced with `<vibe:checkbox>` rows.'],
+            ['resizable', 'bool', 'false', 'Enables opt-in `<colgroup>` column width resizing with pointer capture and keyboard support.'],
+            ['minColumnWidth', 'int', '64', 'Minimum column width in pixels when resizing columns.'],
+            ['reorderRows', 'bool', 'false', 'Enables opt-in row drag-and-drop and keyboard reordering via grip handles.'],
+            ['reorderColumns', 'bool', 'false', 'Enables opt-in column header drag-and-drop and keyboard reordering (guarded against merged cells).'],
+            ['storageKey', 'string | null', 'null', 'Optional `localStorage` key prefix persisting column widths, order, and density size.'],
         ],
         'header_props' => [
             ['sticky', 'bool', 'false', 'Pins header row (`sticky top-0 bg-table-header z-10`) inside scrollable wrappers.'],
@@ -151,11 +182,18 @@ return [
             ['sortable', 'bool', 'false', 'Renders interactive sort toggle button invoking `window.vibeSortTable(this)`.'],
             ['sorted', 'bool', 'false', 'Marks column as actively sorted (`is-sorted-asc` / `is-sorted-desc`).'],
             ['direction', "'asc' | 'desc' | null", 'null', 'Initial `aria-sort` direction icon displayed when `sorted` is true.'],
+            ['columnKey', 'string | null', 'null', 'Stable key used to persist column width and reorder events.'],
+            ['width', 'string | int | null', 'null', 'Initial column width applied to the matching `<col>` element.'],
+            ['minWidth', 'int | null', 'null', 'Per-column minimum width override in pixels when resizing.'],
+            ['maxWidth', 'int | null', 'null', 'Per-column maximum width override in pixels when resizing.'],
+            ['resizable', 'bool', 'inherited', 'Overrides parent `<vibe:table resizable>` for this specific column.'],
+            ['reorderable', 'bool', 'true', 'Set `false` to opt this column out of drag/keyboard column reordering.'],
         ],
         'row_props' => [
             ['selected', 'bool', 'false', 'Applies highlighted primary tint background marking row selection.'],
             ['clickable', 'bool', 'false', 'Applies `cursor-pointer` and active press feedback on interactive rows.'],
-            ['value', 'string | null', 'null', 'Unique row identifier (`vibe:table:value`) reported by `vibe-table-selection-change`.'],
+            ['value', 'string | null', 'null', 'Unique row identifier (`vibe:table:value`) reported by `vibe-table-selection-change` and reorder events.'],
+            ['reorderable', 'bool', 'true', 'Set `false` to opt this row out of row reordering when `reorderRows` is enabled.'],
         ],
         'cell_props' => [
             ['align', "'left' | 'center' | 'right'", "'left'", 'Horizontal text alignment applied to the `<td>` cell.'],
@@ -174,6 +212,11 @@ return [
         ],
         'events' => [
             ['vibe-table-selection-change', '{ values }', 'Dispatched whenever selectable rows change selection via checkboxes, Shift+Click, or Shift+Drag.'],
+            ['vibe-table-column-resize', '{ widths }', 'Dispatched when column width resizing commits via pointer release, keyboard, or reset.'],
+            ['vibe-table-row-reorder', '{ order, fromIndex, toIndex }', 'Dispatched when a row is moved via drag-and-drop or keyboard reorder.'],
+            ['vibe-table-column-reorder', '{ order, fromIndex, toIndex }', 'Dispatched when a column is moved via drag-and-drop or keyboard reorder.'],
+            ['vibe-table-size-change', '{ size }', 'Dispatched when table density switches via `showSizeControl` or `VibeTable.setSize()`.'],
+            ['vibe-table-layout-reset', '{ storageKey }', 'Dispatched when persisted widths, order, and size are cleared via Reset.'],
         ],
     ],
 ];

@@ -2009,3 +2009,76 @@ export function TableSelectionDemo() {
         </div>
     );
 }
+
+export function TableReorderResizeDemo() {
+    const [rowOrder, setRowOrder] = React.useState<string[]>(['t-1', 't-2', 't-3']);
+    const [colOrder, setColOrder] = React.useState<string[]>(['task', 'owner', 'priority']);
+    const rowsById: Record<string, { id: string; task: string; owner: string; priority: string; variant: 'danger' | 'warning' | 'secondary' }> = {
+        't-1': { id: 't-1', task: 'Audit design tokens', owner: 'Nadia', priority: 'High', variant: 'danger' },
+        't-2': { id: 't-2', task: 'Ship API pagination', owner: 'Raka', priority: 'Medium', variant: 'warning' },
+        't-3': { id: 't-3', task: 'Write smoke tests', owner: 'Bima', priority: 'Normal', variant: 'secondary' },
+    };
+    const initialRowIds = ['t-1', 't-2', 't-3'];
+    const initialColKeys = ['task', 'owner', 'priority'];
+    const colTitles: Record<string, { label: string; width: number; minWidth?: number; align?: 'left' | 'right' }> = {
+        task: { label: 'Task', width: 220, minWidth: 140 },
+        owner: { label: 'Owner', width: 140 },
+        priority: { label: 'Priority', width: 130, align: 'right' },
+    };
+
+    return (
+        <div className="w-full space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>Drag column dividers to resize (double-click resets), or drag/Arrow-move grip handles to reorder.</span>
+                <div className="flex flex-wrap items-center gap-1.5 font-mono">
+                    <Badge variant="secondary">rows: {rowOrder.join(' → ')}</Badge>
+                    <Badge variant="secondary">cols: {colOrder.join(' → ')}</Badge>
+                </div>
+            </div>
+            <Table
+                resizable
+                showSizeControl
+                reorderRows
+                reorderColumns
+                storageKey="docs-react-table-layout"
+                onRowReorder={(_from, _to, next) => setRowOrder(next)}
+                onColumnReorder={(_from, _to, next) => setColOrder(next)}
+            >
+                <TableHeader>
+                    <TableRow>
+                        {initialColKeys.map((key) => (
+                            <TableHead
+                                key={key}
+                                columnKey={key}
+                                width={colTitles[key].width}
+                                minWidth={colTitles[key].minWidth}
+                                align={colTitles[key].align}
+                            >
+                                {colTitles[key].label}
+                            </TableHead>
+                        ))}
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {initialRowIds.map((id) => {
+                        const row = rowsById[id];
+                        if (!row) return null;
+                        return (
+                            <TableRow key={row.id} value={row.id}>
+                                {initialColKeys.map((key) => {
+                                    if (key === 'task') return <TableCell key={key} variant="strong">{row.task}</TableCell>;
+                                    if (key === 'owner') return <TableCell key={key} variant="muted">{row.owner}</TableCell>;
+                                    return (
+                                        <TableCell key={key} align="right">
+                                            <Badge variant={row.variant} className="rounded-full">{row.priority}</Badge>
+                                        </TableCell>
+                                    );
+                                })}
+                            </TableRow>
+                        );
+                    })}
+                </TableBody>
+            </Table>
+        </div>
+    );
+}

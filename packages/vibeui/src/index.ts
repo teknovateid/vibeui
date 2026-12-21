@@ -324,6 +324,7 @@ export {
     TableEmpty,
     TablePagination,
     type TableProps,
+    type TableSize,
     type TableVariant,
     type TableHeaderProps,
     type TableRowProps,
@@ -364,6 +365,7 @@ export type {
     DataTableSortDirection,
     DataTableSortRule,
     DataTableState,
+    DataTableDensity,
     DataTableVariant,
     DataTableCollapseMode,
 } from './components/datatable/types';

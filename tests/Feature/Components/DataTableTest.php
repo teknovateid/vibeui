@@ -612,7 +612,9 @@ JS;
             ->assertStatus(200)
             ->assertSee('demo_context_menu_table-context-menu', false)
             ->assertSee('normal-case tracking-normal', false)
-            ->assertSee('@contextmenu.prevent', false);
+            ->assertSee('@contextmenu.prevent', false)
+            ->assertSee('Open Preview', false)
+            ->assertDontSee('docs/context.datatable.preview_action', false);
 
         $users = \App\Models\User::query()->orderBy('id')->take(2)->get();
         expect($users)->toHaveCount(2);
@@ -857,6 +859,51 @@ JS;
                 ->assertSee('id="api-collapse-column"', false)
                 ->assertSee('DemoCollapseAlwaysTable', false)
                 ->assertSee('collapseAlways', false);
+        }
+    });
+
+    it('supports VibeDataTableComponent resize, column reorder, density toggle, storageKey, and DemoLayoutTable docs', function () {
+        $component = \Livewire\Livewire::test(\App\Livewire\DemoLayoutTable::class)
+            ->assertStatus(200);
+
+        $html = $component->html();
+        expect($html)
+            ->toContain('layout_table')
+            ->toContain('vibe:datatable:resizable="true"')
+            ->toContain('vibe:datatable:column-reorder="true"')
+            ->toContain('vibe:datatable:storage-key="docs-datatable-layout"')
+            ->toContain('vibe-datatable-resizable')
+            ->toContain('vibe-datatable-col-reorder')
+            ->toContain('vibe-datatable-density-default')
+            ->toContain('vibe:datatable:resize-handle')
+            ->toContain('vibe:datatable:col-handle')
+            ->toContain('role="separator"');
+
+        $component
+            ->call('setDensity', 'compact')
+            ->assertSet('density', 'compact')
+            ->assertSee('vibe-datatable-density-compact', false)
+            ->call('setDensity', 'relaxed')
+            ->assertSet('density', 'relaxed')
+            ->assertSee('vibe-datatable-density-relaxed', false)
+            ->call('updateColumnOrder', ['email', 'name', 'id', 'created-at'])
+            ->assertSet('columnOrder', ['email', 'name', 'id', 'created-at'])
+            ->call('moveColumnOrder', 'name', -1)
+            ->assertSet('columnOrder', ['name', 'email', 'id', 'created-at'])
+            ->call('resetColumnOrder')
+            ->assertSet('columnOrder', []);
+
+        $this->withVite();
+        foreach (['en', 'id'] as $locale) {
+            $this->withSession(['locale' => $locale])
+                ->get('/docs/blade/datatable')
+                ->assertStatus(200)
+                ->assertSee('id="reorder-resize"', false)
+                ->assertSee('DemoLayoutTable', false)
+                ->assertSee('setResizableColumnsEnabled', false)
+                ->assertSee('setColumnReorderEnabled', false)
+                ->assertSee('setDensityToggleEnabled', false)
+                ->assertSee('setLayoutStorageKey', false);
         }
     });
 });

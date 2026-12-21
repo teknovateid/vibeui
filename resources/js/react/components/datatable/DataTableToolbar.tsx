@@ -9,6 +9,7 @@ import { Select } from '../Select';
 import { formatFilterPillValue, isFilterValueActive } from './query-engine';
 import type {
     DataTableColumn,
+    DataTableDensity,
     DataTableFilter,
     DataTableFilterLayout,
     DataTableFilterValue,
@@ -57,6 +58,15 @@ export interface DataTableToolbarProps<T> {
     onStartReorder: () => void;
     onFinishReorder: () => void;
     onCancelReorder: () => void;
+
+    reorderableColumns?: boolean;
+    onMoveColumn?: (key: string, direction: -1 | 1) => void;
+    onResetColumnLayout?: () => void;
+    hasCustomColumnLayout?: boolean;
+
+    showDensityToggle?: boolean;
+    density?: DataTableDensity;
+    onDensityChange?: (density: DataTableDensity) => void;
 
     toolbarLeftStart?: React.ReactNode;
     toolbarLeftEnd?: React.ReactNode;
@@ -279,6 +289,13 @@ export function DataTableToolbar<T>({
     onStartReorder,
     onFinishReorder,
     onCancelReorder,
+    reorderableColumns = false,
+    onMoveColumn,
+    onResetColumnLayout,
+    hasCustomColumnLayout = false,
+    showDensityToggle = false,
+    density = 'default',
+    onDensityChange,
     toolbarLeftStart,
     toolbarLeftEnd,
     toolbarRightStart,
@@ -581,8 +598,8 @@ export function DataTableToolbar<T>({
                                             </svg>
                                         </DropdownTrigger>
 
-                                        <DropdownMenu align="end" className="w-56 max-h-72 overflow-y-auto p-1.5">
-                                            <div className="border-b border-border/50 pb-1.5 mb-1.5 px-2 pt-1">
+                                        <DropdownMenu align="end" className="w-64 max-h-72 overflow-y-auto p-1.5">
+                                            <div className="border-b border-border/50 pb-1.5 mb-1.5 px-2 pt-1 flex items-center justify-between gap-2">
                                                 <Checkbox
                                                     size="sm"
                                                     checked={allColumnsSelected}
@@ -592,21 +609,118 @@ export function DataTableToolbar<T>({
                                                         else onSelectAllColumns();
                                                     }}
                                                 />
+                                                {hasCustomColumnLayout && onResetColumnLayout ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={onResetColumnLayout}
+                                                        className="text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                                    >
+                                                        {labels.resetColumns}
+                                                    </button>
+                                                ) : null}
                                             </div>
                                             <div className="space-y-1 px-2 pb-1">
-                                                {selectableColumns.map((col) => {
+                                                {selectableColumns.map((col, idx) => {
                                                     const checked = visibleColumnKeys.includes(col.key);
+                                                    const canMove = Boolean(reorderableColumns && col.reorderable !== false && onMoveColumn);
                                                     return (
-                                                        <Checkbox
-                                                            key={col.key}
-                                                            size="sm"
-                                                            checked={checked}
-                                                            label={col.title}
-                                                            onCheckedChange={() => onToggleColumn(col.key)}
-                                                        />
+                                                        <div key={col.key} className="flex items-center justify-between gap-1">
+                                                            <Checkbox
+                                                                size="sm"
+                                                                checked={checked}
+                                                                label={col.title}
+                                                                onCheckedChange={() => onToggleColumn(col.key)}
+                                                            />
+                                                            {canMove ? (
+                                                                <span className="inline-flex items-center gap-0.5 shrink-0">
+                                                                    <button
+                                                                        type="button"
+                                                                        disabled={idx === 0}
+                                                                        aria-label={`${labels.moveColumnLeft}: ${typeof col.title === 'string' ? col.title : col.key}`}
+                                                                        onClick={() => onMoveColumn?.(col.key, -1)}
+                                                                        className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 cursor-pointer"
+                                                                    >
+                                                                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                                                            <path d="M18 15l-6-6-6 6" />
+                                                                        </svg>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        disabled={idx === selectableColumns.length - 1}
+                                                                        aria-label={`${labels.moveColumnRight}: ${typeof col.title === 'string' ? col.title : col.key}`}
+                                                                        onClick={() => onMoveColumn?.(col.key, 1)}
+                                                                        className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 cursor-pointer"
+                                                                    >
+                                                                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                                                            <path d="M6 9l6 6 6-6" />
+                                                                        </svg>
+                                                                    </button>
+                                                                </span>
+                                                            ) : null}
+                                                        </div>
                                                     );
                                                 })}
                                             </div>
+                                        </DropdownMenu>
+                                    </Dropdown>
+                                </div>
+                            ) : null}
+
+                            {showDensityToggle && onDensityChange ? (
+                                <div className="shrink-0">
+                                    <Dropdown className="w-auto">
+                                        <DropdownTrigger
+                                            aria-label={labels.density}
+                                            title={`${labels.density}: ${
+                                                density === 'compact'
+                                                    ? labels.densityCompact
+                                                    : density === 'relaxed'
+                                                      ? labels.densityRelaxed
+                                                      : labels.densityDefault
+                                            }`}
+                                            className="vibe-datatable-control inline-flex items-center justify-center size-9 rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted shadow-2xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring select-none"
+                                        >
+                                            {density === 'compact' ? (
+                                                <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                                                    <path d="M4 7h16M4 10.3h16M4 13.7h16M4 17h16" />
+                                                </svg>
+                                            ) : density === 'relaxed' ? (
+                                                <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                                                    <path d="M4 6h16M4 18h16" />
+                                                </svg>
+                                            ) : (
+                                                <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                                                    <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+                                                </svg>
+                                            )}
+                                        </DropdownTrigger>
+                                        <DropdownMenu align="end" variant="compact" className="min-w-36 p-1">
+                                            <div className="px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                                                {labels.density}
+                                            </div>
+                                            {(
+                                                [
+                                                    ['compact', labels.densityCompact],
+                                                    ['default', labels.densityDefault],
+                                                    ['relaxed', labels.densityRelaxed],
+                                                ] as Array<[DataTableDensity, string]>
+                                            ).map(([key, text]) => (
+                                                <DropdownItem
+                                                    key={key}
+                                                    onClick={() => onDensityChange?.(key)}
+                                                    className={cn(
+                                                        'flex items-center justify-between gap-2 text-xs',
+                                                        density === key && 'bg-muted font-medium text-foreground',
+                                                    )}
+                                                >
+                                                    <span>{text}</span>
+                                                    {density === key ? (
+                                                        <svg className="size-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                            <path d="M20 6 9 17l-5-5" />
+                                                        </svg>
+                                                    ) : null}
+                                                </DropdownItem>
+                                            ))}
                                         </DropdownMenu>
                                     </Dropdown>
                                 </div>

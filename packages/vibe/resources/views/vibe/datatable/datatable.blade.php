@@ -101,8 +101,9 @@
                             <x-livewire-tables::table.th.collapsed-columns />
                         @endif
 
-                        @tableloop($this->selectedVisibleColumns as $index => $column)
-                            <x-livewire-tables::table.th wire:key="{{ $tableName.'-table-head-'.$index }}" :$column :$index />
+                        @php($orderedHeaderColumns = method_exists($this, 'getOrderedSelectedVisibleColumns') ? $this->getOrderedSelectedVisibleColumns() : $this->selectedVisibleColumns)
+                        @tableloop($orderedHeaderColumns as $index => $column)
+                            <x-livewire-tables::table.th wire:key="{{ $tableName.'-table-head-'.$column->getSlug() }}" :$column :$index />
                         @endtableloop
                     </x-slot>
 
@@ -122,7 +123,7 @@
                         @php($getCurrentlyReorderingStatus = $this->getCurrentlyReorderingStatus)
                         @php($showBulkActionsSections = $this->showBulkActionsSections)
                         @php($showCollapsingColumnSections = $this->showCollapsingColumnSections)
-                        @php($selectedVisibleColumns = $this->selectedVisibleColumns)
+                        @php($selectedVisibleColumns = method_exists($this, 'getOrderedSelectedVisibleColumns') ? $this->getOrderedSelectedVisibleColumns() : $this->selectedVisibleColumns)
 
                         @tableloop ($currentRows as $rowIndex => $row)
                             <x-livewire-tables::table.tr wire:key="{{ $tableName }}-row-wrap-{{ $row->{$primaryKey} }}" :$row :$rowIndex>

@@ -381,5 +381,131 @@
         </vibe:preview>
     </x-docs.ui.section>
 
+    {{-- 6. Row & Column Reorder --}}
+    <x-docs.ui.section
+        id="reorder"
+        :title="__('docs/table.reorder.title')"
+        :description="__('docs/table.reorder.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/table.reorder.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:table reorder-rows reorder-columns>
+    <\vibe:table.header>
+        <\vibe:table.column column-key="task">{{ __('docs/table.reorder.col_task') }}</\vibe:table.column>
+        <\vibe:table.column column-key="owner">{{ __('docs/table.reorder.col_owner') }}</\vibe:table.column>
+        <\vibe:table.column column-key="priority" align="right">{{ __('docs/table.reorder.col_priority') }}</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row value="t-1">
+            <\vibe:table.cell variant="strong">Design tokens</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">Nadia</\vibe:table.cell>
+            <\vibe:table.cell align="right"><\vibe:badge variant="danger">High</\vibe:badge></\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+</\vibe:table>
+            </vibe:preview.code>
+
+            <div
+                class="w-full space-y-3"
+                x-data="{ rowOrder: ['t-1', 't-2', 't-3'], colOrder: ['task', 'owner', 'priority'] }"
+                @vibe-table-row-reorder="rowOrder = $event.detail.order"
+                @vibe-table-column-reorder="colOrder = $event.detail.order"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>{{ __('docs/table.reorder.hint') }}</span>
+                    <div class="flex flex-wrap items-center gap-1.5 font-mono">
+                        <vibe:badge variant="secondary" x-text="'rows: ' + rowOrder.join(' → ')" />
+                        <vibe:badge variant="secondary" x-text="'cols: ' + colOrder.join(' → ')" />
+                    </div>
+                </div>
+
+                <vibe:table reorder-rows reorder-columns>
+                    <vibe:table.header>
+                        <vibe:table.column column-key="task">{{ __('docs/table.reorder.col_task') }}</vibe:table.column>
+                        <vibe:table.column column-key="owner">{{ __('docs/table.reorder.col_owner') }}</vibe:table.column>
+                        <vibe:table.column column-key="priority" align="right">{{ __('docs/table.reorder.col_priority') }}</vibe:table.column>
+                    </vibe:table.header>
+                    <vibe:table.rows>
+                        <vibe:table.row value="t-1">
+                            <vibe:table.cell variant="strong">{{ __('docs/table.reorder.row_1') }}</vibe:table.cell>
+                            <vibe:table.cell variant="muted">Nadia</vibe:table.cell>
+                            <vibe:table.cell align="right"><vibe:badge variant="danger" class="rounded-full">High</vibe:badge></vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row value="t-2">
+                            <vibe:table.cell variant="strong">{{ __('docs/table.reorder.row_2') }}</vibe:table.cell>
+                            <vibe:table.cell variant="muted">Raka</vibe:table.cell>
+                            <vibe:table.cell align="right"><vibe:badge variant="warning" class="rounded-full">Medium</vibe:badge></vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row value="t-3">
+                            <vibe:table.cell variant="strong">{{ __('docs/table.reorder.row_3') }}</vibe:table.cell>
+                            <vibe:table.cell variant="muted">Bima</vibe:table.cell>
+                            <vibe:table.cell align="right"><vibe:badge variant="secondary" class="rounded-full">Normal</vibe:badge></vibe:table.cell>
+                        </vibe:table.row>
+                    </vibe:table.rows>
+                </vibe:table>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
+    {{-- 7. Column Resizing & Density Size Control --}}
+    <x-docs.ui.section
+        id="resize-density"
+        :title="__('docs/table.resize_density.title')"
+        :description="__('docs/table.resize_density.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/table.resize_density.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:table resizable show-size-control size="md" storage-key="docs-table-layout">
+    <\vibe:table.header>
+        <\vibe:table.column column-key="service" width="220" min-width="140">{{ __('docs/table.resize_density.col_service') }}</\vibe:table.column>
+        <\vibe:table.column column-key="region" width="160">{{ __('docs/table.resize_density.col_region') }}</\vibe:table.column>
+        <\vibe:table.column column-key="latency" :resizable="false" align="right">{{ __('docs/table.resize_density.col_latency') }}</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">Auth Gateway</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">ap-southeast-1</\vibe:table.cell>
+            <\vibe:table.cell align="right">18 ms</\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+</\vibe:table>
+            </vibe:preview.code>
+
+            <div class="w-full space-y-2">
+                <p class="text-xs text-muted-foreground">{{ __('docs/table.resize_density.hint') }}</p>
+                <vibe:table resizable show-size-control size="md" storage-key="docs-table-layout">
+                    <vibe:table.header>
+                        <vibe:table.column column-key="service" width="220" min-width="140">{{ __('docs/table.resize_density.col_service') }}</vibe:table.column>
+                        <vibe:table.column column-key="region" width="160">{{ __('docs/table.resize_density.col_region') }}</vibe:table.column>
+                        <vibe:table.column column-key="status" width="140">{{ __('docs/table.resize_density.col_status') }}</vibe:table.column>
+                        <vibe:table.column column-key="latency" :resizable="false" align="right">{{ __('docs/table.resize_density.col_latency') }}</vibe:table.column>
+                    </vibe:table.header>
+                    <vibe:table.rows>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong">Auth Gateway</vibe:table.cell>
+                            <vibe:table.cell variant="muted">ap-southeast-1</vibe:table.cell>
+                            <vibe:table.cell><vibe:badge variant="success" class="rounded-full">Healthy</vibe:badge></vibe:table.cell>
+                            <vibe:table.cell align="right">18 ms</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong">Billing Worker</vibe:table.cell>
+                            <vibe:table.cell variant="muted">ap-southeast-3</vibe:table.cell>
+                            <vibe:table.cell><vibe:badge variant="warning" class="rounded-full">Degraded</vibe:badge></vibe:table.cell>
+                            <vibe:table.cell align="right">142 ms</vibe:table.cell>
+                        </vibe:table.row>
+                        <vibe:table.row>
+                            <vibe:table.cell variant="strong">Webhook Relay</vibe:table.cell>
+                            <vibe:table.cell variant="muted">us-east-1</vibe:table.cell>
+                            <vibe:table.cell><vibe:badge variant="success" class="rounded-full">Healthy</vibe:badge></vibe:table.cell>
+                            <vibe:table.cell align="right">31 ms</vibe:table.cell>
+                        </vibe:table.row>
+                    </vibe:table.rows>
+                </vibe:table>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
     @include('docs.table.partials.api-reference')
 </x-docs.ui.page>

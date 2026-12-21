@@ -33,4 +33,13 @@ return [
     'confirm_unselect_cancel' => 'Batal',
     'details' => 'Detail',
     'toggle_details' => 'Tampilkan detail baris',
+    'density' => 'Kepadatan',
+    'density_compact' => 'Padat',
+    'density_default' => 'Standar',
+    'density_relaxed' => 'Lega',
+    'reorder_columns' => 'Urutkan kolom',
+    'reset_layout' => 'Reset tata letak',
+    'resize_column' => 'Ubah lebar kolom :name',
+    'move_column_up' => 'Geser kolom lebih awal',
+    'move_column_down' => 'Geser kolom lebih akhir',
 ];

@@ -632,6 +632,35 @@ export function DataTableReorderDemo() {
     );
 }
 
+export function DataTableReorderResizeDemo() {
+    const toast = useOptionalVibeToast();
+    const [orderedRows, setOrderedRows] = React.useState<DemoUserRow[]>(() => BASE_USERS.slice(0, 6));
+
+    return (
+        <div className="w-full">
+            <DataTable
+                rows={orderedRows}
+                columns={[
+                    { key: 'id', title: 'ID', width: 88, minWidth: 64, searchable: true },
+                    { key: 'name', title: 'Name', width: 200, minWidth: 120, sortable: true, searchable: true },
+                    { key: 'role', title: 'Role', width: 130, sortable: true, render: (r) => <RoleBadge role={r.role} /> },
+                    { key: 'email', title: 'Email', width: 240, sortable: true, searchable: true },
+                ]}
+                resizableColumns
+                reorderableColumns
+                showDensityToggle
+                reorderable
+                storageKey="docs-react-datatable-layout"
+                onReorder={(nextRows) => {
+                    setOrderedRows(nextRows);
+                    toast?.success('Updated row sequence.');
+                }}
+                pagination={false}
+            />
+        </div>
+    );
+}
+
 export function DataTablePerformanceLazyDemo() {
     return (
         <div className="w-full">

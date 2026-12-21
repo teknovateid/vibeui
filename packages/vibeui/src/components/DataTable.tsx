@@ -28,6 +28,7 @@ import type {
     DataTableColumnSlotContext,
     DataTableConfirmConfig,
     DataTableContextMenuEntry,
+    DataTableDensity,
     DataTableFilterValue,
     DataTableLabels,
     DataTableProps,
@@ -35,6 +36,7 @@ import type {
     DataTableState,
 } from './datatable/types';
 import { useShiftDragRowSelection } from './datatable/useShiftDragRowSelection';
+import { useTableColumnResize, type TableColumnResizeLimits } from './datatable/useTableColumnResize';
 
 const DEFAULT_LABELS: Required<DataTableLabels> = {
     searchPlaceholder: 'Search...',
@@ -75,7 +77,41 @@ const DEFAULT_LABELS: Required<DataTableLabels> = {
     confirmDeleteMessage: 'Are you sure you want to continue with this action?',
     confirmDeleteConfirm: 'Confirm',
     confirmDeleteCancel: 'Cancel',
+    density: 'Density',
+    densityCompact: 'Compact',
+    densityDefault: 'Default',
+    densityRelaxed: 'Relaxed',
+    reorderColumns: 'Reorder columns',
+    resetColumns: 'Reset',
+    resizeColumn: 'Resize column :name',
+    moveColumnLeft: 'Move column earlier',
+    moveColumnRight: 'Move column later',
+    moveRowUp: 'Move row up',
+    moveRowDown: 'Move row down',
 };
+
+function readDtStoredJson<T>(storageKey: string | undefined, suffix: string): T | null {
+    if (!storageKey || typeof window === 'undefined') return null;
+    try {
+        const raw = window.localStorage.getItem(`${storageKey}:${suffix}`);
+        return raw ? (JSON.parse(raw) as T) : null;
+    } catch {
+        return null;
+    }
+}
+
+function writeDtStoredJson(storageKey: string | undefined, suffix: string, value: unknown) {
+    if (!storageKey || typeof window === 'undefined') return;
+    try {
+        if (value === null || value === undefined || (Array.isArray(value) && value.length === 0)) {
+            window.localStorage.removeItem(`${storageKey}:${suffix}`);
+        } else {
+            window.localStorage.setItem(`${storageKey}:${suffix}`, JSON.stringify(value));
+        }
+    } catch {
+        // Ignore storage failures
+    }
+}
 
 const BORDERED_CLASSES =
     'border-collapse [&_th]:border [&_th]:border-table-border [&_td]:border [&_td]:border-table-border';
@@ -411,7 +447,7 @@ const MemoDataTableRow = React.memo(function DataTableRowInner<T>({
                                         <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                                             {col.title}
                                         </dt>
-                                        <dd className="mt-0.5 text-sm text-foreground whitespace-normal break-words">
+                                        <dd className="mt-0.5 text-sm text-foreground whitespace-normal wrap-break-word">
                                             {valueNode}
                                         </dd>
                                     </div>
@@ -485,6 +521,20 @@ export function DataTable<T = Record<string, unknown>>({
     dragSelect,
     reorderable = false,
     onReorder,
+    resizableColumns = false,
+    minColumnWidth = 64,
+    columnWidths: controlledColumnWidths,
+    defaultColumnWidths,
+    onColumnWidthsChange,
+    reorderableColumns = false,
+    columnOrder: controlledColumnOrder,
+    defaultColumnOrder,
+    onColumnOrderChange,
+    density: controlledDensity,
+    defaultDensity = 'default',
+    onDensityChange,
+    showDensityToggle = false,
+    storageKey,
     contextMenu,
     contextMenuItems,
     contextMenuWidth = '48',
@@ -663,6 +713,30 @@ export function DataTable<T = Record<string, unknown>>({
     const [dragSourceIdx, setDragSourceIdx] = React.useState<number | null>(null);
     const [dragTargetInfo, setDragTargetInfo] = React.useState<{ idx: number; pos: 'top' | 'bottom' } | null>(null);
 
+    // Column Order & Density state (optional localStorage persistence via storageKey)
+    const [uncontrolledColumnOrder, setUncontrolledColumnOrder] = React.useState<string[]>(() => {
+        const stored = readDtStoredJson<string[]>(storageKey, 'colOrder');
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+        return defaultColumnOrder ?? [];
+    });
+    const rawColumnOrder = controlledColumnOrder ?? uncontrolledColumnOrder;
+
+    const [uncontrolledDensity, setUncontrolledDensity] = React.useState<DataTableDensity>(() => {
+        const stored = readDtStoredJson<string>(storageKey, 'density');
+        if (stored === 'compact' || stored === 'default' || stored === 'relaxed') return stored;
+        return defaultDensity;
+    });
+    const activeDensity: DataTableDensity = controlledDensity ?? uncontrolledDensity;
+
+    const orderedColumns = React.useMemo(() => {
+        if (!reorderableColumns && rawColumnOrder.length === 0) return columns;
+        const orderKeys = rawColumnOrder.filter((k) => columns.some((c) => c.key === k));
+        const missing = columns.filter((c) => !orderKeys.includes(c.key)).map((c) => c.key);
+        const fullOrder = [...orderKeys, ...missing];
+        const byKey = new Map(columns.map((c) => [c.key, c]));
+        return fullOrder.map((k) => byKey.get(k)!).filter(Boolean);
+    }, [columns, rawColumnOrder, reorderableColumns]);
+
     React.useEffect(() => {
         if (!reordering) {
             setDraftOrderRows(rows);
@@ -722,9 +796,59 @@ export function DataTable<T = Record<string, unknown>>({
                 page: partial.page ?? activePage,
                 perPage: partial.perPage ?? activePerPage,
                 visibleColumns: partial.visibleColumns ?? activeVisibleColumns,
+                columnOrder: partial.columnOrder ?? rawColumnOrder,
+                columnWidths: partial.columnWidths,
+                density: partial.density ?? activeDensity,
             });
         },
-        [activeColumnSearch, activeFilterValues, activePage, activePerPage, activeSearch, activeSorts, activeVisibleColumns, onStateChange],
+        [activeColumnSearch, activeDensity, activeFilterValues, activePage, activePerPage, activeSearch, activeSorts, activeVisibleColumns, onStateChange, rawColumnOrder],
+    );
+
+    const handleDensityChange = React.useCallback(
+        (next: DataTableDensity) => {
+            if (controlledDensity === undefined) {
+                setUncontrolledDensity(next);
+            }
+            writeDtStoredJson(storageKey, 'density', next);
+            onDensityChange?.(next);
+            emitStateChange({ density: next });
+            setStatusAnnouncement(`${labels.density}: ${next}`);
+        },
+        [controlledDensity, emitStateChange, labels.density, onDensityChange, storageKey],
+    );
+
+    const commitColumnOrder = React.useCallback(
+        (nextOrder: string[]) => {
+            if (controlledColumnOrder === undefined) {
+                setUncontrolledColumnOrder(nextOrder);
+            }
+            writeDtStoredJson(storageKey, 'colOrder', nextOrder);
+            onColumnOrderChange?.(nextOrder);
+            emitStateChange({ columnOrder: nextOrder });
+        },
+        [controlledColumnOrder, emitStateChange, onColumnOrderChange, storageKey],
+    );
+
+    const handleMoveColumn = React.useCallback(
+        (key: string, direction: -1 | 1) => {
+            const currentKeys = orderedColumns.map((c) => c.key);
+            const selectableKeys = orderedColumns
+                .filter((c) => !c.excludeFromColumnSelect && c.reorderable !== false)
+                .map((c) => c.key);
+            const pos = selectableKeys.indexOf(key);
+            const targetPos = pos + direction;
+            if (pos < 0 || targetPos < 0 || targetPos >= selectableKeys.length) return;
+            const neighborKey = selectableKeys[targetPos];
+            const idxA = currentKeys.indexOf(key);
+            const idxB = currentKeys.indexOf(neighborKey);
+            if (idxA < 0 || idxB < 0) return;
+            const next = [...currentKeys];
+            const [moved] = next.splice(idxA, 1);
+            next.splice(idxB, 0, moved);
+            commitColumnOrder(next);
+            setStatusAnnouncement(`Column ${key} moved`);
+        },
+        [commitColumnOrder, orderedColumns],
     );
 
     const setPageSafe = React.useCallback(
@@ -930,9 +1054,9 @@ export function DataTable<T = Record<string, unknown>>({
 
     // Visible columns resolution (always retain excludeFromColumnSelect columns such as Actions unless explicitly toggled)
     const displayedColumns = React.useMemo(() => {
-        if (!columnSelect) return columns;
-        return columns.filter((col) => col.excludeFromColumnSelect || activeVisibleColumns.includes(col.key));
-    }, [activeVisibleColumns, columnSelect, columns]);
+        if (!columnSelect) return orderedColumns;
+        return orderedColumns.filter((col) => col.excludeFromColumnSelect || activeVisibleColumns.includes(col.key));
+    }, [activeVisibleColumns, columnSelect, orderedColumns]);
 
     // Query execution
     const queryResult = React.useMemo(() => {
@@ -1363,55 +1487,344 @@ export function DataTable<T = Record<string, unknown>>({
         setReordering(false);
     }, [rows]);
 
-    const renderSortableHeaderCell = (col: DataTableColumn<T>, keyPrefix: string) => {
+    const colLimits = React.useMemo<Record<string, TableColumnResizeLimits>>(() => {
+        const map: Record<string, TableColumnResizeLimits> = {};
+        columns.forEach((col) => {
+            if (col.minWidth !== undefined || col.maxWidth !== undefined) {
+                map[col.key] = { minWidth: col.minWidth, maxWidth: col.maxWidth };
+            }
+        });
+        return map;
+    }, [columns]);
+
+    const prefixColKeys = React.useMemo(() => {
+        const keys: string[] = [];
+        if (reordering) keys.push('__prefix_reorder');
+        if (hasBulkActions) keys.push('__prefix_bulk');
+        if (hasCollapsedCols) keys.push('__prefix_collapse');
+        return keys;
+    }, [hasBulkActions, hasCollapsedCols, reordering]);
+
+    const allColgroupKeys = React.useMemo(
+        () => [...prefixColKeys, ...displayedColumns.map((c) => c.key)],
+        [displayedColumns, prefixColKeys],
+    );
+
+    const declaredColWidths = React.useMemo<Record<string, number | string>>(() => {
+        const map: Record<string, number | string> = {};
+        displayedColumns.forEach((col) => {
+            if (col.width !== undefined && col.width !== null) {
+                map[col.key] = col.width;
+            }
+        });
+        return map;
+    }, [displayedColumns]);
+
+    const {
+        widths: activeColumnWidths,
+        activeResizeKey,
+        hasExplicitWidths,
+        startResize: startColResize,
+        resetColumnWidth,
+        resetAllWidths,
+        handleResizeKeyDown: handleColResizeKeyDown,
+    } = useTableColumnResize({
+        tableRef,
+        enabled: resizableColumns,
+        columnKeys: allColgroupKeys,
+        controlledWidths: controlledColumnWidths,
+        defaultWidths: defaultColumnWidths,
+        onWidthsChange: (nextWidths) => {
+            onColumnWidthsChange?.(nextWidths);
+            emitStateChange({ columnWidths: nextWidths });
+        },
+        minWidth: minColumnWidth,
+        columnLimits: colLimits,
+        declaredWidths: declaredColWidths,
+        storageKey,
+        onAnnounce: setStatusAnnouncement,
+    });
+
+    const hasAnyDeclaredColWidth = React.useMemo(
+        () => displayedColumns.some((c) => c.width !== undefined && c.width !== null),
+        [displayedColumns],
+    );
+
+    const hasCustomColumnLayout = rawColumnOrder.length > 0 || Object.keys(activeColumnWidths).length > 0;
+    const handleResetColumnLayout = React.useCallback(() => {
+        if (reorderableColumns || rawColumnOrder.length > 0) {
+            commitColumnOrder([]);
+        }
+        if (resizableColumns || Object.keys(activeColumnWidths).length > 0) {
+            resetAllWidths();
+        }
+        setStatusAnnouncement('Column layout reset');
+    }, [activeColumnWidths, commitColumnOrder, rawColumnOrder.length, reorderableColumns, resetAllWidths, resizableColumns]);
+
+    const colReorderKbRef = React.useRef<{ key: string; handle: HTMLElement; startOrder: string[] } | null>(null);
+    const startHeaderColDrag = React.useCallback(
+        (
+            colKey: string,
+            th: HTMLTableCellElement,
+            handle: HTMLElement,
+            event: React.PointerEvent<HTMLElement>,
+            immediate = true,
+        ) => {
+            if (!reorderableColumns || event.button !== 0) return;
+            const table = tableRef.current;
+            if (!table) return;
+            const headerThs = Array.from(table.querySelectorAll<HTMLTableCellElement>('thead tr:first-child > th[data-vibe-col-key]'));
+            const fromKeyIdx = headerThs.findIndex((el) => el.getAttribute('data-vibe-col-key') === colKey);
+            if (fromKeyIdx < 0) return;
+
+            if (immediate) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            const pointerId = event.pointerId;
+            const startX = event.clientX;
+            let active = immediate;
+            let targetKey = colKey;
+
+            const clearMarkers = () => {
+                headerThs.forEach((el) => el.classList.remove('vibe-table-col-drop-start', 'vibe-table-col-drop-end'));
+            };
+
+            const activate = () => {
+                if (active) return;
+                active = true;
+                th.classList.add('vibe-table-col-dragging');
+                document.body.classList.add('vibe-body-table-reordering');
+                try { handle.setPointerCapture?.(pointerId); } catch {}
+            };
+
+            const onMove = (e: PointerEvent) => {
+                if (e.pointerId !== pointerId) return;
+                if (!active) {
+                    if (Math.abs(e.clientX - startX) < 5) return;
+                    activate();
+                }
+                const rtl = typeof getComputedStyle === 'function' && getComputedStyle(table).direction === 'rtl';
+                clearMarkers();
+                for (let i = 0; i < headerThs.length; i++) {
+                    const rect = headerThs[i].getBoundingClientRect();
+                    const before = rtl ? e.clientX > rect.left + rect.width / 2 : e.clientX < rect.left + rect.width / 2;
+                    if (before) {
+                        const k = headerThs[i].getAttribute('data-vibe-col-key') || '';
+                        if (k && k !== colKey) headerThs[i].classList.add('vibe-table-col-drop-start');
+                        targetKey = k || colKey;
+                        return;
+                    }
+                }
+                const last = headerThs[headerThs.length - 1];
+                if (last) {
+                    const k = last.getAttribute('data-vibe-col-key') || '';
+                    if (k && k !== colKey) last.classList.add('vibe-table-col-drop-end');
+                    targetKey = k || colKey;
+                }
+            };
+
+            const cleanup = (commit: boolean) => {
+                const wasActive = active;
+                clearMarkers();
+                th.classList.remove('vibe-table-col-dragging');
+                document.body.classList.remove('vibe-body-table-reordering');
+                document.removeEventListener('pointermove', onMove);
+                document.removeEventListener('pointerup', onUp);
+                document.removeEventListener('pointercancel', onCancel);
+                document.removeEventListener('keydown', onEsc, true);
+                try { if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId); } catch {}
+
+                if (wasActive && !immediate) {
+                    const suppressClick = (clickEvt: MouseEvent) => {
+                        clickEvt.preventDefault();
+                        clickEvt.stopPropagation();
+                    };
+                    document.addEventListener('click', suppressClick, true);
+                    setTimeout(() => document.removeEventListener('click', suppressClick, true), 0);
+                }
+
+                if (!wasActive) return;
+
+                if (commit && targetKey !== colKey) {
+                    const currentKeys = orderedColumns.map((c) => c.key);
+                    const fromIdx = currentKeys.indexOf(colKey);
+                    const toIdx = currentKeys.indexOf(targetKey);
+                    if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
+                        const next = [...currentKeys];
+                        const [moved] = next.splice(fromIdx, 1);
+                        next.splice(toIdx, 0, moved);
+                        commitColumnOrder(next);
+                        setStatusAnnouncement(`Column ${colKey} moved`);
+                    }
+                } else if (!commit) {
+                    setStatusAnnouncement('Column reorder cancelled');
+                }
+            };
+
+            const onUp = (e: PointerEvent) => { if (e.pointerId === pointerId) cleanup(true); };
+            const onCancel = (e: PointerEvent) => { if (e.pointerId === pointerId) cleanup(false); };
+            const onEsc = (e: KeyboardEvent) => { if (active && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cleanup(false); } };
+
+            if (active) {
+                th.classList.add('vibe-table-col-dragging');
+                document.body.classList.add('vibe-body-table-reordering');
+                try { handle.setPointerCapture?.(pointerId); } catch {}
+            }
+            document.addEventListener('pointermove', onMove);
+            document.addEventListener('pointerup', onUp);
+            document.addEventListener('pointercancel', onCancel);
+            document.addEventListener('keydown', onEsc, true);
+        },
+        [commitColumnOrder, orderedColumns, reorderableColumns],
+    );
+
+    const renderSortableHeaderCell = (col: DataTableColumn<T>, keyPrefix: string, colIndex: number) => {
         const sortKey = col.sortKey ?? col.key;
         const sortRule = activeSorts.find((s) => s.key === sortKey);
         const ariaSort = col.sortable && sortRule ? (sortRule.direction === 'asc' ? 'ascending' : 'descending') : undefined;
         const customTh = typeof thClassName === 'function' ? thClassName(col) : thClassName;
+        const isColResizable = keyPrefix === 'th' && resizableColumns && col.resizable !== false;
+        const isColReorderable = keyPrefix === 'th' && reorderableColumns && !reordering && col.reorderable !== false;
+        const titleStr = typeof col.title === 'string' ? col.title : col.key;
 
         return (
             <th
                 key={`${keyPrefix}-${col.key}`}
                 scope="col"
+                data-vibe-col-key={col.key}
                 aria-sort={ariaSort}
+                onPointerDown={
+                    isColReorderable
+                        ? (e) => {
+                              const target = e.target as HTMLElement | null;
+                              if (target?.closest('.vibe-table-resize-handle, .vibe-table-col-handle, input, select, textarea, label')) return;
+                              startHeaderColDrag(col.key, e.currentTarget, e.currentTarget, e, false);
+                          }
+                        : undefined
+                }
                 className={cn(
                     'py-3 px-4 text-xs font-semibold uppercase tracking-wider text-table-header-foreground select-none whitespace-nowrap',
                     getAlignClass(col.align),
                     getCollapseHideClass(col.collapse),
+                    (isColResizable || isColReorderable) && 'relative',
                     customTh,
                     col.headerClassName,
                 )}
             >
-                {col.sortable && !reordering ? (
+                {isColReorderable ? (
                     <button
                         type="button"
-                        aria-description="Sortable"
-                        onClick={() => handleToggleSort(col)}
-                        className={cn(
-                            'group inline-flex items-center gap-1.5 w-full text-xs font-semibold uppercase tracking-wider text-table-header-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm',
-                            col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start',
-                        )}
+                        aria-pressed="false"
+                        aria-label={`${labels.reorderColumns}: ${titleStr}`}
+                        title={labels.reorderColumns}
+                        onPointerDown={(e) => {
+                            const thEl = e.currentTarget.closest('th');
+                            if (thEl) startHeaderColDrag(col.key, thEl, e.currentTarget, e, true);
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === ' ' || e.key === 'Enter') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (!colReorderKbRef.current) {
+                                    colReorderKbRef.current = {
+                                        key: col.key,
+                                        handle: e.currentTarget,
+                                        startOrder: orderedColumns.map((c) => c.key),
+                                    };
+                                    e.currentTarget.setAttribute('aria-pressed', 'true');
+                                } else {
+                                    colReorderKbRef.current.handle.setAttribute('aria-pressed', 'false');
+                                    colReorderKbRef.current = null;
+                                }
+                                return;
+                            }
+                            if (e.key === 'Escape' && colReorderKbRef.current) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                commitColumnOrder(colReorderKbRef.current.startOrder);
+                                colReorderKbRef.current.handle.setAttribute('aria-pressed', 'false');
+                                colReorderKbRef.current = null;
+                                return;
+                            }
+                            if (colReorderKbRef.current && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleMoveColumn(col.key, e.key === 'ArrowRight' ? 1 : -1);
+                            }
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="vibe-table-reorder-handle vibe-table-col-handle inline-flex items-center justify-center size-4 rounded text-muted-foreground/70 hover:text-foreground hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        <span>{col.title}</span>
-                        <span className="relative inline-flex items-center shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" aria-hidden="true">
-                            {sortRule?.direction === 'asc' ? (
-                                <svg className="size-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M19 15l-7-6-7 6" />
-                                </svg>
-                            ) : sortRule?.direction === 'desc' ? (
-                                <svg className="size-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M19 9l-7 6-7-6" />
-                                </svg>
-                            ) : (
-                                <svg className="size-3.5 opacity-40 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M16 9.5l-4-4-4 4M8 14.5l4 4 4-4" />
-                                </svg>
-                            )}
-                        </span>
+                        <svg className="size-3 pointer-events-none" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="9" cy="6" r="1.5" />
+                            <circle cx="15" cy="6" r="1.5" />
+                            <circle cx="9" cy="12" r="1.5" />
+                            <circle cx="15" cy="12" r="1.5" />
+                            <circle cx="9" cy="18" r="1.5" />
+                            <circle cx="15" cy="18" r="1.5" />
+                        </svg>
                     </button>
-                ) : (
-                    col.title
-                )}
+                ) : null}
+
+                <div
+                    className={cn(
+                        'inline-flex items-center gap-1 w-full min-w-0',
+                        col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start',
+                    )}
+                >
+                    {col.sortable && !reordering ? (
+                        <button
+                            type="button"
+                            aria-description="Sortable"
+                            onClick={() => handleToggleSort(col)}
+                            className={cn(
+                                'group inline-flex items-center gap-1.5 min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-table-header-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm',
+                                col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start',
+                            )}
+                        >
+                            <span className="truncate">{col.title}</span>
+                            <span className="relative inline-flex items-center shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" aria-hidden="true">
+                                {sortRule?.direction === 'asc' ? (
+                                    <svg className="size-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M19 15l-7-6-7 6" />
+                                    </svg>
+                                ) : sortRule?.direction === 'desc' ? (
+                                    <svg className="size-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M19 9l-7 6-7-6" />
+                                    </svg>
+                                ) : (
+                                    <svg className="size-3.5 opacity-40 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M16 9.5l-4-4-4 4M8 14.5l4 4 4-4" />
+                                    </svg>
+                                )}
+                            </span>
+                        </button>
+                    ) : (
+                        <span className="truncate">{col.title}</span>
+                    )}
+                </div>
+
+                {isColResizable ? (
+                    <button
+                        type="button"
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label={labels.resizeColumn.replace(':name', titleStr)}
+                        onPointerDown={(e) => startColResize(col.key, prefixColKeys.length + colIndex, e)}
+                        onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            resetColumnWidth(col.key);
+                        }}
+                        onKeyDown={(e) => handleColResizeKeyDown(col.key, prefixColKeys.length + colIndex, e)}
+                        onClick={(e) => e.stopPropagation()}
+                        className={cn(
+                            'vibe-table-resize-handle',
+                            activeResizeKey === col.key && 'is-resizing',
+                        )}
+                    />
+                ) : null}
             </th>
         );
     };
@@ -1562,7 +1975,7 @@ export function DataTable<T = Record<string, unknown>>({
                 onResetAllFilters={handleResetAllFilters}
                 showFilterPills={showFilterPills}
                 sorts={activeSorts}
-                columns={columns}
+                columns={orderedColumns}
                 onClearSort={handleClearSort}
                 showSortPills={showSortPills}
                 columnSelect={columnSelect}
@@ -1580,6 +1993,13 @@ export function DataTable<T = Record<string, unknown>>({
                 onStartReorder={handleStartReorder}
                 onFinishReorder={handleFinishReorder}
                 onCancelReorder={handleCancelReorder}
+                reorderableColumns={reorderableColumns}
+                onMoveColumn={handleMoveColumn}
+                onResetColumnLayout={handleResetColumnLayout}
+                hasCustomColumnLayout={hasCustomColumnLayout}
+                showDensityToggle={showDensityToggle}
+                density={activeDensity}
+                onDensityChange={handleDensityChange}
                 toolbarLeftStart={slots?.toolbarLeftStart}
                 toolbarLeftEnd={slots?.toolbarLeftEnd}
                 toolbarRightStart={slots?.toolbarRightStart}
@@ -1603,14 +2023,40 @@ export function DataTable<T = Record<string, unknown>>({
                     id={tableId}
                     className={cn(
                         'w-full text-left text-sm caption-bottom select-text',
+                        `vibe-datatable-density-${activeDensity}`,
                         hasBulkActions && 'vibe-datatable-bulk-select',
                         enableDragSelect && 'vibe-datatable-drag-select',
+                        resizableColumns && 'vibe-datatable-resizable',
+                        reorderableColumns && 'vibe-datatable-col-reorder',
+                        hasExplicitWidths && 'vibe-datatable-resized',
                         isStriped && 'vibe-datatable-striped',
                         isBordered && BORDERED_CLASSES,
                         tableClassName,
                     )}
                 >
                     {caption ? <caption className="p-3 text-xs text-muted-foreground">{caption}</caption> : null}
+                    {resizableColumns || hasAnyDeclaredColWidth ? (
+                        <colgroup>
+                            {reordering ? <col style={{ width: '64px' }} /> : null}
+                            {hasBulkActions ? <col style={{ width: '56px' }} /> : null}
+                            {hasCollapsedCols ? <col style={{ width: '48px' }} /> : null}
+                            {displayedColumns.map((col) => {
+                                if (resizableColumns) {
+                                    return <col key={col.key} />;
+                                }
+                                const w = activeColumnWidths[col.key];
+                                const styleWidth =
+                                    w !== undefined
+                                        ? `${w}px`
+                                        : col.width !== undefined
+                                          ? typeof col.width === 'number'
+                                              ? `${col.width}px`
+                                              : col.width
+                                          : undefined;
+                                return <col key={col.key} style={styleWidth ? { width: styleWidth } : undefined} />;
+                            })}
+                        </colgroup>
+                    ) : null}
 
                     <thead
                         className={cn(
@@ -1645,7 +2091,7 @@ export function DataTable<T = Record<string, unknown>>({
                                 />
                             ) : null}
 
-                            {displayedColumns.map((col) => renderSortableHeaderCell(col, 'th'))}
+                            {displayedColumns.map((col, idx) => renderSortableHeaderCell(col, 'th', idx))}
                         </tr>
                     </thead>
 
@@ -1790,7 +2236,7 @@ export function DataTable<T = Record<string, unknown>>({
                                         </th>
                                     ) : null}
                                     {hasCollapsedCols ? <th scope="col" className={cn('py-3 px-4', collapseToggleCellBreakpoint)} /> : null}
-                                    {displayedColumns.map((col) => renderSortableHeaderCell(col, 'tfoot-th'))}
+                                    {displayedColumns.map((col, colIdx) => renderSortableHeaderCell(col, 'tfoot-th', colIdx))}
                                 </tr>
                             ) : null}
                         </tfoot>

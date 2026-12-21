@@ -1033,6 +1033,7 @@ export function ensureDatatablesReady(root = document) {
     scopeRoot.querySelectorAll(selector).forEach((el) => tables.push(el));
 
     if (tables.length === 0) {
+        initDataTableEnhancements(scopeRoot);
         return;
     }
 
@@ -1201,6 +1202,585 @@ export function ensureDatatablesReady(root = document) {
             });
         });
     }
+
+    initDataTableEnhancements(scopeRoot);
+}
+
+const boundDtResizableTables = new WeakSet();
+const boundDtColReorderTables = new WeakSet();
+
+function dtMoveNodeBefore(container, item, refNode) {
+    if (!container || !item) return;
+    if ('moveBefore' in Element.prototype && typeof container.moveBefore === 'function') {
+        try {
+            container.moveBefore(item, refNode || null);
+            return;
+        } catch {
+            // Fall through to standard DOM move
+        }
+    }
+    if (refNode) {
+        refNode.before(item);
+    } else {
+        container.append(item);
+    }
+}
+
+function dtReadStorage(storageKey, suffix) {
+    if (!storageKey || typeof window === 'undefined') return null;
+    try {
+        const raw = window.localStorage.getItem(`${storageKey}:${suffix}`);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
+function dtWriteStorage(storageKey, suffix, value) {
+    if (!storageKey || typeof window === 'undefined') return;
+    try {
+        if (!value || (typeof value === 'object' && Object.keys(value).length === 0)) {
+            window.localStorage.removeItem(`${storageKey}:${suffix}`);
+        } else {
+            window.localStorage.setItem(`${storageKey}:${suffix}`, JSON.stringify(value));
+        }
+    } catch {
+        // Ignore storage quota/privacy errors
+    }
+}
+
+function dtClampWidth(val, min, max) {
+    const rounded = Math.round(val);
+    const withMin = Math.max(min, rounded);
+    return Number.isFinite(max) && max >= min ? Math.min(max, withMin) : withMin;
+}
+
+function dtEnsureColgroup(tableEl) {
+    const ths = Array.from(tableEl.querySelectorAll(':scope > thead > tr:first-child > th'));
+    if (ths.length === 0) return { ths: [], cols: [] };
+    let colgroup = tableEl.querySelector(':scope > colgroup');
+    if (!colgroup) {
+        colgroup = document.createElement('colgroup');
+        tableEl.insertBefore(colgroup, tableEl.firstChild);
+    }
+    while (colgroup.children.length < ths.length) {
+        colgroup.appendChild(document.createElement('col'));
+    }
+    while (colgroup.children.length > ths.length) {
+        colgroup.lastElementChild?.remove();
+    }
+    return { ths, cols: Array.from(colgroup.children) };
+}
+
+function dtSyncTableWidth(tableEl, activeColIndex = -1, snapshotWidths = null) {
+    const cols = Array.from(tableEl.querySelectorAll(':scope > colgroup > col'));
+    if (cols.length === 0) return;
+    const ths = Array.from(tableEl.querySelectorAll(':scope > thead > tr:first-child > th'));
+    const lastIdx = cols.length - 1;
+    const colWidths = [];
+    let total = 0;
+    let hasAll = true;
+    for (let i = 0; i < cols.length; i++) {
+        const key = ths[i]?.getAttribute('vibe:datatable:col-key') || '';
+        const parsed = parseFloat(cols[i].style.width);
+        const snap = key && snapshotWidths ? snapshotWidths[key] : undefined;
+        const val = Number.isFinite(parsed) && parsed > 0 ? parsed : (typeof snap === 'number' && Number.isFinite(snap) && snap > 0 ? snap : 0);
+        if (val > 0) {
+            colWidths.push(val);
+            total += val;
+        } else {
+            colWidths.push(0);
+            hasAll = false;
+        }
+    }
+    if (total === 0) {
+        tableEl.style.width = '';
+        return;
+    }
+    const wrapperWidth = tableEl.parentElement?.clientWidth || 0;
+    if (hasAll && wrapperWidth > 0 && total < wrapperWidth && activeColIndex !== lastIdx) {
+        for (let i = 0; i < lastIdx; i++) {
+            cols[i].style.width = `${Math.round(colWidths[i])}px`;
+        }
+        cols[lastIdx].style.width = '';
+        tableEl.style.width = '100%';
+    } else if (hasAll && total > 0) {
+        for (let i = 0; i < cols.length; i++) {
+            cols[i].style.width = `${Math.round(colWidths[i])}px`;
+        }
+        tableEl.style.width = `${Math.round(total)}px`;
+    } else if (wrapperWidth > 0 && total < wrapperWidth) {
+        tableEl.style.width = '100%';
+    }
+}
+
+function dtApplyWidths(tableEl, widths) {
+    const { ths, cols } = dtEnsureColgroup(tableEl);
+    let hasAny = false;
+    ths.forEach((th, idx) => {
+        const key = th.getAttribute('vibe:datatable:col-key');
+        const w = key ? widths[key] : undefined;
+        if (typeof w === 'number' && Number.isFinite(w) && w > 0) {
+            cols[idx].style.width = `${Math.round(w)}px`;
+            hasAny = true;
+        } else {
+            cols[idx].style.width = '';
+        }
+    });
+    tableEl.classList.toggle('vibe-datatable-resized', hasAny);
+    if (hasAny) {
+        dtSyncTableWidth(tableEl);
+    } else {
+        tableEl.style.width = '';
+    }
+}
+
+function dtCommitColumnOrder(tableEl, orderedKeys, fromIdx, toIdx) {
+    const wireRoot = tableEl.closest('[wire\\:id]');
+    const wireId = wireRoot?.getAttribute('wire:id');
+    const component = wireId && window.Livewire?.find ? window.Livewire.find(wireId) : null;
+    if (component && typeof component.call === 'function') {
+        component.call('updateColumnOrder', orderedKeys);
+        return;
+    }
+    const { cols } = dtEnsureColgroup(tableEl);
+    const colgroup = tableEl.querySelector(':scope > colgroup');
+    if (colgroup && cols[fromIdx]) {
+        const refCol = toIdx > fromIdx ? (cols[toIdx + 1] || null) : (cols[toIdx] || null);
+        dtMoveNodeBefore(colgroup, cols[fromIdx], refCol);
+    }
+    tableEl.querySelectorAll(':scope > thead > tr, :scope > tbody > tr, :scope > tfoot > tr').forEach((tr) => {
+        const cells = Array.from(tr.children);
+        const srcCell = cells[fromIdx];
+        if (!srcCell) return;
+        const refCell = toIdx > fromIdx ? (cells[toIdx + 1] || null) : (cells[toIdx] || null);
+        dtMoveNodeBefore(tr, srcCell, refCell);
+    });
+}
+
+function dtClearColDropMarkers(tableEl) {
+    tableEl.querySelectorAll('.vibe-table-col-dragging, .vibe-table-col-drop-start, .vibe-table-col-drop-end').forEach((el) => {
+        el.classList.remove('vibe-table-col-dragging', 'vibe-table-col-drop-start', 'vibe-table-col-drop-end');
+    });
+}
+
+function initDataTableEnhancements(root = document) {
+    if (typeof document === 'undefined') return;
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+
+    const resizableTables = [];
+    if (scope instanceof Element && scope.matches('table[vibe\\:datatable\\:resizable="true"]')) {
+        resizableTables.push(scope);
+    }
+    scope.querySelectorAll('table[vibe\\:datatable\\:resizable="true"]').forEach((t) => resizableTables.push(t));
+
+    resizableTables.forEach((tableEl) => {
+        const storageKey = tableEl.getAttribute('vibe:datatable:storage-key') || '';
+        if (!tableEl._vibeDtWidths) {
+            const stored = dtReadStorage(storageKey, 'widths');
+            tableEl._vibeDtWidths = stored && typeof stored === 'object' && !Array.isArray(stored) ? { ...stored } : {};
+        }
+        dtApplyWidths(tableEl, tableEl._vibeDtWidths);
+
+        if (boundDtResizableTables.has(tableEl)) return;
+        boundDtResizableTables.add(tableEl);
+
+        const defaultMin = parseInt(tableEl.getAttribute('vibe:datatable:min-col-width') || '64', 10) || 64;
+        let dragState = null;
+
+        const commitWidths = () => {
+            dtWriteStorage(storageKey, 'widths', tableEl._vibeDtWidths);
+            tableEl.dispatchEvent(new CustomEvent('vibe-datatable-column-resize', {
+                bubbles: true,
+                detail: { widths: { ...tableEl._vibeDtWidths } },
+            }));
+        };
+
+        const cleanupResize = (commit) => {
+            if (!dragState) return;
+            const st = dragState;
+            dragState = null;
+            if (st.rafId !== null) cancelAnimationFrame(st.rafId);
+            document.body.classList.remove('vibe-body-col-resizing');
+            st.handle.classList.remove('is-resizing');
+            document.removeEventListener('pointermove', onPointerMove);
+            document.removeEventListener('pointerup', onPointerUp);
+            document.removeEventListener('pointercancel', onPointerCancel);
+            document.removeEventListener('keydown', onEscapeKey, true);
+            try {
+                if (st.handle.hasPointerCapture?.(st.pointerId)) {
+                    st.handle.releasePointerCapture(st.pointerId);
+                }
+            } catch {}
+
+            if (commit) {
+                tableEl._vibeDtWidths[st.key] = st.currentWidth;
+                if (st.colEl) st.colEl.style.width = `${st.currentWidth}px`;
+                dtSyncTableWidth(tableEl, st.colIdx, tableEl._vibeDtWidths);
+                commitWidths();
+            } else if (st.colEl) {
+                const prev = tableEl._vibeDtWidths[st.key];
+                st.colEl.style.width = prev ? `${prev}px` : '';
+                if (Object.keys(tableEl._vibeDtWidths).length === 0) {
+                    tableEl.classList.remove('vibe-datatable-resized');
+                    tableEl.style.width = '';
+                } else {
+                    dtSyncTableWidth(tableEl, -1, tableEl._vibeDtWidths);
+                }
+            }
+        };
+
+        const onPointerMove = (e) => {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            const deltaRaw = e.clientX - dragState.startX;
+            const delta = dragState.rtl ? -deltaRaw : deltaRaw;
+            dragState.currentWidth = dtClampWidth(dragState.startWidth + delta, dragState.min, dragState.max);
+            if (dragState.rafId === null) {
+                const st = dragState;
+                let ran = false;
+                const id = requestAnimationFrame(() => {
+                    ran = true;
+                    if (!dragState) return;
+                    dragState.rafId = null;
+                    if (dragState.colEl) dragState.colEl.style.width = `${dragState.currentWidth}px`;
+                    dtSyncTableWidth(tableEl, dragState.colIdx, tableEl._vibeDtWidths);
+                });
+                if (!ran && dragState === st) {
+                    st.rafId = id;
+                }
+            }
+        };
+
+        const onPointerUp = (e) => {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            cleanupResize(true);
+        };
+
+        const onPointerCancel = (e) => {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            cleanupResize(false);
+        };
+
+        const onEscapeKey = (e) => {
+            if (e.key === 'Escape' && dragState) {
+                e.preventDefault();
+                e.stopPropagation();
+                cleanupResize(false);
+            }
+        };
+
+        tableEl.addEventListener('pointerdown', (e) => {
+            const handle = e.target?.closest?.('[vibe\\:datatable\\:resize-handle]');
+            if (!handle || handle.closest('table') !== tableEl) return;
+            if (e.button !== 0 || dragState) return;
+            const th = handle.closest('th');
+            if (!th) return;
+            const key = th.getAttribute('vibe:datatable:col-key');
+            if (!key) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const { ths, cols } = dtEnsureColgroup(tableEl);
+            const idx = ths.indexOf(th);
+            if (idx < 0) return;
+
+            ths.forEach((otherTh, i) => {
+                const otherKey = otherTh.getAttribute('vibe:datatable:col-key');
+                if (otherKey && !tableEl._vibeDtWidths[otherKey]) {
+                    const rectW = otherTh.getBoundingClientRect().width;
+                    if (rectW > 0) {
+                        tableEl._vibeDtWidths[otherKey] = dtClampWidth(rectW, defaultMin, Infinity);
+                        if (cols[i]) cols[i].style.width = `${tableEl._vibeDtWidths[otherKey]}px`;
+                    }
+                }
+            });
+
+            const startWidth = dtClampWidth(tableEl._vibeDtWidths[key] || th.getBoundingClientRect().width || 120, defaultMin, Infinity);
+            const rtl = typeof getComputedStyle === 'function' && getComputedStyle(tableEl).direction === 'rtl';
+
+            dragState = {
+                pointerId: e.pointerId,
+                key,
+                colIdx: idx,
+                colEl: cols[idx] || null,
+                handle,
+                startX: e.clientX,
+                startWidth,
+                currentWidth: startWidth,
+                min: defaultMin,
+                max: Infinity,
+                rtl,
+                rafId: null,
+            };
+
+            tableEl.classList.add('vibe-datatable-resized');
+            document.body.classList.add('vibe-body-col-resizing');
+            handle.classList.add('is-resizing');
+            try { handle.setPointerCapture?.(e.pointerId); } catch {}
+
+            document.addEventListener('pointermove', onPointerMove);
+            document.addEventListener('pointerup', onPointerUp);
+            document.addEventListener('pointercancel', onPointerCancel);
+            document.addEventListener('keydown', onEscapeKey, true);
+        });
+
+        tableEl.addEventListener('dblclick', (e) => {
+            const handle = e.target?.closest?.('[vibe\\:datatable\\:resize-handle]');
+            if (!handle || handle.closest('table') !== tableEl) return;
+            const th = handle.closest('th');
+            const key = th?.getAttribute('vibe:datatable:col-key');
+            if (!key) return;
+            e.preventDefault();
+            e.stopPropagation();
+            delete tableEl._vibeDtWidths[key];
+            dtApplyWidths(tableEl, tableEl._vibeDtWidths);
+            commitWidths();
+        });
+
+        tableEl.addEventListener('keydown', (e) => {
+            const handle = e.target?.closest?.('[vibe\\:datatable\\:resize-handle]');
+            if (!handle || handle.closest('table') !== tableEl) return;
+            const th = handle.closest('th');
+            const key = th?.getAttribute('vibe:datatable:col-key');
+            if (!key) return;
+
+            if (e.key === 'Home') {
+                e.preventDefault();
+                delete tableEl._vibeDtWidths[key];
+                dtApplyWidths(tableEl, tableEl._vibeDtWidths);
+                commitWidths();
+                return;
+            }
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            const rtl = typeof getComputedStyle === 'function' && getComputedStyle(tableEl).direction === 'rtl';
+            const step = e.shiftKey ? 32 : 12;
+            const delta = (e.key === 'ArrowRight' ? step : -step) * (rtl ? -1 : 1);
+            const current = tableEl._vibeDtWidths[key] || th.getBoundingClientRect().width || 120;
+            tableEl._vibeDtWidths[key] = dtClampWidth(current + delta, defaultMin, Infinity);
+            dtApplyWidths(tableEl, tableEl._vibeDtWidths);
+            commitWidths();
+        });
+    });
+
+    const reorderTables = [];
+    if (scope instanceof Element && scope.matches('table[vibe\\:datatable\\:column-reorder="true"]')) {
+        reorderTables.push(scope);
+    }
+    scope.querySelectorAll('table[vibe\\:datatable\\:column-reorder="true"]').forEach((t) => reorderTables.push(t));
+
+    reorderTables.forEach((tableEl) => {
+        if (boundDtColReorderTables.has(tableEl)) return;
+        boundDtColReorderTables.add(tableEl);
+
+        let colDrag = null;
+        let kbGrab = null;
+
+        const getKeyedHeaders = () => Array.from(tableEl.querySelectorAll(':scope > thead > tr:first-child > th'))
+            .map((th, idx) => ({ th, idx, key: th.getAttribute('vibe:datatable:col-key') }))
+            .filter((entry) => Boolean(entry.key));
+
+        const cleanupColDrag = (commit) => {
+            if (!colDrag) return;
+            const st = colDrag;
+            colDrag = null;
+            document.body.classList.remove('vibe-body-table-reordering');
+            dtClearColDropMarkers(tableEl);
+            document.removeEventListener('pointermove', onColMove);
+            document.removeEventListener('pointerup', onColUp);
+            document.removeEventListener('pointercancel', onColCancel);
+            document.removeEventListener('keydown', onColEsc, true);
+            try {
+                if (st.handle.hasPointerCapture?.(st.pointerId)) {
+                    st.handle.releasePointerCapture(st.pointerId);
+                }
+            } catch {}
+
+            if (st.active && !st.immediate) {
+                const suppressClick = (clickEvt) => {
+                    clickEvt.preventDefault();
+                    clickEvt.stopPropagation();
+                };
+                document.addEventListener('click', suppressClick, true);
+                setTimeout(() => document.removeEventListener('click', suppressClick, true), 0);
+            }
+
+            if (st.active && commit && st.targetKey && st.targetKey !== st.sourceKey) {
+                const entries = getKeyedHeaders();
+                const keys = entries.map((en) => en.key);
+                const fromKeyIdx = keys.indexOf(st.sourceKey);
+                let toKeyIdx = keys.indexOf(st.targetKey);
+                if (fromKeyIdx !== -1 && toKeyIdx !== -1) {
+                    const [moved] = keys.splice(fromKeyIdx, 1);
+                    if (st.placeAfter && fromKeyIdx > toKeyIdx) toKeyIdx += 1;
+                    if (!st.placeAfter && fromKeyIdx < toKeyIdx) toKeyIdx -= 1;
+                    keys.splice(Math.max(0, Math.min(keys.length, toKeyIdx)), 0, moved);
+                    const fromDomIdx = entries[fromKeyIdx].idx;
+                    const toDomIdx = entries[Math.max(0, Math.min(entries.length - 1, toKeyIdx))].idx;
+                    dtCommitColumnOrder(tableEl, keys, fromDomIdx, toDomIdx);
+                    tableEl.dispatchEvent(new CustomEvent('vibe-datatable-column-reorder', {
+                        bubbles: true,
+                        detail: { order: keys },
+                    }));
+                }
+            }
+        };
+
+        const activateColDrag = () => {
+            if (!colDrag || colDrag.active) return;
+            colDrag.active = true;
+            colDrag.sourceTh.classList.add('vibe-table-col-dragging');
+            document.body.classList.add('vibe-body-table-reordering');
+            try { colDrag.handle.setPointerCapture?.(colDrag.pointerId); } catch {}
+        };
+
+        const onColMove = (e) => {
+            if (!colDrag || e.pointerId !== colDrag.pointerId) return;
+            if (!colDrag.active) {
+                if (Math.abs(e.clientX - colDrag.startX) < 5) return;
+                activateColDrag();
+            }
+            const entries = getKeyedHeaders();
+            if (entries.length < 2) return;
+            const rtl = typeof getComputedStyle === 'function' && getComputedStyle(tableEl).direction === 'rtl';
+            let target = null;
+            for (const entry of entries) {
+                const r = entry.th.getBoundingClientRect();
+                if (e.clientX >= r.left && e.clientX <= r.right) {
+                    const mid = r.left + r.width / 2;
+                    target = { entry, after: rtl ? e.clientX < mid : e.clientX >= mid };
+                    break;
+                }
+            }
+            dtClearColDropMarkers(tableEl);
+            colDrag.sourceTh.classList.add('vibe-table-col-dragging');
+            if (target && target.entry.key !== colDrag.sourceKey) {
+                colDrag.targetKey = target.entry.key;
+                colDrag.placeAfter = target.after;
+                target.entry.th.classList.add(target.after ? 'vibe-table-col-drop-end' : 'vibe-table-col-drop-start');
+            } else {
+                colDrag.targetKey = null;
+            }
+        };
+
+        const onColUp = (e) => {
+            if (!colDrag || e.pointerId !== colDrag.pointerId) return;
+            cleanupColDrag(true);
+        };
+
+        const onColCancel = (e) => {
+            if (!colDrag || e.pointerId !== colDrag.pointerId) return;
+            cleanupColDrag(false);
+        };
+
+        const onColEsc = (e) => {
+            if (colDrag?.active && e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                cleanupColDrag(false);
+            }
+        };
+
+        tableEl.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 || colDrag) return;
+            const target = e.target;
+            if (target?.closest?.('[vibe\\:datatable\\:resize-handle], input, select, textarea, label')) return;
+            const gripHandle = target?.closest?.('[vibe\\:datatable\\:col-handle]');
+            const th = gripHandle ? gripHandle.closest('th') : target?.closest?.('th[vibe\\:datatable\\:col-key]');
+            if (!th || th.closest('table') !== tableEl) return;
+            const key = th.getAttribute('vibe:datatable:col-key');
+            if (!key) return;
+
+            const immediate = Boolean(gripHandle);
+            if (immediate) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            colDrag = {
+                pointerId: e.pointerId,
+                handle: gripHandle || th,
+                sourceTh: th,
+                sourceKey: key,
+                startX: e.clientX,
+                immediate,
+                active: immediate,
+                targetKey: null,
+                placeAfter: false,
+            };
+            if (immediate) {
+                th.classList.add('vibe-table-col-dragging');
+                document.body.classList.add('vibe-body-table-reordering');
+                try { colDrag.handle.setPointerCapture?.(e.pointerId); } catch {}
+            }
+
+            document.addEventListener('pointermove', onColMove);
+            document.addEventListener('pointerup', onColUp);
+            document.addEventListener('pointercancel', onColCancel);
+            document.addEventListener('keydown', onColEsc, true);
+        });
+
+        tableEl.addEventListener('keydown', (e) => {
+            const handle = e.target?.closest?.('[vibe\\:datatable\\:col-handle]');
+            if (!handle || handle.closest('table') !== tableEl) return;
+            const th = handle.closest('th');
+            const key = th?.getAttribute('vibe:datatable:col-key');
+            if (!key) return;
+
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (kbGrab && kbGrab.key === key) {
+                    kbGrab = null;
+                    handle.setAttribute('aria-pressed', 'false');
+                    th.classList.remove('vibe-table-col-dragging');
+                } else {
+                    if (kbGrab) {
+                        kbGrab.handle.setAttribute('aria-pressed', 'false');
+                        kbGrab.th.classList.remove('vibe-table-col-dragging');
+                    }
+                    kbGrab = { handle, th, key };
+                    handle.setAttribute('aria-pressed', 'true');
+                    th.classList.add('vibe-table-col-dragging');
+                }
+                return;
+            }
+
+            if (e.key === 'Escape' && kbGrab && kbGrab.key === key) {
+                e.preventDefault();
+                e.stopPropagation();
+                kbGrab = null;
+                handle.setAttribute('aria-pressed', 'false');
+                th.classList.remove('vibe-table-col-dragging');
+                return;
+            }
+
+            if (kbGrab && kbGrab.key === key && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                e.preventDefault();
+                e.stopPropagation();
+                const rtl = typeof getComputedStyle === 'function' && getComputedStyle(tableEl).direction === 'rtl';
+                const delta = (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
+                const entries = getKeyedHeaders();
+                const keys = entries.map((en) => en.key);
+                const fromKeyIdx = keys.indexOf(key);
+                const toKeyIdx = fromKeyIdx + delta;
+                if (fromKeyIdx !== -1 && toKeyIdx >= 0 && toKeyIdx < keys.length) {
+                    const [moved] = keys.splice(fromKeyIdx, 1);
+                    keys.splice(toKeyIdx, 0, moved);
+                    dtCommitColumnOrder(tableEl, keys, entries[fromKeyIdx].idx, entries[toKeyIdx].idx);
+                    tableEl.dispatchEvent(new CustomEvent('vibe-datatable-column-reorder', {
+                        bubbles: true,
+                        detail: { order: keys },
+                    }));
+                    queueMicrotask(() => {
+                        const refreshed = tableEl.querySelector(`th[vibe\\:datatable\\:col-key="${CSS.escape ? CSS.escape(key) : key}"] [vibe\\:datatable\\:col-handle]`);
+                        refreshed?.focus?.({ preventScroll: true });
+                    });
+                }
+            }
+        });
+    });
 }
 
 // Expose global helpers for VibeServiceProvider and Blade hooks

@@ -2805,10 +2805,50 @@ export function EmptyTable() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'reorder-resize',
+                        'titleKey' => 'components.table.sections.reorder_resize.title',
+                        'descKey' => 'components.table.sections.reorder_resize.desc',
+                        'demo' => 'table-reorder-resize',
+                        'code' => <<<'TSX'
+<Table
+  resizable
+  showSizeControl
+  reorderRows
+  reorderColumns
+  storageKey="docs-react-table-layout"
+  onRowReorder={(_from, _to, order) => setRowOrder(order)}
+  onColumnReorder={(_from, _to, order) => setColOrder(order)}
+>
+  <TableHeader>
+    <TableRow>
+      <TableHead columnKey="task" width={220} minWidth={140}>Task</TableHead>
+      <TableHead columnKey="owner" width={140}>Owner</TableHead>
+      <TableHead columnKey="priority" width={130} align="right">Priority</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow value="t-1">...</TableRow>
+  </TableBody>
+</Table>
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['variant', "'default' | 'striped' | 'bordered' | 'flush'", "'default'", 'components.table.props.variant'],
                     ['dense', 'boolean', 'false', 'components.table.props.dense'],
+                    ['size', "'sm' | 'md' | 'lg'", '—', 'components.table.props.size'],
+                    ['showSizeControl', 'boolean', 'false', 'components.table.props.showSizeControl'],
+                    ['resizable', 'boolean', 'false', 'components.table.props.resizable'],
+                    ['minColumnWidth', 'number', '64', 'components.table.props.minColumnWidth'],
+                    ['columnWidths', 'Record<string, number>', '—', 'components.table.props.columnWidths'],
+                    ['defaultColumnWidths', 'Record<string, number>', '{}', 'components.table.props.defaultColumnWidths'],
+                    ['onColumnWidthsChange', '(widths: Record<string, number>) => void', '—', 'components.table.props.onColumnWidthsChange'],
+                    ['reorderRows', 'boolean', 'false', 'components.table.props.reorderRows'],
+                    ['onRowReorder', '(fromIndex: number, toIndex: number, orderedValues: string[]) => void', '—', 'components.table.props.onRowReorder'],
+                    ['reorderColumns', 'boolean', 'false', 'components.table.props.reorderColumns'],
+                    ['onColumnReorder', '(fromIndex: number, toIndex: number, orderedKeys: string[]) => void', '—', 'components.table.props.onColumnReorder'],
+                    ['storageKey', 'string', '—', 'components.table.props.storageKey'],
                     ['hoverable', 'boolean', 'true', 'components.table.props.hoverable'],
                     ['caption', 'ReactNode', '—', 'components.table.props.caption'],
                     ['selectable', 'boolean', 'false', 'components.table.props.selectable'],
