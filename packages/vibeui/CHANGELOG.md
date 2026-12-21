@@ -2,6 +2,15 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.17.8] - 2026-12-21
+
+### 🚀 Features
+- feat(datatable): add support for sticky headers, sticky footers, and pinned columns (e3dd5ec7)
+
+### 🧰 Maintenance & Documentation
+- Add tests for Table and DataTable component features including column resizing, row reordering, and density toggling (e6bc3052)
+
+
 ## [0.17.7] - 2026-12-21
 
 ### 🚀 Features
