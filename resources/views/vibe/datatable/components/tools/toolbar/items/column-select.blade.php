@@ -27,7 +27,9 @@
 
         <vibe:dropdown.content align="right" width="56" class="max-h-72 overflow-y-auto p-1.5">
             {{-- Select All / Deselect All --}}
-            <div class="border-b border-border/50 pb-1 mb-1">
+            @php($canReorderCols = method_exists($this, 'getColumnReorderStatus') && $this->getColumnReorderStatus())
+            @php($selectColumnsList = method_exists($this, 'getOrderedColumnsForSelect') ? $this->getOrderedColumnsForSelect() : $this->getColumnsForColumnSelect())
+            <div class="border-b border-border/50 pb-1 mb-1 flex items-center justify-between gap-2">
                 @php($allSelected = $this->getSelectableSelectedColumns()->count() === $this->getSelectableColumns()->count())
                 <label
                     wire:loading.attr="disabled"
@@ -47,16 +49,25 @@
                     </span>
                     <span>{{ __($localisationPath.'All Columns') }}</span>
                 </label>
+                @if ($canReorderCols && !empty($this->columnOrder))
+                    <button
+                        type="button"
+                        wire:click="resetColumnOrder"
+                        class="px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                        {{ __('vibe/datatable.reset') }}
+                    </button>
+                @endif
             </div>
 
             {{-- Column List --}}
             <div class="space-y-0.5">
-                @foreach ($this->getColumnsForColumnSelect() as $columnSlug => $columnTitle)
-                    <div wire:key="{{ $tableName }}-columnSelect-{{ $loop->index }}">
+                @foreach ($selectColumnsList as $columnSlug => $columnTitle)
+                    <div wire:key="{{ $tableName }}-columnSelect-{{ $columnSlug }}" class="flex items-center justify-between gap-1">
                         <label
                             wire:loading.attr="disabled"
                             wire:target="selectedColumns"
-                            class="group flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium rounded-lg hover:bg-muted/70 transition-colors cursor-pointer select-none text-foreground disabled:opacity-50 disabled:cursor-wait"
+                            class="group flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-1.5 text-xs font-medium rounded-lg hover:bg-muted/70 transition-colors cursor-pointer select-none text-foreground disabled:opacity-50 disabled:cursor-wait"
                         >
                             <input
                                 class="peer sr-only"
@@ -73,6 +84,32 @@
                             </span>
                             <span class="truncate">{{ $columnTitle }}</span>
                         </label>
+                        @if ($canReorderCols)
+                            <span class="inline-flex items-center gap-0.5 pr-1 shrink-0">
+                                <button
+                                    type="button"
+                                    @disabled($loop->first)
+                                    wire:click="moveColumnOrder('{{ $columnSlug }}', -1)"
+                                    aria-label="{{ __('vibe/datatable.move_column_up') }}: {{ $columnTitle }}"
+                                    class="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 cursor-pointer"
+                                >
+                                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M18 15l-6-6-6 6"/>
+                                    </svg>
+                                </button>
+                                <button
+                                    type="button"
+                                    @disabled($loop->last)
+                                    wire:click="moveColumnOrder('{{ $columnSlug }}', 1)"
+                                    aria-label="{{ __('vibe/datatable.move_column_down') }}: {{ $columnTitle }}"
+                                    class="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 cursor-pointer"
+                                >
+                                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </button>
+                            </span>
+                        @endif
                     </div>
                 @endforeach
             </div>

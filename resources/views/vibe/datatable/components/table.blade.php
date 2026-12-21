@@ -23,6 +23,10 @@
 >
     @php($hasBulkActionsSection = $this->showBulkActionsSections())
     @php($enableDragSelect = $hasBulkActionsSection && (! method_exists($this, 'getDragSelectStatus') || $this->getDragSelectStatus()))
+    @php($enableColResize = method_exists($this, 'getResizableColumnsStatus') && $this->getResizableColumnsStatus())
+    @php($enableColReorder = method_exists($this, 'getColumnReorderStatus') && $this->getColumnReorderStatus())
+    @php($tableDensity = method_exists($this, 'getDensity') ? $this->getDensity() : 'default')
+    @php($layoutStorageKey = method_exists($this, 'getLayoutStorageKey') ? $this->getLayoutStorageKey() : null)
     <table
         wire:key="{{ $tableName }}-table"
         @if($hasBulkActionsSection)
@@ -37,11 +41,23 @@
             vibe:datatable:drag-label-select="{{ __('vibe/datatable.drag_selecting') }}"
             vibe:datatable:drag-label-deselect="{{ __('vibe/datatable.drag_deselecting') }}"
         @endif
+        @if($enableColResize)
+            vibe:datatable:resizable="true"
+        @endif
+        @if($enableColReorder)
+            vibe:datatable:column-reorder="true"
+        @endif
+        @if($layoutStorageKey)
+            vibe:datatable:storage-key="{{ $layoutStorageKey }}"
+        @endif
         {{ $attributes->merge($customAttributes['table'])
             ->class([
                 'w-full text-left text-sm caption-bottom select-text border-collapse' => $customAttributes['table']['default'] ?? true,
                 'vibe-datatable-bulk-select' => $hasBulkActionsSection,
                 'vibe-datatable-drag-select' => $enableDragSelect,
+                'vibe-datatable-resizable' => $enableColResize,
+                'vibe-datatable-col-reorder' => $enableColReorder,
+                "vibe-datatable-density-{$tableDensity}",
             ])
             ->except(['default','default-styling','default-colors']) }}
     >
