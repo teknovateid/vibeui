@@ -45,32 +45,31 @@
         this.mode = QRMode.MODE_8BIT_BYTE;
         this.data = data;
         this.parsedData = [];
-        // UTF-8 encode
-        for (var i = 0; i < this.data.length; i++) {
-            var byteArray = [];
-            var code = this.data.charCodeAt(i);
-            if (code > 0x10000) {
-                byteArray[0] = 0xF0 | ((code & 0x1C0000) >>> 18);
-                byteArray[1] = 0x80 | ((code & 0x3F000) >>> 12);
-                byteArray[2] = 0x80 | ((code & 0xFC0) >>> 6);
-                byteArray[3] = 0x80 | (code & 0x3F);
-            } else if (code > 0x800) {
-                byteArray[0] = 0xE0 | ((code & 0xF000) >>> 12);
-                byteArray[1] = 0x80 | ((code & 0xFC0) >>> 6);
-                byteArray[2] = 0x80 | (code & 0x3F);
-            } else if (code > 0x7F) {
-                byteArray[0] = 0xC0 | ((code & 0x7C0) >>> 6);
-                byteArray[1] = 0x80 | (code & 0x3F);
-            } else {
-                byteArray[0] = code;
+        // Remove erroneous BOM prefix and use standard UTF-8 byte encoding
+        if (typeof TextEncoder !== 'undefined') {
+            this.parsedData = Array.from(new TextEncoder().encode(this.data));
+        } else {
+            for (var i = 0; i < this.data.length; i++) {
+                var byteArray = [];
+                var code = this.data.charCodeAt(i);
+                if (code > 0x10000) {
+                    byteArray[0] = 0xF0 | ((code & 0x1C0000) >>> 18);
+                    byteArray[1] = 0x80 | ((code & 0x3F000) >>> 12);
+                    byteArray[2] = 0x80 | ((code & 0xFC0) >>> 6);
+                    byteArray[3] = 0x80 | (code & 0x3F);
+                } else if (code > 0x800) {
+                    byteArray[0] = 0xE0 | ((code & 0xF000) >>> 12);
+                    byteArray[1] = 0x80 | ((code & 0xFC0) >>> 6);
+                    byteArray[2] = 0x80 | (code & 0x3F);
+                } else if (code > 0x7F) {
+                    byteArray[0] = 0xC0 | ((code & 0x7C0) >>> 6);
+                    byteArray[1] = 0x80 | (code & 0x3F);
+                } else {
+                    byteArray[0] = code;
+                }
+                this.parsedData.push(byteArray);
             }
-            this.parsedData.push(byteArray);
-        }
-        this.parsedData = Array.prototype.concat.apply([], this.parsedData);
-        if (this.parsedData.length !== this.data.length) {
-            this.parsedData.unshift(191);
-            this.parsedData.unshift(187);
-            this.parsedData.unshift(239);
+            this.parsedData = Array.prototype.concat.apply([], this.parsedData);
         }
     }
 
@@ -150,7 +149,11 @@
         [2, 98, 78], [4, 49, 31], [2, 32, 14, 4, 33, 15], [4, 39, 13, 1, 40, 14],
         [2, 121, 97], [2, 60, 38, 2, 61, 39], [4, 40, 18, 2, 41, 19], [4, 40, 14, 2, 41, 15],
         [2, 146, 116], [3, 58, 36, 2, 59, 37], [4, 36, 16, 4, 37, 17], [4, 36, 12, 4, 37, 13],
-        [2, 86, 68, 2, 87, 69], [4, 69, 43, 1, 70, 44], [6, 43, 19, 2, 44, 20], [6, 43, 15, 2, 44, 16]
+        [2, 86, 68, 2, 87, 69], [4, 69, 43, 1, 70, 44], [6, 43, 19, 2, 44, 20], [6, 43, 15, 2, 44, 16],
+        [4, 101, 81], [1, 80, 50, 4, 81, 51], [4, 50, 22, 4, 51, 23], [3, 36, 12, 8, 37, 13],
+        [2, 116, 92, 2, 117, 93], [6, 58, 36, 2, 59, 37], [4, 46, 20, 6, 47, 21], [7, 42, 14, 4, 43, 15],
+        [4, 133, 107], [8, 59, 37, 1, 60, 38], [8, 44, 20, 4, 45, 21], [12, 33, 11, 4, 34, 12],
+        [3, 145, 115, 1, 146, 116], [4, 64, 40, 5, 65, 41], [11, 36, 16, 5, 37, 17], [11, 36, 12, 5, 37, 13]
     ];
 
     QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
@@ -180,9 +183,11 @@
     var QRUtil = {
         PATTERN_POSITION_TABLE: [
             [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
-            [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54]
+            [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54],
+            [6, 32, 58], [6, 34, 62], [6, 26, 46, 66]
         ],
         G15: (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+        G18: (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
         G15_MASK: (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1),
         getBCHTypeInfo: function(data) {
             var d = data << 10;
@@ -190,6 +195,13 @@
                 d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15)));
             }
             return ((data << 10) | d) ^ QRUtil.G15_MASK;
+        },
+        getBCHTypeNumber: function(data) {
+            var d = data << 12;
+            while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+                d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18)));
+            }
+            return (data << 12) | d;
         },
         getBCHDigit: function(data) {
             var digit = 0;
@@ -296,7 +308,7 @@
         make: function() {
             if (this.typeNumber < 1) {
                 var typeNumber = 1;
-                for (typeNumber = 1; typeNumber < 10; typeNumber++) {
+                for (typeNumber = 1; typeNumber <= 14; typeNumber++) {
                     var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
                     var buffer = new QRBitBuffer();
                     var totalDataCount = 0;
@@ -308,6 +320,9 @@
                         data.write(buffer);
                     }
                     if (buffer.length <= totalDataCount * 8) break;
+                }
+                if (typeNumber > 14) {
+                    throw new Error("QR payload exceeds supported Version 14 capacity.");
                 }
                 this.typeNumber = typeNumber;
             }
@@ -326,6 +341,9 @@
             this.setupPositionAdjustPattern();
             this.setupTimingPattern();
             this.setupTypeInfo(test, maskPattern);
+            if (this.typeNumber >= 7) {
+                this.setupTypeNumber(test);
+            }
             if (this.dataCache == null) this.dataCache = QRCodeModel.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
             this.mapData(this.dataCache, maskPattern);
         },
@@ -383,6 +401,14 @@
                         }
                     }
                 }
+            }
+        },
+        setupTypeNumber: function(test) {
+            var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+            for (var i = 0; i < 18; i++) {
+                var mod = (!test && ((bits >> i) & 1) === 1);
+                this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+                this.modules[i % 3 + this.moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
             }
         },
         setupTypeInfo: function(test, maskPattern) {
