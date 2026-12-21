@@ -26,11 +26,16 @@ const RS_BLOCK_TABLE: number[][] = [
     [2, 121, 97], [2, 60, 38, 2, 61, 39], [4, 40, 18, 2, 41, 19], [4, 40, 14, 2, 41, 15],
     [2, 146, 116], [3, 58, 36, 2, 59, 37], [4, 36, 16, 4, 37, 17], [4, 36, 12, 4, 37, 13],
     [2, 86, 68, 2, 87, 69], [4, 69, 43, 1, 70, 44], [6, 43, 19, 2, 44, 20], [6, 43, 15, 2, 44, 16],
+    [4, 101, 81], [1, 80, 50, 4, 81, 51], [4, 50, 22, 4, 51, 23], [3, 36, 12, 8, 37, 13],
+    [2, 116, 92, 2, 117, 93], [6, 58, 36, 2, 59, 37], [4, 46, 20, 6, 47, 21], [7, 42, 14, 4, 43, 15],
+    [4, 133, 107], [8, 59, 37, 1, 60, 38], [8, 44, 20, 4, 45, 21], [12, 33, 11, 4, 34, 12],
+    [3, 145, 115, 1, 146, 116], [4, 64, 40, 5, 65, 41], [11, 36, 16, 5, 37, 17], [11, 36, 12, 5, 37, 13],
 ];
 
 const PATTERN_POSITION_TABLE: number[][] = [
     [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
     [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54],
+    [6, 32, 58], [6, 34, 62], [6, 26, 46, 66],
 ];
 
 const EXP_TABLE = new Array<number>(256);
@@ -136,6 +141,7 @@ function getRsBlocks(typeNumber: number, levelVal: number): Array<{ totalCount: 
 }
 
 const G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | 1;
+const G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | 1;
 const G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
 
 function getBchDigit(data: number): number {
@@ -156,6 +162,14 @@ function getBchTypeInfo(data: number): number {
     return ((data << 10) | d) ^ G15_MASK;
 }
 
+function getBchTypeNumber(data: number): number {
+    let d = data << 12;
+    while (getBchDigit(d) - getBchDigit(G18) >= 0) {
+        d ^= G18 << (getBchDigit(d) - getBchDigit(G18));
+    }
+    return (data << 12) | d;
+}
+
 function getMaskBit(pattern: number, i: number, j: number): boolean {
     switch (pattern) {
         case 0: return (i + j) % 2 === 0;
@@ -174,11 +188,14 @@ export function generateQrMatrix(text: string, level: QrErrorLevel = 'M'): boole
     const bytes = encodeUtf8Bytes(text || ' ');
 
     let typeNumber = 1;
-    for (; typeNumber <= 10; typeNumber++) {
+    for (; typeNumber <= 14; typeNumber++) {
         const blocks = getRsBlocks(typeNumber, levelVal);
         const totalBytes = blocks.reduce((acc, b) => acc + b.dataCount, 0);
         const bitBudget = 4 + (typeNumber < 10 ? 8 : 16) + bytes.length * 8;
         if (bitBudget <= totalBytes * 8) break;
+    }
+    if (typeNumber > 14) {
+        throw new Error('QR payload exceeds supported Version 14 capacity.');
     }
 
     const rsBlocks = getRsBlocks(typeNumber, levelVal);
@@ -290,6 +307,15 @@ export function generateQrMatrix(text: string, level: QrErrorLevel = 'M'): boole
             else grid[8][15 - i - 1] = mod;
         }
         grid[moduleCount - 8][8] = true;
+
+        if (typeNumber >= 7) {
+            const versionBits = getBchTypeNumber(typeNumber);
+            for (let i = 0; i < 18; i++) {
+                const mod = ((versionBits >> i) & 1) === 1;
+                grid[Math.floor(i / 3)][(i % 3) + moduleCount - 8 - 3] = mod;
+                grid[(i % 3) + moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+            }
+        }
 
         let inc = -1;
         let row = moduleCount - 1;
