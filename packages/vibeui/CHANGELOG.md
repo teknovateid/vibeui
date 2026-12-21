@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.17.9] - 2026-12-21
+
+### 🚀 Features
+- feat(qrcode): enhance QR code generation with improved UTF-8 encoding and version handling (c78bbad1)
+
+
 ## [0.17.8] - 2026-12-21
 
 ### 🚀 Features
