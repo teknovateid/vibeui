@@ -2,6 +2,18 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.17.7] - 2026-12-21
+
+### 🚀 Features
+- feat(chat): update button styles for improved UI consistency across components (51899e63)
+- feat(chat): enhance confirmation dialogs with detailed options and improved UI (2a9a6138)
+- feat(chat): add chat confirmation component with multiple scenarios and accessibility features (8cbdef84)
+- feat: add chat bubble icon and reply components (9f473444)
+
+### 🐛 Bug Fixes
+- fix(chat-bubble): update span width for chat reply styles (227b5099)
+
+
 ## [0.17.6] - 2026-12-18
 
 ### 🚀 Features
