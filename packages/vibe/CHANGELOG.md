@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.17.11] - 2026-12-22
+
+### 🚀 Features
+- feat(chat): implement dynamic width and margin handling for chat bubbles, removing maxWidth prop (5089693b)
+
+
 ## [0.17.10] - 2026-12-22
 
 ### 🚀 Features
