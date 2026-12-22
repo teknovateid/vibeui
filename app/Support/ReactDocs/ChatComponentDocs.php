@@ -595,7 +595,6 @@ TSX,
                     'descKey' => 'components.chat.propGroups.parts.desc',
                     'items' => [
                         ['variant (ChatHeader)', "'default' | 'transparent' | 'glass' | 'muted'", "'default'", 'components.chat.propGroups.parts.items.headerVariant'],
-                        ['padding (ChatContent)', "'none' | 'sm' | 'md' | 'lg'", 'auto', 'components.chat.propGroups.parts.items.contentPadding'],
                         ['align / gap (ChatContent)', "'split'|'left'|'right' / 'sm'|'md'|'lg'", 'inherit', 'components.chat.propGroups.parts.items.contentAlign'],
                         ['emptyState / emptyTitle (ChatContent)', 'ReactNode / string', 'inherit', 'components.chat.propGroups.parts.items.contentEmpty'],
                         ['variant (ChatFooter)', "'default' | 'transparent' | 'floating' | 'glass' | 'muted'", "'default'", 'components.chat.propGroups.parts.items.footerVariant'],

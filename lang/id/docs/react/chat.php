@@ -165,7 +165,6 @@ return [
                 'desc' => 'Primitif tata letak modular 3 bagian (seperti `<Sheet>` dan `<Card>`) yang mewarisi default langsung dari `<Chat>`.',
                 'items' => [
                     'headerVariant' => '(`ChatHeader`) Gaya bilah atas (`\'default\' | \'transparent\' | \'glass\' | \'muted\'`), default mewarisi `headerVariant` induk.',
-                    'contentPadding' => '(`ChatContent`) Penimpa padding log (`\'none\' | \'sm\' | \'md\' | \'lg\'`); otomatis `p-4` saat berbingkai atau `p-0` jika `surface={false}`.',
                     'contentAlign' => '(`ChatContent`) Penimpa perataan dan jarak antarbaris yang diwariskan dari `<Chat>`.',
                     'contentEmpty' => '(`ChatContent`) Node keadaan kosong kustom atau penimpa judul/subjudul `<Empty>`.',
                     'footerVariant' => '(`ChatFooter`) Gaya dock bawah (`\'default\' | \'transparent\' | \'floating\' | \'glass\' | \'muted\'`), default mewarisi `footerVariant` / `composerVariant`.',

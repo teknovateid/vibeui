@@ -183,7 +183,6 @@ return [
         ],
         'part_items' => [
             'header_variant' => '(`<vibe:chat.header>`) Header bar style (`\'default\' | \'transparent\' | \'glass\' | \'muted\'`), defaults to parent `headerVariant`.',
-            'content_padding' => '(`<vibe:chat.content>`) Inner padding override (`\'none\' | \'sm\' | \'md\' | \'lg\'`); defaults to `p-4` when framed or `p-0` when `surface="false"`.',
             'content_align' => '(`<vibe:chat.content>`) Optional alignment/spacing overrides inherited from `<vibe:chat>`.',
             'content_label' => '(`<vibe:chat.content>`) Accessible `aria-label` override on the scrollable `role="log"` container.',
             'content_empty' => '(`<vibe:chat.content>`) Fallback empty state heading and subtitle override.',

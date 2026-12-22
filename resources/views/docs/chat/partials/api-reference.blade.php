@@ -109,7 +109,6 @@
             <h3 id="api-parts" class="text-base font-semibold text-foreground">{{ __('docs/chat.props.parts_title') }}</h3>
             <x-docs.ui.props-table :items="[
                 ['variant (header)', '\'default\' | \'transparent\' | \'glass\' | \'muted\'', '\'default\'', __('docs/chat.props.part_items.header_variant')],
-                ['padding (content)', 'null | \'none\' | \'sm\' | \'md\' | \'lg\'', 'auto', __('docs/chat.props.part_items.content_padding')],
                 ['align / gap (content)', '\'split\'|\'left\'|\'right\' / \'sm\'|\'md\'|\'lg\'', 'inherit', __('docs/chat.props.part_items.content_align')],
                 ['label (content)', 'string | null', 'inherit', __('docs/chat.props.part_items.content_label')],
                 ['emptyTitle / emptyDescription (content)', 'string | null', 'inherit', __('docs/chat.props.part_items.content_empty')],

@@ -165,7 +165,6 @@ return [
                 'desc' => 'Modular 3-part layout primitives (modeled on `<Sheet>` and `<Card>`) that inherit defaults cleanly from `<Chat>`.',
                 'items' => [
                     'headerVariant' => '(`ChatHeader`) Top bar surface (`\'default\' | \'transparent\' | \'glass\' | \'muted\'`), defaults to parent `headerVariant`.',
-                    'contentPadding' => '(`ChatContent`) Inner padding override (`\'none\' | \'sm\' | \'md\' | \'lg\'`); defaults to `p-4` when framed or `p-0` when `surface={false}`.',
                     'contentAlign' => '(`ChatContent`) Optional alignment/spacing overrides inherited from `<Chat>`.',
                     'contentEmpty' => '(`ChatContent`) Custom empty state node or fallback `<Empty>` title/description.',
                     'footerVariant' => '(`ChatFooter`) Bottom composer/note dock style (`\'default\' | \'transparent\' | \'floating\' | \'glass\' | \'muted\'`), defaults to parent `footerVariant` / `composerVariant`.',

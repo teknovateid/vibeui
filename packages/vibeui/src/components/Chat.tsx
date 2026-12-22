@@ -1236,8 +1236,6 @@ export interface ChatContentProps extends React.HTMLAttributes<HTMLDivElement> {
     align?: ChatAlign;
     /** Vertical gap between rows overriding parent Chat gap. */
     gap?: ChatGap;
-    /** Inner padding scale. */
-    padding?: 'none' | 'sm' | 'md' | 'lg';
     /** Accessible ARIA label for the conversation log. */
     label?: string;
     /** Empty state heading when no messages exist. */
@@ -1257,7 +1255,6 @@ export const ChatContent = React.forwardRef<HTMLDivElement, ChatContentProps>(fu
     {
         align,
         gap,
-        padding,
         label,
         emptyTitle,
         emptyDescription,
@@ -1274,18 +1271,7 @@ export const ChatContent = React.forwardRef<HTMLDivElement, ChatContentProps>(fu
     const i18n = resolveChatI18n(resolvedLocale);
     const resolvedAlign = align ?? ctx?.align ?? 'split';
     const resolvedGap = gap ?? ctx?.gap ?? 'md';
-    const paddingClass =
-        padding !== undefined
-            ? padding === 'none'
-                ? 'p-0'
-                : padding === 'sm'
-                  ? 'p-3'
-                  : padding === 'lg'
-                    ? 'p-6'
-                    : 'p-4'
-            : ctx?.surface === false
-              ? 'p-0'
-              : 'p-4';
+    const paddingClass = ctx?.surface === false ? 'p-0' : 'p-4';
 
     const hasChildren = React.Children.count(children) > 0;
     const registerLogEl = ctx?.registerLogEl;

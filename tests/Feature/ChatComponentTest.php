@@ -545,13 +545,14 @@ BLADE);
 
     $overrideEmptyHtml = Blade::render(<<<'BLADE'
 <vibe:chat id="composed-override-chat" align="left" emptyTitle="Parent Empty">
-    <vibe:chat.content align="right" padding="lg" emptyDescription="Custom empty override"></vibe:chat.content>
+    <vibe:chat.content align="right" class="p-6" emptyDescription="Custom empty override"></vibe:chat.content>
 </vibe:chat>
 BLADE);
 
     expect($overrideEmptyHtml)
         ->toContain('vibe-chat-content vibe-chat-log vibe-chat-right')
         ->toContain('p-6')
+        ->not->toContain('p-4')
         ->toContain('Parent Empty')
         ->toContain('Custom empty override')
         ->not->toContain('align="right"')

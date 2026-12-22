@@ -183,7 +183,6 @@ return [
         ],
         'part_items' => [
             'header_variant' => '(`<vibe:chat.header>`) Gaya bilah atas (`\'default\' | \'transparent\' | \'glass\' | \'muted\'`), default mewarisi `headerVariant` induk.',
-            'content_padding' => '(`<vibe:chat.content>`) Penimpa padding isi log (`\'none\' | \'sm\' | \'md\' | \'lg\'`); otomatis `p-4` saat berbingkai atau `p-0` jika `surface="false"`.',
             'content_align' => '(`<vibe:chat.content>`) Penimpa perataan & jarak antarbaris yang diwariskan dari `<vibe:chat>`.',
             'content_label' => '(`<vibe:chat.content>`) Penimpa `aria-label` pada kontainer log `role="log"`.',
             'content_empty' => '(`<vibe:chat.content>`) Penimpa judul & subjudul saat daftar pesan kosong.',
