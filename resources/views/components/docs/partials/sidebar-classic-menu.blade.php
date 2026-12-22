@@ -138,6 +138,17 @@
             {{ __('docs/sidebar.nav.sound') }}
         </vibe:nav.item>
 
+        <!-- Motion & Animations -->
+        <vibe:nav.item href="{{ route('docs.motion.index') }}" :active="request()->routeIs('docs.motion.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48l2.12 2.12M5.64 18.36l2.12-2.12m8.48-8.48l2.12-2.12" />
+                    <circle cx="12" cy="12" r="3" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.motion') }}
+        </vibe:nav.item>
+
         <!-- Authentication -->
         <vibe:nav.group :title="__('docs/sidebar.nav.auth.group')" :active="request()->routeIs('docs.auth.*')" persist>
             <x-slot:icon>
@@ -606,9 +617,10 @@
         <!-- Alert -->
         <vibe:nav.item href="{{ route('docs.alert.index') }}" :active="request()->routeIs('docs.alert.*')">
             <x-slot:icon>
-                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z" />
-                    <path d="M12 8v5M12 16h.01" />
+                    <line x1="12" y1="8.5" x2="12" y2="13.25" />
+                    <circle cx="12" cy="16.75" r="1.15" fill="currentColor" stroke="none" />
                 </svg>
             </x-slot:icon>
             {{ __('docs/sidebar.nav.alert') }}

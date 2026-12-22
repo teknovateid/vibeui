@@ -622,7 +622,7 @@ export const SelectRemote = React.forwardRef<HTMLElement, SelectRemoteProps>(fun
                     <div
                         ref={floatingRef}
                         className={cn(
-                            'vibe-select-dropdown absolute left-0 right-0 z-50 w-full border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
+                            'vibe-select-dropdown absolute left-0 right-0 z-50 w-full p-0 border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
                             flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
                         )}
                     >
@@ -667,7 +667,8 @@ export const SelectRemote = React.forwardRef<HTMLElement, SelectRemoteProps>(fun
                                 <div role="alert" className="py-6 px-3 text-center text-xs text-destructive flex flex-col items-center gap-1.5">
                                     <svg className="size-5 text-destructive/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <circle cx="12" cy="12" r="10" />
-                                        <path d="M12 8v5M12 16h.01" />
+                                        <line x1="12" y1="7.5" x2="12" y2="12.75" />
+                                        <circle cx="12" cy="16.25" r="1.15" fill="currentColor" stroke="none" />
                                     </svg>
                                     <span>Failed to load options.</span>
                                     <button

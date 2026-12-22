@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { canAnimateElement, playManagedMotion } from '../lib/motion';
 import { Badge, type BadgeVariant } from './Badge';
 
 export type TabsVariant = 'pill' | 'underline' | 'button' | 'sidebar';
@@ -52,6 +53,7 @@ interface TabsContextValue {
     layout: 'rows' | 'cols';
     size: TabsSize;
     fitted: boolean;
+    animation: boolean | 'auto';
     mobileMode: Exclude<TabsMobileMode, 'auto'>;
     mobileOpen: boolean;
     setMobileOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -82,6 +84,7 @@ export interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
     syncUrl?: boolean | string;
     size?: TabsSize;
     fitted?: boolean;
+    animation?: boolean | 'auto';
 }
 
 export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
@@ -100,6 +103,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
         syncUrl = false,
         size = 'md',
         fitted = false,
+        animation = 'auto',
         className,
         children,
         ...props
@@ -198,6 +202,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
                 layout: resolvedLayout,
                 size,
                 fitted,
+                animation,
                 mobileMode: resolvedMobileMode,
                 mobileOpen,
                 setMobileOpen,
@@ -671,16 +676,31 @@ export const TabsPanel = React.forwardRef<HTMLDivElement, TabsPanelProps>(functi
     { value, lazy = false, className, children, ...props },
     ref,
 ) {
-    const { baseId, activeTab, setActiveTab, layout, variant } = useTabsContext();
+    const { baseId, activeTab, setActiveTab, layout, variant, animation } = useTabsContext();
     const isActive = activeTab === value;
     const tabId = `${baseId}-tab-${value}`;
     const panelId = `${baseId}-panel-${value}`;
     const panelRef = React.useRef<HTMLDivElement | null>(null);
+    const wasActiveRef = React.useRef(isActive);
     const [mountedOnce, setMountedOnce] = React.useState(isActive);
 
     React.useEffect(() => {
         if (isActive) setMountedOnce(true);
     }, [isActive]);
+
+    React.useLayoutEffect(() => {
+        const prev = wasActiveRef.current;
+        wasActiveRef.current = isActive;
+        if (!prev && isActive && panelRef.current && canAnimateElement(animation)) {
+            const ctrl = playManagedMotion(
+                panelRef.current,
+                { opacity: [0.001, 1], y: [6, 0] },
+                { duration: 0.24, ease: 'outExpo' },
+            );
+            return () => ctrl?.stop?.();
+        }
+        return undefined;
+    }, [isActive, animation]);
 
     React.useLayoutEffect(() => {
         const el = panelRef.current;

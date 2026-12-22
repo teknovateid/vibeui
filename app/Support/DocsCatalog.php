@@ -33,6 +33,7 @@ class DocsCatalog
             ['route' => 'docs.mcp.index', 'label_key' => 'docs/sidebar.nav.mcp', 'desc_key' => 'docs/search.menu_items.mcp.subtitle', 'group' => 'get_started', 'tag' => 'AI / MCP'],
             ['route' => 'docs.shortcut.index', 'label_key' => 'docs/sidebar.nav.shortcut', 'desc_key' => 'docs/search.menu_items.shortcut.subtitle', 'group' => 'get_started', 'tag' => 'shortcut.js'],
             ['route' => 'docs.sound.index', 'label_key' => 'docs/sidebar.nav.sound', 'desc_key' => 'docs/search.menu_items.sound.subtitle', 'group' => 'get_started', 'tag' => 'Web Audio + MP3'],
+            ['route' => 'docs.motion.index', 'label_key' => 'docs/sidebar.nav.motion', 'desc_key' => 'docs/search.menu_items.motion.subtitle', 'group' => 'get_started', 'tag' => 'motion.js'],
 
             // Authentication
             ['route' => 'docs.auth.index', 'label_key' => 'docs/sidebar.nav.auth.overview', 'desc_key' => 'docs/search.menu_items.auth_overview.subtitle', 'group' => 'auth', 'tag' => 'Auth'],
@@ -128,6 +129,7 @@ class DocsCatalog
             ['route' => 'docs.react.ai', 'label_key' => 'docs/react.nav.ai', 'desc_key' => 'docs/react.search.ai', 'group' => 'get_started', 'tag' => 'AI / Skills'],
             ['route' => 'docs.react.shortcut', 'label_key' => 'docs/react.nav.shortcut', 'desc_key' => 'docs/react.search.shortcut', 'group' => 'get_started', 'tag' => 'useVibeShortcut'],
             ['route' => 'docs.react.sound', 'label_key' => 'docs/react.nav.sound', 'desc_key' => 'docs/react.search.sound', 'group' => 'get_started', 'tag' => 'playAudioFeedback'],
+            ['route' => 'docs.react.motion', 'label_key' => 'docs/react.nav.motion', 'desc_key' => 'docs/react.search.motion', 'group' => 'get_started', 'tag' => 'VibeMotion'],
 
             // Forms & Controls
             ['route' => 'docs.react.form', 'label_key' => 'docs/react.nav.form', 'desc_key' => 'docs/react.search.form', 'group' => 'forms', 'tag' => '<VibeForm>'],

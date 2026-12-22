@@ -4,6 +4,7 @@ import { Button } from '../components/Button';
 import { Nav, NavGroup, NavItem, NavLabel } from '../components/Nav';
 import { Sheet } from '../components/Sheet';
 import { useVibeTheme } from '../hooks/useVibeTheme';
+import { usePageMotion } from '../lib/motion';
 import type { VibeNavGroup, VibeNavItem } from './SidebarLayout';
 
 export interface TopbarLayoutProps {
@@ -196,6 +197,8 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
 
     const maxWidthStyle = containerMaxWidth ? ({ maxWidth: containerMaxWidth } as React.CSSProperties) : undefined;
     const subHeaderSpacingVar = sticky ? '3.5rem' : '0px';
+    const mainMotionRef = React.useRef<HTMLElement | null>(null);
+    usePageMotion(mainMotionRef);
 
     return (
         <div
@@ -542,6 +545,7 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
                     )}
                 >
                     <main
+                        ref={mainMotionRef}
                         id={mainContentId}
                         tabIndex={-1}
                         className={cn(

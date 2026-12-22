@@ -22,9 +22,10 @@
             <div class="w-full max-w-md p-6 rounded-2xl border border-border bg-card shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
                 <div class="flex items-center gap-3">
                     <div class="p-2.5 rounded-xl bg-destructive/10 text-destructive">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z" />
-                            <path d="M12 8v5M12 16h.01" />
+                            <line x1="12" y1="8.5" x2="12" y2="13.25" />
+                            <circle cx="12" cy="16.75" r="1.15" fill="currentColor" stroke="none" />
                         </svg>
                     </div>
                     <div>

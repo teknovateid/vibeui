@@ -91,7 +91,7 @@
                 class="size-5 flex items-center justify-center shrink-0"
             >
                 <div
-                    class="rounded-full transition-all duration-200"
+                    class="vibe-stepper-indicator rounded-full transition-all duration-200"
                     :class="stepDotClasses(@js($stepVal))"
                 ></div>
             </div>
@@ -99,7 +99,7 @@
             {{-- Circle / Number Indicator for Default and Cards Variants --}}
             <div
                 x-show="variant === 'default' || variant === 'cards'"
-                class="rounded-full border font-semibold flex items-center justify-center transition-all duration-200 shrink-0"
+                class="vibe-stepper-indicator rounded-full border font-semibold flex items-center justify-center transition-all duration-200 shrink-0"
                 :class="stepCircleClasses(@js($stepVal))"
             >
                 {{-- Checkmark Icon when completed --}}

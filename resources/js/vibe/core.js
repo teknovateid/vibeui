@@ -17,6 +17,24 @@ import {
     resolveAudioFeedback,
     unregisterSound,
 } from './sound.js';
+import {
+    MOTION_EASE,
+    MOTION_SPRING,
+    VibeMotion,
+    countMotionTo,
+    destroyVibeMotion,
+    getMotionPresets,
+    initVibeMotion,
+    isReducedMotion,
+    onRevealMotion,
+    playMotion,
+    presetMotion,
+    registerMotion,
+    scrollMotion,
+    sequenceMotion,
+    staggerMotion,
+    unregisterMotion,
+} from './motion.js';
 
 const getPrefix = () => (typeof window !== 'undefined' && window.VIBE_PREFIX) || 'vibe';
 
@@ -135,6 +153,25 @@ export const VibeStorage = {
             return ts > now;
         });
     },
+};
+
+export {
+    MOTION_EASE,
+    MOTION_SPRING,
+    VibeMotion,
+    countMotionTo,
+    destroyVibeMotion,
+    getMotionPresets,
+    initVibeMotion,
+    isReducedMotion,
+    onRevealMotion,
+    playMotion,
+    presetMotion,
+    registerMotion,
+    scrollMotion,
+    sequenceMotion,
+    staggerMotion,
+    unregisterMotion,
 };
 
 export {
@@ -2573,6 +2610,7 @@ export const VibeCore = {
     hasOpenBlockingOverlay,
     attachShiftDragRowSelection,
     syncPinnedTableColumns,
+    motion: VibeMotion,
 };
 
 if (typeof window !== 'undefined') {

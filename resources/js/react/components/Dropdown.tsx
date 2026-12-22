@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useFloatingPosition } from '../hooks/useFloatingPosition';
 import { cn } from '../lib/cn';
+import { canAnimateElement, playManagedMotion, VibeMotion } from '../lib/motion';
 
 function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
     if (typeof ref === 'function') {
@@ -22,6 +23,7 @@ function getOwnMenuItems(container: HTMLElement | null): HTMLElement[] {
 export interface DropdownContextValue {
     open: boolean;
     setOpen: (next: boolean) => void;
+    animation: boolean | 'auto';
     triggerId: string;
     menuId: string;
     popoverRef: React.RefObject<HTMLDivElement | null>;
@@ -40,12 +42,13 @@ function useDropdownContext(): DropdownContextValue {
 export interface DropdownProps {
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    animation?: boolean | 'auto';
     children: React.ReactNode;
     className?: string;
 }
 
 export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(function Dropdown(
-    { open: controlledOpen, onOpenChange, children, className },
+    { open: controlledOpen, onOpenChange, animation = 'auto', children, className },
     forwardedRef,
 ) {
     const reactId = React.useId();
@@ -101,7 +104,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(function
     }, [open, setOpen, triggerId]);
 
     return (
-        <DropdownContext.Provider value={{ open, setOpen, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef }}>
+        <DropdownContext.Provider value={{ open, setOpen, animation, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef }}>
             <div
                 ref={(node) => {
                     rootRef.current = node;
@@ -311,7 +314,7 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
     { align = 'start', placement, width, variant = 'default', className, children, onKeyDown, ...props },
     forwardedRef,
 ) {
-    const { open, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef, setOpen } = useDropdownContext();
+    const { open, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef, setOpen, animation } = useDropdownContext();
     const menuSurfaceRef = React.useRef<HTMLDivElement | null>(null);
 
     const resolvedAlign: 'start' | 'end' | 'center' =
@@ -337,6 +340,19 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
         placement: resolvedPlacement,
         gap: 6,
     });
+
+    React.useLayoutEffect(() => {
+        const surface = menuSurfaceRef.current;
+        if (!open || !surface || !canAnimateElement(animation)) return;
+        const alignOrigin = resolvedAlign === 'end' ? 'right' : resolvedAlign === 'center' ? 'center' : 'left';
+        surface.style.transformOrigin = `${flippedUp ? 'bottom' : 'top'} ${alignOrigin}`;
+        const ctrl = playManagedMotion(
+            surface,
+            { opacity: [0.001, 1], scale: [0.95, 1], y: [flippedUp ? 6 : -6, 0] },
+            VibeMotion.SPRING.popover,
+        );
+        return () => ctrl?.stop?.();
+    }, [open, animation, flippedUp, resolvedAlign]);
 
     React.useEffect(() => {
         if (!open || !pendingFocusRef.current) return;
@@ -720,6 +736,18 @@ export const DropdownSubItems = React.forwardRef<HTMLDivElement, DropdownSubItem
         const items = getOwnMenuItems(innerMenuRef.current);
         items[0]?.focus();
     }, [subCtx?.subOpen, subCtx]);
+
+    React.useLayoutEffect(() => {
+        const panel = menuRef.current;
+        if (!subCtx?.subOpen || resolvedPosition !== 'absolute' || !panel || !canAnimateElement(parentCtx?.animation)) return;
+        panel.style.transformOrigin = dynamicPos === 'left' ? 'right top' : 'left top';
+        const ctrl = playManagedMotion(
+            panel,
+            { opacity: [0.001, 1], scale: [0.95, 1], x: [dynamicPos === 'left' ? 6 : -6, 0] },
+            VibeMotion.SPRING.popover,
+        );
+        return () => ctrl?.stop?.();
+    }, [subCtx?.subOpen, resolvedPosition, dynamicPos, parentCtx?.animation]);
 
     if (!subCtx?.subOpen) return null;
 

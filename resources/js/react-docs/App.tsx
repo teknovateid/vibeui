@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { AlertProvider } from '../react/components/Alert';
 import { ToastProvider } from '../react/components/Toast';
+import { animatePage, canAnimateElement, hasWaapiSupport } from '../react/lib/motion';
 import { FormServerPayloadModal } from './components/FormServerPayloadModal';
 import { ReactDocsShell } from './components/ReactDocsShell';
 import { ComponentPage } from './pages/ComponentPage';
@@ -57,6 +58,23 @@ export function ReactDocsApp({ initialPayload }: { initialPayload: DocsPayload }
     const [payload, setPayload] = React.useState<DocsPayload>(initialPayload);
     const [loading, setLoading] = React.useState(false);
     const cacheRef = React.useRef<Map<string, DocsPayload>>(new Map([[initialPayload.path, initialPayload]]));
+    const didMountRouteRef = React.useRef(false);
+
+    React.useEffect(() => {
+        if (typeof window === 'undefined') return;
+        if (didMountRouteRef.current) {
+            const mainEl = document.getElementById('vibe-main-content') || document.querySelector('main');
+            if (mainEl) {
+                mainEl.classList.remove('page-enter');
+                void (mainEl as HTMLElement).offsetWidth;
+                mainEl.classList.add('page-enter');
+            }
+        } else {
+            didMountRouteRef.current = true;
+        }
+        if (!canAnimateElement() || !hasWaapiSupport()) return;
+        return animatePage(document, { force: true });
+    }, [payload.route, payload.locale]);
 
     React.useEffect(() => {
         if (typeof window !== 'undefined' && window.location.hash) {

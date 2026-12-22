@@ -385,6 +385,7 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
         'docs.mcp.index',
         'docs.shortcut.index',
         'docs.sound.index',
+        'docs.motion.index',
     ];
 
     foreach ($checkedBladeRoutes as $routeName) {
@@ -421,5 +422,33 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
             ->assertSee('id="configuration"', false)
             ->assertSee('id="api-reference"', false)
             ->assertSee('alert-toast-success.mp3', false);
+    }
+
+    $enMotion = require lang_path('en/docs/motion.php');
+    $idMotion = require lang_path('id/docs/motion.php');
+    expect(array_keys(\Illuminate\Support\Arr::dot($enMotion)))
+        ->toBe(array_keys(\Illuminate\Support\Arr::dot($idMotion)));
+
+    foreach (['en', 'id'] as $locale) {
+        $motionResp = $this->withSession(['locale' => $locale])->get(route('docs.motion.index'));
+        $motionResp->assertStatus(200)
+            ->assertSee('id="playground"', false)
+            ->assertSee('id="presets"', false)
+            ->assertSee('id="advanced-patterns"', false)
+            ->assertSee('id="built-in-defaults"', false)
+            ->assertSee('id="api-reference"', false)
+            ->assertSee('VibeMotion', false)
+            ->assertSee('vibe:motion', false)
+            ->assertSee('vibe:select="motion_preset"', false)
+            ->assertSee('window.vibeMotionPlayground', false);
+
+        $motionBodyWithoutScripts = preg_replace('/<script\b[^>]*>.*?<\/script>/is', '', $motionResp->getContent()) ?? '';
+        expect($motionBodyWithoutScripts)
+            ->not->toContain('onSelectControlChange(detail)')
+            ->not->toContain('rangeEl.dispatchEvent');
+
+        expect($motionResp->getContent())
+            ->toContain('window.vibeMotionPlayground = function')
+            ->not->toContain('class="vibe-card text-card-foreground p-4 bg-card border border-border shadow-2xs">' . "\n" . '    Vibe UI Motion Card');
     }
 });

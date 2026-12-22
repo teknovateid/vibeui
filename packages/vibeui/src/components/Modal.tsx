@@ -1,5 +1,12 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import {
+    canAnimateElement,
+    hasWaapiSupport,
+    playManagedMotion,
+    presetManagedMotion,
+    VibeMotion,
+} from '../lib/motion';
 import { Button } from './Button';
 import { useDialogController } from '../hooks/useDialogController';
 
@@ -134,6 +141,39 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(function Mo
         open,
         onOpenChange,
         dismissible,
+        onEnter: (dialog, markSettled) => {
+            if (!canAnimateElement(animation)) return;
+            if (animation === 'fade-up') {
+                playManagedMotion(
+                    dialog,
+                    { opacity: [0.001, 1], scale: [0.95, 1], y: [8, 0] },
+                    { ...VibeMotion.SPRING.popover, onSettled: markSettled },
+                );
+            } else if (animation && animation !== 'pulse') {
+                const presetName = animation === 'pop' ? 'popIn' : animation;
+                presetManagedMotion(presetName, dialog, { onSettled: markSettled });
+            }
+        },
+        onExit: (dialog, finishClose) => {
+            if (!canAnimateElement(animation) || !hasWaapiSupport()) return false;
+            const rect = dialog.getBoundingClientRect();
+            if (rect.width === 0) return false;
+            dialog.classList.add('is-closing');
+            playManagedMotion(
+                dialog,
+                { opacity: [1, 0], scale: [1, 0.96], y: [0, 6] },
+                { duration: 0.14, ease: 'exit', onSettled: finishClose },
+            );
+            return true;
+        },
+        onPop: (dialog) => {
+            if (!canAnimateElement(animation)) return;
+            playManagedMotion(
+                dialog,
+                { scale: [1, 1.028, 0.992, 1] },
+                { duration: 0.28, ease: 'outExpo' },
+            );
+        },
     });
 
     React.useEffect(() => {

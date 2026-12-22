@@ -4,7 +4,7 @@
     'position' => 'bottom-right',
     'timeout' => 2800,
     'sound' => null,
-    'animation' => false,
+    'animation' => 'auto',
     'max' => 3,
     'dedupMs' => 1500,
     'compact' => true,
@@ -86,8 +86,8 @@
             error: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
             danger: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
             destructive: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='m14.5 9.5-5 5m0-5 5 5' /></svg>`,
-            warning: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><path d='M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z' /><path d='M12 8v5M12 16h.01' /></svg>`,
-            info: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><path d='M12 7v6M12 16h.01' /></svg>`,
+            warning: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><path d='M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z' /><line x1='12' y1='8.5' x2='12' y2='13.25' /><circle cx='12' cy='16.75' r='1.15' fill='currentColor' stroke='none' /></svg>`,
+            info: `<svg aria-hidden='true' class='size-4.5' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10' /><line x1='12' y1='7.5' x2='12' y2='12.75' /><circle cx='12' cy='16.25' r='1.15' fill='currentColor' stroke='none' /></svg>`,
             loading: `<svg class='size-4.5 animate-spin' fill='none' viewBox='0 0 24 24' aria-hidden='true'><circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='3'></circle><path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'></path></svg>`
         },
 
@@ -421,7 +421,7 @@
 
         getAnimationClass(toast) {
             let anim = toast.animation;
-            if (!anim || anim === false) return '';
+            if (!anim || anim === false || anim === 'false' || anim === 'none') return '';
             if (anim === true || anim === 'auto') {
                 return 'animate-vibe-fade-up';
             }
@@ -434,6 +434,30 @@
                 wobble: 'animate-vibe-wobble',
             };
             return map[anim] || '';
+        },
+
+        runToastMotion(el, toast) {
+            if (!el || !window.VibeMotion || window.VibeMotion.isReducedMotion()) return;
+            const anim = toast?.animation;
+            if (!anim || anim === false || anim === 'false' || anim === 'none') return;
+            const isTop = this.getActivePosition().includes('top');
+            let ctrl = null;
+            if (anim === true || anim === 'auto' || anim === 'fade-up') {
+                ctrl = window.VibeMotion.play(
+                    el,
+                    { opacity: [0, 1], y: [isTop ? -14 : 14, 0], scale: [0.95, 1] },
+                    { ...window.VibeMotion.SPRING.snappy, keepTransform: true },
+                );
+            } else {
+                ctrl = window.VibeMotion.preset(anim === 'bounce' ? 'pop' : anim, el, { keepTransform: true });
+            }
+            ctrl?.finished?.then?.(() => {
+                if (!el.isConnected) return;
+                const idx = this.toasts.indexOf(toast);
+                if (idx >= 0) {
+                    el.style.transform = this.getTransform(idx);
+                }
+            });
         },
 
         onFocusIn() {
@@ -668,6 +692,7 @@
                 x-init="
                     $nextTick(() => {
                         updateHeight(toast.id, $el.offsetHeight);
+                        runToastMotion($el, toast);
                     });
                     if (window.ResizeObserver) {
                         const ro = new ResizeObserver(() => {

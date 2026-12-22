@@ -33,7 +33,7 @@ fs.copyFileSync(
     path.join(srcTarget, 'config.ts'),
 );
 
-// Keep @teknovate/vibeui self-contained by bundling the shared Vibe sound engine
+// Keep @teknovate/vibeui self-contained by bundling the shared Vibe sound & motion engines
 const sharedSoundJs = path.join(repoRoot, 'resources', 'js', 'vibe', 'sound.js');
 const sharedSoundDts = path.join(repoRoot, 'resources', 'js', 'vibe', 'sound.d.ts');
 if (fs.existsSync(sharedSoundJs)) {
@@ -46,6 +46,20 @@ const syncedSoundTs = path.join(srcTarget, 'lib', 'sound.ts');
 if (fs.existsSync(syncedSoundTs)) {
     const content = fs.readFileSync(syncedSoundTs, 'utf-8').replace("'../../vibe/sound.js'", "'./sound-engine.js'");
     fs.writeFileSync(syncedSoundTs, content, 'utf-8');
+}
+
+const sharedMotionJs = path.join(repoRoot, 'resources', 'js', 'vibe', 'motion.js');
+const sharedMotionDts = path.join(repoRoot, 'resources', 'js', 'vibe', 'motion.d.ts');
+if (fs.existsSync(sharedMotionJs)) {
+    fs.copyFileSync(sharedMotionJs, path.join(srcTarget, 'lib', 'motion-engine.js'));
+}
+if (fs.existsSync(sharedMotionDts)) {
+    fs.copyFileSync(sharedMotionDts, path.join(srcTarget, 'lib', 'motion-engine.d.ts'));
+}
+const syncedMotionTs = path.join(srcTarget, 'lib', 'motion.ts');
+if (fs.existsSync(syncedMotionTs)) {
+    const content = fs.readFileSync(syncedMotionTs, 'utf-8').replace("'../../vibe/motion.js'", "'./motion-engine.js'");
+    fs.writeFileSync(syncedMotionTs, content, 'utf-8');
 }
 
 const rootSoundsDir = path.join(repoRoot, 'public', 'vibe', 'sounds');

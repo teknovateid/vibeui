@@ -1306,7 +1306,7 @@ export const DateTime = React.forwardRef<HTMLButtonElement, DateTimeProps>(funct
             aria-modal={inline ? undefined : 'false'}
             aria-label={typeof label === 'string' ? label : (type === 'time' || type === 'time-range' ? i18n.selectTime : i18n.selectDate)}
             className={cn(
-                'vibe-date-time-panel border border-border bg-card text-card-foreground shadow-xl overflow-hidden focus:outline-none w-max max-w-[calc(100vw-2rem)]',
+                'vibe-date-time-panel p-0 border border-border bg-card text-card-foreground shadow-xl overflow-hidden focus:outline-none w-max max-w-[calc(100vw-2rem)]',
                 inline ? 'shadow-2xs w-full sm:w-max' : cn('absolute left-0 z-50 animate-vibe-fade-up', flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'),
             )}
         >

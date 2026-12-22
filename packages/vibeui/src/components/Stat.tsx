@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { canAnimateElement, hasWaapiSupport, playManagedMotion, VibeMotion } from '../lib/motion';
 
 export type StatVariant = 'default' | 'outline' | 'flat' | 'muted' | 'elevated';
 export type StatTrend = 'up' | 'down' | 'neutral' | 'positive' | 'negative' | 'success' | 'destructive';
@@ -13,6 +14,7 @@ export interface StatProps extends Omit<React.HTMLAttributes<HTMLElement>, 'titl
     description?: React.ReactNode;
     icon?: React.ReactNode;
     variant?: StatVariant;
+    animation?: boolean | 'auto';
     href?: string;
     target?: string;
     rel?: string;
@@ -47,6 +49,7 @@ export function Stat({
     description,
     icon,
     variant = 'default',
+    animation = 'auto',
     href,
     target,
     rel,
@@ -60,6 +63,47 @@ export function Stat({
     const trendStyle = resolveTrendStyle(trend);
     const hasChange = change !== undefined && change !== null;
     const hasDescription = description !== undefined && description !== null && description !== '';
+    const rootRef = React.useRef<HTMLElement | null>(null);
+    const valueRef = React.useRef<HTMLDivElement | null>(null);
+    const iconRef = React.useRef<HTMLDivElement | null>(null);
+    const trendRef = React.useRef<HTMLSpanElement | null>(null);
+
+    React.useEffect(() => {
+        const root = rootRef.current;
+        if (!root || !canAnimateElement(animation) || !hasWaapiSupport()) return;
+        let stopReveal: (() => void) | undefined;
+        let countCtrl: { stop?: () => void } | null = null;
+        let iconCtrl: { stop?: () => void } | null = null;
+        let trendCtrl: { stop?: () => void } | null = null;
+
+        stopReveal = VibeMotion.onReveal(root, () => {
+            const v = valueRef.current;
+            if (v && /\d/.test(v.textContent ?? '')) {
+                countCtrl = VibeMotion.countTo(v);
+            }
+            if (iconRef.current) {
+                iconCtrl = playManagedMotion(
+                    iconRef.current,
+                    { scale: [0.82, 1.06, 1] },
+                    { ease: 'bouncy', duration: 0.45 },
+                );
+            }
+            if (trendRef.current) {
+                trendCtrl = playManagedMotion(
+                    trendRef.current,
+                    { opacity: [0.001, 1], y: [4, 0] },
+                    { duration: 0.3, ease: 'outExpo', delay: 0.12 },
+                );
+            }
+        });
+
+        return () => {
+            stopReveal?.();
+            countCtrl?.stop?.();
+            iconCtrl?.stop?.();
+            trendCtrl?.stop?.();
+        };
+    }, [animation, value]);
 
     const content = (
         <>
@@ -71,13 +115,14 @@ export function Stat({
                         </p>
                     ) : null}
                     {value !== undefined && value !== null ? (
-                        <div className="vibe-stat-value text-2xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums">
+                        <div ref={valueRef} className="vibe-stat-value text-2xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums">
                             {value}
                         </div>
                     ) : null}
                 </div>
                 {icon ? (
                     <div
+                        ref={iconRef}
                         className="vibe-stat-icon shrink-0 size-10 rounded-lg bg-muted/70 text-muted-foreground border border-border/60 flex items-center justify-center [&>svg]:size-5"
                         aria-hidden="true"
                     >
@@ -90,6 +135,7 @@ export function Stat({
                 <div className="vibe-stat-meta flex flex-wrap items-center gap-2 text-xs">
                     {hasChange ? (
                         <span
+                            ref={trendRef}
                             className={cn(
                                 'vibe-stat-trend inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium tabular-nums',
                                 trendStyle.className,
@@ -136,14 +182,29 @@ export function Stat({
             return <>{renderAnchor({ ...anchorProps, children: content })}</>;
         }
         return (
-            <a ref={ref as React.Ref<HTMLAnchorElement>} {...anchorProps}>
+            <a
+                ref={(node) => {
+                    rootRef.current = node;
+                    if (typeof ref === 'function') ref(node);
+                    else if (ref && typeof ref === 'object') (ref as React.MutableRefObject<HTMLAnchorElement | HTMLDivElement | null>).current = node;
+                }}
+                {...anchorProps}
+            >
                 {content}
             </a>
         );
     }
 
     return (
-        <div ref={ref as React.Ref<HTMLDivElement>} className={classes} {...(props as React.HTMLAttributes<HTMLDivElement>)}>
+        <div
+            ref={(node) => {
+                rootRef.current = node;
+                if (typeof ref === 'function') ref(node);
+                else if (ref && typeof ref === 'object') (ref as React.MutableRefObject<HTMLAnchorElement | HTMLDivElement | null>).current = node;
+            }}
+            className={classes}
+            {...(props as React.HTMLAttributes<HTMLDivElement>)}
+        >
             {content}
         </div>
     );

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { canAnimateElement, playManagedMotion, VibeMotion } from '../lib/motion';
 import { Button, type ButtonSize, type ButtonVariant } from './Button';
 
 export type StepperVariant = 'default' | 'dots' | 'progress' | 'cards' | 'pill';
@@ -34,6 +35,8 @@ interface StepperContextValue {
     orientation: StepperOrientation;
     clickable: boolean;
     linear: boolean;
+    animation: boolean | 'auto';
+    stepDirection: 1 | -1;
     isStepCompleted: (val: string, idx: number, error?: boolean) => boolean;
     isStepAccessible: (targetIdx: number, entry?: StepEntry) => boolean;
     registerStep: (entry: StepEntry) => void;
@@ -69,6 +72,7 @@ export interface StepperProps extends React.HTMLAttributes<HTMLDivElement> {
     orientation?: StepperOrientation;
     clickable?: boolean;
     linear?: boolean;
+    animation?: boolean | 'auto';
 }
 
 const STEP_SIZES: Record<StepperSize, { circle: string; title: string; desc: string }> = {
@@ -104,6 +108,7 @@ export const Stepper = React.forwardRef<HTMLDivElement, StepperProps>(function S
         orientation = 'horizontal',
         clickable = true,
         linear = false,
+        animation = 'auto',
         className,
         children,
         ...props
@@ -160,6 +165,13 @@ export const Stepper = React.forwardRef<HTMLDivElement, StepperProps>(function S
         activeStepList.findIndex((s) => s.value === resolvedVal),
     );
     const activeValue = activeStepList[activeIndex]?.value ?? resolvedVal;
+    const prevActiveIndexRef = React.useRef(activeIndex);
+    const lastDirectionRef = React.useRef<1 | -1>(1);
+    if (prevActiveIndexRef.current !== activeIndex) {
+        lastDirectionRef.current = activeIndex >= prevActiveIndexRef.current ? 1 : -1;
+        prevActiveIndexRef.current = activeIndex;
+    }
+    const stepDirection = lastDirectionRef.current;
 
     const registerStep = React.useCallback((entry: StepEntry) => {
         setRegisteredSteps((prev) => {
@@ -287,6 +299,8 @@ export const Stepper = React.forwardRef<HTMLDivElement, StepperProps>(function S
         orientation,
         clickable,
         linear,
+        animation,
+        stepDirection,
         isStepCompleted,
         isStepAccessible,
         registerStep,
@@ -482,8 +496,11 @@ export const StepperStep = React.forwardRef<HTMLLIElement, StepperStepProps>(fun
         isStepCompleted,
         isStepAccessible,
         goTo,
+        animation,
     } = useStepperContext();
     const sc = STEP_SIZES[size] ?? STEP_SIZES.md;
+    const badgeRef = React.useRef<HTMLSpanElement | null>(null);
+    const dotRef = React.useRef<HTMLSpanElement | null>(null);
 
     React.useLayoutEffect(() => {
         if (indexOverride === undefined) {
@@ -496,6 +513,18 @@ export const StepperStep = React.forwardRef<HTMLLIElement, StepperStepProps>(fun
     const isCurrent = stepVal === activeValue;
     const isCompleted = isStepCompleted(stepVal, idx, error);
     const isLast = idx === steps.length - 1;
+    const wasCurrentRef = React.useRef(isCurrent);
+
+    React.useLayoutEffect(() => {
+        const prev = wasCurrentRef.current;
+        wasCurrentRef.current = isCurrent;
+        const target = variant === 'dots' ? dotRef.current : badgeRef.current;
+        if (!prev && isCurrent && target && canAnimateElement(animation)) {
+            const ctrl = playManagedMotion(target, { scale: [0.88, 1.06, 1] }, VibeMotion.SPRING.bouncy);
+            return () => ctrl?.stop?.();
+        }
+        return undefined;
+    }, [animation, isCurrent, variant]);
     const canInteract = entry ? isStepAccessible(idx, entry) : !disabled && (stepClickable ?? true);
     const verticalRailCls =
         size === 'sm' ? 'left-3.5 top-7 bottom-0' : size === 'lg' ? 'left-5.5 top-11 bottom-0' : 'left-4.5 top-9 bottom-0';
@@ -608,12 +637,13 @@ export const StepperStep = React.forwardRef<HTMLLIElement, StepperStepProps>(fun
 
                         {variant === 'dots' ? (
                             <span className="size-5 flex items-center justify-center shrink-0">
-                                <span className={cn('rounded-full transition-all duration-200', dotIndicatorCls)} />
+                                <span ref={dotRef} className={cn('vibe-stepper-indicator rounded-full transition-all duration-200', dotIndicatorCls)} />
                             </span>
                         ) : variant !== 'pill' ? (
                             <span
+                                ref={badgeRef}
                                 className={cn(
-                                    'inline-flex shrink-0 items-center justify-center rounded-full border font-semibold tabular-nums transition-all duration-200',
+                                    'vibe-stepper-indicator inline-flex shrink-0 items-center justify-center rounded-full border font-semibold tabular-nums transition-all duration-200',
                                     sc.circle,
                                     error
                                         ? 'bg-destructive text-destructive-foreground border-destructive ring-4 ring-destructive/20 shadow-xs'
@@ -728,25 +758,41 @@ export const StepperPanel = React.forwardRef<HTMLDivElement, StepperPanelProps>(
     { step, value, lazy = false, className, children, ...props },
     ref,
 ) {
-    const { stepperId, activeValue } = useStepperContext();
+    const { stepperId, activeValue, animation, stepDirection } = useStepperContext();
     const val = String(step ?? value ?? '');
     const isActive = val === activeValue;
+    const panelRef = React.useRef<HTMLDivElement | null>(null);
+    const wasActiveRef = React.useRef(isActive);
     const [mountedOnce, setMountedOnce] = React.useState(isActive);
 
     React.useEffect(() => {
         if (isActive) setMountedOnce(true);
     }, [isActive]);
 
+    React.useLayoutEffect(() => {
+        const prev = wasActiveRef.current;
+        wasActiveRef.current = isActive;
+        if (!prev && isActive && panelRef.current && canAnimateElement(animation)) {
+            const ctrl = playManagedMotion(
+                panelRef.current,
+                { opacity: [0.001, 1], x: [stepDirection * 16, 0] },
+                { duration: 0.28, ease: 'outExpo' },
+            );
+            return () => ctrl?.stop?.();
+        }
+        return undefined;
+    }, [animation, isActive, stepDirection]);
+
     return (
         <div
-            ref={ref}
+            ref={mergeRefs(panelRef, ref)}
             id={`${stepperId}-panel-${val}`}
             role="tabpanel"
             aria-labelledby={`${stepperId}-step-${val}`}
             tabIndex={isActive ? 0 : undefined}
             hidden={!isActive}
             className={cn(
-                'vibe-stepper-panel rounded-[var(--vibe-component-radius,var(--radius-lg))] border border-border bg-card p-4 text-sm text-card-foreground focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                'vibe-stepper-panel rounded-(--vibe-component-radius,var(--radius-lg)) border border-border bg-card p-4 text-sm text-card-foreground focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                 className,
             )}
             {...props}

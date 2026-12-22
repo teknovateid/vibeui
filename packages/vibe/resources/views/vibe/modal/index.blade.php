@@ -106,6 +106,10 @@
 
     startEntryAnimation() {
         clearTimeout(this._enterTimer);
+        if (this.animation === false) {
+            this.isEntering = false;
+            return;
+        }
         if (this.animation === 'fade-up' || this.animation === 'pop' || this.animation === 'bounce' || this.animation === 'wobble' || this.animation === 'shake') {
             this.isEntering = true;
             this._enterTimer = setTimeout(() => { this.isEntering = false; }, 550);
@@ -119,6 +123,7 @@
         if (!dialog) return;
         const opts = {
             dismissible: this.dismissible,
+            animation: this.animation,
             onDismiss: () => this.close(),
             onBlockedDismiss: () => this.triggerPop(),
         };
@@ -155,6 +160,7 @@
             this.isPopping = false;
             if (window.VibeModalCore) {
                 window.VibeModalCore.closeDialog(dialog, {
+                    animation: this.animation,
                     onBeforeClose: () => { this.isClosing = true; },
                     onAfterClose: () => { this.isClosing = false; },
                 });

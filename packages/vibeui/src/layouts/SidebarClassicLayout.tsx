@@ -6,6 +6,7 @@ import { Nav, NavGroup, NavItem, NavLabel, NavPinned } from '../components/Nav';
 import { Sheet, SheetResizeHandle } from '../components/Sheet';
 import { useResizableSize } from '../hooks/useResizableSize';
 import { useVibeTheme } from '../hooks/useVibeTheme';
+import { usePageMotion } from '../lib/motion';
 import {
     DefaultBrandMiniEmblem,
     hasActiveNavBranch,
@@ -157,6 +158,8 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
 
     const effectiveMinified = isMinified;
     const desktopWidth = isHiddenDesktop ? 0 : effectiveMinified ? minifiedSize : width;
+    const mainMotionRef = React.useRef<HTMLElement | null>(null);
+    usePageMotion(mainMotionRef);
 
     const adaptRenderLink = (item: VibeNavItem) =>
         renderLink
@@ -432,7 +435,7 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
                         </div>
                     ) : null}
 
-                    <main id={mainContentId} tabIndex={-1} className={cn('main-content-wrap p-5 flex-1 min-w-0 w-full outline-none page-enter', mainClassName)}>
+                    <main ref={(node) => { mainMotionRef.current = node; }} id={mainContentId} tabIndex={-1} className={cn('main-content-wrap p-5 flex-1 min-w-0 w-full outline-none page-enter', mainClassName)}>
                         <div style={maxWidthStyle} className="main-container content-max-width mx-auto w-full">
                             {children}
                         </div>

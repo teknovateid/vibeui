@@ -18,6 +18,13 @@ import {
     TypographyScaleDemo,
 } from './foundations';
 import {
+    MotionComponentDefaultsDemo,
+    MotionPlaygroundDemo,
+    MotionPresetsDemo,
+    MotionScrollDemo,
+    MotionSequenceDemo,
+} from './motion';
+import {
     PaginationCustomLabelsDemo,
     PaginationModesDemo,
     PaginationOverviewDemo,
@@ -1057,4 +1064,9 @@ export const REACT_DEMO_REGISTRY: Record<string, React.ComponentType> = {
     'chat-composer-styles': ChatComposerStylesDemo,
     'chat-fullheight-assistant': ChatFullHeightAssistantDemo,
     'chat-confirm': ChatConfirmDemo,
+    'motion-playground': MotionPlaygroundDemo,
+    'motion-presets': MotionPresetsDemo,
+    'motion-sequence': MotionSequenceDemo,
+    'motion-scroll': MotionScrollDemo,
+    'motion-defaults': MotionComponentDefaultsDemo,
 };

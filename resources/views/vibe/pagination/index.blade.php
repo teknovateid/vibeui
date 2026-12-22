@@ -1,5 +1,3 @@
-@blaze
-
 @props([
     'paginator',
     'scrollTo' => 'body',
@@ -26,7 +24,7 @@ $resolvedElements = is_array($elements) ? $elements : (method_exists($paginator,
     : []);
 @endphp
 
-<div {{ $attributes->twMerge(['class' => 'vibe-pagination']) }}>
+<div {{ ($attributes ?? new \Illuminate\View\ComponentAttributeBag())->twMerge(['class' => 'vibe-pagination']) }}>
     @if ($paginator->hasPages())
         <nav role="navigation" aria-label="{{ __('vibe/pagination.navigation') }}" class="flex items-center justify-between gap-4">
             <div class="flex justify-between flex-1 sm:hidden gap-2">

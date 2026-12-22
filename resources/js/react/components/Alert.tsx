@@ -2,6 +2,12 @@ import * as React from 'react';
 import { getVibeConfig } from '../config';
 import { cn } from '../lib/cn';
 import {
+    canAnimateElement,
+    playManagedMotion,
+    presetManagedMotion,
+    VibeMotion,
+} from '../lib/motion';
+import {
     playAudioFeedback,
     preloadAudioFeedback,
     resolveAudioFeedback,
@@ -203,16 +209,16 @@ function AlertIcon({ type }: { type: AlertType }) {
         return (
             <svg className="size-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z" />
-                <path strokeLinecap="round" d="M12 8V13" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 16h.01" />
+                <line x1="12" y1="8.5" x2="12" y2="13.25" strokeLinecap="round" />
+                <circle cx="12" cy="16.75" r="1.15" fill="currentColor" stroke="none" />
             </svg>
         );
     }
     return (
         <svg className="size-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
-            <path strokeLinecap="round" d="M12 7V13" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 16h.01" />
+            <line x1="12" y1="7.5" x2="12" y2="12.75" strokeLinecap="round" />
+            <circle cx="12" cy="16.25" r="1.15" fill="currentColor" stroke="none" />
         </svg>
     );
 }
@@ -246,7 +252,7 @@ export function AlertProvider({
     ambient = getVibeConfig().alert.ambient,
     closeOnOutside,
     persist = false,
-    animation = false,
+    animation = 'auto',
     children,
 }: AlertProviderProps) {
     const [queue, setQueue] = React.useState<QueuedAlertItem[]>([]);
@@ -291,6 +297,7 @@ export function AlertProvider({
     const remainingRef = React.useRef<number>(0);
     const startedAtRef = React.useRef<number>(0);
     const nonBlockingRef = React.useRef<HTMLDivElement | null>(null);
+    const cardMotionRef = React.useRef<HTMLDivElement | null>(null);
 
     const settleItem = React.useCallback((target: QueuedAlertItem | null, result: boolean) => {
         if (target?.persist) {
@@ -532,6 +539,10 @@ export function AlertProvider({
         },
         dismissible,
         escapeDismissible,
+        onPop: (dialog) => {
+            if (!canAnimateElement(displayAlert?.animation ?? animation)) return;
+            playManagedMotion(dialog, { scale: [1, 1.028, 0.992, 1] }, { duration: 0.28, ease: 'outExpo' });
+        },
     });
     const [cardEntranceSettled, setCardEntranceSettled] = React.useState(false);
 
@@ -631,8 +642,52 @@ export function AlertProvider({
         Boolean(animClass) &&
         (displayAlert?.animation === 'pulse' || (!entranceSettled && !cardEntranceSettled));
 
+    const effectiveAlertAnim = displayAlert?.animation ?? animation;
+
+    React.useLayoutEffect(() => {
+        if (!current) return;
+        const target = cardMotionRef.current;
+        if (!target || !canAnimateElement(effectiveAlertAnim)) return;
+        const isAlertDanger =
+            current.type === 'error' ||
+            current.type === 'danger' ||
+            current.type === 'destructive' ||
+            current.type === 'confirm';
+        if (effectiveAlertAnim === 'auto' || effectiveAlertAnim === true) {
+            const ctrl = isAlertDanger
+                ? playManagedMotion(
+                      target,
+                      { scale: [0.94, 1], x: [0, -5, 5, -3, 3, 0], opacity: [0.001, 1] },
+                      { duration: 0.42, ease: 'outExpo', onSettled: () => setCardEntranceSettled(true) },
+                  )
+                : playManagedMotion(
+                      target,
+                      { opacity: [0.001, 1], scale: [0.95, 1], y: [8, 0] },
+                      { ...VibeMotion.SPRING.popover, onSettled: () => setCardEntranceSettled(true) },
+                  );
+            return () => ctrl?.stop?.();
+        }
+        if (effectiveAlertAnim === 'fade-up') {
+            const ctrl = playManagedMotion(
+                target,
+                { opacity: [0.001, 1], y: [10, 0] },
+                { duration: 0.24, ease: 'outExpo', onSettled: () => setCardEntranceSettled(true) },
+            );
+            return () => ctrl?.stop?.();
+        }
+        if (effectiveAlertAnim && effectiveAlertAnim !== 'pulse') {
+            const presetName = effectiveAlertAnim === 'pop' ? 'popIn' : effectiveAlertAnim;
+            const ctrl = presetManagedMotion(presetName, target, {
+                onSettled: () => setCardEntranceSettled(true),
+            });
+            return () => ctrl?.stop?.();
+        }
+        return undefined;
+    }, [current?.queueId, effectiveAlertAnim]);
+
     const alertCard = (
         <div
+            ref={cardMotionRef}
             onAnimationEnd={(event) => {
                 if (event.target === event.currentTarget && event.animationName !== 'vibe-dismiss-pop') {
                     setCardEntranceSettled(true);

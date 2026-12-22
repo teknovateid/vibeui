@@ -44,7 +44,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
 test('all react catalog routes render 200 in en and id locales as pure React SPA payloads without translation leaks or Livewire bloat', function () {
     $catalog = DocsCatalog::react();
 
-    expect(count($catalog))->toBe(66);
+    expect(count($catalog))->toBe(67);
 
     foreach (['en', 'id'] as $locale) {
         foreach ($catalog as $entry) {
@@ -507,4 +507,27 @@ test('react sound docs page renders presets, assets, configuration, and api refe
     }
 
     app()->setLocale('en');
+});
+
+test('react motion docs page renders playground, presets, sequence, scroll, defaults, and api reference in EN and ID', function () {
+    foreach (['en', 'id'] as $locale) {
+        app()->setLocale($locale);
+        $payload = ReactDocsPayload::forRoute('docs.react.motion');
+        $sectionIds = array_column($payload['page']['sections'], 'id');
+
+        expect($payload['page']['kind'])->toBe('foundation')
+            ->and($sectionIds)->toBe(['playground', 'presets', 'sequence-registry', 'scroll-linked', 'component-defaults', 'api-reference'])
+            ->and($payload['page']['sections'][0]['demo'])->toBe('motion-playground')
+            ->and($payload['page']['sections'][1]['demo'])->toBe('motion-presets')
+            ->and($payload['page']['sections'][2]['demo'])->toBe('motion-sequence')
+            ->and($payload['page']['sections'][3]['demo'])->toBe('motion-scroll')
+            ->and($payload['page']['sections'][4]['demo'])->toBe('motion-defaults');
+    }
+
+    app()->setLocale('en');
+
+    expect(File::exists(base_path('packages/vibeui/src/lib/motion.ts')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/src/lib/motion-engine.js')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/src/hooks/useVibeMotion.ts')))->toBeTrue()
+        ->and(File::get(base_path('packages/vibeui/bin/cli.mjs')))->toContain('motion');
 });

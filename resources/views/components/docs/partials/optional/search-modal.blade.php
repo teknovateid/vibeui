@@ -120,6 +120,16 @@
             'icon' => 'terminal',
             'keywords' => 'sound audio chime pop beep mp3 wav web audio AudioContext vibe/sounds config/vibe playAudio',
         ],
+        [
+            'id' => 'menu-motion',
+            'title' => __('docs/sidebar.nav.motion') ?: __('docs/search.menu_items.motion.title'),
+            'subtitle' => __('docs/search.menu_items.motion.subtitle'),
+            'category' => $catMenu,
+            'section' => $navSections['start'],
+            'url' => route('docs.motion.index'),
+            'icon' => 'terminal',
+            'keywords' => 'motion animation spring waapi VibeMotion fadeUp zoomIn popIn shake stagger sequence scroll countTo',
+        ],
 
         // Authentication
         [

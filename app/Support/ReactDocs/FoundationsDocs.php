@@ -25,6 +25,7 @@ class FoundationsDocs
         'docs.react.ai' => 'ai',
         'docs.react.shortcut' => 'shortcut',
         'docs.react.sound' => 'sound',
+        'docs.react.motion' => 'motion',
     ];
 
     public static function keyForRoute(?string $routeName): ?string
@@ -135,6 +136,7 @@ class FoundationsDocs
             'ai' => self::ai(),
             'shortcut' => self::shortcut(),
             'sound' => self::sound(),
+            'motion' => self::motion(),
             default => abort(404),
         };
     }
@@ -1881,6 +1883,220 @@ TSX;
                             'id' => 'sound-options',
                             'title' => __('docs/react.pages.sound.options_title'),
                             'items' => __('docs/react.pages.sound.options_rows'),
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function motion(): array
+    {
+        $playgroundCode = <<<'TSX'
+import { useRef } from 'react';
+import { Card, CardContent, useVibeMotion } from 'vibeui';
+
+export function AnimatedHeroCard() {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useVibeMotion(cardRef, {
+    preset: 'fadeUp',
+    trigger: 'load',
+    ease: 'popover',
+    duration: 0.45,
+  });
+
+  return (
+    <div ref={cardRef}>
+      <Card>
+        <CardContent>Spring-driven entrance via useVibeMotion()</CardContent>
+      </Card>
+    </div>
+  );
+}
+TSX;
+
+        $presetsCode = <<<'TSX'
+import { useRef } from 'react';
+import { VibeMotion, useVibeMotion } from 'vibeui';
+
+export function CounterAndStaggerDemo() {
+  const statRef = useRef<HTMLSpanElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useVibeMotion(statRef, { preset: 'count', from: 0, to: '$18,920', trigger: 'scroll' });
+  useVibeMotion(gridRef, { preset: 'zoomIn', stagger: 0.08, trigger: 'scroll', ease: 'popover' });
+
+  return (
+    <div className="space-y-4">
+      <span ref={statRef} className="text-2xl font-bold tabular-nums">$18,920</span>
+      <div ref={gridRef} className="grid grid-cols-3 gap-3">
+        <div className="vibe-stagger-item">Fast</div>
+        <div className="vibe-stagger-item">Crisp</div>
+        <div className="vibe-stagger-item">Accessible</div>
+      </div>
+      <button onClick={(e) => VibeMotion.preset('bounce', e.currentTarget)}>
+        Replay Bounce
+      </button>
+    </div>
+  );
+}
+TSX;
+
+        $sequenceCode = <<<'TSX'
+import { VibeMotion, registerMotion, sequenceMotion } from 'vibeui';
+
+registerMotion('hero-drop', {
+  opacity: [0.001, 1],
+  y: [-22, 0],
+  scale: [0.92, 1],
+  rotate: [-3, 0],
+}, VibeMotion.SPRING.bouncy);
+
+export function playDashboardEntrance(refs: {
+  badge: HTMLElement;
+  title: HTMLElement;
+  metrics: HTMLElement;
+  cta: HTMLElement;
+}) {
+  return sequenceMotion([
+    [refs.badge, { opacity: [0.001, 1], y: [10, 0] }, { duration: 0.25, ease: 'outExpo' }],
+    [refs.title, { opacity: [0.001, 1], y: [12, 0] }, { at: '-0.08', duration: 0.3, ease: 'outExpo' }],
+    [refs.metrics, { opacity: [0.001, 1], scale: [0.95, 1] }, { at: '-0.1', ...VibeMotion.SPRING.popover }],
+    [refs.cta, { opacity: [0.001, 1], y: [8, 0] }, VibeMotion.SPRING.bouncy],
+  ]);
+}
+TSX;
+
+        $scrollCode = <<<'TSX'
+import { useEffect, useRef } from 'react';
+import { scrollMotion } from 'vibeui';
+
+export function ScrollProgressSection() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const cleanups = [
+      barRef.current ? scrollMotion(barRef.current, { scaleX: [0, 1] }, { container: containerRef.current ?? undefined }) : () => {},
+      cardRef.current ? scrollMotion(cardRef.current, { y: [24, -24] }, { container: containerRef.current ?? undefined }) : () => {},
+    ];
+    return () => cleanups.forEach((stop) => stop());
+  }, []);
+
+  return (
+    <div>
+      <div ref={barRef} className="h-1.5 bg-primary origin-left" />
+      <div ref={containerRef} className="h-56 overflow-y-auto">
+        <div ref={cardRef}>Parallax Card</div>
+      </div>
+    </div>
+  );
+}
+TSX;
+
+        $defaultsCode = <<<'TSX'
+import { AlertProvider, Modal, Stat, ToastProvider, configureVibe } from 'vibeui';
+
+// Globally disable automatic component animations if needed:
+// configureVibe({ motion: { enabled: false } });
+
+export function DefaultsShowcase({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  return (
+    <ToastProvider>
+      <AlertProvider>
+        <Stat label="MRR" value="$4,820" change="+18.4%" trend="up" />
+        <Modal open={open} onOpenChange={onOpenChange} title="Spring Modal">
+          Opens with SPRING.popover physics automatically.
+        </Modal>
+        <Modal open={false} onOpenChange={() => {}} animation={false} title="Opt-out Modal">
+          Pass animation={false} on any built-in animated component to opt out.
+        </Modal>
+      </AlertProvider>
+    </ToastProvider>
+  );
+}
+TSX;
+
+        return [
+            'kind' => 'foundation',
+            'key' => 'motion',
+            'title' => __('docs/react.pages.motion.title'),
+            'description' => __('docs/react.pages.motion.description'),
+            'hero' => [
+                'badge' => __('docs/react.pages.badge'),
+                'badgeVariant' => 'primary',
+                'secondaryBadge' => 'useVibeMotion()',
+                'group' => __('docs/react.groups.get_started'),
+                'title' => __('docs/react.pages.motion.title'),
+                'description' => __('docs/react.pages.motion.description'),
+            ],
+            'callout' => [
+                'variant' => 'info',
+                'title' => __('docs/react.pages.motion.callout_title'),
+                'body' => __('docs/react.pages.motion.callout_body'),
+            ],
+            'sections' => [
+                [
+                    'id' => 'playground',
+                    'title' => __('docs/react.pages.motion.playground_title'),
+                    'description' => __('docs/react.pages.motion.playground_desc'),
+                    'divider' => false,
+                    'demo' => 'motion-playground',
+                    'code' => $playgroundCode,
+                ],
+                [
+                    'id' => 'presets',
+                    'title' => __('docs/react.pages.motion.presets_title'),
+                    'description' => __('docs/react.pages.motion.presets_desc'),
+                    'divider' => true,
+                    'demo' => 'motion-presets',
+                    'code' => $presetsCode,
+                ],
+                [
+                    'id' => 'sequence-registry',
+                    'title' => __('docs/react.pages.motion.sequence_title'),
+                    'description' => __('docs/react.pages.motion.sequence_desc'),
+                    'divider' => true,
+                    'demo' => 'motion-sequence',
+                    'code' => $sequenceCode,
+                ],
+                [
+                    'id' => 'scroll-linked',
+                    'title' => __('docs/react.pages.motion.scroll_title'),
+                    'description' => __('docs/react.pages.motion.scroll_desc'),
+                    'divider' => true,
+                    'demo' => 'motion-scroll',
+                    'code' => $scrollCode,
+                ],
+                [
+                    'id' => 'component-defaults',
+                    'title' => __('docs/react.pages.motion.defaults_title'),
+                    'description' => __('docs/react.pages.motion.defaults_desc'),
+                    'divider' => true,
+                    'demo' => 'motion-defaults',
+                    'code' => $defaultsCode,
+                ],
+                [
+                    'id' => 'api-reference',
+                    'title' => __('docs/react.pages.motion.api_title'),
+                    'description' => __('docs/react.pages.motion.api_desc'),
+                    'divider' => true,
+                    'tables' => [
+                        [
+                            'id' => 'motion-hook',
+                            'title' => __('docs/react.pages.motion.hook_title'),
+                            'items' => __('docs/react.pages.motion.hook_rows'),
+                        ],
+                        [
+                            'id' => 'motion-exports',
+                            'title' => __('docs/react.pages.motion.exports_title'),
+                            'headers' => __('docs/react.pages.motion.exports_headers'),
+                            'items' => __('docs/react.pages.motion.exports_rows'),
                         ],
                     ],
                 ],

@@ -123,6 +123,10 @@ return [
             'title' => 'Suara & Umpan Balik Audio',
             'subtitle' => 'Preset Web Audio hangat (chime, pop, beep), aset MP3/WAV bawaan, dan konfigurasi config/vibe.php',
         ],
+        'motion' => [
+            'title' => 'Motion & Animasi',
+            'subtitle' => 'Fisika pegas VibeMotion, 15 preset, paralaks scroll, countTo, dan animasi bawaan komponen',
+        ],
         'form' => [
             'title' => 'Form',
             'subtitle' => 'Container form, validasi, dan handling input',

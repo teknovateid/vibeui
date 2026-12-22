@@ -173,7 +173,8 @@
                     @case('warning')
                         <svg class="size-full" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5.312 10.762C8.23 5.587 9.69 3 12 3c2.31 0 3.77 2.587 6.688 7.762l.364.644c2.425 4.3 3.638 6.45 2.542 8.022C20.498 21 17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572-1.096-1.572.117-3.722 2.542-8.022l.364-.644Z" />
-                            <path d="M12 8v5M12 16h.01" />
+                            <line x1="12" y1="8.5" x2="12" y2="13.25" />
+                            <circle cx="12" cy="16.75" r="1.15" fill="currentColor" stroke="none" />
                         </svg>
                         @break
                     @case('destructive')
@@ -191,7 +192,8 @@
                         {{-- Info & Default --}}
                         <svg class="size-full" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10" />
-                            <path d="M12 7v6M12 16h.01" />
+                            <line x1="12" y1="7.5" x2="12" y2="12.75" />
+                            <circle cx="12" cy="16.25" r="1.15" fill="currentColor" stroke="none" />
                         </svg>
                 @endswitch
             @endif

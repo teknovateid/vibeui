@@ -162,13 +162,23 @@
                 </p>
             </vibe:card>
 
-            <vibe:card class="space-y-2 md:col-span-2">
+            <vibe:card class="space-y-2">
                 <div class="flex items-center gap-2">
                     <span class="p-1.5 rounded-lg bg-muted text-foreground font-mono text-xs font-bold">shortcut.js</span>
                     <span class="text-sm font-semibold text-foreground">{{ __('docs/directories.js_assets.shortcut_card.title') }}</span>
                 </div>
                 <p class="text-xs text-muted-foreground leading-relaxed">
                     {!! \App\Support\DocsText::inline(__('docs/directories.js_assets.shortcut_card.desc')) !!}
+                </p>
+            </vibe:card>
+
+            <vibe:card class="space-y-2">
+                <div class="flex items-center gap-2">
+                    <span class="p-1.5 rounded-lg bg-muted text-foreground font-mono text-xs font-bold">motion.js</span>
+                    <span class="text-sm font-semibold text-foreground">{{ __('docs/directories.js_assets.motion_card.title') }}</span>
+                </div>
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! \App\Support\DocsText::inline(__('docs/directories.js_assets.motion_card.desc')) !!}
                 </p>
             </vibe:card>
         </div>

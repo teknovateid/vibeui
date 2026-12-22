@@ -23,10 +23,15 @@ export interface VibeToastDefaults {
     max: number;
 }
 
+export interface VibeMotionDefaults {
+    enabled: boolean;
+}
+
 export interface VibeReactConfig {
     sounds: VibeSoundConfig;
     alert: VibeAlertDefaults;
     toast: VibeToastDefaults;
+    motion: VibeMotionDefaults;
     customSounds: Record<string, SoundDefinition>;
 }
 
@@ -34,6 +39,7 @@ export interface VibeReactConfigInput {
     sounds?: Partial<VibeSoundConfig>;
     alert?: Partial<VibeAlertDefaults>;
     toast?: Partial<VibeToastDefaults>;
+    motion?: Partial<VibeMotionDefaults>;
     customSounds?: Record<string, SoundDefinition>;
 }
 
@@ -52,6 +58,9 @@ export const defaultVibeConfig: VibeReactConfig = {
         timeout: 2800,
         max: 3,
     },
+    motion: {
+        enabled: true,
+    },
     customSounds: {},
 };
 
@@ -63,6 +72,7 @@ function cloneDefaultConfig(): VibeReactConfig {
         },
         alert: { ...defaultVibeConfig.alert },
         toast: { ...defaultVibeConfig.toast },
+        motion: { ...defaultVibeConfig.motion },
         customSounds: {},
     };
 }
@@ -109,6 +119,10 @@ export function configureVibe(overrides: VibeReactConfigInput = {}): VibeReactCo
         toast: {
             ...activeConfig.toast,
             ...(overrides.toast ?? {}),
+        },
+        motion: {
+            ...activeConfig.motion,
+            ...(overrides.motion ?? {}),
         },
         customSounds: {
             ...activeConfig.customSounds,

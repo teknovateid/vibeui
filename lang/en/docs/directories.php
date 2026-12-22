@@ -75,6 +75,10 @@ return [
             'title' => 'Keyboard Shortcut Engine (Editable)',
             'desc' => 'Manages global & CRUD shortcuts, declarative `vibe:shortcut:*` attributes, and the <kbd class="vibe-kbd">F1</kbd> modal. Safe to edit directly in your app to add or remove defaults in `SHORTCUT_DEFINITIONS`.',
         ],
+        'motion_card' => [
+            'title' => 'Motion & Spring Engine',
+            'desc' => 'Provides `VibeMotion` (`$vibe.motion`), 15 WAAPI/spring presets, declarative `vibe:motion:*` attributes, scroll progress/parallax, and default component entrances.',
+        ],
     ],
 
     // Section 5: Localization

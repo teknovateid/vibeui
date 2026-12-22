@@ -3,6 +3,14 @@
  * Manages collapsible, static, and minify sheets with mobile awareness, drag resize, and persistence.
  */
 import { VibeStorage } from './core.js';
+import { VibeMotion } from './motion.js';
+
+function getSlideAxis(position) {
+    if (position === 'left') return { prop: 'x', from: '-100%' };
+    if (position === 'top') return { prop: 'y', from: '-100%' };
+    if (position === 'bottom') return { prop: 'y', from: '100%' };
+    return { prop: 'x', from: '100%' };
+}
 
 export function vibeSheet(config = {}) {
     return {
@@ -14,6 +22,7 @@ export function vibeSheet(config = {}) {
         isResizing: false,
         isExpanding: false,
         isEntering: false,
+        isClosing: false,
         isPopping: false,
         isInitialized: false,
         lastTriggerTime: 0,
@@ -22,6 +31,7 @@ export function vibeSheet(config = {}) {
         _expandTimer: null,
         _enterTimer: null,
         _popTimer: null,
+        _motionCtrl: null,
         _previousFocus: null,
         minifiedSize: 80,
         minSize: 0,
@@ -87,8 +97,36 @@ export function vibeSheet(config = {}) {
 
         startEntryAnimation() {
             clearTimeout(this._enterTimer);
+            this._motionCtrl?.stop?.();
+            this._motionCtrl = null;
+            this.isClosing = false;
             const anim = this.normalizedAnimation;
-            const hasEntryKeyframe = Boolean(anim && anim !== 'pulse' && (anim !== 'slide' || this.layout === 'fixed' || this.layout === 'absolute'));
+            const isOverlay = this.layout === 'fixed' || this.layout === 'absolute';
+            const sheetEl = this.getSheetElement();
+
+            if (!anim) {
+                this.isEntering = false;
+                if (isOverlay && sheetEl) sheetEl.classList.add('vibe-motion-managed');
+                return;
+            }
+
+            if (isOverlay && sheetEl && !VibeMotion.isReducedMotion()) {
+                sheetEl.classList.add('vibe-motion-managed');
+                this.isEntering = false;
+                if (anim === 'slide') {
+                    const { prop, from } = getSlideAxis(this.position);
+                    this._motionCtrl = VibeMotion.play(
+                        sheetEl,
+                        { [prop]: [from, '0%'] },
+                        { ...VibeMotion.SPRING.sheet },
+                    );
+                } else {
+                    this._motionCtrl = VibeMotion.preset(anim, sheetEl);
+                }
+                return;
+            }
+
+            const hasEntryKeyframe = Boolean(anim && anim !== 'pulse' && (anim !== 'slide' || isOverlay));
             if (!hasEntryKeyframe) {
                 this.isEntering = false;
                 return;
@@ -97,6 +135,35 @@ export function vibeSheet(config = {}) {
             this._enterTimer = setTimeout(() => {
                 this.isEntering = false;
             }, 800);
+        },
+
+        startExitAnimation() {
+            const anim = this.normalizedAnimation;
+            const isOverlay = (this.layout === 'fixed' || this.layout === 'absolute') && this.behavior === 'collapsible';
+            const sheetEl = this.getSheetElement();
+            this._motionCtrl?.stop?.();
+            this._motionCtrl = null;
+
+            if (!isOverlay || !sheetEl || !anim || VibeMotion.isReducedMotion()) {
+                this.isClosing = false;
+                return;
+            }
+
+            sheetEl.classList.add('vibe-motion-managed');
+            this.isClosing = true;
+            const { prop, from } = getSlideAxis(this.position);
+            const ctrl = VibeMotion.play(
+                sheetEl,
+                { [prop]: ['0%', from] },
+                { duration: 0.26, ease: VibeMotion.EASE.exit },
+            );
+            this._motionCtrl = ctrl;
+            ctrl?.finished?.finally?.(() => {
+                if (this._motionCtrl === ctrl) {
+                    this._motionCtrl = null;
+                    this.isClosing = false;
+                }
+            });
         },
 
         triggerPop() {
@@ -114,6 +181,14 @@ export function vibeSheet(config = {}) {
                 this.isPopping = true;
                 if (sheetEl) {
                     sheetEl.classList.add('animate-vibe-dismiss-pop');
+                    if (!VibeMotion.isReducedMotion()) {
+                        this._motionCtrl?.stop?.();
+                        this._motionCtrl = VibeMotion.play(
+                            sheetEl,
+                            { scale: [1, 1.025, 0.994, 1] },
+                            { duration: 0.34, ease: VibeMotion.EASE.outQuart },
+                        );
+                    }
                 }
                 this._popTimer = setTimeout(() => {
                     this.isPopping = false;
@@ -223,6 +298,9 @@ export function vibeSheet(config = {}) {
                     this.isExpanding = false;
                     this.isEntering = false;
                     this.isPopping = false;
+                    if (oldValue !== 'collapsed' && this.isInitialized) {
+                        this.startExitAnimation();
+                    }
                     if (isOverlay && this._previousFocus && this._previousFocus.isConnected && typeof this._previousFocus.focus === 'function') {
                         const targetFocus = this._previousFocus;
                         this._previousFocus = null;

@@ -757,3 +757,43 @@ export {
 } from './layouts/SidebarLayout';
 export { SidebarClassicLayout, type SidebarClassicLayoutProps } from './layouts/SidebarClassicLayout';
 export { TopbarLayout, type TopbarLayoutProps } from './layouts/TopbarLayout';
+export {
+    MOTION_EASE,
+    MOTION_SPRING,
+    VibeMotion,
+    animatePage,
+    countMotionTo,
+    destroyVibeMotion,
+    getMotionPresets,
+    initVibeMotion,
+    isReducedMotion,
+    onRevealMotion,
+    playMotion,
+    presetMotion,
+    registerMotion,
+    safeAnimate,
+    scrollMotion,
+    sequenceMotion,
+    staggerMotion,
+    unregisterMotion,
+    usePageMotion,
+    type MotionControl,
+    type MotionControlGroup,
+    type MotionCountOptions,
+    type MotionEaseName,
+    type MotionOptions,
+    type MotionPresetDefinition,
+    type MotionPresetFactory,
+    type MotionPresetName,
+    type MotionRevealOptions,
+    type MotionScrollOptions,
+    type MotionSequenceStep,
+    type MotionStaggerOptions,
+    type MotionTarget,
+    type VibeMotionApi,
+} from './lib/motion';
+export {
+    useVibeMotion,
+    type UseVibeMotionOptions,
+    type VibeMotionTrigger,
+} from './hooks/useVibeMotion';

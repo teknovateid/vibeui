@@ -47,6 +47,9 @@ export interface UseDialogControllerOptions {
     onOpenChange?: (open: boolean) => void;
     dismissible?: boolean;
     escapeDismissible?: boolean;
+    onEnter?: (dialog: HTMLDialogElement, markSettled: () => void) => void;
+    onExit?: (dialog: HTMLDialogElement, finishClose: () => void) => boolean | void;
+    onPop?: (dialog: HTMLDialogElement) => void;
 }
 
 /**
@@ -59,6 +62,9 @@ export function useDialogController({
     onOpenChange,
     dismissible = true,
     escapeDismissible,
+    onEnter,
+    onExit,
+    onPop,
 }: UseDialogControllerOptions) {
     const canEscapeDismiss = escapeDismissible ?? dismissible;
     const dialogRef = React.useRef<HTMLDialogElement | null>(null);
@@ -86,12 +92,22 @@ export function useDialogController({
         }
     }, []);
 
+    const onEnterRef = React.useRef(onEnter);
+    onEnterRef.current = onEnter;
+    const onExitRef = React.useRef(onExit);
+    onExitRef.current = onExit;
+    const onPopRef = React.useRef(onPop);
+    onPopRef.current = onPop;
+
     const triggerPop = React.useCallback(() => {
         clearFeedbackTimers();
         setEntranceSettled(true);
         setPopping(false);
         const start = () => {
             setPopping(true);
+            if (dialogRef.current) {
+                onPopRef.current?.(dialogRef.current);
+            }
             feedbackTimerRef.current = window.setTimeout(() => {
                 feedbackTimerRef.current = null;
                 setPopping(false);
@@ -116,9 +132,12 @@ export function useDialogController({
             closeTimerRef.current = null;
         }
 
+        let cancelled = false;
+
         if (open) {
             dialog.classList.remove('is-closing');
-            if (!dialog.open) {
+            const wasOpen = dialog.open;
+            if (!wasOpen) {
                 setEntranceSettled(false);
                 dialog.returnValue = '';
                 dialog.showModal();
@@ -126,37 +145,48 @@ export function useDialogController({
                 if (autoTarget) {
                     autoTarget.focus({ preventScroll: true });
                 }
+                onEnterRef.current?.(dialog, () => {
+                    if (!cancelled) setEntranceSettled(true);
+                });
             }
         } else {
             clearFeedbackTimers();
             setPopping(false);
             setEntranceSettled(false);
             if (dialog.open) {
-                const rect = dialog.getBoundingClientRect();
-                const cs = typeof window !== 'undefined' ? window.getComputedStyle(dialog) : null;
-                const hasActiveTransition =
-                    rect.width > 0 &&
-                    Boolean(cs?.transitionDuration && cs.transitionDuration !== '0s');
-
-                if (!supportsTopLayerExit() && hasActiveTransition) {
-                    dialog.classList.add('is-closing');
-                    closeTimerRef.current = window.setTimeout(() => {
-                        closeTimerRef.current = null;
-                        dialog.classList.remove('is-closing');
-                        if (dialog.open) {
-                            pendingProgrammaticClosesRef.current += 1;
-                            dialog.close();
-                        }
-                    }, 380);
-                } else {
-                    dialog.classList.remove('is-closing');
+                const finishClose = () => {
+                    if (cancelled) return;
+                    dialog.classList.remove('is-closing', 'vibe-motion-managed');
                     if (dialog.open) {
                         pendingProgrammaticClosesRef.current += 1;
                         dialog.close();
                     }
+                };
+
+                const customExitHandled = onExitRef.current?.(dialog, finishClose) === true;
+                if (!customExitHandled) {
+                    const rect = dialog.getBoundingClientRect();
+                    const cs = typeof window !== 'undefined' ? window.getComputedStyle(dialog) : null;
+                    const hasActiveTransition =
+                        rect.width > 0 &&
+                        Boolean(cs?.transitionDuration && cs.transitionDuration !== '0s');
+
+                    if (!supportsTopLayerExit() && hasActiveTransition) {
+                        dialog.classList.add('is-closing');
+                        closeTimerRef.current = window.setTimeout(() => {
+                            closeTimerRef.current = null;
+                            finishClose();
+                        }, 380);
+                    } else {
+                        finishClose();
+                    }
                 }
             }
         }
+
+        return () => {
+            cancelled = true;
+        };
     }, [clearFeedbackTimers, open]);
 
     React.useEffect(() => {

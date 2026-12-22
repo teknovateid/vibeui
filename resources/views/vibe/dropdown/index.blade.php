@@ -3,21 +3,25 @@
 @props([
     'id' => null,
     'keyboard' => true,
+    'animation' => 'auto',
 ])
 
 @php
     $dropdownId = $id ?? uniqid('dropdown-');
+    $animEnabled = $animation !== false && $animation !== 'false' && $animation !== 'none';
 @endphp
 
 <div id="{{ $dropdownId }}" {{ $attributes->twMerge(['class' => 'vibe-dropdown relative inline-block text-left']) }} x-data="{
     id: '{{ $dropdownId }}',
     open: false,
+    animation: @js($animEnabled),
     lastTriggerTime: 0,
     init() {
         this.$watch('open', value => {
             if (value) {
                 this.$nextTick(() => {
                     this.adjustPosition();
+                    this.animatePanel();
                 });
             } else {
                 setTimeout(() => {
@@ -27,6 +31,15 @@
                 }, 80);
             }
         });
+    },
+    animatePanel() {
+        if (!this.animation || !window.VibeMotion) return;
+        const panel = this.$refs.menuContainer?.parentElement;
+        if (!panel) return;
+        const isUp = panel.classList.contains('bottom-full') || panel.classList.contains('origin-bottom-left') || panel.classList.contains('origin-bottom-right');
+        const alignRight = panel.classList.contains('right-0') || panel.dataset.vibeAlign === 'right';
+        panel.style.transformOrigin = (isUp ? 'bottom ' : 'top ') + (alignRight ? 'right' : 'left');
+        window.VibeMotion.play(panel, { opacity: [0.001, 1], scale: [0.95, 1], y: [isUp ? 6 : -6, 0] }, window.VibeMotion.SPRING.popover);
     },
     show() {
         this.lastTriggerTime = Date.now();

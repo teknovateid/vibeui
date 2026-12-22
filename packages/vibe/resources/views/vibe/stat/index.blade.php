@@ -10,6 +10,7 @@
     'variant' => 'default', // default, outline, flat, elevated
     'href' => null,
     'navigate' => null,
+    'animation' => 'auto',
 ])
 
 @php
@@ -56,14 +57,16 @@
         || $attributes->has('wire:navigate.preserve-scroll');
 
     $hasIcon = isset($icon) && $icon->isNotEmpty();
+    $animEnabled = $animation !== false && $animation !== 'false' && $animation !== 'none';
+    $statMotionInit = "window.VibeMotion?.onReveal(\$el, (el) => { const v = el.querySelector('.vibe-stat-value'); if (v && /\d/.test(v.textContent || '')) window.VibeMotion.countTo(v); const i = el.querySelector('.vibe-stat-icon'); if (i) window.VibeMotion.play(i, { scale: [0.82, 1.06, 1] }, { ease: 'bouncy', duration: 0.45 }); const t = el.querySelector('.vibe-stat-trend'); if (t) window.VibeMotion.play(t, { opacity: [0.001, 1], y: [4, 0] }, { duration: 0.3, ease: 'outExpo', delay: 0.12 }); })";
     $linkInteractiveClasses = $href ? 'hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background' : '';
     $baseClasses = trim("vibe-stat flex flex-col gap-3 rounded-xl p-4 sm:p-5 text-card-foreground transition-colors {$variantClasses} {$linkInteractiveClasses}");
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" @if ($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif {{ $attributes->twMerge(['class' => $baseClasses]) }}>
+    <a href="{{ $href }}" @if ($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif @if ($animEnabled && ! $attributes->has('x-data')) x-data @endif @if ($animEnabled) x-init="{{ $statMotionInit }}" @endif {{ $attributes->twMerge(['class' => $baseClasses]) }}>
 @else
-    <div {{ $attributes->twMerge(['class' => $baseClasses]) }}>
+    <div @if ($animEnabled && ! $attributes->has('x-data')) x-data @endif @if ($animEnabled) x-init="{{ $statMotionInit }}" @endif {{ $attributes->twMerge(['class' => $baseClasses]) }}>
 @endif
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 space-y-1">

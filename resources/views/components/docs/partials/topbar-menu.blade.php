@@ -14,6 +14,7 @@
             ['route' => 'docs.react.ai', 'match' => 'docs.react.ai', 'label' => __('docs/react.nav.ai')],
             ['route' => 'docs.react.shortcut', 'match' => 'docs.react.shortcut', 'label' => __('docs/react.nav.shortcut')],
             ['route' => 'docs.react.sound', 'match' => 'docs.react.sound', 'label' => __('docs/react.nav.sound')],
+            ['route' => 'docs.react.motion', 'match' => 'docs.react.motion', 'label' => __('docs/react.nav.motion')],
         ]
         : [
         ['route' => 'docs.index', 'match' => 'docs.index', 'label' => __('docs/sidebar.nav.docs')],
@@ -26,6 +27,7 @@
         ['route' => 'docs.mcp.index', 'match' => 'docs.mcp.*', 'label' => __('docs/sidebar.nav.mcp')],
         ['route' => 'docs.shortcut.index', 'match' => 'docs.shortcut.*', 'label' => __('docs/sidebar.nav.shortcut')],
         ['route' => 'docs.sound.index', 'match' => 'docs.sound.*', 'label' => __('docs/sidebar.nav.sound')],
+        ['route' => 'docs.motion.index', 'match' => 'docs.motion.*', 'label' => __('docs/sidebar.nav.motion')],
     ];
 
     $authItems = [
@@ -169,8 +171,8 @@
     ];
 
     $isGetStartedActive = $isReactDocs
-        ? request()->routeIs('docs.react.index', 'docs.react.installation', 'docs.react.directories', 'docs.react.design_system', 'docs.react.typography', 'docs.react.theming', 'docs.react.layouts', 'docs.react.ai', 'docs.react.shortcut', 'docs.react.sound')
-        : request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*', 'docs.mcp.*', 'docs.shortcut.*', 'docs.sound.*');
+        ? request()->routeIs('docs.react.index', 'docs.react.installation', 'docs.react.directories', 'docs.react.design_system', 'docs.react.typography', 'docs.react.theming', 'docs.react.layouts', 'docs.react.ai', 'docs.react.shortcut', 'docs.react.sound', 'docs.react.motion')
+        : request()->routeIs('docs.index', 'docs.instalation.*', 'docs.directories.*', 'docs.layouts.*', 'docs.design-system.*', 'docs.typography.*', 'docs.appearance.*', 'docs.mcp.*', 'docs.shortcut.*', 'docs.sound.*', 'docs.motion.*');
     $isAuthActive = ! $isReactDocs && request()->routeIs('docs.auth.*');
     $isPagesActive = ! $isReactDocs && request()->routeIs('docs.dashboard.*', 'docs.settings.*');
     $isComponentsActive = $isReactDocs

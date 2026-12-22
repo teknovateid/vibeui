@@ -5,6 +5,7 @@ import { Nav, NavGroup, NavItem, NavLabel } from '../components/Nav';
 import { Sheet, SheetResizeHandle } from '../components/Sheet';
 import { useResizableSize } from '../hooks/useResizableSize';
 import { useVibeTheme } from '../hooks/useVibeTheme';
+import { usePageMotion } from '../lib/motion';
 import { SidebarMinifiedContext } from '../lib/sidebar-context';
 
 export interface VibeNavItem {
@@ -262,6 +263,9 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
         if (behavior === 'static') return;
         setCollapsedState(!isCollapsed);
     }, [behavior, isCollapsed, setCollapsedState]);
+
+    const mainMotionRef = React.useRef<HTMLElement | null>(null);
+    usePageMotion(mainMotionRef);
 
     React.useEffect(() => {
         if (!collapsible || behavior === 'static' || typeof document === 'undefined') return;
@@ -618,6 +622,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                         </div>
 
                         <main
+                            ref={mainMotionRef}
                             id={mainContentId}
                             tabIndex={-1}
                             className={cn(

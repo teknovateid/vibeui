@@ -1228,7 +1228,7 @@ export const Select = React.forwardRef<HTMLElement, SelectProps>(function Select
                     <div
                         ref={floatingRef}
                         className={cn(
-                            'vibe-select-dropdown absolute left-0 right-0 z-50 w-full border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
+                            'vibe-select-dropdown absolute left-0 right-0 z-50 w-full p-0 border border-border bg-popover text-popover-foreground shadow-xl overflow-hidden focus:outline-none animate-vibe-fade-up',
                             flippedUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
                         )}
                     >

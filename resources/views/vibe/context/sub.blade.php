@@ -27,7 +27,17 @@
         align: @js($align),
         init() {
             this.$watch('open', v => { if (!v) this.subOpen = false; });
-            this.$watch('subOpen', v => { if (v) this.$nextTick(() => this.adjustSubPosition()); });
+            this.$watch('subOpen', v => {
+                if (v) {
+                    this.$nextTick(() => {
+                        this.adjustSubPosition();
+                        if ((typeof this.animation === 'undefined' || this.animation) && window.VibeMotion && this.$refs.subMenu) {
+                            this.$refs.subMenu.style.transformOrigin = 'left top';
+                            window.VibeMotion.play(this.$refs.subMenu, { opacity: [0.001, 1], scale: [0.95, 1], x: [-6, 0] }, window.VibeMotion.SPRING.popover);
+                        }
+                    });
+                }
+            });
         },
         toggleSub() { this.subOpen = !this.subOpen; },
         closeSub(restoreFocus = false) {
@@ -97,9 +107,6 @@
     <div
         x-show="subOpen"
         x-ref="subMenu"
-        x-transition:enter="transition ease-out duration-150"
-        x-transition:enter-start="opacity-0 translate-y-2"
-        x-transition:enter-end="opacity-100 translate-y-0"
         x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 translate-y-2"

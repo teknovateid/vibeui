@@ -56,14 +56,20 @@ test('vibe:pagination emits root-only class, secondary buttons, aria-current on 
         ['path' => '/items']
     );
 
-    $html = Blade::render('<vibe:pagination :paginator="$paginator" />', ['paginator' => $paginator]);
+    $html = Blade::render('<vibe:pagination :paginator="$paginator" class="mt-4" />', ['paginator' => $paginator]);
+    $linksHtml = $paginator->links('vibe.pagination.index', ['scrollTo' => false])->toHtml();
 
     expect(substr_count($html, 'class="vibe-pagination'))->toBe(1)
         ->and($html)
+        ->toContain('mt-4')
         ->toContain('aria-current="page"')
         ->toContain('bg-secondary')
         ->toContain('aria-hidden="true"')
-        ->not->toContain('variant="outline"');
+        ->not->toContain('variant="outline"')
+        ->and($linksHtml)
+        ->toContain('class="vibe-pagination"')
+        ->toContain('aria-current="page"')
+        ->toContain('role="navigation"');
 });
 
 test('vibe:toc and vibe:toc.item render accessible landmarks, aria-current, reduced-motion handling, and scroll-target-group CSS', function () {

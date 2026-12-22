@@ -100,12 +100,18 @@ describe('Batch 3 Parity (Clipboard, Swipe, Field, Header)', () => {
             <div>
                 <FieldLabel htmlFor="f1" label="Field" description="Desc" descriptionId="f1-description" />
                 <FieldMessage info="Info without id" />
+                <FieldMessage id="f2" error="This field is required." />
             </div>,
         );
 
         const p = container.querySelectorAll('p');
         expect(p[1]).not.toHaveAttribute('id');
         expect(p[1]).toHaveTextContent('Info without id');
+
+        const errorAlert = container.querySelector('#f2-error');
+        expect(errorAlert?.querySelector('line')).toHaveAttribute('y2', '12.75');
+        expect(errorAlert?.querySelector('circle[cy="16.25"]')).toHaveAttribute('fill', 'currentColor');
+        expect(errorAlert?.innerHTML).not.toContain('M12 8v5M12 16h.01');
     });
 
     it('supports Header ref forwarding, HeaderHeading as prop, and has-custom-scrolled sticky marker', () => {

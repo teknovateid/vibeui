@@ -175,25 +175,38 @@ export function ReactDocsShell({
     );
 
     const stackSwitcher = (
-        <div className="px-1.5 pb-1 minified:hidden">
+        <div className="px-2 pb-1 minified:hidden">
             <ButtonGroup
                 variant="surface"
-                className="w-full grid grid-cols-2 rounded-lg p-0.5 text-xs font-medium"
+                size="md"
+                segmented
+                className="w-full grid grid-cols-2 bg-muted/75 dark:bg-background/70 border border-border/80 shadow-none text-xs font-medium"
                 aria-label={shellUi?.stackLabel ?? 'Documentation Stack'}
             >
                 <a
                     href={payload.bladeHomeUrl}
-                    className="vibe-button inline-flex items-center justify-center rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                    className="vibe-button inline-flex items-center justify-center w-full h-7.5 gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted dark:hover:bg-muted/60 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:pointer-events-none [&_svg]:shrink-0"
                 >
-                    {shellUi?.stackBlade ?? 'Blade'}
+                    <svg className="size-3.5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 3 3 7.5 12 12l9-4.5L12 3Z" />
+                        <path d="m3 12 9 4.5 9-4.5" />
+                        <path d="m3 16.5 9 4.5 9-4.5" />
+                    </svg>
+                    <span>{shellUi?.stackBlade ?? 'Blade'}</span>
                 </a>
                 <a
                     href={payload.reactHomeUrl}
                     onClick={handleSpaClick(payload.reactHomeUrl)}
                     aria-current="page"
-                    className="vibe-button inline-flex items-center justify-center rounded-md px-2.5 py-1.5 text-xs font-semibold bg-card text-foreground shadow-2xs ring-1 ring-border/70 transition-colors"
+                    className="vibe-button is-active inline-flex items-center justify-center w-full h-7.5 gap-1.5 rounded-md px-2.5 text-xs font-semibold bg-secondary text-secondary-foreground shadow-2xs border-border/80 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:pointer-events-none [&_svg]:shrink-0"
                 >
-                    {shellUi?.stackReact ?? 'React'}
+                    <svg className="size-3.5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                        <circle cx="12" cy="12" r="1.75" fill="currentColor" stroke="none" />
+                        <ellipse cx="12" cy="12" rx="10" ry="4.2" />
+                        <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)" />
+                        <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)" />
+                    </svg>
+                    <span>{shellUi?.stackReact ?? 'React'}</span>
                 </a>
             </ButtonGroup>
         </div>
@@ -440,6 +453,7 @@ export function ReactDocsShell({
                     )}
                 >
                     <div
+                        key={`${payload.route}:${payload.locale}`}
                         id="docs-content"
                         className="docs-content col-span-12 order-2 md:order-1 md:col-span-9 min-w-0 w-full space-y-12 sm:space-y-14"
                     >

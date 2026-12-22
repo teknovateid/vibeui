@@ -75,6 +75,10 @@ return [
             'title' => 'Engine Keyboard Shortcut (Boleh Diedit)',
             'desc' => 'Mengelola pintasan global & CRUD, atribut deklaratif `vibe:shortcut:*`, dan modal <kbd class="vibe-kbd">F1</kbd>. File ini dapat diedit langsung di aplikasi Anda untuk menambah atau menghapus entri `SHORTCUT_DEFINITIONS`.',
         ],
+        'motion_card' => [
+            'title' => 'Mesin Motion & Fisika Pegas',
+            'desc' => 'Menyediakan `VibeMotion` (`$vibe.motion`), 15 preset WAAPI/spring, atribut deklaratif `vibe:motion:*`, progres gulir, dan animasi bawaan komponen.',
+        ],
     ],
 
     // Section 5: Localization

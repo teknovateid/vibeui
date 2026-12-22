@@ -43,6 +43,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/ai', $renderReactDocs)->name('ai');
     Route::get('/shortcut', $renderReactDocs)->name('shortcut');
     Route::get('/sound', $renderReactDocs)->name('sound');
+    Route::get('/motion', $renderReactDocs)->name('motion');
     Route::get('/form', $renderReactDocs)->name('form');
     Route::post('/form', [FormController::class, 'store'])->name('form.store');
 

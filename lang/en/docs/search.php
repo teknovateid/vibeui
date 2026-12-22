@@ -123,6 +123,10 @@ return [
             'title' => 'Sound & Audio Feedback',
             'subtitle' => 'Warm Web Audio presets (chime, pop, beep), bundled MP3/WAV assets, and config/vibe.php overrides',
         ],
+        'motion' => [
+            'title' => 'Motion & Animations',
+            'subtitle' => 'VibeMotion springs, 15 presets, scroll parallax, countTo, and built-in component defaults',
+        ],
         'form' => [
             'title' => 'Form',
             'subtitle' => 'Form container, validation, and input handling',

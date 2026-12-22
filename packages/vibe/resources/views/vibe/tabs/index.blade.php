@@ -11,6 +11,7 @@
     'id' => null,
     'syncUrl' => false,
     'mobileMode' => 'auto', // 'auto', 'collapsible', 'scroll', 'stack'
+    'animation' => 'auto',
 ])
 
 @php
@@ -40,6 +41,7 @@ $layoutClasses = match(true) {
         syncUrl: @js(is_string($syncUrl) ? $syncUrl : ($syncUrl ? 'tab' : false)),
         orientation: @js($orientation),
         mobileMode: @js($resolvedMobileMode),
+        animation: @js($animation !== false && $animation !== 'false' && $animation !== 'none'),
         activeLabel: '',
         activeIconHtml: '',
         activeBadgeHtml: '',
@@ -98,6 +100,17 @@ $layoutClasses = match(true) {
                     window.history.replaceState({}, '', url);
                 }
                 this.$dispatch('tab-changed', { id: this.tabId, tab: val });
+                this.animateActivePanel(val);
+            });
+        },
+
+        animateActivePanel(val) {
+            if (!this.animation || !window.VibeMotion) return;
+            this.$nextTick(() => {
+                const panel = document.getElementById(this.tabId + '-panel-' + String(val));
+                if (panel) {
+                    window.VibeMotion.play(panel, { opacity: [0.001, 1], y: [6, 0] }, { duration: 0.24, ease: 'outExpo' });
+                }
             });
         },
 

@@ -5,6 +5,7 @@
     'width' => '48',
     'closeOnClick' => true,
     'label' => null,
+    'animation' => 'auto',
 ])
 
 @php
@@ -39,6 +40,7 @@
         lastOpenTime: 0,
         previousFocus: null,
         closeOnClick: {{ $closeOnClick ? 'true' : 'false' }},
+        animation: @js($animation !== false && $animation !== 'false' && $animation !== 'none'),
 
         get $context() {
             return { data: this.data };
@@ -61,6 +63,10 @@
             this.$nextTick(() => {
                 this.adjustPosition();
                 this.focusFirst();
+                if (this.animation && window.VibeMotion && this.$refs.menu) {
+                    this.$refs.menu.style.transformOrigin = 'top left';
+                    window.VibeMotion.play(this.$refs.menu, { opacity: [0.001, 1], scale: [0.95, 1], y: [-6, 0] }, window.VibeMotion.SPRING.popover);
+                }
             });
         },
 
@@ -199,9 +205,6 @@
     <div
         x-show="open"
         x-ref="menu"
-        x-transition:enter="transition ease-out duration-150"
-        x-transition:enter-start="opacity-0 translate-y-2"
-        x-transition:enter-end="opacity-100 translate-y-0"
         x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 translate-y-2"

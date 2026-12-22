@@ -97,7 +97,8 @@ export function FieldMessage({
                     strokeLinejoin="round"
                 >
                     <circle cx="12" cy="12" r="10" />
-                    <path d="M12 8v5M12 16h.01" />
+                    <line x1="12" y1="7.5" x2="12" y2="12.75" />
+                    <circle cx="12" cy="16.25" r="1.15" fill="currentColor" stroke="none" />
                 </svg>
                 <span>{errorMessage}</span>
             </p>

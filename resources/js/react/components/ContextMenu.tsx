@@ -2,6 +2,7 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { useOptionalVibeAlert } from '../lib/alert-context';
 import { cn } from '../lib/cn';
+import { canAnimateElement, playManagedMotion, VibeMotion } from '../lib/motion';
 import {
     DropdownItem,
     DropdownLabel,
@@ -65,6 +66,7 @@ export function bindContextMenu<TData = Record<string, unknown>>(
 export interface ContextMenuProps {
     id?: string;
     closeOnClick?: boolean;
+    animation?: boolean | 'auto';
     children: React.ReactNode;
     className?: string;
 }
@@ -72,6 +74,7 @@ export interface ContextMenuProps {
 interface ContextMenuState {
     id?: string;
     open: boolean;
+    animation: boolean | 'auto';
     x: number;
     y: number;
     data: Record<string, unknown>;
@@ -89,7 +92,7 @@ export function useContextMenuData<TData = Record<string, unknown>>(): TData {
 }
 
 export const ContextMenu = React.forwardRef<HTMLDivElement, ContextMenuProps>(function ContextMenu(
-    { id, closeOnClick = true, children, className },
+    { id, closeOnClick = true, animation = 'auto', children, className },
     forwardedRef,
 ) {
     const [open, setOpen] = React.useState(false);
@@ -194,7 +197,7 @@ export const ContextMenu = React.forwardRef<HTMLDivElement, ContextMenuProps>(fu
 
     return (
         <ContextMenuContext.Provider
-            value={{ id, open, x: coords.x, y: coords.y, data, closeOnClick, setOpen, openAt, menuRef }}
+            value={{ id, open, animation, x: coords.x, y: coords.y, data, closeOnClick, setOpen, openAt, menuRef }}
         >
             <div
                 ref={(node) => {
@@ -275,6 +278,20 @@ export interface ContextMenuContentProps extends React.HTMLAttributes<HTMLDivEle
 export const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuContentProps>(
     function ContextMenuContent({ width, className, children, onKeyDown, ...props }, forwardedRef) {
         const ctx = React.useContext(ContextMenuContext);
+        const surfaceRef = React.useRef<HTMLDivElement | null>(null);
+
+        React.useLayoutEffect(() => {
+            const el = surfaceRef.current;
+            if (!ctx?.open || !el || !canAnimateElement(ctx.animation)) return;
+            el.style.transformOrigin = 'top left';
+            const ctrl = playManagedMotion(
+                el,
+                { opacity: [0.001, 1], scale: [0.95, 1], y: [-6, 0] },
+                VibeMotion.SPRING.popover,
+            );
+            return () => ctrl?.stop?.();
+        }, [ctx?.open, ctx?.x, ctx?.y, ctx?.animation]);
+
         if (!ctx || !ctx.open) return null;
 
         const widthCls = width ? (WIDTH_CLASSES[width] ?? (width.startsWith('w-') ? width : `w-${width}`)) : undefined;
@@ -301,6 +318,7 @@ export const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuCo
                 className={cn('fixed z-50 shadow-lg', widthCls ?? 'w-48')}
             >
                 <div
+                    ref={surfaceRef}
                     className={cn(
                         'vibe-context-menu w-full flex flex-col gap-0.5 shadow-sm p-1 bg-popover text-popover-foreground border border-border animate-vibe-fade-up',
                         className,
@@ -625,6 +643,7 @@ export const ContextMenuSubItems = React.forwardRef<HTMLDivElement, ContextMenuS
         const sub = React.useContext(ContextMenuSubContext);
         const parentCtx = React.useContext(ContextMenuContext);
         const innerMenuRef = React.useRef<HTMLDivElement | null>(null);
+        const subPanelRef = React.useRef<HTMLDivElement | null>(null);
 
         React.useEffect(() => {
             if (!sub?.open || !sub.pendingSubFocusRef.current) return;
@@ -633,6 +652,18 @@ export const ContextMenuSubItems = React.forwardRef<HTMLDivElement, ContextMenuS
             items[0]?.focus();
         }, [sub?.open, sub]);
 
+        React.useLayoutEffect(() => {
+            const el = subPanelRef.current;
+            if (!sub?.open || !el || !canAnimateElement(parentCtx?.animation)) return;
+            el.style.transformOrigin = sub.flipLeft ? 'right top' : 'left top';
+            const ctrl = playManagedMotion(
+                el,
+                { opacity: [0.001, 1], scale: [0.95, 1], x: [sub.flipLeft ? 6 : -6, 0] },
+                VibeMotion.SPRING.popover,
+            );
+            return () => ctrl?.stop?.();
+        }, [sub?.open, sub?.flipLeft, parentCtx?.animation]);
+
         if (!sub?.open) return null;
 
         const resolvedWidth = width ?? sub.width ?? '48';
@@ -640,7 +671,10 @@ export const ContextMenuSubItems = React.forwardRef<HTMLDivElement, ContextMenuS
 
         return (
             <div
-                ref={forwardedRef}
+                ref={(node) => {
+                    subPanelRef.current = node;
+                    assignRef(forwardedRef, node);
+                }}
                 onKeyDown={(e) => {
                     onKeyDown?.(e);
                     if (e.defaultPrevented || e.key === 'ArrowLeft' || e.key === 'Escape') return;

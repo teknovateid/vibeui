@@ -1,5 +1,12 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import {
+    canAnimateElement,
+    hasWaapiSupport,
+    playManagedMotion,
+    presetManagedMotion,
+    VibeMotion,
+} from '../lib/motion';
 import { Button } from './Button';
 import { useDialogController } from '../hooks/useDialogController';
 import { useResizableSize, type ResizableEdge } from '../hooks/useResizableSize';
@@ -310,13 +317,77 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         }
     }, [customSizePx, effectiveOpen, isMinified, persistStorageKey]);
 
+    const getSlideEnterKeyframes = React.useCallback(() => {
+        if (position === 'left') return { x: ['-100%', '0%'], opacity: [0.6, 1] };
+        if (position === 'top') return { y: ['-100%', '0%'], opacity: [0.6, 1] };
+        if (position === 'bottom') return { y: ['100%', '0%'], opacity: [0.6, 1] };
+        return { x: ['100%', '0%'], opacity: [0.6, 1] };
+    }, [position]);
+
+    const getSlideExitKeyframes = React.useCallback(() => {
+        if (position === 'left') return { x: ['0%', '-100%'], opacity: [1, 0.4] };
+        if (position === 'top') return { y: ['0%', '-100%'], opacity: [1, 0.4] };
+        if (position === 'bottom') return { y: ['0%', '100%'], opacity: [1, 0.4] };
+        return { x: ['0%', '100%'], opacity: [1, 0.4] };
+    }, [position]);
+
     const { dialogRef, popping, entranceSettled, requestClose, dialogEventProps } = useDialogController({
         open: isFixed ? effectiveOpen : false,
         onOpenChange,
         dismissible: resolvedDismissible,
+        onEnter: (dialog, markSettled) => {
+            if (!canAnimateElement(animation)) return;
+            if (animation === 'slide') {
+                playManagedMotion(dialog, getSlideEnterKeyframes(), {
+                    ...VibeMotion.SPRING.sheet,
+                    onSettled: markSettled,
+                });
+            } else if (animation === 'fade-up') {
+                playManagedMotion(
+                    dialog,
+                    { opacity: [0.001, 1], y: [8, 0] },
+                    { ...VibeMotion.SPRING.sheet, onSettled: markSettled },
+                );
+            } else if (animation && animation !== 'pulse') {
+                const presetName = animation === 'pop' ? 'popIn' : animation;
+                presetManagedMotion(presetName, dialog, { onSettled: markSettled });
+            }
+        },
+        onExit: (dialog, finishClose) => {
+            if (!canAnimateElement(animation) || !hasWaapiSupport()) return false;
+            const rect = dialog.getBoundingClientRect();
+            if (rect.width === 0) return false;
+            dialog.classList.add('is-closing');
+            playManagedMotion(dialog, getSlideExitKeyframes(), {
+                duration: 0.26,
+                ease: 'exit',
+                onSettled: finishClose,
+            });
+            return true;
+        },
+        onPop: (dialog) => {
+            if (!canAnimateElement(animation)) return;
+            const popAxis = position === 'top' || position === 'bottom' ? { y: [0, position === 'top' ? 6 : -6, 0] } : { x: [0, position === 'left' ? 6 : -6, 0] };
+            playManagedMotion(dialog, popAxis, { duration: 0.28, ease: 'outExpo' });
+        },
     });
     const absRef = React.useRef<HTMLDivElement | null>(null);
     const previousFocusRef = React.useRef<HTMLElement | null>(null);
+
+    React.useLayoutEffect(() => {
+        if (!isAbsolute || !effectiveOpen || !absRef.current || !canAnimateElement(animation)) return;
+        const node = absRef.current;
+        if (animation === 'slide') {
+            const ctrl = playManagedMotion(node, getSlideEnterKeyframes(), VibeMotion.SPRING.sheet);
+            return () => ctrl?.stop?.();
+        }
+        if (animation && animation !== 'pulse') {
+            const presetName = animation === 'pop' ? 'popIn' : animation === 'fade-up' ? 'fadeUp' : animation;
+            const ctrl = presetManagedMotion(presetName, node);
+            return () => ctrl?.stop?.();
+        }
+        return undefined;
+    }, [animation, effectiveOpen, getSlideEnterKeyframes, isAbsolute]);
 
     React.useEffect(() => {
         if (!isAbsolute || !effectiveOpen) return;

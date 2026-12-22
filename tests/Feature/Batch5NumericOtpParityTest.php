@@ -78,6 +78,9 @@ test('vibe:input.otp puts one-time-code autocomplete only on slot 0, uses maxlen
             ->toContain('role="group"')
             ->toContain('aria-labelledby="pin-label"')
             ->toContain('aria-describedby="pin-error pin-description"')
+            ->toContain('<line x1="12" y1="7.5" x2="12" y2="12.75" />')
+            ->toContain('<circle cx="12" cy="16.25" r="1.15" fill="currentColor" stroke="none" />')
+            ->not->toContain('M12 8v5M12 16h.01')
             ->toContain('useWebOtp: true');
     } finally {
         view()->share('errors', new ViewErrorBag);

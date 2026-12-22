@@ -12,6 +12,7 @@
     'chevronPosition' => 'right', // 'right' | 'left'
     'disabled' => false,
     'id' => null,
+    'animation' => 'auto',
 ])
 
 @php
@@ -44,6 +45,7 @@
         chevron: {{ $chevron ? 'true' : 'false' }},
         chevronPosition: '{{ $chevronPosition }}',
         accordionDisabled: {{ $disabled ? 'true' : 'false' }},
+        animation: @js($animation !== false && $animation !== 'false' && $animation !== 'none'),
 
         isOpen(val) {
             if (this.type === 'multiple') {
@@ -76,10 +78,21 @@
                 }
             }
 
+            const opened = this.isOpen(val);
+            if (opened && this.animation && window.VibeMotion) {
+                this.$nextTick(() => {
+                    const container = document.getElementById('accordion-content-' + val);
+                    const inner = container?.querySelector('.vibe-accordion-content-inner');
+                    if (inner) {
+                        window.VibeMotion.play(inner, { opacity: [0.001, 1], y: [4, 0] }, { duration: 0.22, ease: 'outExpo' });
+                    }
+                });
+            }
+
             this.$dispatch('accordion-change', { 
                 value: this.selected, 
                 toggled: val,
-                isOpen: this.isOpen(val) 
+                isOpen: opened 
             });
         }
     }"

@@ -89,6 +89,18 @@ useVibeShortcut([
 ]);
 ```
 
+### Motion & Animations (`VibeMotion` + `useVibeMotion`)
+
+```tsx
+import { useRef } from 'react';
+import { useVibeMotion, VibeMotion } from 'vibeui';
+
+const cardRef = useRef<HTMLDivElement>(null);
+useVibeMotion(cardRef, { preset: 'fadeUp', trigger: 'scroll', ease: 'popover' });
+```
+
+Configure global defaults with `configureVibe({ motion: { enabled: false } })` or pass `animation={false}` on individual interactive components (`Modal`, `Sheet`, `AlertProvider`, `ToastProvider`, `Dropdown`, `ContextMenu`, `Tabs`, `Accordion`, `Stepper`, `Stat`).
+
 ## Full Component Export Catalog (`vibeui`)
 
 All Vibe UI React primitives, hooks, utilities, and 2 layouts export cleanly from `'vibeui'` (and can also be copied individually via `npx vibeui add <slug>`):

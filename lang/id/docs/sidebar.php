@@ -25,6 +25,7 @@ return [
         'mcp' => 'AI & MCP Server',
         'shortcut' => 'Keyboard Shortcuts',
         'sound' => 'Suara & Audio',
+        'motion' => 'Motion & Animasi',
         'form' => 'Form',
         'input' => 'Input',
         'input_group' => [

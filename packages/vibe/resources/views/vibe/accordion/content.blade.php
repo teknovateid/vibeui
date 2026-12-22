@@ -10,6 +10,7 @@
     :id="'accordion-content-' + itemValue"
     :aria-labelledby="'accordion-trigger-' + itemValue"
     role="region"
+    :style="(typeof animation !== 'undefined' && !animation) ? 'transition: none !important' : null"
     {{ $attributes->twMerge([
         'class' => 'vibe-accordion-content overflow-hidden transition-all duration-200'
     ]) }}
@@ -22,7 +23,7 @@
             'px-5.5 pb-6 pt-1 text-base': size === 'xl',
             'px-4 pb-4 pt-0 text-sm': size !== 'xs' && size !== 'sm' && size !== 'lg' && size !== 'xl'
         }"
-        class="text-muted-foreground leading-relaxed"
+        class="vibe-accordion-content-inner text-muted-foreground leading-relaxed"
     >
         {{ $slot }}
     </div>

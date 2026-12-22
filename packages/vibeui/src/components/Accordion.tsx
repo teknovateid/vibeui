@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { canAnimateElement, playManagedMotion } from '../lib/motion';
 import { Badge, type BadgeVariant } from './Badge';
 
 export type AccordionVariant = 'default' | 'separated' | 'card' | 'flush' | 'filled' | 'muted';
@@ -13,6 +14,7 @@ interface AccordionContextValue {
     type: 'single' | 'multiple';
     collapsible: boolean;
     disabled: boolean;
+    animation: boolean | 'auto';
     openValues: string[];
     toggleValue: (value: string, itemDisabled?: boolean) => void;
     registerDefaultOpen: (value: string) => void;
@@ -26,6 +28,7 @@ const AccordionContext = React.createContext<AccordionContextValue>({
     type: 'single',
     collapsible: true,
     disabled: false,
+    animation: 'auto',
     openValues: [],
     toggleValue: () => {},
     registerDefaultOpen: () => {},
@@ -62,6 +65,7 @@ export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
     selected?: string | string[];
     defaultValue?: string | string[];
     onValueChange?: (value: string | string[]) => void;
+    animation?: boolean | 'auto';
 }
 
 const ACCORDION_CONTAINER: Record<AccordionVariant, string> = {
@@ -108,6 +112,7 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
         selected,
         defaultValue,
         onValueChange,
+        animation = 'auto',
         className,
         children,
         ...props
@@ -185,6 +190,7 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(functi
                 type,
                 collapsible,
                 disabled,
+                animation,
                 openValues,
                 toggleValue,
                 registerDefaultOpen,
@@ -341,6 +347,9 @@ export const AccordionContent = React.forwardRef<HTMLDivElement, AccordionConten
     const itemCtx = useAccordionItemContext();
     const sc = ACCORDION_SIZES[accCtx.size] ?? ACCORDION_SIZES.md;
     const regionRef = React.useRef<HTMLDivElement | null>(null);
+    const innerRef = React.useRef<HTMLDivElement | null>(null);
+    const wasOpenRef = React.useRef(itemCtx.isOpen);
+    const animDisabled = accCtx.animation === false;
 
     React.useLayoutEffect(() => {
         const el = regionRef.current;
@@ -359,6 +368,20 @@ export const AccordionContent = React.forwardRef<HTMLDivElement, AccordionConten
         return () => el.removeEventListener('beforematch', onBeforeMatch);
     }, [itemCtx, forceMount]);
 
+    React.useLayoutEffect(() => {
+        const prev = wasOpenRef.current;
+        wasOpenRef.current = itemCtx.isOpen;
+        if (!prev && itemCtx.isOpen && innerRef.current && canAnimateElement(accCtx.animation)) {
+            const ctrl = playManagedMotion(
+                innerRef.current,
+                { opacity: [0.001, 1], y: [4, 0] },
+                { duration: 0.22, ease: 'outExpo' },
+            );
+            return () => ctrl?.stop?.();
+        }
+        return undefined;
+    }, [itemCtx.isOpen, accCtx.animation]);
+
     return (
         <div
             ref={mergeRefs(regionRef, ref)}
@@ -366,12 +389,13 @@ export const AccordionContent = React.forwardRef<HTMLDivElement, AccordionConten
             role="region"
             aria-labelledby={itemCtx.headingId}
             className={cn(
-                'vibe-accordion-content grid transition-[grid-template-rows,opacity] duration-200 ease-out overflow-hidden',
+                'vibe-accordion-content grid overflow-hidden',
+                animDisabled ? 'transition-none duration-0' : 'transition-[grid-template-rows,opacity] duration-200 ease-out',
                 itemCtx.isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
             )}
         >
             <div className="overflow-hidden">
-                <div className={cn('text-muted-foreground leading-relaxed', sc.content, className)} {...props}>
+                <div ref={innerRef} className={cn('text-muted-foreground leading-relaxed', sc.content, className)} {...props}>
                     {children}
                 </div>
             </div>

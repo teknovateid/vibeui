@@ -239,24 +239,43 @@
     mix-blend-mode: normal;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
 ::view-transition-old(root) {
     z-index: 1;
+    animation: vibePageFadeOut 0.18s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 ::view-transition-new(root) {
     z-index: 9999;
+    animation: vibePageFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .page-enter {
-    animation: vibePageFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: vibePageFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vibePageFadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
 }
 
 @keyframes vibePageFadeIn {
     from {
         opacity: 0;
+        transform: translate3d(0, 10px, 0);
     }
     to {
         opacity: 1;
+        transform: translate3d(0, 0, 0);
     }
 }
 
@@ -340,6 +359,7 @@ html.theme-switching *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
     ::view-transition-old(root),
     ::view-transition-new(root),
     .page-enter {
@@ -736,6 +756,14 @@ textarea:user-invalid {
         margin: 0;
     }
 
+    :where(.vibe-select-dropdown, .vibe-date-time-panel)[popover] {
+        padding: 0;
+        margin: 0;
+        inset: auto;
+        color: var(--popover-foreground);
+        background-color: var(--popover);
+    }
+
     .vibe-toast {
         box-shadow:
             0 16px 36px -12px color-mix(in oklab, var(--foreground) 14%, transparent),
@@ -844,6 +872,11 @@ textarea:user-invalid {
         transition-behavior: allow-discrete;
     }
 
+    :is(dialog.vibe-modal, [popover].vibe-toast-popover, .vibe-sheet).vibe-motion-managed {
+        transition-property: none !important;
+        transition-duration: 0s !important;
+    }
+
     dialog.vibe-modal {
         contain: layout style;
     }
@@ -933,25 +966,25 @@ textarea:user-invalid {
         transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out, linear;
     }
 
-    .vibe-sheet.vibe-sheet-overlay-gpu.is-collapsed {
+    .vibe-sheet.vibe-sheet-overlay-gpu.is-collapsed:where(:not(.is-closing)) {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
     }
 
-    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-right.is-collapsed {
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-right.is-collapsed:where(:not(.is-closing)) {
         transform: translate3d(100%, 0, 0);
     }
 
-    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-left.is-collapsed {
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-left.is-collapsed:where(:not(.is-closing)) {
         transform: translate3d(-100%, 0, 0);
     }
 
-    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-top.is-collapsed {
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-top.is-collapsed:where(:not(.is-closing)) {
         transform: translate3d(0, -100%, 0);
     }
 
-    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-bottom.is-collapsed {
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-bottom.is-collapsed:where(:not(.is-closing)) {
         transform: translate3d(0, 100%, 0);
     }
 
