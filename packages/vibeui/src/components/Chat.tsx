@@ -787,7 +787,25 @@ export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
     const rootRef = React.useRef<HTMLDivElement | null>(null);
     const logRef = React.useRef<HTMLDivElement | null>(null);
     const [logEl, setLogEl] = React.useState<HTMLDivElement | null>(null);
+    const [isReady, setIsReady] = React.useState(false);
     const isNearBottomRef = React.useRef(true);
+
+    React.useEffect(() => {
+        if (typeof requestAnimationFrame !== 'function') {
+            setIsReady(true);
+            return;
+        }
+        let raf2 = 0;
+        const raf1 = requestAnimationFrame(() => {
+            raf2 = requestAnimationFrame(() => {
+                setIsReady(true);
+            });
+        });
+        return () => {
+            cancelAnimationFrame(raf1);
+            if (raf2) cancelAnimationFrame(raf2);
+        };
+    }, []);
 
     const registerLogEl = React.useCallback((node: HTMLDivElement | null) => {
         logRef.current = node;
@@ -1136,6 +1154,7 @@ export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
                 id={chatId}
                 className={cn(
                     'vibe-chat relative w-full',
+                    isReady && 'vibe-chat-ready',
                     useFlexShell && 'flex flex-col',
                     fullHeight && 'vibe-chat-full-height h-full min-h-0',
                     hasBoundedHeight && !fullHeight && 'vibe-chat-bounded min-h-0',

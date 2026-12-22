@@ -483,4 +483,19 @@ describe('React Chat, ChatBubble & TextareaPrompt', () => {
             vi.useRealTimers();
         }
     });
+
+    it('adds vibe-chat-ready after initial animation frames to gate new-message entry transitions', async () => {
+        const { container } = render(
+            <Chat id="react-ready-chat">
+                <ChatBubble>History message</ChatBubble>
+            </Chat>,
+        );
+
+        const chatRoot = container.querySelector('#react-ready-chat')!;
+        expect(chatRoot.className).not.toContain('vibe-chat-ready');
+
+        await waitFor(() => {
+            expect(chatRoot.className).toContain('vibe-chat-ready');
+        });
+    });
 });

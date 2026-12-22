@@ -613,3 +613,26 @@ BLADE);
         ->not->toContain('max-w-[60%]')
         ->not->toContain('mt-3');
 });
+
+it('gates smooth new-message entry animations behind vibe-chat-ready with reduced-motion support', function () {
+    $html = Blade::render('<vibe:chat id="animated-chat"><vibe:chat.bubble>Hello</vibe:chat.bubble></vibe:chat>');
+
+    expect($html)
+        ->toContain(':class="{ \'vibe-chat-ready\': ready }"')
+        ->not->toContain('data-');
+
+    $css = File::get(resource_path('css/vibe/vibe.css'));
+    expect($css)
+        ->toContain('.vibe-chat-ready :where(.vibe-chat-row, .vibe-chat-date):not(.vibe-chat-no-enter)')
+        ->toContain('@starting-style')
+        ->toContain('--vibe-chat-enter-x')
+        ->toContain('translate: none;')
+        ->toContain('scale: none;')
+        ->toContain('prefers-reduced-motion: reduce');
+
+    $js = File::get(resource_path('js/vibe/chat.js'));
+    expect($js)
+        ->toContain('ready: false')
+        ->toContain('this.ready = true')
+        ->toContain('vibe-chat-no-enter');
+});

@@ -109,6 +109,7 @@
     id="{{ $chatId }}"
     vibe:chat="{{ $chatId }}"
     x-data="typeof window.vibeChat === 'function' ? window.vibeChat({ id: @js($chatId), autoScroll: @js((bool) $autoScroll), i18n: @js($i18n) }) : {
+        ready: false,
         init() {
             var self = this;
             var bound = false;
@@ -147,6 +148,7 @@
         addOptimisticMessage() {},
         clearOptimisticMessages() {},
     }"
+    :class="{ 'vibe-chat-ready': ready }"
     {{ $attributes->twMerge(['class' => $rootClasses]) }}
 >
     @if ($hasHeader)
