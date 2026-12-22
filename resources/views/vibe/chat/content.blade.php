@@ -10,10 +10,6 @@
     'locale' => null,
 ])
 
-@props([
-    'padding' => null, // null | none | sm | md | lg
-])
-
 @php
     $resolvedAlign = $attributes->get('align', $align ?? 'split');
     $resolvedGap = $attributes->get('gap', $gap ?? 'md');
@@ -42,14 +38,7 @@
         default => 'gap-3.5',
     };
 
-    $paddingClass = $padding !== null
-        ? match ($padding) {
-            'none' => 'p-0',
-            'sm' => 'p-3',
-            'lg' => 'p-6',
-            default => 'p-4',
-        }
-        : ($surface === false ? 'p-0' : 'p-4');
+    $paddingClass = $surface === false ? 'p-0' : 'p-4';
 
     $resolvedLabel = $resolvedLabelInput ?? ($i18n['thread_label'] ?? 'Conversation messages');
     $resolvedEmptyTitle = $resolvedEmptyTitleInput ?? ($i18n['empty_title'] ?? 'No messages yet');
