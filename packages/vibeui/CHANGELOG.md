@@ -2,6 +2,9 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.18.1] - 2026-12-22
+
+
 ## [0.18.0] - 2026-12-22
 
 ### 🐛 Bug Fixes
