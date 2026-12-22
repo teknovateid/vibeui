@@ -20,25 +20,24 @@
     $addText = $addText ?? ($i18n['add_first_row'] ?? __('vibe/dynamic-form.add_first_row', [], $resolvedLocale));
 @endphp
 
-<div 
-    x-show="isEmpty" 
+<vibe:empty
+    variant="dashed"
+    size="md"
+    icon="checklist"
+    titleTag="h4"
+    :title="$title"
+    :description="$description"
+    :locale="$resolvedLocale"
+    x-show="isEmpty"
     x-cloak
-    class="vibe-dynamic-form-empty w-full flex flex-col items-center justify-center p-8 text-center border border-dashed border-border/80 bg-muted/20"
+    {{ $attributes->twMerge(['class' => 'vibe-dynamic-form-empty rounded-none border-border/80 bg-muted/20 p-8 gap-2']) }}
 >
-    <div class="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3 shadow-2xs">
-        <svg class="size-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="18" x="3" y="3" rx="3" />
-            <path d="M7 8h10M7 12h10M7 16h6" />
-        </svg>
-    </div>
-
-    <h4 class="text-sm font-semibold text-foreground mb-1">{{ $title }}</h4>
-    <p class="text-xs text-muted-foreground max-w-sm mb-4">{{ $description }}</p>
-
-    <vibe:button type="button" size="sm" variant="secondary" @click="addItem()">
-        <svg class="size-3.5 mr-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 5v14M5 12h14" />
-        </svg>
-        <span>{{ $addText }}</span>
-    </vibe:button>
-</div>
+    <x-slot:actions>
+        <vibe:button type="button" size="sm" variant="secondary" @click="addItem()">
+            <svg class="size-3.5 mr-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>{{ $addText }}</span>
+        </vibe:button>
+    </x-slot:actions>
+</vibe:empty>

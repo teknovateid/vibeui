@@ -3,37 +3,37 @@
 @props([
     'title' => null,
     'description' => null,
+    'icon' => 'search',
+    'variant' => 'default',
+    'size' => 'md',
+    'locale' => null,
 ])
 
 @php
-    $title = $title ?? __('vibe/table.no_data');
+    $resolvedTitle = $title ?? __('vibe/table.no_data', [], $locale ?: app()->getLocale());
+    $customIconSlot = isset($icon) && $icon instanceof \Illuminate\View\ComponentSlot && $icon->isNotEmpty() ? $icon : null;
+    $hasCustomIcon = $customIconSlot !== null;
+    $hasActions = isset($actions) && $actions->isNotEmpty();
+    $hasSlotContent = $slot->isNotEmpty() && trim((string) $slot) !== '';
 @endphp
 
-<vibe:card variant="outline" padding="lg" {{ $attributes->twMerge(['class' => 'vibe-grid-list-empty w-full text-center py-12']) }}>
-    <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
-        @if (isset($icon))
-            <div class="text-muted-foreground/60 mb-1">
-                {{ $icon }}
-            </div>
-        @else
-            <div class="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground/70 mb-1">
-                <svg aria-hidden="true" class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11.5" cy="11.5" r="9.5" />
-                    <path d="M18.5 18.5L22 22" />
-                </svg>
-            </div>
-        @endif
-
-        <p class="text-sm font-semibold text-foreground">{{ $title }}</p>
-
-        @if ($description)
-            <p class="text-xs text-muted-foreground leading-relaxed">{{ $description }}</p>
-        @endif
-
-        @if ($slot->isNotEmpty())
-            <div class="mt-2">
-                {{ $slot }}
-            </div>
-        @endif
-    </div>
-</vibe:card>
+<vibe:empty
+    :variant="$variant"
+    :size="$size"
+    :icon="$hasCustomIcon ? null : $icon"
+    titleTag="p"
+    :title="$resolvedTitle"
+    :description="$description"
+    :locale="$locale"
+    {{ $attributes->twMerge(['class' => 'vibe-grid-list-empty col-span-full py-12']) }}
+>
+    @if ($hasCustomIcon)
+        <x-slot:icon>{{ $customIconSlot }}</x-slot:icon>
+    @endif
+    @if ($hasActions)
+        <x-slot:actions>{{ $actions }}</x-slot:actions>
+    @endif
+    @if ($hasSlotContent)
+        {{ $slot }}
+    @endif
+</vibe:empty>
