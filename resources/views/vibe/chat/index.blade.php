@@ -164,7 +164,7 @@
             aria-live="polite"
             aria-relevant="additions text"
             aria-label="{{ $resolvedLabel }}"
-            class="vibe-chat-log {{ $alignClass }} flex flex-col {{ $gapClass }} {{ $isFramed ? trim('p-4 overflow-y-auto overflow-x-hidden scrollbar ' . (!$hasHeader ? 'rounded-t-[inherit]' : '') . ((!$hasComposer && !$hasFooter) ? ' rounded-b-[inherit]' : '')) : ($useFlexShell ? 'overflow-y-auto overflow-x-hidden scrollbar' : '') }}"
+            class="vibe-chat-log {{ $alignClass }} flex flex-col {{ $gapClass }} {{ $isFramed ? trim('p-4 flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar ' . (!$hasHeader ? 'rounded-t-[inherit]' : '') . ((!$hasComposer && !$hasFooter) ? ' rounded-b-[inherit]' : '')) : ($useFlexShell ? 'flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar' : '') }}"
         >
             @if ($slot->isNotEmpty())
                 {{ $slot }}
