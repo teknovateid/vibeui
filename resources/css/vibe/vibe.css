@@ -1212,6 +1212,8 @@ textarea:user-invalid {
     .vibe-chat-left .vibe-chat-row {
         flex-direction: row;
         justify-content: flex-start;
+        transform-origin: bottom left;
+        --vibe-chat-enter-x: -6px;
     }
 
     .vibe-chat-split .vibe-chat-row-start .vibe-chat-col,
@@ -1232,6 +1234,8 @@ textarea:user-invalid {
     .vibe-chat-right .vibe-chat-row {
         flex-direction: row-reverse;
         justify-content: flex-start;
+        transform-origin: bottom right;
+        --vibe-chat-enter-x: 6px;
     }
 
     .vibe-chat-split .vibe-chat-row-end .vibe-chat-col,
@@ -1263,6 +1267,40 @@ textarea:user-invalid {
         outline: 2px solid color-mix(in oklab, var(--primary) 55%, transparent);
         outline-offset: 2px;
         transition: outline-color 0.3s ease;
+    }
+
+    /* Smooth New-Message Entry Animation (compositor-only, enabled post-mount via .vibe-chat-ready) */
+    .vibe-chat-ready :where(.vibe-chat-row, .vibe-chat-date):not(.vibe-chat-no-enter) {
+        opacity: 1;
+        translate: none;
+        scale: none;
+        transition:
+            opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            translate 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            scale 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @starting-style {
+        .vibe-chat-ready :where(.vibe-chat-row, .vibe-chat-date):not(.vibe-chat-no-enter) {
+            opacity: 0;
+            translate: var(--vibe-chat-enter-x, 0px) 8px;
+            scale: 0.97;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vibe-chat-ready :where(.vibe-chat-row, .vibe-chat-date):not(.vibe-chat-no-enter) {
+            translate: none;
+            scale: none;
+            transition-duration: 0.1s;
+        }
+
+        @starting-style {
+            .vibe-chat-ready :where(.vibe-chat-row, .vibe-chat-date):not(.vibe-chat-no-enter) {
+                translate: none;
+                scale: none;
+            }
+        }
     }
 
     .vibe-chat-rich > * + * {
@@ -1359,6 +1397,7 @@ textarea:user-invalid {
 
     .vibe-chat-extras .vibe-chat-confirm-row {
         margin: 0;
+        transition: none;
     }
 
     .vibe-chat-extras .vibe-chat-confirm-row > .vibe-chat-col {

@@ -25,6 +25,9 @@ export function vibeChat(config = {}) {
     const i18n = config.i18n && typeof config.i18n === 'object' ? config.i18n : getDefaultChatI18n();
 
     return {
+        ready: false,
+        _readyRaf1: null,
+        _readyRaf2: null,
         observer: null,
         resizeObserver: null,
         _floatingObserver: null,
@@ -145,6 +148,7 @@ export function vibeChat(config = {}) {
                     let hasOutgoingAddition = false;
                     let hasServerAddition = false;
                     let addedAny = false;
+                    const serverAddedNodes = [];
                     const optLayer = this.$refs?.optimistic;
 
                     mutations.forEach((m) => {
@@ -172,6 +176,7 @@ export function vibeChat(config = {}) {
                                 || node.hasAttribute('vibe:chat:optimistic');
                             if (!isOpt) {
                                 hasServerAddition = true;
+                                serverAddedNodes.push(node);
                             }
                             if (node.classList.contains('vibe-chat-row-end') || node.querySelector?.('.vibe-chat-row-end')) {
                                 hasOutgoingAddition = true;
@@ -180,6 +185,27 @@ export function vibeChat(config = {}) {
                     });
 
                     if (hasServerAddition) {
+                        const optimisticTexts = optLayer
+                            ? Array.from(optLayer.querySelectorAll('[vibe\\:chat\\:optimistic] .vibe-chat-text'))
+                                  .map((el) => (el.textContent || '').trim())
+                                  .filter(Boolean)
+                            : [];
+                        if (optimisticTexts.length > 0) {
+                            const remaining = [...optimisticTexts];
+                            serverAddedNodes.forEach((node) => {
+                                const outgoingRows = node.classList.contains('vibe-chat-row-end')
+                                    ? [node]
+                                    : Array.from(node.querySelectorAll?.('.vibe-chat-row-end') || []);
+                                outgoingRows.forEach((row) => {
+                                    const txt = (row.querySelector('.vibe-chat-text')?.textContent || '').trim();
+                                    const matchIdx = txt ? remaining.indexOf(txt) : -1;
+                                    if (matchIdx !== -1) {
+                                        row.classList.add('vibe-chat-no-enter');
+                                        remaining.splice(matchIdx, 1);
+                                    }
+                                });
+                            });
+                        }
                         this.clearOptimisticMessages();
                     }
                     if (addedAny && (this._userNearBottom || hasOutgoingAddition)) {
@@ -258,9 +284,25 @@ export function vibeChat(config = {}) {
                     this._cleanupHandlers.push(() => this.$el?.removeEventListener('vibe:chat-confirm-resize', onConfirmResize));
                 }
             }
+
+            if (typeof requestAnimationFrame === 'function') {
+                this._readyRaf1 = requestAnimationFrame(() => {
+                    this._readyRaf2 = requestAnimationFrame(() => {
+                        this.ready = true;
+                    });
+                });
+            } else {
+                this.ready = true;
+            }
         },
 
         destroy() {
+            if (typeof cancelAnimationFrame === 'function') {
+                if (this._readyRaf1) cancelAnimationFrame(this._readyRaf1);
+                if (this._readyRaf2) cancelAnimationFrame(this._readyRaf2);
+            }
+            this._readyRaf1 = null;
+            this._readyRaf2 = null;
             if (this.observer) {
                 this.observer.disconnect();
                 this.observer = null;
