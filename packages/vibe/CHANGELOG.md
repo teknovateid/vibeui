@@ -2,6 +2,18 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.17.10] - 2026-12-22
+
+### 🚀 Features
+- feat(chat): enhance chat bubble and typing components with customizable wrapper classes and improved styling (f6e9f564)
+
+### 🐛 Bug Fixes
+- fix(chat): update ChatContent padding to use className for consistent styling (dca5fc73)
+
+### ⚡ Performance & Refactoring
+- refactor(chat): remove padding prop and simplify padding logic in Chat components (38d67058)
+
+
 ## [0.17.9] - 2026-12-21
 
 ### 🚀 Features
