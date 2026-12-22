@@ -668,3 +668,70 @@ test('vibe:table supports sticky-header, sticky-footer, max-height scrollable wr
         ->toContain('sticky bottom-0 bg-table-footer');
 });
 
+test('vibe:table.empty and datatable empty view delegate to vibe:empty single source of truth', function () {
+    $tableEmptyHtml = Blade::render(<<<'BLADE'
+        <vibe:table>
+            <vibe:table.header>
+                <vibe:table.column>Name</vibe:table.column>
+            </vibe:table.header>
+            <vibe:table.rows>
+                <vibe:table.empty description="Try resetting filters.">
+                    <x-slot:actions>
+                        <vibe:button variant="secondary">Reset</vibe:button>
+                    </x-slot:actions>
+                </vibe:table.empty>
+            </vibe:table.rows>
+        </vibe:table>
+    BLADE);
+
+    expect($tableEmptyHtml)
+        ->toContain('vibe-table-row vibe-table-empty')
+        ->toContain('vibe:table:empty="true"')
+        ->toContain('vibe-empty')
+        ->toContain('<p class="vibe-empty-title')
+        ->toContain('Try resetting filters.')
+        ->toContain('Reset');
+
+    $datatableEmptySrc = file_get_contents(resource_path('views/vibe/datatable/components/table/empty.blade.php'));
+    expect($datatableEmptySrc)
+        ->toContain('<vibe:empty')
+        ->toContain('getEmptyDescription')
+        ->toContain('getEmptyIcon');
+
+    $dummy = new class extends \Teknovate\VibeUi\DataTable\VibeDataTableComponent {
+        public function configure(): void
+        {
+            parent::configure();
+            $this->setEmptyDescription('No orders matched.')->setEmptyIcon('database');
+        }
+
+        public function builder(): \Illuminate\Database\Eloquent\Builder
+        {
+            return \App\Models\User::query();
+        }
+
+        public function columns(): array
+        {
+            return [];
+        }
+    };
+    $dummy->configure();
+
+    expect($dummy->getEmptyDescription())->toBe('No orders matched.')
+        ->and($dummy->getEmptyIcon())->toBe('database');
+
+    $tableSlotHtml = \Illuminate\Support\Facades\Blade::render(<<<'BLADE'
+        <vibe:table.empty title="Empty rows">
+            <x-slot:icon>
+                <svg data-custom-table-empty-icon="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /></svg>
+            </x-slot:icon>
+        </vibe:table.empty>
+    BLADE);
+
+    expect($tableSlotHtml)
+        ->toContain('vibe-table-empty')
+        ->toContain('vibe-empty-icon')
+        ->toContain('data-custom-table-empty-icon="true"')
+        ->and(substr_count($tableSlotHtml, '<svg'))->toBe(1);
+});
+

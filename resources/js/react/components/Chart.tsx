@@ -8,6 +8,7 @@ import Chart, {
 } from 'chart.js/auto';
 import { cn } from '../lib/cn';
 import { applyVibeChartTheme, cloneChartConfig } from '../lib/chart-theme';
+import { Empty, type EmptyProps } from './Empty';
 
 let zoomPluginRegistered = false;
 let zoomPluginPromise: Promise<void> | null = null;
@@ -358,4 +359,61 @@ export const VibeChart = React.forwardRef(VibeChartInner) as (<TType extends Cha
     props: VibeChartProps<TType> & { ref?: React.ForwardedRef<VibeChartHandle> },
 ) => React.ReactElement | null) & { displayName?: string };
 VibeChart.displayName = 'VibeChart';
+
+export interface ChartEmptyProps extends EmptyProps {
+    height?: number | string;
+}
+
+/**
+ * Empty-state fallback matching chart dimensions when metric datasets are empty.
+ */
+export const ChartEmpty = React.forwardRef<HTMLDivElement, ChartEmptyProps>(function ChartEmpty(
+    {
+        variant = 'card',
+        icon = 'chart',
+        height,
+        title,
+        description,
+        action,
+        actions,
+        children,
+        className,
+        style,
+        locale,
+        ...props
+    },
+    ref,
+) {
+    const isId = locale
+        ? String(locale).toLowerCase().startsWith('id')
+        : typeof document !== 'undefined' && document.documentElement.lang?.toLowerCase().startsWith('id');
+    const isBare =
+        (title === undefined || title === null || title === '') &&
+        (description === undefined || description === null || description === '') &&
+        !action &&
+        !actions &&
+        !children;
+    const resolvedTitle = isBare ? (isId ? 'Belum ada data grafik' : 'No chart data available') : title;
+    const minHeight = height !== undefined && height !== null && String(height).trim() !== '' ? height : undefined;
+
+    return (
+        <Empty
+            ref={ref}
+            variant={variant}
+            icon={icon}
+            title={resolvedTitle}
+            description={description}
+            action={action}
+            actions={actions}
+            locale={locale}
+            className={cn('vibe-chart-empty', className)}
+            style={minHeight !== undefined ? { minHeight, ...style } : style}
+            {...props}
+        >
+            {children}
+        </Empty>
+    );
+});
+
+ChartEmpty.displayName = 'ChartEmpty';
 

@@ -1,5 +1,6 @@
 import type * as React from 'react';
 import type { EditableOption, EditableVariant } from '../Editable';
+import type { EmptyIconPreset } from '../Empty';
 import type { InputSize } from '../Input';
 
 export type DataTableVariant = 'default' | 'striped' | 'zebra' | 'bordered';
@@ -443,8 +444,9 @@ export interface DataTableProps<T = Record<string, unknown>> {
     /** Empty state & Slots */
     emptyTitle?: string;
     emptyDescription?: string;
-    emptyIcon?: React.ReactNode;
+    emptyIcon?: EmptyIconPreset | React.ReactNode;
     emptyActions?: React.ReactNode;
+    emptyState?: React.ReactNode;
     slots?: DataTableConfigurableSlots;
     labels?: DataTableLabels;
 

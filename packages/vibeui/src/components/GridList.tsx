@@ -3,6 +3,7 @@ import { cn } from '../lib/cn';
 import { Badge, type BadgeVariant } from './Badge';
 import { Card, type CardPadding, type CardVariant } from './Card';
 import { ButtonGroup, Button } from './Button';
+import { Empty, type EmptyIconPreset, type EmptySize, type EmptyVariant } from './Empty';
 
 const VALID_TITLE_TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'p', 'span'] as const;
 export type GridListTitleTag = (typeof VALID_TITLE_TAGS)[number];
@@ -226,14 +227,20 @@ GridListItem.displayName = 'GridListItem';
 export interface GridListEmptyProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     title?: React.ReactNode;
     description?: React.ReactNode;
-    icon?: React.ReactNode;
+    icon?: EmptyIconPreset | React.ReactNode;
+    variant?: EmptyVariant;
+    size?: EmptySize;
+    actions?: React.ReactNode;
 }
 
 export const GridListEmpty = React.forwardRef<HTMLDivElement, GridListEmptyProps>(function GridListEmpty(
     {
         title = 'No data available',
         description,
-        icon,
+        icon = 'search',
+        variant = 'default',
+        size = 'md',
+        actions,
         className,
         children,
         ...props
@@ -241,27 +248,20 @@ export const GridListEmpty = React.forwardRef<HTMLDivElement, GridListEmptyProps
     ref,
 ) {
     return (
-        <Card
+        <Empty
             ref={ref}
-            variant="outline"
-            padding="lg"
-            className={cn('vibe-grid-list-empty w-full text-center py-12', className)}
+            variant={variant}
+            size={size}
+            icon={icon}
+            titleTag="p"
+            title={title}
+            description={description}
+            actions={actions}
+            className={cn('vibe-grid-list-empty col-span-full py-12', className)}
             {...props}
         >
-            <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
-                <div className="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground/70 mb-1">
-                    {icon ?? (
-                        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <circle cx="11.5" cy="11.5" r="9.5" />
-                            <path d="M18.5 18.5L22 22" />
-                        </svg>
-                    )}
-                </div>
-                <p className="text-sm font-semibold text-foreground">{title}</p>
-                {description ? <p className="text-xs text-muted-foreground leading-relaxed">{description}</p> : null}
-                {children ? <div className="mt-2">{children}</div> : null}
-            </div>
-        </Card>
+            {children}
+        </Empty>
     );
 });
 

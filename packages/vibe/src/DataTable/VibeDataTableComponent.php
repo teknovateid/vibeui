@@ -814,4 +814,32 @@ abstract class VibeDataTableComponent extends DataTableComponent
 
         return null;
     }
+
+    protected ?string $emptyDescription = null;
+
+    protected ?string $emptyIcon = null;
+
+    public function setEmptyDescription(?string $description): self
+    {
+        $this->emptyDescription = $description !== null && trim($description) !== '' ? trim($description) : null;
+
+        return $this;
+    }
+
+    public function getEmptyDescription(): ?string
+    {
+        return $this->emptyDescription;
+    }
+
+    public function setEmptyIcon(?string $icon): self
+    {
+        $this->emptyIcon = $icon !== null && trim($icon) !== '' ? trim($icon) : null;
+
+        return $this;
+    }
+
+    public function getEmptyIcon(): ?string
+    {
+        return $this->emptyIcon;
+    }
 }

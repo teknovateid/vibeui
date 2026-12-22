@@ -103,8 +103,11 @@ return [
             ['description', 'string | null', 'null', 'Keterangan subjudul ringkas di bawah judul kartu.'],
         ],
         'empty_props' => [
-            ['title', 'string | null', "Terlokalisasi (`__('vibe/table.no_data')`)", 'Judul utama pada kartu pesan kosong rata tengah.'],
+            ['title', 'string | null', "Terlokalisasi (`__('vibe/table.no_data')`)", 'Judul utama pada `<vibe:empty>` rata tengah yang otomatis merentang penuh via `col-span-full`.'],
             ['description', 'string | null', 'null', 'Saran atau informasi bantuan di bawah `title`.'],
+            ['icon', "'search' | 'inbox' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'search'", 'Preset ikon yang diteruskan ke `<vibe:empty>`.'],
+            ['variant', "'default' | 'card' | 'dashed' | 'compact'", "'default'", 'Varian wadah permukaan yang diteruskan ke `<vibe:empty>`.'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Skala jarak dan ikon yang diteruskan ke `<vibe:empty>`.'],
         ],
         'slots' => [
             ['#header (<vibe:grid-list>)', 'Mengganti judul kiri atas bawaan dengan filter, kotak cari, atau komponen kustom.'],
@@ -112,7 +115,8 @@ return [
             ['#header (<vibe:grid-list.card>)', 'Mengganti blok judul bawaan dengan tata letak thumbnail atau avatar khusus.'],
             ['#actions (<vibe:grid-list.card>)', 'Merender tombol aksi di pojok kanan atas kartu.'],
             ['#footer (<vibe:grid-list.card>)', 'Menyajikan metadata atau tombol footer di dasar kartu.'],
-            ['#icon (<vibe:grid-list.empty>)', 'Mengganti ikon ilustrasi kaca pembesar bawaan di state kosong.'],
+            ['#icon (<vibe:grid-list.empty>)', 'Mengganti ikon preset bawaan di state kosong.'],
+            ['#actions (<vibe:grid-list.empty>)', 'Slot tombol aksi khusus di bawah teks penjelasan state kosong.'],
         ],
     ],
 ];

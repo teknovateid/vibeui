@@ -1,5 +1,6 @@
 import { useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { cn } from '../lib/cn';
+import { Empty, type EmptyProps } from './Empty';
 
 export type CardVariant = 'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container';
 export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
@@ -311,5 +312,48 @@ export function CardAlert({
                 </button>
             )}
         </div>
+    );
+}
+
+export type CardEmptyProps = EmptyProps;
+
+/**
+ * Empty-state fallback tailored for placement inside a Card or CardContent.
+ */
+export function CardEmpty({
+    variant = 'compact',
+    title,
+    description,
+    action,
+    actions,
+    children,
+    className,
+    locale,
+    ...rest
+}: CardEmptyProps) {
+    const isId = locale
+        ? String(locale).toLowerCase().startsWith('id')
+        : typeof document !== 'undefined' && document.documentElement.lang?.toLowerCase().startsWith('id');
+    const isBare =
+        (title === undefined || title === null || title === '') &&
+        (description === undefined || description === null || description === '') &&
+        !action &&
+        !actions &&
+        !children;
+    const resolvedTitle = isBare ? (isId ? 'Belum ada item di kartu ini' : 'No items in this card') : title;
+
+    return (
+        <Empty
+            variant={variant}
+            title={resolvedTitle}
+            description={description}
+            action={action}
+            actions={actions}
+            locale={locale}
+            className={cn('vibe-card-empty', className)}
+            {...rest}
+        >
+            {children}
+        </Empty>
     );
 }

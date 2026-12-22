@@ -4,6 +4,7 @@ import { cn } from '../lib/cn';
 import { Button, type ButtonSize, type ButtonVariant } from './Button';
 import { Checkbox } from './Checkbox';
 import { DateTime } from './DateTime';
+import { Empty } from './Empty';
 import { FieldLabel, FieldMessage } from './Field';
 import { useFieldError } from './Form';
 import { Input } from './Input';
@@ -862,23 +863,24 @@ export const DynamicForm = React.forwardRef<HTMLDivElement, DynamicFormProps>(fu
             ) : null}
 
             {current.length === 0 ? (
-                <div className="vibe-dynamic-form-empty w-full flex flex-col items-center justify-center p-8 text-center border border-dashed border-border/80 bg-muted/20">
-                    <div className="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-3 shadow-2xs">
-                        <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <rect width="18" height="18" x="3" y="3" rx="3" />
-                            <path d="M7 8h10M7 12h10M7 16h6" />
-                        </svg>
-                    </div>
-                    <h4 className="text-sm font-semibold text-foreground mb-1">{emptyTitle}</h4>
-                    <p className="text-xs text-muted-foreground max-w-sm mb-4">{emptyDescription}</p>
-                    <AddRowButton
-                        variant={addButtonVariant}
-                        size={addButtonSize}
-                        disabled={false}
-                        label={addText}
-                        onClick={handleAdd}
-                    />
-                </div>
+                <Empty
+                    variant="dashed"
+                    size="md"
+                    icon="checklist"
+                    titleTag="h4"
+                    title={emptyTitle}
+                    description={emptyDescription}
+                    className="vibe-dynamic-form-empty rounded-none border-border/80 bg-muted/20 p-8 gap-2"
+                    actions={
+                        <AddRowButton
+                            variant={addButtonVariant}
+                            size={addButtonSize}
+                            disabled={false}
+                            label={addText}
+                            onClick={handleAdd}
+                        />
+                    }
+                />
             ) : (
                 <div ref={containerRef} className={cn('vibe-dynamic-form-container w-full', variant === 'table' ? 'vibe-dynamic-form-table rounded-xl border border-border bg-card' : 'space-y-3')}>
                     {variant === 'table' && !renderItem ? (

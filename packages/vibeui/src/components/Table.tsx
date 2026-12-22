@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 import { useOptionalVibeAlert } from './Alert';
 import { Button } from './Button';
+import { Empty, type EmptyIconPreset, type EmptySize, type EmptyVariant } from './Empty';
 import { useShiftDragRowSelection } from './datatable/useShiftDragRowSelection';
 import { usePinnedColumns } from './datatable/usePinnedColumns';
 import { useTableColumnResize, type TableColumnResizeLimits } from './datatable/useTableColumnResize';
@@ -1389,11 +1390,14 @@ export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
 
 TableCell.displayName = 'TableCell';
 
-export interface TableEmptyProps extends React.HTMLAttributes<HTMLTableRowElement> {
+export interface TableEmptyProps extends Omit<React.HTMLAttributes<HTMLTableRowElement>, 'title'> {
     colSpan?: number;
-    title?: string;
-    description?: string;
-    icon?: React.ReactNode;
+    title?: React.ReactNode;
+    description?: React.ReactNode;
+    icon?: EmptyIconPreset | React.ReactNode;
+    variant?: EmptyVariant;
+    size?: EmptySize;
+    actions?: React.ReactNode;
     children?: React.ReactNode;
 }
 
@@ -1402,7 +1406,10 @@ export const TableEmpty = React.forwardRef<HTMLTableRowElement, TableEmptyProps>
         colSpan = 100,
         title = 'No data available',
         description,
-        icon,
+        icon = 'search',
+        variant = 'compact',
+        size = 'md',
+        actions,
         children,
         className,
         ...props
@@ -1411,22 +1418,19 @@ export const TableEmpty = React.forwardRef<HTMLTableRowElement, TableEmptyProps>
 ) {
     return (
         <tr ref={ref} className={cn('vibe-table-row vibe-table-empty hover:bg-transparent!', className)} {...props}>
-            <td colSpan={colSpan} className="py-12 px-4 text-center">
-                <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
-                    {icon ? (
-                        <div className="text-muted-foreground/60 mb-1">{icon}</div>
-                    ) : (
-                        <div className="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground/70 mb-1">
-                            <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <circle cx="11.5" cy="11.5" r="9.5" />
-                                <path d="M18.5 18.5L22 22" />
-                            </svg>
-                        </div>
-                    )}
-                    <p className="text-sm font-semibold text-foreground">{title}</p>
-                    {description ? <p className="text-xs text-muted-foreground leading-relaxed">{description}</p> : null}
-                    {children ? <div className="mt-2">{children}</div> : null}
-                </div>
+            <td colSpan={colSpan} className="p-0">
+                <Empty
+                    variant={variant}
+                    size={size}
+                    icon={icon}
+                    titleTag="p"
+                    title={title}
+                    description={description}
+                    actions={actions}
+                    className="py-12 px-4"
+                >
+                    {children}
+                </Empty>
             </td>
         </tr>
     );

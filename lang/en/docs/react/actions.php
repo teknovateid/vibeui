@@ -246,6 +246,7 @@ return [
             'sizes' => ['title' => 'Flexible Spacing & Padding Scale', 'desc' => 'Tune card spacing density effortlessly via Tailwind utility classes merged with `cn()`.'],
             'alerts' => ['title' => 'Inline `CardAlert` Appearances', 'desc' => 'Embed `subtle`, `accent-left`, `outline`, or `solid` dismissible alert banners directly inside card bodies.'],
             'composition' => ['title' => 'Full Cluster Status Card Composition', 'desc' => 'Combine status badges, `CardAlert` hints, metrics, and secondary/primary footer actions together.'],
+            'empty' => ['title' => 'Card Empty State (`<CardEmpty>`)', 'desc' => 'Render `<CardEmpty>` inside `<Card>` or `<CardContent>` backed by `<Empty variant="compact">` so nested empty panels avoid double borders.'],
         ],
         'props' => [
             'variant' => 'Surface border, backdrop, elevation shadow, and token background preset.',
@@ -264,6 +265,19 @@ return [
                     ['CardDescription', '<p> muted subtitle', 'Readable muted description aligned under CardTitle.'],
                     ['CardContent', 'Body container', 'Standard 16px vertical padding framing inputs, charts, or prose.'],
                     ['CardFooter', 'Flex action bar', 'Top hairline divider with `justify-between` spacing for toolbar buttons.'],
+                    ['CardEmpty', 'Empty fallback', 'Centered `<Empty variant="compact">` fallback tuned for card bodies without nested borders.'],
+                ],
+            ],
+            'empty' => [
+                'title' => 'CardEmpty Props (`<CardEmpty>`)',
+                'desc' => 'Card-native wrapper forwarding `<Empty>` options (`variant="compact"` default).',
+                'props' => [
+                    'variant' => 'Surface treatment (`compact` default prevents double card borders).',
+                    'size' => 'Padding and icon size scale forwarded to `<Empty>`.',
+                    'icon' => 'Preset icon key (`inbox`, `search`, `database`, `chart`, `checklist`, etc.) or custom ReactNode.',
+                    'title' => 'Primary heading text (`No items in this card` fallback when completely bare).',
+                    'description' => 'Muted supporting explanation text below `title`.',
+                    'actions' => 'Action button(s) rendered cleanly underneath the empty state message.',
                 ],
             ],
             'alert' => [
@@ -530,6 +544,7 @@ return [
             'columns' => ['title' => '4-Column & Compact Gap Tracks', 'desc' => 'Switch grid column counts (`1` through `12`) and uniform gaps cleanly via props.'],
             'bento' => ['title' => 'Asymmetric 12-Col Bento Layouts', 'desc' => 'Combine `cols={12}` with `GridItem colSpan={8}` and `colSpan={4}` to structure workspace cockpits.'],
             'interactive_board' => ['title' => 'Interactive Drag-and-Drop Board (`GridCard` & `GridToolbar`)', 'desc' => 'Enable `reorderable` and `resizable` cards persisted to `localStorage`, add per-card span bounds (`minColSpan`/`maxColSpan`) or lock flags, and include a `<GridToolbar>` layout reset bar.'],
+            'empty' => ['title' => 'Full-Span Empty Board (`<GridEmpty>`)', 'desc' => 'Render `<GridEmpty>` inside `<Grid>` when zero cards exist; automatically spans across all CSS grid tracks (`grid-column: 1 / -1`) via `<Empty variant="dashed">`.'],
         ],
         'props' => [
             'cols' => 'Responsive CSS Grid column breakpoints collapsing cleanly to 1-col on mobile (`1`–`12`).',
@@ -578,6 +593,18 @@ return [
                     'children' => 'Extra custom action buttons aligned left of Reset button.',
                 ],
             ],
+            'empty' => [
+                'title' => 'GridEmpty Props (`<GridEmpty>`)',
+                'desc' => 'Full-span empty fallback widget built on `<Empty variant="dashed">`.',
+                'props' => [
+                    'variant' => 'Surface style (`dashed` default highlights an empty drop/board region).',
+                    'size' => 'Spacing and icon dimensions forwarded to `<Empty>`.',
+                    'icon' => 'Preset icon key or custom ReactNode.',
+                    'title' => 'Headline copy (`No widgets or items yet` fallback when bare).',
+                    'description' => 'Guidance copy below the heading.',
+                    'actions' => 'Primary or secondary CTAs anchored beneath the message.',
+                ],
+            ],
         ],
     ],
     'grid-list' => [
@@ -620,11 +647,14 @@ return [
             ],
             'empty' => [
                 'title' => 'GridListEmpty Props (`<GridListEmpty>`)',
-                'desc' => 'Structured empty collection state matching `GridList` card framing.',
+                'desc' => 'Structured empty collection state backed by `<Empty>` and spanning full grid width (`col-span-full`).',
                 'props' => [
                     'title' => 'Empty-state heading (`No data available` default).',
                     'description' => 'Guidance subtitle helping users clear filters or create records.',
-                    'icon' => 'Custom icon element overriding the default illustration.',
+                    'icon' => 'Preset icon key (`search` default) or custom ReactNode overriding the illustration.',
+                    'variant' => 'Surface framing preset forwarded to `<Empty>` (`default` by default).',
+                    'size' => 'Spacing and icon proportions forwarded to `<Empty>`.',
+                    'actions' => 'Primary/secondary buttons rendered cleanly inside the action slot.',
                     'children' => 'Interactive reset or creation CTA buttons.',
                 ],
             ],
@@ -673,12 +703,13 @@ return [
             'custom' => ['title' => 'Custom SVG Icon & Dual Actions', 'desc' => 'Embed custom SVG illustrations alongside secondary and primary call-to-action pairs.'],
         ],
         'props' => [
-            'title' => 'Primary headline explaining the empty data condition.',
+            'title' => 'Primary headline explaining the empty data condition (`No data available` when completely bare).',
             'description' => 'Muted guidance text suggesting filters or creation steps.',
-            'icon' => 'Custom SVG or icon node overriding the built-in empty box illustration.',
+            'icon' => 'Preset icon name (`inbox`, `search`, `folder`, `users`, `file`, `database`, `chart`, `checklist`) or custom ReactNode (`false`/`none` hides it).',
             'action' => 'Call-to-action button(s) rendered cleanly underneath the message.',
             'variant' => 'Surface border and background treatment matching surrounding context.',
             'size' => 'Vertical padding, icon frame diameter, and typographic scale.',
+            'titleTag' => 'Semantic HTML element rendered for `title` (`p` avoids skipped headings inside tables or lists).',
             'className' => 'Additional container classes merged onto the outer wrapper.',
             'children' => 'Extra custom footer controls rendered alongside `action`.',
         ],

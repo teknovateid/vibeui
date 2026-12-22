@@ -48,7 +48,7 @@ return [
             ],
             'states' => [
                 'title' => 'Skeleton Memuat, State Kosong & Tinggi Responsif',
-                'desc' => 'Aktifkan `loading` untuk menampilkan skeleton animasi batang sesuai tinggi kontainer, beralih ke `<Empty>` saat query kosong, atau gunakan unit CSS cair seperti `clamp(200px, 32vw, 280px)`.',
+                'desc' => 'Aktifkan `loading` untuk menampilkan skeleton animasi batang sesuai tinggi kontainer, beralih ke `<ChartEmpty>` saat query kosong, atau gunakan unit CSS cair seperti `clamp(200px, 32vw, 280px)`.',
             ],
             'plugins' => [
                 'title' => 'Skala Logaritmik, Judul Bawaan & Plugin Kanvas `beforeDraw`',

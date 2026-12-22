@@ -75,12 +75,23 @@ return [
         'lock_both_desc' => 'Both reorder and resize are disabled.',
     ],
 
+    'empty' => [
+        'title' => 'Empty Grid Fallback (<vibe:grid.empty>)',
+        'desc' => 'Render `<vibe:grid.empty>` inside `<vibe:grid>` when no cards exist; applies `grid-column: 1 / -1` (`col-span-full`) automatically via `<vibe:empty variant="dashed">`.',
+        'preview_title' => 'Full-Span Empty Fallback Inside <vibe:grid>',
+        'toolbar_title' => 'Operations Widgets',
+        'empty_title' => 'No Dashboard Widgets Configured',
+        'empty_desc' => 'Add KPI widgets or connect data sources to populate this board.',
+        'action' => 'Add Widget',
+    ],
+
     'api' => [
         'title' => 'API Reference',
         'desc' => 'Props and subcomponents verified from `resources/views/vibe/grid/*.blade.php`.',
         'main_title' => '<vibe:grid> Props',
         'card_title' => '<vibe:grid.card> & <vibe:grid.item> Props',
         'toolbar_title' => '<vibe:grid.toolbar> Props',
+        'empty_title' => '<vibe:grid.empty> Props',
         'main_props' => [
             ['id', 'string | null', 'Auto (`vibe-grid-*`)', 'Unique board ID used to key LocalStorage persisted card states.'],
             ['cols', 'int', '12', 'Desktop CSS grid track column count (`--grid-cols`).'],
@@ -112,6 +123,14 @@ return [
             ['title', 'string | null', 'null', 'Optional toolbar headline rendered on the left side of the board header.'],
             ['description', 'string | null', 'null', 'Optional subtitle line beneath the toolbar headline.'],
             ['showReset', 'bool', 'true', 'Renders the integrated Reset Layout button clearing stored card positions and spans.'],
+        ],
+        'empty_props' => [
+            ['title', 'string | null', 'null', 'Heading text (falls back to localized `No widgets or items yet` when bare).'],
+            ['description', 'string | null', 'null', 'Helpful instruction copy below `title`.'],
+            ['icon', "'inbox' | 'search' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'inbox'", 'Preset icon rendered above the heading.'],
+            ['variant', "'dashed' | 'default' | 'card' | 'compact'", "'dashed'", 'Container treatment spanning full grid width via `col-span-full`.'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Padding and icon proportions forwarded to `<vibe:empty>`.'],
+            ['titleTag', "'h2' | 'h3' | 'h4' | 'p' | 'div'", "'h3'", 'HTML element used for the heading (`p` avoids TOC pollution in demos).'],
         ],
     ],
 ];

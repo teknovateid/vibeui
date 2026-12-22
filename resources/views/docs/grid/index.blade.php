@@ -145,6 +145,45 @@
         </vibe:preview>
     </x-docs.ui.section>
 
+    {{-- 3. Empty State (<vibe:grid.empty>) --}}
+    <x-docs.ui.section
+        id="empty-state"
+        :title="__('docs/grid.empty.title')"
+        :description="__('docs/grid.empty.desc')"
+        divider
+    >
+        <vibe:preview vibe:toc:ignore :title="__('docs/grid.empty.preview_title')" :center="false">
+            <vibe:preview.code>
+<\vibe:grid id="empty-board" :cols="12" gap="4" :persist="false">
+    <\vibe:grid.toolbar title="{{ __('docs/grid.empty.toolbar_title') }}" :showReset="false" />
+    <\vibe:grid.empty
+        title="{{ __('docs/grid.empty.empty_title') }}"
+        description="{{ __('docs/grid.empty.empty_desc') }}"
+    >
+        <x-slot:actions>
+            <\vibe:button variant="secondary">{{ __('docs/grid.empty.action') }}</\vibe:button>
+        </x-slot:actions>
+    </\vibe:grid.empty>
+</\vibe:grid>
+            </vibe:preview.code>
+
+            <div class="w-full" vibe:toc:ignore>
+                <vibe:grid id="empty-board-live" :cols="12" gap="4" :persist="false">
+                    <vibe:grid.toolbar :title="__('docs/grid.empty.toolbar_title')" :showReset="false" />
+                    <vibe:grid.empty
+                        titleTag="p"
+                        :title="__('docs/grid.empty.empty_title')"
+                        :description="__('docs/grid.empty.empty_desc')"
+                    >
+                        <x-slot:actions>
+                            <vibe:button variant="secondary">{{ __('docs/grid.empty.action') }}</vibe:button>
+                        </x-slot:actions>
+                    </vibe:grid.empty>
+                </vibe:grid>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
     {{-- API Reference --}}
     <x-docs.ui.section
         id="api-reference"
@@ -165,6 +204,11 @@
             <div class="space-y-3">
                 <h3 id="api-grid-toolbar-props" class="text-base font-semibold text-foreground">{{ __('docs/grid.api.toolbar_title') }}</h3>
                 <x-docs.ui.props-table :items="__('docs/grid.api.toolbar_props')" />
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="api-grid-empty-props" class="text-base font-semibold text-foreground">{{ __('docs/grid.api.empty_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/grid.api.empty_props')" />
             </div>
         </div>
     </x-docs.ui.section>

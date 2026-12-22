@@ -658,7 +658,7 @@ return [
                     'TableRow' => 'Menerapkan warna pilihan (`selected`) dan kursor klik (`clickable`).',
                     'TableHead' => 'Tombol pemicu sortir aksesibel, ikon `aria-sort`, kontrol resize/reorder, dan penyematan `pin="left|right"`.',
                     'TableCell' => 'Mendukung perataan, variasi tebal/redup (`strong`/`muted`), `nowrap`, dan penyematan `pin="left|right"`.',
-                    'TableEmpty' => 'Pesan kosong terpusat merentangi `colSpan` lengkap dengan slot aksi.',
+                    'TableEmpty' => 'Baris fallback `<Empty variant="compact">` terpusat merentangi `colSpan` lengkap dengan `icon`, `variant`, `size`, dan slot `actions`.',
                     'TablePagination' => 'Navigasi Previous/Next bebas state yang mudah diikat ke query `router.get()` Inertia.',
                 ],
             ],

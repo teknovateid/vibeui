@@ -103,8 +103,11 @@ return [
             ['description', 'string | null', 'null', 'Optional descriptive subtitle below the card title.'],
         ],
         'empty_props' => [
-            ['title', 'string | null', "Localized (`__('vibe/table.no_data')`)", 'Heading rendered inside the centered empty state card.'],
+            ['title', 'string | null', "Localized (`__('vibe/table.no_data')`)", 'Heading rendered inside the centered `<vibe:empty>` spanning all grid columns automatically (`col-span-full`).'],
             ['description', 'string | null', 'null', 'Helpful suggestion text rendered beneath `title`.'],
+            ['icon', "'search' | 'inbox' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'search'", 'Preset icon key forwarded to `<vibe:empty>`.'],
+            ['variant', "'default' | 'card' | 'dashed' | 'compact'", "'default'", 'Surface framing preset forwarded to `<vibe:empty>`.'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Spacing and icon proportions forwarded to `<vibe:empty>`.'],
         ],
         'slots' => [
             ['#header (<vibe:grid-list>)', 'Replaces default top-left heading with custom titles, filters, or search inputs.'],
@@ -112,7 +115,8 @@ return [
             ['#header (<vibe:grid-list.card>)', 'Replaces the card title block with custom thumbnail/header layouts.'],
             ['#actions (<vibe:grid-list.card>)', 'Renders trailing action triggers in the top-right corner of cards.'],
             ['#footer (<vibe:grid-list.card>)', 'Renders bottom metadata/action footer strips on cards.'],
-            ['#icon (<vibe:grid-list.empty>)', 'Replaces the default search illustration on empty state screens.'],
+            ['#icon (<vibe:grid-list.empty>)', 'Replaces the default icon preset on empty state screens.'],
+            ['#actions (<vibe:grid-list.empty>)', 'Dedicated action slot rendered beneath the empty state copy.'],
         ],
     ],
 ];

@@ -658,7 +658,7 @@ return [
                     'TableRow' => 'Applies primary tint when `selected` and pointer cursor when `clickable`.',
                     'TableHead' => 'Adds accessible `sortable` button triggers, `aria-sort` chevrons, resize/reorder handles, and `pin="left|right"` freezing.',
                     'TableCell' => 'Supports alignment, typographic `variant` (`strong`/`muted`), `nowrap`, and `pin="left|right"` freezing.',
-                    'TableEmpty' => 'Centered empty-state feedback spanning `colSpan` with optional CTA slot.',
+                    'TableEmpty' => 'Centered `<Empty variant="compact">` fallback row spanning `colSpan` with icon, variant, size, and `actions` slots.',
                     'TablePagination' => 'Stateless Previous/Next controls wired cleanly to Inertia `router.get()` queries.',
                 ],
             ],

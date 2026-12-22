@@ -418,6 +418,7 @@ return [
         ],
         'slots_items' => [
             ['default ($slot)', 'Semantic HTML fallback content (such as an accessible `<table>` or `<p>` summary) rendered inside `<canvas>` for assistive technologies.'],
+            ['<vibe:chart.empty>', 'Empty-data fallback card backed by `<vibe:empty variant="card" icon="chart">` with optional `height` (`min-height`) matching the chart box.'],
         ],
         'shorthand_items' => [
             ['options.indexAxis', "'x' | 'y'", "'x'", "Set to `'y'` to switch standard vertical columns into a Horizontal Bar Chart."],

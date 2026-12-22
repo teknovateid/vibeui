@@ -418,6 +418,7 @@ return [
         ],
         'slots_items' => [
             ['default ($slot)', 'Konten HTML semantik (seperti `<table>` atau ringkasan `<p>`) yang dirender di dalam elemen `<canvas>` sebagai fallback aksesibilitas.'],
+            ['<vibe:chart.empty>', 'Kartu fallback data kosong berbasis `<vibe:empty variant="card" icon="chart">` dengan prop `height` (`min-height`) opsional menyerupai tinggi grafik.'],
         ],
         'shorthand_items' => [
             ['options.indexAxis', "'x' | 'y'", "'x'", "Atur ke `'y'` untuk mengubah Bar Chart vertikal standar menjadi Horizontal Bar Chart."],

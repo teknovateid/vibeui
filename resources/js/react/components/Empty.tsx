@@ -3,7 +3,8 @@ import { cn } from '../lib/cn';
 
 export type EmptyVariant = 'default' | 'card' | 'dashed' | 'compact';
 export type EmptySize = 'sm' | 'md' | 'lg';
-export type EmptyIconPreset = 'inbox' | 'search' | 'folder' | 'users' | 'file';
+export type EmptyIconPreset = 'inbox' | 'search' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist';
+export type EmptyTitleTag = 'h2' | 'h3' | 'h4' | 'p' | 'div';
 
 export interface EmptyProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     title?: React.ReactNode;
@@ -13,6 +14,8 @@ export interface EmptyProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
     actions?: React.ReactNode;
     variant?: EmptyVariant;
     size?: EmptySize;
+    titleTag?: EmptyTitleTag;
+    locale?: 'en' | 'id' | string;
     ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -60,6 +63,28 @@ function renderPresetIcon(preset: EmptyIconPreset) {
                     <polyline points="14 2 14 8 20 8" />
                 </svg>
             );
+        case 'database':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                    <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+                    <path d="M3 12a9 3 0 0 0 18 0" />
+                </svg>
+            );
+        case 'chart':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18" />
+                    <path d="m19 9-5 5-4-4-3 3" />
+                </svg>
+            );
+        case 'checklist':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="18" height="18" x="3" y="3" rx="3" />
+                    <path d="M8 9h8M8 13h8M8 17h5" />
+                </svg>
+            );
         default:
             return (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -78,6 +103,8 @@ export function Empty({
     actions,
     variant = 'default',
     size = 'md',
+    titleTag = 'h3',
+    locale,
     ref,
     className,
     children,
@@ -86,8 +113,17 @@ export function Empty({
     const sc = EMPTY_SIZES[size] ?? EMPTY_SIZES.md;
     const resolvedActions = actions ?? action;
     const isPreset =
-        typeof icon === 'string' && ['inbox', 'search', 'folder', 'users', 'file'].includes(icon);
+        typeof icon === 'string' &&
+        ['inbox', 'search', 'folder', 'users', 'file', 'database', 'chart', 'checklist'].includes(icon);
     const showIcon = icon !== false && icon !== null && icon !== undefined && icon !== '' && icon !== 'none';
+    const TitleTag = titleTag;
+    const isId = locale ? String(locale).toLowerCase().startsWith('id') : typeof document !== 'undefined' && document.documentElement.lang?.toLowerCase().startsWith('id');
+    const isBare =
+        (title === undefined || title === null || title === '') &&
+        (description === undefined || description === null || description === '') &&
+        !resolvedActions &&
+        !children;
+    const resolvedTitle = isBare ? (isId ? 'Belum ada data' : 'No data available') : title;
 
     return (
         <div
@@ -111,7 +147,7 @@ export function Empty({
                     {isPreset ? renderPresetIcon(icon as EmptyIconPreset) : icon}
                 </div>
             )}
-            {title ? <h3 className={cn('vibe-empty-title font-semibold text-foreground', sc.title)}>{title}</h3> : null}
+            {resolvedTitle ? <TitleTag className={cn('vibe-empty-title font-semibold text-foreground', sc.title)}>{resolvedTitle}</TitleTag> : null}
             {description ? (
                 <p className={cn('vibe-empty-description max-w-sm text-muted-foreground leading-relaxed', sc.desc)}>
                     {description}

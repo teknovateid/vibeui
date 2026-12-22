@@ -92,11 +92,23 @@ return [
         'dismissible_action' => 'Aktifkan Sekarang',
     ],
 
+    'empty' => [
+        'title' => 'Status Kosong Kartu (<vibe:card.empty>)',
+        'desc' => 'Render `<vibe:card.empty>` di dalam `<vibe:card>` atau `<vibe:card.content>` menggunakan `<vibe:empty>` bervarian `compact` agar tidak memunculkan border ganda.',
+        'preview_title' => 'Fallback Data Kosong di dalam <vibe:card>',
+        'card_heading' => 'Riwayat Sinkronisasi',
+        'card_desc' => 'Aktivitas sinkronisasi webhook otomatis untuk ruang kerja ini.',
+        'empty_title' => 'Belum Ada Tugas Sinkronisasi',
+        'empty_desc' => 'Jalankan impor atau hubungkan integrasi untuk melihat aktivitas sinkronisasi di sini.',
+        'action' => 'Sinkronkan',
+    ],
+
     'api' => [
         'title' => 'Referensi API',
         'desc' => 'Daftar prop, subkomponen, dan slot terverifikasi dari `resources/views/vibe/card/*.blade.php`.',
         'card_title' => '<vibe:card> Props',
         'alert_title' => '<vibe:card.alert> Props',
+        'empty_title' => '<vibe:card.empty> Props',
         'slots_title' => 'Subkomponen & Slot Bernama',
         'card_props' => [
             ['variant', "'default' | 'outline' | 'flat' | 'muted' | 'elevated' | 'container' | 'ghost'", "'default'", 'Preset warna latar, border, dan elevasi bayangan (`flat` alias `muted`).'],
@@ -113,12 +125,21 @@ return [
             ['rounded', "'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | null", 'null', 'Override radius sudut (`full` memetakan ke `rounded-3xl`; default mengikuti radius tema).'],
             ['animation', "'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'auto' | bool", 'false', 'Animasi perhatian (`auto`/`true` memakai `shake` untuk destructive dan `pop` untuk lainnya).'],
         ],
+        'empty_props' => [
+            ['title', 'string | null', 'null', 'Judul utama (otomatis memakai `Belum ada item di kartu ini` bila dipanggil kosong tanpa teks atau aksi).'],
+            ['description', 'string | null', 'null', 'Teks penjelasan singkat di bawah `title`.'],
+            ['icon', "'inbox' | 'search' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'inbox'", 'Preset ikon (`null` menyembunyikan ikon).'],
+            ['variant', "'compact' | 'default' | 'card' | 'dashed'", "'compact'", 'Default `compact` tanpa border agar kartu tidak memiliki bingkai ganda.'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Skala jarak dan ukuran ikon yang diteruskan ke `<vibe:empty>`.'],
+            ['titleTag', "'h2' | 'h3' | 'h4' | 'p' | 'div'", "'h3'", 'Tag HTML pembungkus teks `title`.'],
+        ],
         'slots' => [
             ['<vibe:card.header>', 'Pembungkus header flex vertikal berjarak untuk judul dan deskripsi.'],
             ['<vibe:card.title>', 'Elemen judul semantik `<h3>` dengan tipografi tebal dan rapat.'],
             ['<vibe:card.description>', 'Subjudul teks muted yang dipasang di bawah `<vibe:card.title>`.'],
             ['<vibe:card.content>', 'Pembungkus isi konten utama kartu (`text-sm`).'],
             ['<vibe:card.footer>', 'Baris footer aksi di bagian bawah kartu.'],
+            ['<vibe:card.empty>', 'Fallback data kosong berbasis `<vibe:empty variant="compact">` (`#icon`, `#actions`, dan `$slot` ikut diteruskan).'],
             ['#title (<vibe:card.alert>)', 'Slot bernama di dalam `<vibe:card.alert>` untuk menggantikan prop `title`.'],
             ['#actions (<vibe:card.alert>)', 'Slot bernama di dalam `<vibe:card.alert>` untuk tombol aksi sebaris.'],
         ],

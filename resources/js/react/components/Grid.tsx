@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
 import { Button } from './Button';
+import { Empty, type EmptyProps } from './Empty';
 
 export interface GridContextValue {
     cols: number;
@@ -615,3 +616,54 @@ export const GridToolbar = React.forwardRef<HTMLDivElement, GridToolbarProps>(fu
 });
 
 GridToolbar.displayName = 'GridToolbar';
+
+export type GridEmptyProps = EmptyProps;
+
+/**
+ * Full-span empty-state fallback rendered inside Grid boards when no widgets exist.
+ */
+export const GridEmpty = React.forwardRef<HTMLDivElement, GridEmptyProps>(function GridEmpty(
+    {
+        variant = 'dashed',
+        title,
+        description,
+        action,
+        actions,
+        children,
+        className,
+        style,
+        locale,
+        ...props
+    },
+    ref,
+) {
+    const isId = locale
+        ? String(locale).toLowerCase().startsWith('id')
+        : typeof document !== 'undefined' && document.documentElement.lang?.toLowerCase().startsWith('id');
+    const isBare =
+        (title === undefined || title === null || title === '') &&
+        (description === undefined || description === null || description === '') &&
+        !action &&
+        !actions &&
+        !children;
+    const resolvedTitle = isBare ? (isId ? 'Belum ada widget atau item' : 'No widgets or items yet') : title;
+
+    return (
+        <Empty
+            ref={ref}
+            variant={variant}
+            title={resolvedTitle}
+            description={description}
+            action={action}
+            actions={actions}
+            locale={locale}
+            className={cn('vibe-grid-empty col-span-full', className)}
+            style={{ gridColumn: '1 / -1', ...style }}
+            {...props}
+        >
+            {children}
+        </Empty>
+    );
+});
+
+GridEmpty.displayName = 'GridEmpty';

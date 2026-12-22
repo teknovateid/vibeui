@@ -9,6 +9,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
+    ChartEmpty,
     Empty,
     Stat,
     VibeChart,
@@ -745,7 +746,8 @@ export function ChartStatesDemo() {
             </ButtonGroup>
 
             {viewState === 'empty' ? (
-                <Empty
+                <ChartEmpty
+                    height="clamp(200px, 32vw, 280px)"
                     title="No Transaction Metrics Found"
                     description="No sales records match the selected period filter. Expand the date range or reset filters."
                     action={

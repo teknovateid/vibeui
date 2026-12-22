@@ -75,12 +75,23 @@ return [
         'lock_both_desc' => 'Posisi dan lebar sepenuhnya dikunci.',
     ],
 
+    'empty' => [
+        'title' => 'Fallback Grid Kosong (<vibe:grid.empty>)',
+        'desc' => 'Render `<vibe:grid.empty>` di dalam `<vibe:grid>` saat belum ada kartu; otomatis merentang penuh (`grid-column: 1 / -1` / `col-span-full`) melalui `<vibe:empty variant="dashed">`.',
+        'preview_title' => 'Fallback Kosong Lebar Penuh di <vibe:grid>',
+        'toolbar_title' => 'Widget Operasional',
+        'empty_title' => 'Belum Ada Widget Dasbor',
+        'empty_desc' => 'Tambahkan widget KPI atau hubungkan sumber data untuk mengisi papan ini.',
+        'action' => 'Tambah Widget',
+    ],
+
     'api' => [
         'title' => 'Referensi API',
         'desc' => 'Props dan subkomponen yang diverifikasi langsung dari `resources/views/vibe/grid/*.blade.php`.',
         'main_title' => 'Props <vibe:grid>',
         'card_title' => 'Props <vibe:grid.card> & <vibe:grid.item>',
         'toolbar_title' => 'Props <vibe:grid.toolbar>',
+        'empty_title' => 'Props <vibe:grid.empty>',
         'main_props' => [
             ['id', 'string | null', 'Auto (`vibe-grid-*`)', 'ID unik papan grid untuk menyimpan status susunan di LocalStorage.'],
             ['cols', 'int', '12', 'Jumlah total kolom grid CSS desktop (`--grid-cols`).'],
@@ -112,6 +123,14 @@ return [
             ['title', 'string | null', 'null', 'Judul seksi toolbar opsional di sisi kiri atas grid.'],
             ['description', 'string | null', 'null', 'Keterangan pendukung opsional di bawah judul toolbar.'],
             ['showReset', 'bool', 'true', 'Menampilkan tombol Reset Layout bawaan untuk memulihkan susunan awal.'],
+        ],
+        'empty_props' => [
+            ['title', 'string | null', 'null', 'Teks judul (otomatis memakai `Belum ada widget atau item` saat dipanggil kosong).'],
+            ['description', 'string | null', 'null', 'Teks panduan di bawah `title`.'],
+            ['icon', "'inbox' | 'search' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'inbox'", 'Preset ikon di atas judul.'],
+            ['variant', "'dashed' | 'default' | 'card' | 'compact'", "'dashed'", 'Gaya bingkai yang otomatis merentang penuh via `col-span-full`.'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Skala jarak padding dan ikon yang diteruskan ke `<vibe:empty>`.'],
+            ['titleTag', "'h2' | 'h3' | 'h4' | 'p' | 'div'", "'h3'", 'Tag HTML untuk elemen judul (`p` mencegah polusi TOC pada demo).'],
         ],
     ],
 ];

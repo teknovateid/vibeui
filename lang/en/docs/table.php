@@ -225,14 +225,18 @@ return [
             ['pin', "'left' | 'right' | null", 'null', 'Optional SSR cell freeze hint synced cleanly alongside `<vibe:table.column pin="...">`.'],
         ],
         'empty_props' => [
-            ['title', 'string', "Localized (`__('vibe/table.no_data')`)", 'Heading message rendered centered inside the empty table row.'],
+            ['title', 'string', "Localized (`__('vibe/table.no_data')`)", 'Heading message rendered centered inside `<vibe:empty>` across the table row.'],
             ['description', 'string | null', 'null', 'Optional supporting explanation text below `title`.'],
             ['colspan', 'int', '100', 'HTML `colspan` attribute spanning all columns across `<vibe:table.empty>`.'],
+            ['icon', "'search' | 'inbox' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'search'", 'Preset icon key forwarded to `<vibe:empty>` (`null` hides the icon).'],
+            ['variant', "'compact' | 'default' | 'card' | 'dashed'", "'compact'", 'Container framing passed to the inner `<vibe:empty>` (`compact` avoids nested borders inside cells).'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Padding and icon size scale forwarded to `<vibe:empty>`.'],
         ],
         'slots' => [
             ['<vibe:table.rows>', 'Semantic `<tbody>` wrapper applying `divide-table-border` horizontal row borders.'],
             ['<vibe:table.footer>', 'Semantic `<tfoot>` wrapper styled with `bg-table-footer` summary styling.'],
-            ['#icon (<vibe:table.empty>)', 'Named slot replacing the default magnifying glass illustration inside empty states.'],
+            ['#icon (<vibe:table.empty>)', 'Named slot replacing the default icon preset inside `<vibe:empty>`.'],
+            ['#actions (<vibe:table.empty>)', 'Dedicated CTA slot forwarded to `<vibe:empty>` alongside the default slot.'],
         ],
         'events' => [
             ['vibe-table-selection-change', '{ values }', 'Dispatched whenever selectable rows change selection via checkboxes, Shift+Click, or Shift+Drag.'],

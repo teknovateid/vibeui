@@ -8,6 +8,7 @@ import {
     CardTitle,
     Grid,
     GridCard,
+    GridEmpty,
     GridItem,
     GridList,
     GridListCard,
@@ -228,6 +229,22 @@ export function GridInteractiveBoardDemo() {
     );
 }
 
+export function GridEmptyDemo() {
+    return (
+        <div className="w-full">
+            <Grid id="empty-grid-board" cols={12} gap="4" persist={false}>
+                <GridToolbar title="Operations Widgets" showReset={false} />
+                <GridEmpty
+                    titleTag="p"
+                    title="No Dashboard Widgets Configured"
+                    description="Add KPI widgets or connect data sources to populate this board."
+                    actions={<Button variant="secondary">Add Widget</Button>}
+                />
+            </Grid>
+        </div>
+    );
+}
+
 export function GridListBasicDemo() {
     return (
         <GridList title="Workspace Services" defaultLayout="grid" showSwitcher>
@@ -287,16 +304,14 @@ export function GridListRichEmptyDemo() {
             }
         >
             {showEmpty ? (
-                <div className="col-span-full">
-                    <GridListEmpty
-                        title="No matching deployments"
-                        description="Reset filters or trigger a new release build."
-                    >
-                        <Button size="xs" variant="secondary" onClick={() => setShowEmpty(false)}>
-                            Reset Filter
-                        </Button>
-                    </GridListEmpty>
-                </div>
+                <GridListEmpty
+                    title="No matching deployments"
+                    description="Reset filters or trigger a new release build."
+                >
+                    <Button size="xs" variant="secondary" onClick={() => setShowEmpty(false)}>
+                        Reset Filter
+                    </Button>
+                </GridListEmpty>
             ) : (
                 <>
                     <GridListCard

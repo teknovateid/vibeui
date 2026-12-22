@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Empty, Separator, Skeleton, Stat } from '..';
+import { CardEmpty, ChartEmpty, DynamicForm, Empty, GridEmpty, Separator, Skeleton, Stat, TodoEmpty } from '..';
 
 describe('Batch 2 Primitives Parity (Separator, Skeleton, Empty, Stat)', () => {
     it('supports Separator vertical/horizontal ARIA, decorative mode, numeric 0 label, and accessible labeled dividers', () => {
@@ -164,5 +164,54 @@ describe('Batch 2 Primitives Parity (Separator, Skeleton, Empty, Stat)', () => {
         expect(link).toHaveAttribute('rel', 'noopener');
         expect(link.className).toContain('focus-visible:ring-2');
         expect(statRef.current).toBe(link);
+    });
+
+    it('renders bare Empty default title, CardEmpty, ChartEmpty, GridEmpty, DynamicForm empty state, and TodoEmpty via Empty', () => {
+        const { container } = render(
+            <div>
+                <div data-testid="bare-empty">
+                    <Empty />
+                </div>
+                <div data-testid="card-empty">
+                    <CardEmpty />
+                </div>
+                <div data-testid="chart-empty">
+                    <ChartEmpty height={240} />
+                </div>
+                <div data-testid="grid-empty">
+                    <GridEmpty />
+                </div>
+                <div data-testid="df-empty">
+                    <DynamicForm fields={[{ name: 'item', label: 'Item' }]} defaultItems={[]} defaultCount={0} />
+                </div>
+                <div data-testid="todo-empty">
+                    <TodoEmpty />
+                </div>
+                <div data-testid="todo-empty-custom">
+                    <TodoEmpty className="py-4">No tasks in General</TodoEmpty>
+                </div>
+            </div>,
+        );
+
+        expect(container.querySelector('[data-testid="bare-empty"] .vibe-empty')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'No data available' })).toBeInTheDocument();
+        expect(container.querySelector('[data-testid="bare-empty"] .vibe-empty-description')).toBeNull();
+
+        expect(container.querySelector('[data-testid="card-empty"] .vibe-card-empty.vibe-empty')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'No items in this card' })).toBeInTheDocument();
+
+        const chartEmptyEl = container.querySelector('[data-testid="chart-empty"] .vibe-chart-empty.vibe-empty')!;
+        expect(chartEmptyEl).toHaveStyle('min-height: 240px');
+        expect(screen.getByRole('heading', { name: 'No chart data available' })).toBeInTheDocument();
+
+        const gridEmptyEl = container.querySelector('[data-testid="grid-empty"] .vibe-grid-empty.vibe-empty')!;
+        expect(gridEmptyEl).toHaveClass('col-span-full');
+        expect(gridEmptyEl).toHaveStyle('grid-column: 1 / -1');
+        expect(screen.getByRole('heading', { name: 'No widgets or items yet' })).toBeInTheDocument();
+
+        expect(container.querySelector('[data-testid="df-empty"] .vibe-dynamic-form-empty.vibe-empty')).toBeInTheDocument();
+        expect(container.querySelector('[data-testid="todo-empty"] .vibe-todo-empty.vibe-empty')).toBeInTheDocument();
+        expect(container.querySelector('[data-testid="todo-empty-custom"] .vibe-empty-icon')).toBeNull();
+        expect(screen.getByText('No tasks in General')).toBeInTheDocument();
     });
 });

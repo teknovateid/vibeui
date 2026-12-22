@@ -244,25 +244,23 @@
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.states.empty_title')">
                 <vibe:preview.code>
 @@if ($salesSeries->isEmpty())
-    <\vibe:card class="flex flex-col items-center justify-center text-center py-10 px-6 gap-2 min-h-[220px]">
-        <\vibe:card.title>{{ __('docs/chart.states.empty_title') }}</\vibe:card.title>
-        <\vibe:card.description>{{ __('docs/chart.states.empty_desc') }}</\vibe:card.description>
-    </\vibe:card>
+    <\vibe:chart.empty
+        :height="220"
+        title="{{ __('docs/chart.states.empty_title') }}"
+        description="{{ __('docs/chart.states.empty_desc') }}"
+    />
 @@else
     <\vibe:chart :config="$chartConfig" :height="240" />
 @@endif
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
-                    <vibe:card class="max-w-lg mx-auto flex flex-col items-center justify-center text-center py-10 px-6 gap-2 min-h-[220px]">
-                        <div class="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground" aria-hidden="true">
-                            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                <path d="M3 3v18h18" />
-                                <path d="m19 9-5 5-4-4-3 3" />
-                            </svg>
-                        </div>
-                        <vibe:card.title>{{ __('docs/chart.states.empty_title') }}</vibe:card.title>
-                        <vibe:card.description class="max-w-xs">{{ __('docs/chart.states.empty_desc') }}</vibe:card.description>
-                    </vibe:card>
+                    <vibe:chart.empty
+                        class="max-w-lg mx-auto"
+                        :height="220"
+                        titleTag="p"
+                        :title="__('docs/chart.states.empty_title')"
+                        :description="__('docs/chart.states.empty_desc')"
+                    />
                 </div>
             </vibe:preview>
         </div>

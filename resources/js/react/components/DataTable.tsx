@@ -4,6 +4,7 @@ import { cn } from '../lib/cn';
 import { useOptionalVibeAlert } from './Alert';
 import { Button } from './Button';
 import { Checkbox } from './Checkbox';
+import { Empty } from './Empty';
 import {
     Dropdown,
     DropdownItem,
@@ -573,6 +574,7 @@ export function DataTable<T = Record<string, unknown>>({
     emptyDescription,
     emptyIcon,
     emptyActions,
+    emptyState,
     slots,
     labels: customLabels,
     className,
@@ -2180,23 +2182,18 @@ export function DataTable<T = Record<string, unknown>>({
                                 />
                             )
                         ) : currentRows.length === 0 ? (
-                            <tr className="hover:bg-transparent!">
-                                <td colSpan={totalColSpan} className="py-12 px-4 text-center">
-                                    <div className="flex flex-col items-center justify-center text-center max-w-sm mx-auto">
-                                        {emptyIcon ? (
-                                            <div className="mb-3 text-muted-foreground">{emptyIcon}</div>
-                                        ) : (
-                                            <div className="flex size-12 items-center justify-center rounded-full bg-muted/60 text-muted-foreground mb-3 shadow-2xs">
-                                                <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                    <circle cx="11.5" cy="11.5" r="9.5" />
-                                                    <path d="M18.5 18.5L22 22M9 11.5h5" />
-                                                </svg>
-                                            </div>
-                                        )}
-                                        <h3 className="text-sm font-semibold text-foreground">{labels.emptyTitle}</h3>
-                                        <p className="mt-1 text-xs text-muted-foreground">{labels.emptyDescription}</p>
-                                        {emptyActions ? <div className="mt-3">{emptyActions}</div> : null}
-                                    </div>
+                            <tr className="vibe-datatable-empty hover:bg-transparent!">
+                                <td colSpan={totalColSpan} className="p-0">
+                                    {emptyState ?? (
+                                        <Empty
+                                            variant="compact"
+                                            icon={emptyIcon ?? 'search'}
+                                            title={labels.emptyTitle}
+                                            description={labels.emptyDescription}
+                                            actions={emptyActions}
+                                            className="py-12 px-4"
+                                        />
+                                    )}
                                 </td>
                             </tr>
                         ) : (

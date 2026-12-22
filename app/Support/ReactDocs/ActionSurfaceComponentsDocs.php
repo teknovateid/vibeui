@@ -1304,6 +1304,34 @@ export function ClusterStatusCard() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'empty-state',
+                        'titleKey' => 'components.card.sections.empty.title',
+                        'descKey' => 'components.card.sections.empty.desc',
+                        'demo' => 'card-empty',
+                        'code' => <<<'TSX'
+import { Button, Card, CardContent, CardDescription, CardEmpty, CardHeader, CardTitle } from 'vibeui';
+
+export function EmptyCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Recent Sync Jobs</CardTitle>
+        <CardDescription>Automated webhook sync activity for this workspace.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <CardEmpty
+          icon="database"
+          title="No Sync Jobs Recorded"
+          description="Trigger an import or connect an integration to see sync runs here."
+          actions={<Button variant="secondary">Run Sync</Button>}
+        />
+      </CardContent>
+    </Card>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['variant', "'default' | 'outline' | 'muted' | 'flat' | 'elevated' | 'ghost' | 'container'", "'default'", 'components.card.props.variant'],
@@ -1323,6 +1351,20 @@ TSX,
                             ['CardDescription', '<p> muted subtitle', 'components.card.propGroups.subcomponents.rows.2.2'],
                             ['CardContent', 'Body container', 'components.card.propGroups.subcomponents.rows.3.2'],
                             ['CardFooter', 'Flex action bar', 'components.card.propGroups.subcomponents.rows.4.2'],
+                            ['CardEmpty', 'Empty fallback', 'components.card.propGroups.subcomponents.rows.5.2'],
+                        ],
+                    ],
+                    [
+                        'id' => 'card-empty-props',
+                        'titleKey' => 'components.card.propGroups.empty.title',
+                        'descKey' => 'components.card.propGroups.empty.desc',
+                        'items' => [
+                            ['variant', "'compact' | 'default' | 'card' | 'dashed'", "'compact'", 'components.card.propGroups.empty.props.variant'],
+                            ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.card.propGroups.empty.props.size'],
+                            ['icon', "EmptyIconPreset | ReactNode", "'inbox'", 'components.card.propGroups.empty.props.icon'],
+                            ['title', 'ReactNode', "'No items in this card' (bare)", 'components.card.propGroups.empty.props.title'],
+                            ['description', 'ReactNode', '—', 'components.card.propGroups.empty.props.description'],
+                            ['actions', 'ReactNode', '—', 'components.card.propGroups.empty.props.actions'],
                         ],
                     ],
                     [
@@ -2177,6 +2219,28 @@ export function DashboardBoard() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'empty-state',
+                        'titleKey' => 'components.grid.sections.empty.title',
+                        'descKey' => 'components.grid.sections.empty.desc',
+                        'demo' => 'grid-empty',
+                        'code' => <<<'TSX'
+import { Button, Grid, GridEmpty, GridToolbar } from 'vibeui';
+
+export function EmptyGridBoard() {
+  return (
+    <Grid id="empty-board" cols={12} gap="4" persist={false}>
+      <GridToolbar title="Operations Widgets" showReset={false} />
+      <GridEmpty
+        title="No Dashboard Widgets Configured"
+        description="Add KPI widgets or connect data sources to populate this board."
+        actions={<Button variant="secondary">Add Widget</Button>}
+      />
+    </Grid>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['cols', '1 | 2 | 3 | 4 | 6 | 12', '12', 'components.grid.props.cols'],
@@ -2226,6 +2290,19 @@ TSX,
                             ['showReset', 'boolean', 'true', 'components.grid.propGroups.toolbar.props.showReset'],
                             ['resetLabel', 'string', "'Reset layout'", 'components.grid.propGroups.toolbar.props.resetLabel'],
                             ['children', 'ReactNode', '—', 'components.grid.propGroups.toolbar.props.children'],
+                        ],
+                    ],
+                    [
+                        'id' => 'grid-empty-props',
+                        'titleKey' => 'components.grid.propGroups.empty.title',
+                        'descKey' => 'components.grid.propGroups.empty.desc',
+                        'items' => [
+                            ['variant', "'dashed' | 'default' | 'card' | 'compact'", "'dashed'", 'components.grid.propGroups.empty.props.variant'],
+                            ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.grid.propGroups.empty.props.size'],
+                            ['icon', 'EmptyIconPreset | ReactNode', "'inbox'", 'components.grid.propGroups.empty.props.icon'],
+                            ['title', 'ReactNode', "'No widgets or items yet' (bare)", 'components.grid.propGroups.empty.props.title'],
+                            ['description', 'ReactNode', '—', 'components.grid.propGroups.empty.props.description'],
+                            ['actions', 'ReactNode', '—', 'components.grid.propGroups.empty.props.actions'],
                         ],
                     ],
                 ],
@@ -2325,11 +2402,9 @@ export function DeploymentsDirectory({ items }: { items: { id: string; title: st
   return (
     <GridList id="deployments" persist badge={`${items.length} live`} badgeVariant="success" defaultLayout="grid">
       {items.length === 0 ? (
-        <div className="col-span-full">
-          <GridListEmpty title="No matching deployments" description="Reset filters or trigger a release.">
-            <Button size="xs" variant="secondary">Reset Filter</Button>
-          </GridListEmpty>
-        </div>
+        <GridListEmpty title="No matching deployments" description="Reset filters or trigger a release.">
+          <Button size="xs" variant="secondary">Reset Filter</Button>
+        </GridListEmpty>
       ) : (
         items.map((item) => (
           <GridListCard
@@ -2383,7 +2458,10 @@ TSX,
                         'items' => [
                             ['title', 'ReactNode', "'No data available'", 'components.grid-list.propGroups.empty.props.title'],
                             ['description', 'ReactNode', '—', 'components.grid-list.propGroups.empty.props.description'],
-                            ['icon', 'ReactNode', '—', 'components.grid-list.propGroups.empty.props.icon'],
+                            ['icon', 'EmptyIconPreset | ReactNode', "'search'", 'components.grid-list.propGroups.empty.props.icon'],
+                            ['variant', "'default' | 'card' | 'dashed' | 'compact'", "'default'", 'components.grid-list.propGroups.empty.props.variant'],
+                            ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.grid-list.propGroups.empty.props.size'],
+                            ['actions', 'ReactNode', '—', 'components.grid-list.propGroups.empty.props.actions'],
                             ['children', 'ReactNode', '—', 'components.grid-list.propGroups.empty.props.children'],
                         ],
                     ],
@@ -2747,12 +2825,13 @@ TSX,
                     ],
                 ],
                 'props' => [
-                    ['title', 'ReactNode', "'No results found'", 'components.empty.props.title'],
-                    ['description', 'ReactNode', "'Try adjusting your filters or create a new entry.'", 'components.empty.props.description'],
-                    ['icon', 'ReactNode', '—', 'components.empty.props.icon'],
+                    ['title', 'ReactNode', "'No data available' (bare)", 'components.empty.props.title'],
+                    ['description', 'ReactNode', '—', 'components.empty.props.description'],
+                    ['icon', "'inbox' | 'search' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | ReactNode", "'inbox'", 'components.empty.props.icon'],
                     ['action', 'ReactNode', '—', 'components.empty.props.action'],
                     ['variant', "'default' | 'card' | 'dashed' | 'compact'", "'default'", 'components.empty.props.variant'],
                     ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.empty.props.size'],
+                    ['titleTag', "'h2' | 'h3' | 'h4' | 'p' | 'div'", "'h3'", 'components.empty.props.titleTag'],
                     ['className', 'string', '—', 'components.empty.props.className'],
                     ['children', 'ReactNode', '—', 'components.empty.props.children'],
                 ],

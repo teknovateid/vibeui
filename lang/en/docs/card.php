@@ -92,11 +92,23 @@ return [
         'dismissible_action' => 'Enable Now',
     ],
 
+    'empty' => [
+        'title' => 'Card Empty State (<vibe:card.empty>)',
+        'desc' => 'Render `<vibe:card.empty>` inside `<vibe:card>` or `<vibe:card.content>` using `<vibe:empty>` defaults tuned for nested cards (`variant="compact"` avoids double borders).',
+        'preview_title' => 'Empty-Data Fallback inside <vibe:card>',
+        'card_heading' => 'Recent Sync Jobs',
+        'card_desc' => 'Automated webhook sync activity for this workspace.',
+        'empty_title' => 'No Sync Jobs Recorded',
+        'empty_desc' => 'Trigger an import or connect an integration to see sync runs here.',
+        'action' => 'Run Sync',
+    ],
+
     'api' => [
         'title' => 'API Reference',
         'desc' => 'Props, subcomponents, and slots verified from `resources/views/vibe/card/*.blade.php`.',
         'card_title' => '<vibe:card> Props',
         'alert_title' => '<vibe:card.alert> Props',
+        'empty_title' => '<vibe:card.empty> Props',
         'slots_title' => 'Subcomponents & Named Slots',
         'card_props' => [
             ['variant', "'default' | 'outline' | 'flat' | 'muted' | 'elevated' | 'container' | 'ghost'", "'default'", 'Surface background, border, and shadow elevation preset (`flat` aliases `muted`).'],
@@ -113,12 +125,21 @@ return [
             ['rounded', "'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | null", 'null', 'Optional corner radius override (`full` maps to `rounded-3xl`; default inherits theme radius).'],
             ['animation', "'shake' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'auto' | bool", 'false', 'Keyframe attention animation (`auto`/`true` maps destructive to `shake`, others to `pop`).'],
         ],
+        'empty_props' => [
+            ['title', 'string | null', 'null', 'Primary heading (falls back to localized `No items in this card` when bare `<vibe:card.empty />` has no copy or actions).'],
+            ['description', 'string | null', 'null', 'Muted explanation text below `title`.'],
+            ['icon', "'inbox' | 'search' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'inbox'", 'Preset icon key (`null` hides the icon).'],
+            ['variant', "'compact' | 'default' | 'card' | 'dashed'", "'compact'", 'Defaults to borderless `compact` so nested cards never double-border.'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Spacing and icon scale forwarded to `<vibe:empty>`.'],
+            ['titleTag', "'h2' | 'h3' | 'h4' | 'p' | 'div'", "'h3'", 'HTML element used for the `title` text.'],
+        ],
         'slots' => [
             ['<vibe:card.header>', 'Vertical flex header wrapper with spacing for title and description.'],
             ['<vibe:card.title>', 'Semantic `<h3>` card heading with tight tracking and bold weight.'],
             ['<vibe:card.description>', 'Muted subtitle text paired beneath `<vibe:card.title>`.'],
             ['<vibe:card.content>', 'Primary card body wrapper (`text-sm`).'],
             ['<vibe:card.footer>', 'Action footer row positioned below content.'],
+            ['<vibe:card.empty>', 'Empty-data fallback backed by `<vibe:empty variant="compact">` (`#icon`, `#actions`, and default `$slot` pass through).'],
             ['#title (<vibe:card.alert>)', 'Named slot inside `<vibe:card.alert>` overriding the `title` prop.'],
             ['#actions (<vibe:card.alert>)', 'Named slot inside `<vibe:card.alert>` for inline action triggers.'],
         ],

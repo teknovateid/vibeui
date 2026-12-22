@@ -112,9 +112,9 @@
 </\vibe:empty>
 
 <\vibe:empty :title="__('docs/empty.icons_actions.custom_title')" :description="__('docs/empty.icons_actions.custom_desc')">
-    <x-slot:iconSlot>
+    <x-slot:icon>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" /></svg>
-    </x-slot:iconSlot>
+    </x-slot:icon>
     <x-slot:actions>
         <\vibe:button variant="secondary" size="sm">{{ __('docs/empty.icons_actions.learn_more') }}</\vibe:button>
     </x-slot:actions>
@@ -127,9 +127,9 @@
                     </x-slot:actions>
                 </vibe:empty>
                 <vibe:empty :title="__('docs/empty.icons_actions.custom_title')" :description="__('docs/empty.icons_actions.custom_desc')">
-                    <x-slot:iconSlot>
+                    <x-slot:icon>
                         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" /></svg>
-                    </x-slot:iconSlot>
+                    </x-slot:icon>
                     <x-slot:actions>
                         <vibe:button variant="secondary" size="sm">{{ __('docs/empty.icons_actions.learn_more') }}</vibe:button>
                     </x-slot:actions>

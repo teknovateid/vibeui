@@ -273,6 +273,56 @@
         </div>
     </x-docs.ui.section>
 
+    {{-- 5. Empty State (<vibe:card.empty>) --}}
+    <x-docs.ui.section
+        id="empty-state"
+        :title="__('docs/card.empty.title')"
+        :description="__('docs/card.empty.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/card.empty.preview_title')">
+            <vibe:preview.code>
+<\vibe:card class="max-w-md w-full">
+    <\vibe:card.header>
+        <\vibe:card.title>{{ __('docs/card.empty.card_heading') }}</\vibe:card.title>
+        <\vibe:card.description>{{ __('docs/card.empty.card_desc') }}</\vibe:card.description>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <\vibe:card.empty
+            icon="database"
+            title="{{ __('docs/card.empty.empty_title') }}"
+            description="{{ __('docs/card.empty.empty_desc') }}"
+        >
+            <x-slot:actions>
+                <\vibe:button variant="secondary">{{ __('docs/card.empty.action') }}</\vibe:button>
+            </x-slot:actions>
+        </\vibe:card.empty>
+    </\vibe:card.content>
+</\vibe:card>
+            </vibe:preview.code>
+            <div class="w-full flex justify-center">
+                <vibe:card class="max-w-md w-full">
+                    <vibe:card.header>
+                        <vibe:card.title>{{ __('docs/card.empty.card_heading') }}</vibe:card.title>
+                        <vibe:card.description>{{ __('docs/card.empty.card_desc') }}</vibe:card.description>
+                    </vibe:card.header>
+                    <vibe:card.content>
+                        <vibe:card.empty
+                            icon="database"
+                            titleTag="p"
+                            :title="__('docs/card.empty.empty_title')"
+                            :description="__('docs/card.empty.empty_desc')"
+                        >
+                            <x-slot:actions>
+                                <vibe:button variant="secondary">{{ __('docs/card.empty.action') }}</vibe:button>
+                            </x-slot:actions>
+                        </vibe:card.empty>
+                    </vibe:card.content>
+                </vibe:card>
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
     {{-- API Reference --}}
     <x-docs.ui.section
         id="api-reference"
@@ -289,6 +339,11 @@
             <div class="space-y-2.5">
                 <h3 id="api-card-alert" class="text-base font-semibold text-foreground">{{ __('docs/card.api.alert_title') }}</h3>
                 <x-docs.ui.props-table :items="__('docs/card.api.alert_props')" />
+            </div>
+
+            <div class="space-y-2.5">
+                <h3 id="api-card-empty" class="text-base font-semibold text-foreground">{{ __('docs/card.api.empty_title') }}</h3>
+                <x-docs.ui.props-table :items="__('docs/card.api.empty_props')" />
             </div>
 
             <div class="space-y-2.5">

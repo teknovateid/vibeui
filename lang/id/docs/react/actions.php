@@ -246,6 +246,7 @@ return [
             'sizes' => ['title' => 'Skala Ruang & Jarak Luwes', 'desc' => 'Sesuaikan kerapatan kartu dengan mudah lewat kelas padding Tailwind yang digabungkan via `cn()`.'],
             'alerts' => ['title' => 'Tampilan Spanduk `CardAlert` Sebaris', 'desc' => 'Sematkan peringatan `subtle`, `accent-left`, `outline`, maupun `solid` yang dapat ditutup di dalam kartu.'],
             'composition' => ['title' => 'Komposisi Kartu Status Klaster Lengkap', 'desc' => 'Padukan badge status, `CardAlert`, metrik, serta tombol sekunder dan utama di bagian footer.'],
+            'empty' => ['title' => 'Status Kosong Kartu (`<CardEmpty>`)', 'desc' => 'Render `<CardEmpty>` di dalam `<Card>` atau `<CardContent>` berbasis `<Empty variant="compact">` agar panel kosong tidak memunculkan border ganda.'],
         ],
         'props' => [
             'variant' => 'Preset bingkai garis tepi, elevasi bayangan, dan warna permukaan kartu.',
@@ -264,6 +265,19 @@ return [
                     ['CardDescription', 'Subjudul <p>', 'Teks deskripsi sekunder tepat di bawah CardTitle.'],
                     ['CardContent', 'Kontainer isi', 'Padding vertikal standar 16px untuk menampung formulir, grafik, maupun teks.'],
                     ['CardFooter', 'Bilah aksi flex', 'Pembatas atas tipis dengan tata letak `justify-between` untuk tombol aksi.'],
+                    ['CardEmpty', 'Fallback kosong', 'Tampilan `<Empty variant="compact">` rata tengah yang dirancang untuk badan kartu tanpa border ganda.'],
+                ],
+            ],
+            'empty' => [
+                'title' => 'Props CardEmpty (`<CardEmpty>`)',
+                'desc' => 'Pembungkus khusus kartu yang meneruskan seluruh opsi `<Empty>` (`variant="compact"` default).',
+                'props' => [
+                    'variant' => 'Varian permukaan (`compact` bawaan mencegah border kartu bertumpuk).',
+                    'size' => 'Skala padding dan ikon yang diteruskan ke `<Empty>`.',
+                    'icon' => 'Nama preset ikon (`inbox`, `search`, `database`, `chart`, `checklist`, dll.) atau ReactNode kustom.',
+                    'title' => 'Teks judul utama (otomatis `Belum ada item di kartu ini` bila dipanggil kosong).',
+                    'description' => 'Teks penjelasan redup di bawah `title`.',
+                    'actions' => 'Tombol ajakan bertindak yang tampil rapi di bawah pesan kosong.',
                 ],
             ],
             'alert' => [
@@ -530,6 +544,7 @@ return [
             'columns' => ['title' => 'Jalur 4 Kolom & Celah Rapat', 'desc' => 'Ubah jumlah kolom (`1` sampai `12`) serta celah grid langsung melalui props.'],
             'bento' => ['title' => 'Tata Letak Bento 12 Kolom Asimetris', 'desc' => 'Padukan `cols={12}` bersama `GridItem colSpan={8}` dan `colSpan={4}` untuk panel utama plus laci.'],
             'interactive_board' => ['title' => 'Papan Drag-and-Drop Interaktif (`GridCard` & `GridToolbar`)', 'desc' => 'Aktifkan kartu `reorderable` dan `resizable` tersimpan ke `localStorage`, batasi ukuran per kartu (`minColSpan`/`maxColSpan`), serta sertakan bilah reset `<GridToolbar>`.'],
+            'empty' => ['title' => 'Fallback Grid Kosong Penuh (`<GridEmpty>`)', 'desc' => 'Render `<GridEmpty>` di dalam `<Grid>` saat tidak ada kartu; otomatis merentang di seluruh kolom grid (`grid-column: 1 / -1`) menggunakan `<Empty variant="dashed">`.'],
         ],
         'props' => [
             'cols' => 'Jumlah kolom CSS Grid responsif yang otomatis menjadi 1 kolom di layar kecil (`1`–`12`).',
@@ -578,6 +593,18 @@ return [
                     'children' => 'Tombol kontrol tambahan di samping kiri tombol Reset.',
                 ],
             ],
+            'empty' => [
+                'title' => 'Props GridEmpty (`<GridEmpty>`)',
+                'desc' => 'Widget fallback kosong lebar penuh berbasis `<Empty variant="dashed">`.',
+                'props' => [
+                    'variant' => 'Varian tampilan (`dashed` bawaan menandai area papan yang belum terisi).',
+                    'size' => 'Skala jarak dan ikon yang diteruskan ke `<Empty>`.',
+                    'icon' => 'Preset ikon atau ReactNode kustom.',
+                    'title' => 'Judul pesan kosong (otomatis `Belum ada widget atau item` saat kosong).',
+                    'description' => 'Teks arahan di bawah judul.',
+                    'actions' => 'Tombol aksi utama atau sekunder di bawah deskripsi.',
+                ],
+            ],
         ],
     ],
     'grid-list' => [
@@ -620,11 +647,14 @@ return [
             ],
             'empty' => [
                 'title' => 'Props GridListEmpty (`<GridListEmpty>`)',
-                'desc' => 'Tampilan kondisi kosong yang selaras dengan bingkai koleksi `GridList`.',
+                'desc' => 'Tampilan kondisi kosong berbasis `<Empty>` yang otomatis merentang penuh (`col-span-full`).',
                 'props' => [
                     'title' => 'Judul pesan kosong (`No data available`).',
                     'description' => 'Kalimat arahan guna membantu pengguna mengatur ulang pencarian.',
-                    'icon' => 'Elemen ikon kustom pengganti gambar ilustrasi standar.',
+                    'icon' => 'Preset ikon (`search` default) atau ReactNode kustom pengganti ilustrasi standar.',
+                    'variant' => 'Preset bingkai permukaan yang diteruskan ke `<Empty>` (`default` bawaan).',
+                    'size' => 'Skala ruang dan ikon yang diteruskan ke `<Empty>`.',
+                    'actions' => 'Tombol aksi utama atau sekunder pada area aksi kosong.',
                     'children' => 'Tombol aksi seperti atur ulang filter atau tambah entri baru.',
                 ],
             ],
@@ -673,12 +703,13 @@ return [
             'custom' => ['title' => 'Ikon SVG Kustom & Aksi Ganda', 'desc' => 'Gunakan ilustrasi SVG kustom disertai pasangan tombol tindakan sekunder dan utama.'],
         ],
         'props' => [
-            'title' => 'Judul utama kondisi data kosong.',
+            'title' => 'Judul utama kondisi data kosong (`No data available` / `Belum ada data` bila kosong).',
             'description' => 'Pesan penjelas membantu pengguna mencari atau menambah data baru.',
-            'icon' => 'Ilustrasi atau ikon SVG kustom menggantikan ikon bawaan.',
+            'icon' => 'Nama preset ikon (`inbox`, `search`, `folder`, `users`, `file`, `database`, `chart`, `checklist`) atau ReactNode kustom (`false`/`none` menyembunyikannya).',
             'action' => 'Tombol ajakan bertindak yang tampil di bawah pesan.',
             'variant' => 'Gaya kontainer dan batas garis sesuai konteks halaman.',
             'size' => 'Skala jarak vertikal, ukuran ikon, dan ukuran tipografi.',
+            'titleTag' => 'Tag HTML semantik untuk elemen `title` (`p` menghindari lompatan heading di tabel/daftar).',
             'className' => 'Class tambahan Tailwind untuk wadah pembungkus.',
             'children' => 'Elemen kontrol tambahan selain prop `action`.',
         ],

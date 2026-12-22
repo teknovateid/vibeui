@@ -321,11 +321,11 @@ TSX,
                     'descKey' => 'components.chart.sections.states.desc',
                     'demo' => 'chart-states',
                     'code' => <<<'TSX'
-import { Empty, VibeChart } from 'vibeui';
+import { ChartEmpty, VibeChart } from 'vibeui';
 
 export function ChartWithStates({ loading, rows }) {
   if (!loading && rows.length === 0) {
-    return <Empty title="No metrics found" description="Try widening your date filter." />;
+    return <ChartEmpty height="clamp(200px, 32vw, 280px)" title="No metrics found" description="Try widening your date filter." />;
   }
 
   return (

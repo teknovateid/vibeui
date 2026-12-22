@@ -9,6 +9,7 @@ import {
     CardAlert,
     CardContent,
     CardDescription,
+    CardEmpty,
     CardFooter,
     CardHeader,
     CardTitle,
@@ -1235,6 +1236,26 @@ export function CardCompositionDemo() {
                 <Button variant="secondary">View Logs</Button>
                 <Button variant="primary">Scale Node</Button>
             </CardFooter>
+        </Card>
+    );
+}
+
+export function CardEmptyDemo() {
+    return (
+        <Card className="w-full max-w-md mx-auto">
+            <CardHeader>
+                <CardTitle>Recent Sync Jobs</CardTitle>
+                <CardDescription>Automated webhook sync activity for this workspace.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <CardEmpty
+                    icon="database"
+                    titleTag="p"
+                    title="No Sync Jobs Recorded"
+                    description="Trigger an import or connect an integration to see sync runs here."
+                    actions={<Button variant="secondary">Run Sync</Button>}
+                />
+            </CardContent>
         </Card>
     );
 }

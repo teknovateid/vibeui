@@ -225,14 +225,18 @@ return [
             ['pin', "'left' | 'right' | null", 'null', 'Petunjuk semat sel SSR opsional yang ikut tersinkron bersama `<vibe:table.column pin="...">`.'],
         ],
         'empty_props' => [
-            ['title', 'string', "Terlokalisasi (`__('vibe/table.no_data')`)", 'Judul utama pesan kosong di tengah baris tabel.'],
+            ['title', 'string', "Terlokalisasi (`__('vibe/table.no_data')`)", 'Judul utama pesan kosong di dalam `<vibe:empty>` pada baris tabel.'],
             ['description', 'string | null', 'null', 'Keterangan penjelas opsional di bawah `title`.'],
             ['colspan', 'int', '100', 'Atribut HTML `colspan` merentang penuh di seluruh kolom tabel.'],
+            ['icon', "'search' | 'inbox' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'search'", 'Preset ikon yang diteruskan ke `<vibe:empty>` (`null` menyembunyikan ikon).'],
+            ['variant', "'compact' | 'default' | 'card' | 'dashed'", "'compact'", 'Gaya bingkai `<vibe:empty>` (`compact` mencegah garis batas ganda di sel tabel).'],
+            ['size', "'sm' | 'md' | 'lg'", "'md'", 'Skala padding dan ikon yang diteruskan ke `<vibe:empty>`.'],
         ],
         'slots' => [
             ['<vibe:table.rows>', 'Pembungkus semantik `<tbody>` dengan garis pemisah `divide-table-border`.'],
             ['<vibe:table.footer>', 'Pembungkus semantik `<tfoot>` bergaya `bg-table-footer` untuk baris total/ringkasan.'],
-            ['#icon (<vibe:table.empty>)', 'Slot bernama untuk mengganti ikon kaca pembesar bawaan di state kosong.'],
+            ['#icon (<vibe:table.empty>)', 'Slot bernama untuk mengganti ikon preset di dalam `<vibe:empty>`.'],
+            ['#actions (<vibe:table.empty>)', 'Slot tombol aksi yang diteruskan ke `<vibe:empty>` selain slot default.'],
         ],
         'events' => [
             ['vibe-table-selection-change', '{ values }', 'Dipancarkan setiap kali seleksi baris berubah lewat checkbox, Shift+Click, atau Shift+Drag.'],

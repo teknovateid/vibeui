@@ -190,5 +190,29 @@ describe('Batch 14: Table, DataTable, Grid & GridList React parity', () => {
 
         fireEvent.click(listBtn);
         expect(onLayoutChange).toHaveBeenCalledWith('list');
+
+        expect(emptyRef.current).toHaveClass('vibe-empty', 'col-span-full');
+
+        const { container: dtEmptyContainer } = render(
+            <>
+                <Table>
+                    <TableBody>
+                        <TableEmpty colSpan={2} title="Zero table rows" description="Try later." />
+                    </TableBody>
+                </Table>
+                <DataTable rows={[]} columns={[{ key: 'name', title: 'Name' }]} emptyTitle="No DT rows" />
+                <DataTable
+                    rows={[]}
+                    columns={[{ key: 'name', title: 'Name' }]}
+                    emptyState={<div data-testid="dt-custom-empty">Custom Empty</div>}
+                />
+            </>,
+        );
+
+        expect(dtEmptyContainer.querySelector('.vibe-table-empty .vibe-empty .vibe-empty-title')?.tagName).toBe('P');
+        expect(screen.getByText('Zero table rows')).toBeInTheDocument();
+        expect(dtEmptyContainer.querySelector('.vibe-datatable-empty .vibe-empty')).toBeInTheDocument();
+        expect(screen.getByText('No DT rows')).toBeInTheDocument();
+        expect(screen.getByTestId('dt-custom-empty')).toBeInTheDocument();
     });
 });

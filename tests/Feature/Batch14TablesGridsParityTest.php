@@ -23,7 +23,8 @@ test('blade table includes scope="col", aria-description="Sortable", aria-hidden
         ->toContain('aria-description="Sortable"')
         ->toContain('<span class="inline-flex shrink-0" aria-hidden="true">')
         ->toContain('<svg aria-hidden="true" vibe:table:sort-icon="asc"')
-        ->toContain('<svg aria-hidden="true" class="size-5"');
+        ->toContain('vibe-empty-icon')
+        ->toContain('<svg aria-hidden="true"');
 
     $tableJs = File::get(resource_path('js/vibe/table.js'));
     expect($tableJs)
@@ -55,6 +56,11 @@ test('blade datatable partials enforce region container, scope="col", aria-sort,
         ->toContain('<svg aria-hidden="true"');
 
     expect($emptyBlade)
+        ->toContain('<vibe:empty');
+
+    $emptyCoreBlade = File::get(resource_path('views/vibe/empty/index.blade.php'));
+    expect($emptyCoreBlade)
+        ->toContain('vibe-empty-icon')
         ->toContain('<svg aria-hidden="true"');
 });
 
@@ -83,7 +89,8 @@ test('blade grid and grid-list include aria-hidden decorative icons and explicit
         ->toContain('aria-pressed="true"')
         ->toContain('aria-pressed="false"')
         ->toContain("x-bind:aria-pressed=\"layout === 'grid' ? 'true' : 'false'\"")
-        ->toContain('<svg aria-hidden="true" class="size-5"');
+        ->toContain('vibe-empty-icon')
+        ->toContain('<svg aria-hidden="true"');
 
     expect($gridListSource)
         ->toContain("btnGrid.setAttribute('aria-pressed'")

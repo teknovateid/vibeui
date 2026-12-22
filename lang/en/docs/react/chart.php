@@ -48,7 +48,7 @@ return [
             ],
             'states' => [
                 'title' => 'Loading Skeletons, Empty Fallback & Responsive Height',
-                'desc' => 'Pass `loading` to display a pulsing chart bar shimmer skeleton matching container height, swap cleanly to `<Empty>` when datasets return empty, or supply fluid CSS units such as `clamp(200px, 32vw, 280px)`.',
+                'desc' => 'Pass `loading` to display a pulsing chart bar shimmer skeleton matching container height, swap cleanly to `<ChartEmpty>` when datasets return empty, or supply fluid CSS units such as `clamp(200px, 32vw, 280px)`.',
             ],
             'plugins' => [
                 'title' => 'Logarithmic Scales, Native Titles & `beforeDraw` Canvas Plugins',

@@ -1758,6 +1758,9 @@ HTML;
                         ['$this->setStickyFooterEnabled()', __('docs/datatable.api_reference.configure_table.methods.set_sticky_footer_enabled')],
                         ['$this->setTableMaxHeight(\'420px\')', __('docs/datatable.api_reference.configure_table.methods.set_table_max_height')],
                         ['$this->setPinnedColumns([\'id\' => \'left\'])', __('docs/datatable.api_reference.configure_table.methods.set_pinned_columns')],
+                        ['$this->setEmptyMessage(\'...\')', __('docs/datatable.api_reference.configure_table.methods.set_empty_message')],
+                        ['$this->setEmptyDescription(\'...\')', __('docs/datatable.api_reference.configure_table.methods.set_empty_description')],
+                        ['$this->setEmptyIcon(\'search\')', __('docs/datatable.api_reference.configure_table.methods.set_empty_icon')],
                         ['$this->editableColumn(\'Name\', \'name\')', __('docs/datatable.api_reference.configure_table.methods.editable_column')],
                     ]"
                 />

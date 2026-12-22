@@ -9,6 +9,7 @@ import React, {
     useState,
 } from 'react';
 import { cn } from '../lib/cn';
+import { Empty, type EmptyIconPreset, type EmptySize, type EmptyVariant } from './Empty';
 
 export interface TodoSubtaskItem {
     id: string;
@@ -1064,44 +1065,46 @@ TodoFooter.displayName = 'TodoFooter';
 export interface TodoEmptyProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     title?: React.ReactNode;
     description?: React.ReactNode;
-    icon?: React.ReactNode;
+    icon?: EmptyIconPreset | React.ReactNode;
+    variant?: EmptyVariant;
+    size?: EmptySize;
+    actions?: React.ReactNode;
 }
 
 export const TodoEmpty = React.forwardRef<HTMLDivElement, TodoEmptyProps>(function TodoEmpty(
     {
         title = 'No tasks yet',
         description = 'Add a task above to start organizing your list.',
-        icon,
+        icon = 'checklist',
+        variant = 'dashed',
+        size = 'md',
+        actions,
         className,
         children,
         ...props
     },
     ref,
 ) {
+    const hasCustomBody = Boolean(children);
+
     return (
-        <div
+        <Empty
             ref={ref}
+            variant={variant}
+            size={size}
+            icon={hasCustomBody ? false : icon}
+            titleTag="h4"
+            title={hasCustomBody ? undefined : title}
+            description={hasCustomBody ? undefined : description}
+            actions={actions}
             className={cn(
-                'vibe-todo-empty flex flex-col items-center justify-center p-8 text-center border border-dashed border-border/80 bg-muted/20 text-xs text-muted-foreground',
+                'vibe-todo-empty rounded-none border-border/80 bg-muted/20 p-8 gap-2 text-xs text-muted-foreground',
                 className,
             )}
             {...props}
         >
-            {children ?? (
-                <>
-                    <div className="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3" aria-hidden="true">
-                        {icon ?? (
-                            <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
-                                <path d="m9 12 2 2 4-4" />
-                            </svg>
-                        )}
-                    </div>
-                    {title ? <h4 className="text-sm font-semibold text-foreground">{title}</h4> : null}
-                    {description ? <p className="text-xs text-muted-foreground mt-1 max-w-xs">{description}</p> : null}
-                </>
-            )}
-        </div>
+            {children}
+        </Empty>
     );
 });
 TodoEmpty.displayName = 'TodoEmpty';

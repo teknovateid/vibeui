@@ -60,6 +60,7 @@ export {
     CardContent,
     CardFooter,
     CardAlert,
+    CardEmpty,
     type CardProps,
     type CardVariant,
     type CardPadding,
@@ -67,6 +68,7 @@ export {
     type CardAlertProps,
     type CardAlertSize,
     type CardAlertVariant,
+    type CardEmptyProps,
 } from './components/Card';
 export {
     INPUT_SIZE_CONFIG,
@@ -370,7 +372,13 @@ export type {
     DataTableVariant,
     DataTableCollapseMode,
 } from './components/datatable/types';
-export { VibeChart, type VibeChartProps, type VibeChartHandle } from './components/Chart';
+export {
+    VibeChart,
+    ChartEmpty,
+    type VibeChartProps,
+    type VibeChartHandle,
+    type ChartEmptyProps,
+} from './components/Chart';
 export {
     Clipboard,
     type ClipboardProps,
@@ -478,7 +486,14 @@ export {
     type ImageLightboxProps,
 } from './components/Image';
 export { Skeleton, type SkeletonProps, type SkeletonVariant } from './components/Skeleton';
-export { Empty, type EmptyProps, type EmptyVariant, type EmptySize, type EmptyIconPreset } from './components/Empty';
+export {
+    Empty,
+    type EmptyProps,
+    type EmptyVariant,
+    type EmptySize,
+    type EmptyIconPreset,
+    type EmptyTitleTag,
+} from './components/Empty';
 export { Stat, type StatProps, type StatVariant, type StatTrend } from './components/Stat';
 export {
     Header,
@@ -521,11 +536,13 @@ export {
     GridItem,
     GridCard,
     GridToolbar,
+    GridEmpty,
     useGrid,
     type GridProps,
     type GridItemProps,
     type GridCardProps,
     type GridToolbarProps,
+    type GridEmptyProps,
 } from './components/Grid';
 export {
     GridList,

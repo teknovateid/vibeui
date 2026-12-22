@@ -4,7 +4,7 @@ return [
     'title' => 'Empty',
     'badge' => 'Komponen',
     'group' => 'Komponen UI',
-    'description' => 'Komponen status data kosong berpusat dengan variasi bingkai, skala ukuran proporsional, preset ikon bawaan, slot `#iconSlot`, dan slot tombol aksi.',
+    'description' => 'Komponen status data kosong berpusat dengan variasi bingkai, skala ukuran proporsional, preset ikon bawaan, slot `#icon`, dan slot tombol aksi.',
 
     'hero_preview' => [
         'title' => 'Belum Ada Proyek Cocok',
@@ -41,13 +41,13 @@ return [
 
     'icons_actions' => [
         'title' => 'Preset Ikon Bawaan & Slot Kustom',
-        'desc' => 'Gunakan ikon `inbox`, `search`, `folder`, `users`, atau `file`, ganti ikon lewat `#iconSlot`, dan pasang tombol aksi via `#actions`.',
+        'desc' => 'Gunakan ikon `inbox`, `search`, `folder`, `users`, atau `file`, ganti ikon lewat `#icon`, dan pasang tombol aksi via `#actions`.',
         'preview_title' => 'Preset Ikon & Slot Ikon / Aksi Kustom',
         'users_title' => 'Belum Ada Anggota Tim',
         'users_desc' => 'Undang rekan kerja lewat email untuk mengatur peran repositori.',
         'invite' => 'Undang Anggota',
         'custom_title' => 'Slot SVG Kustom',
-        'custom_desc' => 'Menampilkan ilustrasi merek sendiri lewat named slot `#iconSlot` dan `#actions`.',
+        'custom_desc' => 'Menampilkan ilustrasi merek sendiri lewat named slot `#icon` dan `#actions`.',
         'learn_more' => 'Baca Panduan',
     ],
 
@@ -57,16 +57,18 @@ return [
         'main_title' => 'Props <vibe:empty>',
         'slots_title' => 'Slot',
         'main_props' => [
-            ['title', 'string | null', 'null', 'Judul utama yang tampil di bawah kotak ikon.'],
+            ['title', 'string | null', 'null', 'Judul utama di bawah ikon (otomatis memakai `Belum ada data` bila `<vibe:empty />` dipanggil kosong tanpa teks, aksi, maupun slot).'],
             ['description', 'string | null', 'null', 'Teks penjelas berlebar maksimum `max-w-sm`.'],
-            ['icon', "'inbox' | 'search' | 'folder' | 'users' | 'file' | null", "'inbox'", 'Preset ikon SVG bawaan (`null` untuk menyembunyikan ikon).'],
+            ['icon', "'inbox' | 'search' | 'folder' | 'users' | 'file' | 'database' | 'chart' | 'checklist' | null", "'inbox'", 'Preset ikon SVG bawaan (`null` atau `false` menyembunyikan ikon).'],
             ['variant', "'default' | 'card' | 'dashed' | 'compact'", "'default'", 'Gaya bingkai wadah dari tanpa tepi `compact` hingga kartu berbayang `card`.'],
             ['size', "'sm' | 'md' | 'lg'", "'md'", 'Skala jarak padding, spasi antar-elemen, serta dimensi kotak ikon.'],
+            ['titleTag', "'h2' | 'h3' | 'h4' | 'p' | 'div'", "'h3'", 'Tag HTML untuk elemen `title` (`p` menghindari lompatan level heading di dalam tabel/daftar).'],
+            ['locale', "'en' | 'id' | null", 'null', 'Override bahasa saat menyelesaikan judul default kosong.'],
             ['class', 'string | null', 'null', 'Class Tailwind tambahan yang digabung pada kontainer akar.'],
         ],
         'slots' => [
             ['default ($slot)', 'Area tombol aksi cadangan ketika slot `#actions` tidak dipakai.'],
-            ['iconSlot', 'Elemen SVG kustom pengganti kotak preset `icon`.'],
+            ['icon', 'Slot elemen SVG kustom (`<x-slot:icon>`) pengganti kotak preset `icon`.'],
             ['actions', 'Pembungkus aksi terstruktur untuk tombol `<vibe:button>` primer maupun sekunder.'],
         ],
     ],
