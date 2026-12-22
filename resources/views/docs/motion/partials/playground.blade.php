@@ -430,10 +430,10 @@
                     <div class="rounded-xl border border-border bg-card overflow-hidden">
                         <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/40">
                             <vibe:button.group>
-                                <vibe:button :x-data="false" size="sm" variant="secondary" ::class="codeTab === 'html' ? '!bg-primary !text-primary-foreground shadow-xs hover:!bg-primary/90' : ''" @click="codeTab = 'html'">
+                                <vibe:button :x-data="false" size="sm" variant="secondary" ::class="codeTab === 'html' ? 'bg-primary! text-primary-foreground! shadow-xs hover:bg-primary/90!' : ''" @click="codeTab = 'html'">
                                     {{ __('docs/motion.playground.code_tab_html') }}
                                 </vibe:button>
-                                <vibe:button :x-data="false" size="sm" variant="secondary" ::class="codeTab === 'js' ? '!bg-primary !text-primary-foreground shadow-xs hover:!bg-primary/90' : ''" @click="codeTab = 'js'">
+                                <vibe:button :x-data="false" size="sm" variant="secondary" ::class="codeTab === 'js' ? 'bg-primary! text-primary-foreground! shadow-xs hover:bg-primary/90!' : ''" @click="codeTab = 'js'">
                                     {{ __('docs/motion.playground.code_tab_js') }}
                                 </vibe:button>
                             </vibe:button.group>
