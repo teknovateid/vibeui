@@ -308,6 +308,39 @@ function getBubbleVariantClass(variant: Exclude<ChatBubbleVariant, 'auto'>): str
     }
 }
 
+const CHAT_COL_DEFAULT_WIDTH = 'max-w-[85%] sm:max-w-[75%]';
+
+function splitChatBubbleClasses(className?: string): {
+    rowClassName: string;
+    colClassName: string;
+    bubbleClassName: string;
+} {
+    const col: string[] = [];
+    const row: string[] = [];
+    const bubble: string[] = [];
+
+    for (const token of (className ?? '').trim().split(/\s+/).filter(Boolean)) {
+        const base = token.replace(/^(?:[a-z0-9-]+:)+/i, '').replace(/^!+/, '');
+        if (/^(?:max-w-|min-w-|w-)/.test(base)) {
+            col.push(token);
+        } else if (/^-?(?:m|mx|my|mt|mr|mb|ml|ms|me)-/.test(base)) {
+            row.push(token);
+        } else {
+            bubble.push(token);
+        }
+    }
+
+    const hasCustomMaxWidth = col.some((token) =>
+        token.replace(/^(?:[a-z0-9-]+:)+/i, '').replace(/^!+/, '').startsWith('max-w-'),
+    );
+
+    return {
+        rowClassName: row.join(' '),
+        colClassName: cn(!hasCustomMaxWidth && CHAT_COL_DEFAULT_WIDTH, col.join(' ')),
+        bubbleClassName: bubble.join(' '),
+    };
+}
+
 function extractPlainText(node: React.ReactNode): string {
     if (node === null || node === undefined || typeof node === 'boolean') return '';
     if (typeof node === 'string' || typeof node === 'number') return String(node);
@@ -1463,14 +1496,10 @@ export interface ChatBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElemen
     footer?: React.ReactNode;
     /** Custom action controls placed alongside built-in actions. */
     actions?: React.ReactNode;
-    /** Maximum column width constraint. */
-    maxWidth?: string;
     /** Override UI locale ('en' | 'id'). */
     locale?: 'en' | 'id' | string;
     /** Extra classes applied to the outer row wrapper element (.vibe-chat-row). */
     wrapperClassName?: string;
-    /** Backward-compatible alias for extra classes on the bubble surface element itself (prefer className). */
-    bubbleClassName?: string;
 }
 
 const ReplyArrowIcon = ({ className = 'size-3 shrink-0 opacity-70' }: { className?: string }) => (
@@ -1541,11 +1570,9 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
         header,
         footer,
         actions,
-        maxWidth = 'max-w-[85%] sm:max-w-[75%]',
         locale,
         className,
         wrapperClassName,
-        bubbleClassName,
         children,
         ...props
     },
@@ -1561,6 +1588,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
     const dropdownAlign = normalizedPosition === 'end' ? 'bottom-right' : 'bottom-left';
 
     const requestedVariant = variant ?? chatCtx?.variant ?? 'auto';
+    const splitClasses = React.useMemo(() => splitChatBubbleClasses(className), [className]);
     const resolvedVariant: Exclude<ChatBubbleVariant, 'auto'> =
         requestedVariant === 'auto'
             ? normalizedPosition === 'end'
@@ -2321,6 +2349,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
             className={cn(
                 'vibe-chat-row group/chatrow flex items-start gap-2.5 w-full',
                 rowPositionClass,
+                splitClasses.rowClassName,
                 wrapperClassName,
             )}
             {...props}
@@ -2343,7 +2372,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
                 <span className={cn('vibe-chat-avatar-spacer shrink-0', avatarSpacerSize)} aria-hidden="true" />
             ) : null}
 
-            <div className={cn('vibe-chat-col flex flex-col gap-1 min-w-0', maxWidth)}>
+            <div className={cn('vibe-chat-col flex flex-col gap-1 min-w-0', splitClasses.colClassName)}>
                 {!grouped && (header || name || role || time) ? (
                     <div className="vibe-chat-meta flex items-center flex-wrap gap-1.5 px-1 text-xs">
                         {header ?? (
@@ -2372,8 +2401,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
                             sizeClasses,
                             getBubbleVariantClass(resolvedVariant),
                             tailClass,
-                            className,
-                            bubbleClassName,
+                            splitClasses.bubbleClassName,
                         )}
                     >
                         {replyStyle !== 'above' ? renderReplyBlock() : null}

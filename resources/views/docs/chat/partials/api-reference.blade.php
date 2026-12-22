@@ -58,7 +58,6 @@
                 ['actionsLayout', '\'toolbar\' | \'dropdown\' | \'split\' | \'below\'', '\'toolbar\'', __('docs/chat.props.bubble_items.actionsLayout')],
                 ['buttons', 'array | slot', '[]', __('docs/chat.props.bubble_items.buttons')],
                 ['buttonsPlacement', '\'below\' | \'inside\'', '\'below\'', __('docs/chat.props.bubble_items.buttonsPlacement')],
-                ['maxWidth', 'string', '\'max-w-[85%] sm:max-w-[75%]\'', __('docs/chat.props.bubble_items.maxWidth')],
                 ['wrapperClass', 'string | null', 'null', __('docs/chat.props.bubble_items.wrapperClass')],
                 ['locale', '\'en\' | \'id\' | null', 'null', __('docs/chat.props.bubble_items.locale')],
             ]" />

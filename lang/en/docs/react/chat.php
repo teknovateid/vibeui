@@ -140,10 +140,8 @@ return [
                     'header' => 'Custom React node replacing default name/role/time header.',
                     'footer' => 'Custom React node replacing default status/edited footer.',
                     'actions' => 'Hover/focus-visible action controls displayed beside the bubble.',
-                    'maxWidth' => 'Max-width utility class constraining bubble width.',
-                    'wrapperClassName' => 'Extra classes applied to the outer `.vibe-chat-row` wrapper (`className` styles the inner `.vibe-chat-bubble` surface directly via `cn`).',
+                    'wrapperClassName' => 'Extra classes for the outer `.vibe-chat-row` wrapper. `className` styles the bubble surface; `max-w-*`/`min-w-*`/`w-*` tokens in `className` resize the message column (default `max-w-[85%] sm:max-w-[75%]`) and margin tokens move to the row.',
                     'locale' => 'Locale override for status, edited, and ARIA labels.',
-                    'bubbleClassName' => 'Backward-compatible alias for `className` merged onto the inner `.vibe-chat-bubble` surface.',
                 ],
             ],
             'helpers' => [

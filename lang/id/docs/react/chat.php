@@ -140,10 +140,8 @@ return [
                     'header' => 'Node React kustom menggantikan header nama/peran/waktu bawaan.',
                     'footer' => 'Node React kustom menggantikan footer status/edit bawaan.',
                     'actions' => 'Kontrol aksi saat hover/fokus di sebelah gelembung.',
-                    'maxWidth' => 'Kelas utilitas pembatas lebar maksimum kolom gelembung.',
-                    'wrapperClassName' => 'Kelas tambahan untuk wrapper baris luar `.vibe-chat-row` (`className` langsung menarget permukaan gelembung `.vibe-chat-bubble` lewat `cn`).',
+                    'wrapperClassName' => 'Kelas tambahan untuk wrapper baris luar `.vibe-chat-row`. `className` menata permukaan gelembung; token `max-w-*`/`min-w-*`/`w-*` di `className` mengatur lebar kolom pesan (default `max-w-[85%] sm:max-w-[75%]`) dan token margin dipindah ke baris.',
                     'locale' => 'Penimpa bahasa untuk label status, edit, dan ARIA.',
-                    'bubbleClassName' => 'Alias kompatibel mundur untuk `className` yang digabung ke permukaan `.vibe-chat-bubble`.',
                 ],
             ],
             'helpers' => [

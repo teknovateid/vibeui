@@ -36,7 +36,6 @@
     'actionsLayout' => 'toolbar', // toolbar | dropdown | split | below
     'buttons' => [], // dynamic confirmation/CTA buttons array or named slot
     'buttonsPlacement' => 'below', // below | inside
-    'maxWidth' => 'max-w-[85%] sm:max-w-[75%]',
     'wrapperClass' => null,
     'locale' => null,
 ])
@@ -89,7 +88,29 @@
                 ? 'rounded-2xl rounded-tr-xs'
                 : 'rounded-2xl rounded-tl-xs')
             : 'rounded-2xl');
-    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperClass ? ['class' => $wrapperClass] : []);
+    $colTokens = [];
+    $rowTokens = [];
+    $bubbleTokens = [];
+    foreach (preg_split('/\s+/', trim((string) $attributes->get('class', '')), -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        $base = ltrim(preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $token), '!');
+        if (preg_match('/^(?:max-w-|min-w-|w-)/', $base)) {
+            $colTokens[] = $token;
+        } elseif (preg_match('/^-?(?:m|mx|my|mt|mr|mb|ml|ms|me)-/', $base)) {
+            $rowTokens[] = $token;
+        } else {
+            $bubbleTokens[] = $token;
+        }
+    }
+    $hasCustomMaxWidth = collect($colTokens)->contains(
+        fn ($t) => str_starts_with(ltrim(preg_replace('/^(?:[a-z0-9-]+:)+/i', '', $t), '!'), 'max-w-'),
+    );
+    $colClasses = trim(($hasCustomMaxWidth ? '' : 'max-w-[85%] sm:max-w-[75%] ') . implode(' ', $colTokens));
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag([
+        'class' => trim(implode(' ', $rowTokens) . ' ' . ($wrapperClass ?? '')),
+    ]);
+    $bubbleAttrBag = new \Illuminate\View\ComponentAttributeBag([
+        'class' => implode(' ', $bubbleTokens),
+    ]);
     $isPrimarySurface = $resolvedVariant === 'primary';
 
     $hasCustomAvatar = isset($avatarSlot) && $avatarSlot->isNotEmpty();
@@ -200,7 +221,7 @@
         <span class="vibe-chat-avatar-spacer {{ $avatarSpacerSize }} shrink-0" aria-hidden="true"></span>
     @endif
 
-    <div class="vibe-chat-col flex flex-col gap-1 min-w-0 {{ $maxWidth }}">
+    <div class="vibe-chat-col flex flex-col gap-1 min-w-0 {{ $colClasses }}">
         @if (!$grouped && ($hasHeaderSlot || $name || $role || $time))
             <div class="vibe-chat-meta flex items-center flex-wrap gap-1.5 px-1 text-xs">
                 @if ($hasHeaderSlot)
@@ -234,7 +255,7 @@
         @endif
 
         <div class="vibe-chat-bubble-row flex items-start gap-1.5 max-w-full">
-            <div {{ $attributes->only(['class'])->twMerge(['class' => trim("vibe-chat-bubble relative min-w-0 leading-relaxed transition-colors {$radiusClasses} {$sizeClasses} {$variantClasses} {$tailClass}")]) }}>
+            <div {{ $bubbleAttrBag->twMerge(['class' => trim("vibe-chat-bubble relative min-w-0 leading-relaxed transition-colors {$radiusClasses} {$sizeClasses} {$variantClasses} {$tailClass}")]) }}>
                 {{-- Optional Reply Quote --}}
                 @if ($hasReply && $resolvedReplyStyle !== 'above')
                     <vibe:partials.chat-bubble-reply

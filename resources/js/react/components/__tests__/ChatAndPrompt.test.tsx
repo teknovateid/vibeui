@@ -336,14 +336,15 @@ describe('React Chat, ChatBubble & TextareaPrompt', () => {
                 <ChatBubble className="text-lg rounded-none px-6" wrapperClassName="mt-4">
                     Direct class bubble
                 </ChatBubble>
-                <ChatBubble className="text-base" bubbleClassName="px-8">
-                    Alias bubble
+                <ChatBubble className="text-base px-8 max-w-[60%] mt-3">
+                    Routed bubble
                 </ChatBubble>
             </Chat>,
         );
         const rows = customRender.container.querySelectorAll('#react-custom-bubble-class .vibe-chat-row');
         expect(rows[0].className).toContain('mt-4');
         expect(rows[0].className).not.toContain('text-lg');
+        expect(rows[0].querySelector('.vibe-chat-col')!.className).toContain('max-w-[85%]');
         const firstBubble = rows[0].querySelector('.vibe-chat-bubble')!;
         expect(firstBubble.className).toContain('text-lg');
         expect(firstBubble.className).toContain('rounded-none');
@@ -353,10 +354,17 @@ describe('React Chat, ChatBubble & TextareaPrompt', () => {
         expect(firstBubble.className).not.toContain('rounded-tl-xs');
         expect(firstBubble.className).not.toContain('px-3.5');
 
+        expect(rows[1].className).toContain('mt-3');
+        const secondCol = rows[1].querySelector('.vibe-chat-col')!;
+        expect(secondCol.className).toContain('max-w-[60%]');
+        expect(secondCol.className).not.toContain('max-w-[85%]');
+        expect(secondCol.className).not.toContain('sm:max-w-[75%]');
         const secondBubble = rows[1].querySelector('.vibe-chat-bubble')!;
         expect(secondBubble.className).toContain('text-base');
         expect(secondBubble.className).toContain('px-8');
         expect(secondBubble.className).not.toContain('px-3.5');
+        expect(secondBubble.className).not.toContain('max-w-[60%]');
+        expect(secondBubble.className).not.toContain('mt-3');
     });
 
     it('renders ChatConfirm variants (action, code, question, summary), guards double-submit, handles TTL expiry, and locks TextareaPrompt when blocking', async () => {

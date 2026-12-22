@@ -169,8 +169,7 @@ return [
             'actionsLayout' => 'Presentation layout for utility actions (`\'toolbar\'` floating capsule, `\'dropdown\'` compact kebab menu, `\'split\'` copy + kebab menu, `\'below\'` row beneath bubble).',
             'buttons' => 'Dynamic interactive / AI confirmation buttons array (`label`, `action`, `payload`, `type`: `\'button\' | \'pill\' | \'icon\' | \'dropdown\' | \'link\'`, `variant`, `icon`, `items`, `disabled`, `loading`) or named `<x-slot:buttons>`.',
             'buttonsPlacement' => 'Placement of dynamic `buttons` bar (`\'below\'` beneath bubble or `\'inside\'` anchored inside bubble bottom).',
-            'maxWidth' => 'Tailwind max-width utility bounding bubble column growth.',
-            'wrapperClass' => 'Extra classes applied to the outer `.vibe-chat-row` wrapper (`class` styles the inner `.vibe-chat-bubble` surface directly via `twMerge`).',
+            'wrapperClass' => 'Extra classes for the outer `.vibe-chat-row` wrapper. `class` styles the bubble surface; `max-w-*`/`min-w-*`/`w-*` tokens in `class` resize the message column (default `max-w-[85%] sm:max-w-[75%]`) and margin tokens move to the row.',
             'locale' => 'Override locale for status, edited, and ARIA labels.',
         ],
         'helper_items' => [

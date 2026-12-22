@@ -586,3 +586,30 @@ BLADE);
         ->not->toContain('rounded-tl-xs')
         ->not->toContain('px-3.5');
 });
+
+it('routes width and margin tokens from class on chat bubble without maxWidth prop', function () {
+    $html = Blade::render(<<<'BLADE'
+<vibe:chat id="width-chat">
+    <vibe:chat.bubble wire:key="msg-default">Default width</vibe:chat.bubble>
+    <vibe:chat.bubble class="max-w-[60%] mt-3 text-lg" wire:key="msg-routed">Routed tokens</vibe:chat.bubble>
+</vibe:chat>
+BLADE);
+
+    preg_match('/<div[^>]*wire:key="msg-default"[^>]*>.*?<div[^>]*class="([^"]*\bvibe-chat-col\b[^"]*)"/s', $html, $defaultCol);
+    expect($defaultCol[1] ?? '')->toContain('max-w-[85%]', 'sm:max-w-[75%]');
+
+    preg_match('/<div[^>]*wire:key="msg-routed"[^>]*class="([^"]*\bvibe-chat-row\b[^"]*)"/s', $html, $routedRow);
+    expect($routedRow[1] ?? '')->toContain('mt-3');
+
+    preg_match('/<div[^>]*wire:key="msg-routed"[^>]*>.*?<div[^>]*class="([^"]*\bvibe-chat-col\b[^"]*)"/s', $html, $routedCol);
+    expect($routedCol[1] ?? '')
+        ->toContain('max-w-[60%]')
+        ->not->toContain('max-w-[85%]')
+        ->not->toContain('sm:max-w-[75%]');
+
+    preg_match('/<div[^>]*wire:key="msg-routed"[^>]*>.*?<div[^>]*class="([^"]*\bvibe-chat-bubble\s[^"]*)"/s', $html, $routedBubble);
+    expect($routedBubble[1] ?? '')
+        ->toContain('text-lg')
+        ->not->toContain('max-w-[60%]')
+        ->not->toContain('mt-3');
+});

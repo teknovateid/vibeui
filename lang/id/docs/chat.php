@@ -169,8 +169,7 @@ return [
             'actionsLayout' => 'Tata letak tombol aksi utilitas (`\'toolbar\'` kapsul mengambang, `\'dropdown\'` menu titik tiga, `\'split\'` salin cepat + menu, `\'below\'` di bawah gelembung).',
             'buttons' => 'Array tombol dinamis / konfirmasi AI (`label`, `action`, `payload`, `type`: `\'button\' | \'pill\' | \'icon\' | \'dropdown\' | \'link\'`, `variant`, `icon`, `items`, `disabled`, `loading`) atau slot `<x-slot:buttons>`.',
             'buttonsPlacement' => 'Posisi bar tombol dinamis `buttons` (`\'below\'` di bawah gelembung atau `\'inside\'` di bagian bawah dalam gelembung).',
-            'maxWidth' => 'Kelas batas lebar maksimum kolom gelembung pesan.',
-            'wrapperClass' => 'Kelas tambahan untuk wrapper baris luar `.vibe-chat-row` (`class` langsung menarget permukaan gelembung `.vibe-chat-bubble` lewat `twMerge`).',
+            'wrapperClass' => 'Kelas tambahan untuk wrapper baris luar `.vibe-chat-row`. `class` menata permukaan gelembung; token `max-w-*`/`min-w-*`/`w-*` di `class` mengatur lebar kolom pesan (default `max-w-[85%] sm:max-w-[75%]`) dan token margin dipindah ke baris.',
             'locale' => 'Penimpa bahasa untuk status, penanda edit, serta label ARIA.',
         ],
         'helper_items' => [
