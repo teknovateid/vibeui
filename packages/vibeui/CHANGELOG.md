@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.17.12] - 2026-12-22
+
+### 🚀 Features
+- feat(chat): implement smooth new-message entry animations with reduced-motion support (d5549fcd)
+
+
 ## [0.17.11] - 2026-12-22
 
 ### 🚀 Features
