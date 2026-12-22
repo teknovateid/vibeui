@@ -8,7 +8,7 @@
     'blur' => true, // false, true, xs, sm, md, lg, xl, 2xl, 3xl, none
     'closeOnOutside' => null, // null (auto: true for non-confirm, false for confirm), or boolean
     'persist' => false, // simpan status tampil alert ke storage
-    'animation' => false, // false (default), shake, pop/bounce, pulse, wobble, auto
+    'animation' => 'auto', // 'auto' (default), false/'none', shake, pop/bounce, pulse, wobble, fade-up
 ])
 
 <div x-data="{
@@ -67,9 +67,9 @@
     icons: {
         success: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' stroke-linejoin='round' d='M8.5 12.5L10.5 14.5L15.5 9.5' /></g></svg>`,
         error: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M14.5 9.50002L9.5 14.5M9.49998 9.5L14.5 14.5' /></g></svg>`,
-        confirm: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
-        warning: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><path d='M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z' /><path stroke-linecap='round' d='M12 8V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`,
-        info: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><path stroke-linecap='round' d='M12 7V13' /><path stroke-linecap='round' stroke-linejoin='round' d='M12 16H12.0001' /></g></svg>`
+        confirm: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><line stroke-linecap='round' x1='12' y1='7.5' x2='12' y2='12.75' /><circle cx='12' cy='16.25' r='1.15' fill='currentColor' stroke='none' /></g></svg>`,
+        warning: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><path d='M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z' /><line stroke-linecap='round' x1='12' y1='8.5' x2='12' y2='13.25' /><circle cx='12' cy='16.75' r='1.15' fill='currentColor' stroke='none' /></g></svg>`,
+        info: `<svg aria-hidden='true' class='size-9' xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'><path d='M0 0h24v24H0z' fill='none' /><g fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10' /><line stroke-linecap='round' x1='12' y1='7.5' x2='12' y2='12.75' /><circle cx='12' cy='16.25' r='1.15' fill='currentColor' stroke='none' /></g></svg>`
     },
 
     getPositionClasses() {
@@ -199,6 +199,27 @@
         return 'animate-vibe-' + anim;
     },
 
+    runEntryMotion(el, alert) {
+        if (!el || !window.VibeMotion || window.VibeMotion.isReducedMotion()) return;
+        let anim = alert.animation !== undefined ? alert.animation : this.globalAnimation;
+        if (!anim || anim === 'none' || anim === 'false') return;
+        const type = alert?.type || 'info';
+        const isDanger = type === 'danger' || type === 'error' || type === 'destructive' || type === 'confirm';
+        if (anim === true || anim === 'auto') {
+            if (isDanger) {
+                window.VibeMotion.play(el, { opacity: [0, 1], scale: [0.94, 1], x: [0, -5, 5, -3, 3, 0] }, { duration: 0.36, ease: window.VibeMotion.EASE.outQuart });
+            } else {
+                window.VibeMotion.play(el, { opacity: [0, 1], scale: [0.94, 1], y: [8, 0] }, { ...window.VibeMotion.SPRING.snappy });
+            }
+            return;
+        }
+        if (anim === 'fade-up') {
+            window.VibeMotion.play(el, { opacity: [0, 1], scale: [0.96, 1], y: [10, 0] }, { ...window.VibeMotion.SPRING.snappy });
+            return;
+        }
+        window.VibeMotion.preset(anim === 'bounce' ? 'pop' : anim, el);
+    },
+
     popAlert(alert) {
         if (alert._enterTimer) {
             clearTimeout(alert._enterTimer);
@@ -214,6 +235,15 @@
             el.classList.remove('animate-vibe-dismiss-pop', 'animate-vibe-shake', 'animate-vibe-pop', 'animate-vibe-bounce', 'animate-vibe-wobble', 'animate-vibe-fade-up');
             void el.offsetWidth;
             el.classList.add('animate-vibe-dismiss-pop');
+            if (window.VibeMotion && !window.VibeMotion.isReducedMotion()) {
+                const type = alert?.type || 'info';
+                const isDanger = type === 'danger' || type === 'error' || type === 'destructive';
+                window.VibeMotion.play(
+                    el,
+                    isDanger ? { scale: [1, 1.02, 0.99, 1], x: [0, -5, 5, -3, 3, 0] } : { scale: [1, 1.03, 0.99, 1] },
+                    { duration: 0.28, ease: window.VibeMotion.EASE.outQuart },
+                );
+            }
             el._vibeDismissPopTimer = setTimeout(() => {
                 el.classList.remove('animate-vibe-dismiss-pop');
                 el._vibeDismissPopTimer = null;
@@ -590,7 +620,7 @@
         <template x-for="alert in alerts" :key="alert.id">
             <div class="relative w-full isolate pointer-events-none" :class="['pos-' + (alert.position || globalPosition)]" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start">
                 <div aria-hidden="true" x-show="isCenterAmbient(alert)" class="vibe-alert-ambient-halo pointer-events-none" :class="'vibe-alert-' + normalizeAlertType(alert)"></div>
-                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" x-bind:aria-modal="alert.blocking === false ? 'false' : 'true'" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-dismiss-pop' && alert.isPopping)) { if (alert._enterTimer) { clearTimeout(alert._enterTimer); alert._enterTimer = null; } alert.isEntering = false; }" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @focusin="pauseTimer(alert)" @focusout="if (!$el.contains($event.relatedTarget)) resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { handleClose(alert); } else { popAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
+                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" x-bind:aria-modal="alert.blocking === false ? 'false' : 'true'" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); runEntryMotion($el, alert); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-dismiss-pop' && alert.isPopping)) { if (alert._enterTimer) { clearTimeout(alert._enterTimer); alert._enterTimer = null; } alert.isEntering = false; }" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @focusin="pauseTimer(alert)" @focusout="if (!$el.contains($event.relatedTarget)) resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { handleClose(alert); } else { popAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
                 <div class="p-5 sm:p-6 flex flex-col" :class="getAlignClasses(alert)">
                     <div class="inline-flex items-center justify-center mb-3.5 shrink-0 [&>svg]:size-9" :class="getIconTypeClass(alert)" x-html="alert.icon || getAlertIcon(alert)"></div>
                     <h3 :id="'vibe-alert-title-' + alert.id" class="text-lg font-bold text-foreground tracking-tight" x-text="alert.title || getDefaultTitle(alert)"></h3>

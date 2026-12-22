@@ -16,7 +16,10 @@ class AssetPublisher
     public const CORE_JS_FILES = [
         'app.js',
         'core.js',
+        'motion.js',
+        'motion.d.ts',
         'sound.js',
+        'sound.d.ts',
         'theme.js',
         'state.js',
         'shortcut.js',

@@ -81,6 +81,30 @@ function createSvgIcon(pathD, extraClass) {
     return svg;
 }
 
+function createAlertCircleIcon(extraClass) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = createSvgIcon('', extraClass);
+    svg.replaceChildren();
+    svg.setAttribute('stroke-width', '1.5');
+    const outer = document.createElementNS(ns, 'circle');
+    outer.setAttribute('cx', '12');
+    outer.setAttribute('cy', '12');
+    outer.setAttribute('r', '10');
+    const stem = document.createElementNS(ns, 'line');
+    stem.setAttribute('x1', '12');
+    stem.setAttribute('y1', '7.5');
+    stem.setAttribute('x2', '12');
+    stem.setAttribute('y2', '12.75');
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', '12');
+    dot.setAttribute('cy', '16.25');
+    dot.setAttribute('r', '1.15');
+    dot.setAttribute('fill', 'currentColor');
+    dot.setAttribute('stroke', 'none');
+    svg.append(outer, stem, dot);
+    return svg;
+}
+
 function readBoolAttr(host, attr, defaultVal = false) {
     if (!host.hasAttribute(attr)) return defaultVal;
     const val = host.getAttribute(attr);
@@ -557,12 +581,7 @@ function renderHostError(host, message, control = null) {
         errEl.id = `${host.id}-error`;
         errEl.setAttribute('role', 'alert');
         errEl.className = 'vibe-editable-error mt-1 text-xs font-medium text-destructive flex items-center gap-1';
-        const icon = createSvgIcon('M12 8v5M12 16h.01', 'size-3.5 shrink-0');
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', '12');
-        circle.setAttribute('cy', '12');
-        circle.setAttribute('r', '10');
-        icon.prepend(circle);
+        const icon = createAlertCircleIcon('size-3.5 shrink-0');
         errEl.appendChild(icon);
         const span = document.createElement('span');
         errEl.appendChild(span);

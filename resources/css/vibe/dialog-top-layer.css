@@ -19,6 +19,14 @@
         margin: 0;
     }
 
+    :where(.vibe-select-dropdown, .vibe-date-time-panel)[popover] {
+        padding: 0;
+        margin: 0;
+        inset: auto;
+        color: var(--popover-foreground);
+        background-color: var(--popover);
+    }
+
     dialog.vibe-modal,
     [popover].vibe-toast-popover {
         opacity: 0;
@@ -30,6 +38,11 @@
         @media (prefers-reduced-motion: no-preference) {
             transform: translate3d(0, 8px, 0);
         }
+    }
+
+    :is(dialog.vibe-modal, [popover].vibe-toast-popover, .vibe-sheet).vibe-motion-managed {
+        transition-property: none !important;
+        transition-duration: 0s !important;
     }
 
     dialog.vibe-modal::backdrop {

@@ -163,8 +163,8 @@
                     <div class="space-y-3">
                         <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 space-y-1">
                             <p class="font-semibold flex items-center gap-1.5">
-                                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/>
+                                <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="7.5" x2="12" y2="12.75"/><circle cx="12" cy="16.25" r="1.15" fill="currentColor" stroke="none"/>
                                 </svg>
                                 <span>{{ __('auth/two_factor.recovery_box_title') }}</span>
                             </p>

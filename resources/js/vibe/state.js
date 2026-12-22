@@ -1,5 +1,5 @@
 import persist from '@alpinejs/persist';
-import { VibeStorage, configureApi, buildApiRequest, apiFetch } from './core';
+import { VibeStorage, VibeMotion, configureApi, buildApiRequest, apiFetch } from './core';
 
 const VIBE_PREFIX = window.VIBE_PREFIX || 'vibe';
 const dispatchVibe = (event, detail) => window.dispatchEvent(new CustomEvent(event, { detail }));
@@ -351,6 +351,9 @@ const vibeManager = {
         copy: (text, opts = {}) => window.VibeCore?.copy(text, opts),
         trigger: (button, target = null) => window.VibeClipboard?.copyFromTrigger(button, target),
     },
+
+    // MOTION
+    motion: VibeMotion,
 };
 
 window.$vibe = vibeManager;

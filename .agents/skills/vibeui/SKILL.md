@@ -63,7 +63,13 @@ Unlike `vendor/teknovate/vibeui/` internals, the published `resources/js/vibe/sh
 
 See [Keyboard Shortcuts Reference](./references/shortcuts.md) for the full `SHORTCUT_DEFINITIONS` schema, key token aliases (`Mod`, `Ctrl`, `Alt`, `Shift`), default bindings table, localization (`window.VibeShortcutI18n`), and `VibeShortcut` runtime API.
 
-### 4. Verify Changes
+### 4. Motion & Animations (`VibeMotion` + `vibe:motion:*`)
+
+- **Declarative attributes**: Attach `vibe:motion="<preset>"` (`fadeIn`, `fadeUp`, `fadeDown`, `slideLeft`, `slideRight`, `zoomIn`, `zoomOut`, `blurIn`, `flipUp`, `popIn`, `bounce`, `pulse`, `shake`, `wiggle`, `float`, `count`, `custom`), `vibe:motion:trigger="load|scroll|hover|click"`, `vibe:motion:ease`, `vibe:motion:duration`, `vibe:motion:delay`, `vibe:motion:stagger`, `vibe:motion:repeat`, and `vibe:motion:to` / `vibe:motion:from`.
+- **Runtime API**: Call `window.VibeMotion` (`$vibe.motion`) methods `.play()`, `.preset()`, `.register()`, `.stagger()`, `.sequence()`, `.onReveal()`, `.scroll()`, and `.countTo()`.
+- **Built-in component opt-out**: `Modal`, `Sheet`, `Alert`, `Toast`, `Dropdown`, `ContextMenu`, `Tabs`, `Accordion`, `Stepper`, and `Stat` enable `VibeMotion` springs by default; pass `:animation="false"` to disable motion locally.
+
+### 5. Verify Changes
 
 1. Clear Laravel compiled views and caches after edits:
    ```bash

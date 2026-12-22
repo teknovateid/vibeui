@@ -11,6 +11,7 @@
     'persist' => false,
     'syncUrl' => false,
     'id' => null,
+    'animation' => 'auto',
 ])
 
 @php
@@ -40,6 +41,8 @@
         clickable: @js((bool) $clickable),
         persist: @js((bool) $persist),
         syncUrl: @js(is_string($syncUrl) ? $syncUrl : ($syncUrl ? 'step' : false)),
+        animation: @js($animation !== false && $animation !== 'false' && $animation !== 'none'),
+        stepDirection: 1,
         steps: [],
         completedSteps: [],
 
@@ -378,6 +381,27 @@
             }
             this.$dispatch('vibe-stepper:change', { current: next, previous: prev, index: this.currentIndex, total: this.totalSteps });
             this.$dispatch('vibe-stepper:step-change', { current: next, previous: prev, index: this.currentIndex, total: this.totalSteps });
+            this.animateStepChange(prev, next);
+        },
+
+        animateStepChange(prev, next) {
+            if (!this.animation || !window.VibeMotion) return;
+            const prevIdx = this.steps.findIndex(s => String(s.value) === String(prev));
+            const nextIdx = this.steps.findIndex(s => String(s.value) === String(next));
+            const dir = (prevIdx !== -1 && nextIdx !== -1 && nextIdx < prevIdx) ? -1 : 1;
+            this.stepDirection = dir;
+            this.$nextTick(() => {
+                const panel = document.getElementById(this.stepperId + '-panel-' + String(next));
+                if (panel) {
+                    window.VibeMotion.play(panel, { opacity: [0.001, 1], x: [dir * 16, 0] }, { duration: 0.28, ease: 'outExpo' });
+                }
+                const stepItem = Array.from(this.$el.querySelectorAll('.vibe-stepper-item'))
+                    .find(el => el.getAttribute('vibe:stepper:step') === String(next));
+                const indicator = stepItem?.querySelector('.vibe-stepper-indicator');
+                if (indicator) {
+                    window.VibeMotion.play(indicator, { scale: [0.88, 1.06, 1] }, window.VibeMotion.SPRING.bouncy);
+                }
+            });
         },
 
         init() {
