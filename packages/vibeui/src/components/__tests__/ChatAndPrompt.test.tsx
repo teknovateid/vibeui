@@ -296,7 +296,7 @@ describe('React Chat, ChatBubble & TextareaPrompt', () => {
                 </Chat>
 
                 <Chat id="react-composed-empty" align="left" emptyTitle="Empty Thread">
-                    <ChatContent align="right" padding="lg" emptyDescription="Send a message to start" />
+                    <ChatContent align="right" className="p-6" emptyDescription="Send a message to start" />
                 </Chat>
             </div>,
         );
@@ -327,6 +327,7 @@ describe('React Chat, ChatBubble & TextareaPrompt', () => {
         const emptyLog = emptyComposed.querySelector('.vibe-chat-content')!;
         expect(emptyLog.className).toContain('vibe-chat-right');
         expect(emptyLog.className).toContain('p-6');
+        expect(emptyLog.className).not.toContain('p-4');
         expect(screen.getByText('Empty Thread')).toBeInTheDocument();
         expect(screen.getByText('Send a message to start')).toBeInTheDocument();
     });
