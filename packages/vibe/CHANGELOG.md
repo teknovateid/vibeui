@@ -2,6 +2,16 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.18.0] - 2026-12-22
+
+### 🐛 Bug Fixes
+- fix(playground): correct button class bindings for HTML and JS tabs (9c64b8a5)
+
+### 🧰 Maintenance & Documentation
+- Add advanced motion patterns, API reference, and playground to documentation (02719551)
+- Refactor empty state components to use a unified <vibe:empty> component (40b73f1a)
+
+
 ## [0.17.12] - 2026-12-22
 
 ### 🚀 Features
