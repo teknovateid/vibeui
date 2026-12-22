@@ -170,6 +170,7 @@ return [
             'buttons' => 'Array tombol dinamis / konfirmasi AI (`label`, `action`, `payload`, `type`: `\'button\' | \'pill\' | \'icon\' | \'dropdown\' | \'link\'`, `variant`, `icon`, `items`, `disabled`, `loading`) atau slot `<x-slot:buttons>`.',
             'buttonsPlacement' => 'Posisi bar tombol dinamis `buttons` (`\'below\'` di bawah gelembung atau `\'inside\'` di bagian bawah dalam gelembung).',
             'maxWidth' => 'Kelas batas lebar maksimum kolom gelembung pesan.',
+            'wrapperClass' => 'Kelas tambahan untuk wrapper baris luar `.vibe-chat-row` (`class` langsung menarget permukaan gelembung `.vibe-chat-bubble` lewat `twMerge`).',
             'locale' => 'Penimpa bahasa untuk status, penanda edit, serta label ARIA.',
         ],
         'helper_items' => [

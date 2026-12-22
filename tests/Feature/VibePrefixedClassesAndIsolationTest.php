@@ -333,12 +333,13 @@ test('calendar component uses vibe-calendar prefixed classes and radius token ru
         ->toContain('.vibe-calendar-dialog');
 });
 
-test('chat component uses vibe-chat prefixed alignment and bubble tail classes cleanly', function () {
+test('chat component uses vibe-chat prefixed alignment and typing animation classes cleanly', function () {
     $vibeCss = File::get(resource_path('css/vibe/vibe.css'));
     expect($vibeCss)
         ->toContain('.vibe-chat-split .vibe-chat-row-start')
         ->toContain('.vibe-chat-left .vibe-chat-row')
         ->toContain('.vibe-chat-right .vibe-chat-row')
-        ->toContain('.vibe-chat-bubble-tail')
-        ->toContain('.vibe-chat-typing-dot');
+        ->toContain('.vibe-chat-typing-dot')
+        ->not->toContain('.vibe-chat-bubble-tail')
+        ->not->toContain('.vibe-chat-text {');
 });

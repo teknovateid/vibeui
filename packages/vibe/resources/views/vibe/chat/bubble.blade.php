@@ -1,5 +1,9 @@
 @blaze
 
+@aware([
+    'align' => 'split',
+])
+
 @props([
     'id' => null,
     'position' => 'start', // start | end | left | right | incoming | outgoing
@@ -33,6 +37,7 @@
     'buttons' => [], // dynamic confirmation/CTA buttons array or named slot
     'buttonsPlacement' => 'below', // below | inside
     'maxWidth' => 'max-w-[85%] sm:max-w-[75%]',
+    'wrapperClass' => null,
     'locale' => null,
 ])
 
@@ -77,6 +82,14 @@
     };
 
     $tailClass = $tail && $resolvedVariant !== 'minimal' ? 'vibe-chat-bubble-tail' : '';
+    $radiusClasses = $resolvedVariant === 'minimal'
+        ? ''
+        : ($tail
+            ? ($align === 'right' || ($align !== 'left' && $normalizedPosition === 'end')
+                ? 'rounded-2xl rounded-tr-xs'
+                : 'rounded-2xl rounded-tl-xs')
+            : 'rounded-2xl');
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperClass ? ['class' => $wrapperClass] : []);
     $isPrimarySurface = $resolvedVariant === 'primary';
 
     $hasCustomAvatar = isset($avatarSlot) && $avatarSlot->isNotEmpty();
@@ -165,7 +178,8 @@
 
 <div
     @if ($id) id="{{ $id }}" @endif
-    {{ $attributes->twMerge(['class' => "vibe-chat-row {$rowPositionClass} group/chatrow flex items-start gap-2.5 w-full"]) }}
+    {{ $attributes->except(['class']) }}
+    {{ $wrapperAttrBag->twMerge(['class' => "vibe-chat-row {$rowPositionClass} group/chatrow flex items-start gap-2.5 w-full"]) }}
 >
     @if ($shouldRenderAvatar)
         <div class="vibe-chat-avatar shrink-0 mt-0.5">
@@ -220,7 +234,7 @@
         @endif
 
         <div class="vibe-chat-bubble-row flex items-start gap-1.5 max-w-full">
-            <div class="vibe-chat-bubble relative min-w-0 leading-relaxed transition-colors {{ $sizeClasses }} {{ $variantClasses }} {{ $tailClass }}">
+            <div {{ $attributes->only(['class'])->twMerge(['class' => trim("vibe-chat-bubble relative min-w-0 leading-relaxed transition-colors {$radiusClasses} {$sizeClasses} {$variantClasses} {$tailClass}")]) }}>
                 {{-- Optional Reply Quote --}}
                 @if ($hasReply && $resolvedReplyStyle !== 'above')
                     <vibe:partials.chat-bubble-reply
@@ -239,11 +253,11 @@
                 {{-- Message Text / Custom Body --}}
                 @if ($slot->isNotEmpty())
                     @if ($rich)
-                        <div class="vibe-chat-text vibe-chat-rich">{!! \Teknovate\VibeUi\Support\ChatRichFormatter::format((string) $slot) !!}</div>
+                        <div class="vibe-chat-text wrap-anywhere vibe-chat-rich">{!! \Teknovate\VibeUi\Support\ChatRichFormatter::format((string) $slot) !!}</div>
                     @elseif ($preserveWhitespace)
-                        <div class="vibe-chat-text whitespace-pre-wrap">{{ $slot }}</div>
+                        <div class="vibe-chat-text wrap-anywhere whitespace-pre-wrap">{{ $slot }}</div>
                     @else
-                        <div class="vibe-chat-text whitespace-pre-wrap">{{ new \Illuminate\Support\HtmlString(trim((string) $slot)) }}</div>
+                        <div class="vibe-chat-text wrap-anywhere whitespace-pre-wrap">{{ new \Illuminate\Support\HtmlString(trim((string) $slot)) }}</div>
                     @endif
                 @endif
 

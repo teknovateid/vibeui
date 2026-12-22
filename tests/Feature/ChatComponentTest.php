@@ -228,7 +228,7 @@ BLADE);
         ->toContain('Retry sending')
         ->toContain('vibe:chat-retry')
         ->toContain('<span class="sr-only">Sending...</span>')
-        ->toContain('<div class="vibe-chat-text whitespace-pre-wrap">Hello indented world</div>')
+        ->toContain('<div class="vibe-chat-text wrap-anywhere whitespace-pre-wrap">Hello indented world</div>')
         ->toContain('<strong>Summary</strong>')
         ->toContain('<ul><li>')
         ->toContain('<a href="/docs/blade/chat"')
@@ -563,4 +563,26 @@ BLADE);
         $src = File::get(resource_path("views/vibe/chat/{$part}.blade.php"));
         expect($src)->not->toContain('data-');
     }
+
+    $customClassHtml = Blade::render(<<<'BLADE'
+<vibe:chat id="custom-class-chat">
+    <vibe:chat.bubble class="text-lg rounded-none px-6" wrapperClass="mt-4" wire:key="msg-custom">Custom styled</vibe:chat.bubble>
+    <vibe:chat.typing class="rounded-full px-5" wrapperClass="mt-2" />
+</vibe:chat>
+BLADE);
+
+    expect($customClassHtml)
+        ->toMatch('/class="[^"]*vibe-chat-row[^"]*mt-4[^"]*"/s')
+        ->toContain('wire:key="msg-custom"')
+        ->toMatch('/class="[^"]*\bvibe-chat-bubble\s[^"]*text-lg[^"]*rounded-none[^"]*px-6[^"]*"/s')
+        ->toMatch('/class="[^"]*vibe-chat-row[^"]*vibe-chat-typing[^"]*mt-2[^"]*"/s')
+        ->toMatch('/class="[^"]*\bvibe-chat-bubble\s[^"]*rounded-full[^"]*px-5[^"]*"/s');
+
+    preg_match('/<div[^>]*wire:key="msg-custom"[^>]*>.*?<div[^>]*class="([^"]*\bvibe-chat-bubble\s[^"]*)"/s', $customClassHtml, $bubbleMatch);
+    expect($bubbleMatch[1] ?? '')
+        ->toContain('text-lg', 'rounded-none', 'px-6')
+        ->not->toContain('text-sm')
+        ->not->toContain('rounded-2xl')
+        ->not->toContain('rounded-tl-xs')
+        ->not->toContain('px-3.5');
 });

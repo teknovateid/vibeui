@@ -141,8 +141,9 @@ return [
                     'footer' => 'Custom React node replacing default status/edited footer.',
                     'actions' => 'Hover/focus-visible action controls displayed beside the bubble.',
                     'maxWidth' => 'Max-width utility class constraining bubble width.',
+                    'wrapperClassName' => 'Extra classes applied to the outer `.vibe-chat-row` wrapper (`className` styles the inner `.vibe-chat-bubble` surface directly via `cn`).',
                     'locale' => 'Locale override for status, edited, and ARIA labels.',
-                    'bubbleClassName' => 'Extra classes applied directly to the inner bubble surface.',
+                    'bubbleClassName' => 'Backward-compatible alias for `className` merged onto the inner `.vibe-chat-bubble` surface.',
                 ],
             ],
             'helpers' => [

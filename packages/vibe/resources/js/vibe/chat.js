@@ -319,9 +319,9 @@ export function vibeChat(config = {}) {
                 }
 
                 const bubble = document.createElement('div');
-                bubble.className = 'vibe-chat-bubble relative min-w-0 leading-relaxed px-3.5 py-2.5 text-sm bg-primary text-primary-foreground shadow-2xs vibe-chat-bubble-tail';
+                bubble.className = 'vibe-chat-bubble relative min-w-0 leading-relaxed px-3.5 py-2.5 text-sm rounded-2xl rounded-tr-xs bg-primary text-primary-foreground shadow-2xs vibe-chat-bubble-tail';
                 const textEl = document.createElement('div');
-                textEl.className = 'vibe-chat-text whitespace-pre-wrap';
+                textEl.className = 'vibe-chat-text wrap-anywhere whitespace-pre-wrap';
                 textEl.textContent = rawText;
                 bubble.appendChild(textEl);
                 col.appendChild(bubble);
@@ -349,7 +349,7 @@ export function vibeChat(config = {}) {
                 const col = document.createElement('div');
                 col.className = 'vibe-chat-col flex flex-col gap-1 min-w-0';
                 const bubble = document.createElement('div');
-                bubble.className = 'vibe-chat-bubble px-3.5 py-3 inline-flex items-center gap-1.5 bg-secondary text-secondary-foreground border border-border/50 vibe-chat-bubble-tail';
+                bubble.className = 'vibe-chat-bubble px-3.5 py-3 inline-flex items-center gap-1.5 rounded-2xl rounded-tl-xs bg-secondary text-secondary-foreground border border-border/50 vibe-chat-bubble-tail';
 
                 for (let i = 0; i < 3; i++) {
                     const dot = document.createElement('span');

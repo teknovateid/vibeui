@@ -330,6 +330,33 @@ describe('React Chat, ChatBubble & TextareaPrompt', () => {
         expect(emptyLog.className).not.toContain('p-4');
         expect(screen.getByText('Empty Thread')).toBeInTheDocument();
         expect(screen.getByText('Send a message to start')).toBeInTheDocument();
+
+        const customRender = render(
+            <Chat id="react-custom-bubble-class">
+                <ChatBubble className="text-lg rounded-none px-6" wrapperClassName="mt-4">
+                    Direct class bubble
+                </ChatBubble>
+                <ChatBubble className="text-base" bubbleClassName="px-8">
+                    Alias bubble
+                </ChatBubble>
+            </Chat>,
+        );
+        const rows = customRender.container.querySelectorAll('#react-custom-bubble-class .vibe-chat-row');
+        expect(rows[0].className).toContain('mt-4');
+        expect(rows[0].className).not.toContain('text-lg');
+        const firstBubble = rows[0].querySelector('.vibe-chat-bubble')!;
+        expect(firstBubble.className).toContain('text-lg');
+        expect(firstBubble.className).toContain('rounded-none');
+        expect(firstBubble.className).toContain('px-6');
+        expect(firstBubble.className).not.toContain('text-sm');
+        expect(firstBubble.className).not.toContain('rounded-2xl');
+        expect(firstBubble.className).not.toContain('rounded-tl-xs');
+        expect(firstBubble.className).not.toContain('px-3.5');
+
+        const secondBubble = rows[1].querySelector('.vibe-chat-bubble')!;
+        expect(secondBubble.className).toContain('text-base');
+        expect(secondBubble.className).toContain('px-8');
+        expect(secondBubble.className).not.toContain('px-3.5');
     });
 
     it('renders ChatConfirm variants (action, code, question, summary), guards double-submit, handles TTL expiry, and locks TextareaPrompt when blocking', async () => {

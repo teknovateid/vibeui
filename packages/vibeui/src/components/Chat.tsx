@@ -1139,6 +1139,7 @@ export const Chat = React.forwardRef<HTMLDivElement, ChatProps>(function Chat(
                             'vibe-chat-log flex flex-col',
                             alignClass,
                             gapClass,
+                            useFlexShell && 'flex-1 min-h-0',
                             isFramed
                                 ? cn(
                                       'p-4 overflow-y-auto overflow-x-hidden scrollbar',
@@ -1295,6 +1296,26 @@ export const ChatContent = React.forwardRef<HTMLDivElement, ChatContentProps>(fu
         }
     }, [children, hasChildren, notifyContentChange]);
 
+    const childContent = hasChildren ? (
+        children
+    ) : emptyState ? (
+        emptyState
+    ) : (
+        <Empty
+            variant="dashed"
+            size="sm"
+            title={emptyTitle ?? ctx?.emptyTitle ?? i18n.empty_title}
+            description={emptyDescription ?? ctx?.emptyDescription ?? i18n.empty_desc}
+        />
+    );
+
+    const wrappedChildren =
+        ctx && align !== undefined && align !== ctx.align ? (
+            <ChatContext.Provider value={{ ...ctx, align: resolvedAlign }}>{childContent}</ChatContext.Provider>
+        ) : (
+            childContent
+        );
+
     return (
         <div
             ref={setMergedRef}
@@ -1311,18 +1332,7 @@ export const ChatContent = React.forwardRef<HTMLDivElement, ChatContentProps>(fu
             )}
             {...props}
         >
-            {hasChildren ? (
-                children
-            ) : emptyState ? (
-                emptyState
-            ) : (
-                <Empty
-                    variant="dashed"
-                    size="sm"
-                    title={emptyTitle ?? ctx?.emptyTitle ?? i18n.empty_title}
-                    description={emptyDescription ?? ctx?.emptyDescription ?? i18n.empty_desc}
-                />
-            )}
+            {wrappedChildren}
         </div>
     );
 });
@@ -1457,7 +1467,9 @@ export interface ChatBubbleProps extends Omit<React.HTMLAttributes<HTMLDivElemen
     maxWidth?: string;
     /** Override UI locale ('en' | 'id'). */
     locale?: 'en' | 'id' | string;
-    /** Extra classes on the bubble surface element itself. */
+    /** Extra classes applied to the outer row wrapper element (.vibe-chat-row). */
+    wrapperClassName?: string;
+    /** Backward-compatible alias for extra classes on the bubble surface element itself (prefer className). */
     bubbleClassName?: string;
 }
 
@@ -1532,6 +1544,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
         maxWidth = 'max-w-[85%] sm:max-w-[75%]',
         locale,
         className,
+        wrapperClassName,
         bubbleClassName,
         children,
         ...props
@@ -1570,6 +1583,15 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
 
     const isPrimarySurface = resolvedVariant === 'primary';
     const tailClass = resolvedTail && resolvedVariant !== 'minimal' ? 'vibe-chat-bubble-tail' : '';
+    const effectiveAlign = chatCtx?.align ?? 'split';
+    const radiusClasses =
+        resolvedVariant === 'minimal'
+            ? ''
+            : resolvedTail
+              ? effectiveAlign === 'right' || (effectiveAlign !== 'left' && normalizedPosition === 'end')
+                  ? 'rounded-2xl rounded-tr-xs'
+                  : 'rounded-2xl rounded-tl-xs'
+              : 'rounded-2xl';
 
     const avatarCfg = React.useMemo(() => resolveAvatarConfig(avatar, name), [avatar, name]);
     const hasCustomAvatar = Boolean(avatarSlot);
@@ -2284,12 +2306,12 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
     const renderedBody = React.useMemo(() => {
         if (children === undefined || children === null || children === false) return null;
         if (rich && typeof children === 'string') {
-            return <div className="vibe-chat-text vibe-chat-rich">{renderRichText(children)}</div>;
+            return <div className="vibe-chat-text wrap-anywhere vibe-chat-rich">{renderRichText(children)}</div>;
         }
         if (!preserveWhitespace && typeof children === 'string') {
-            return <div className="vibe-chat-text whitespace-pre-wrap">{children.trim()}</div>;
+            return <div className="vibe-chat-text wrap-anywhere whitespace-pre-wrap">{children.trim()}</div>;
         }
-        return <div className="vibe-chat-text whitespace-pre-wrap">{children}</div>;
+        return <div className="vibe-chat-text wrap-anywhere whitespace-pre-wrap">{children}</div>;
     }, [children, preserveWhitespace, rich]);
 
     return (
@@ -2299,7 +2321,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
             className={cn(
                 'vibe-chat-row group/chatrow flex items-start gap-2.5 w-full',
                 rowPositionClass,
-                className,
+                wrapperClassName,
             )}
             {...props}
         >
@@ -2346,9 +2368,11 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(func
                     <div
                         className={cn(
                             'vibe-chat-bubble relative min-w-0 leading-relaxed transition-colors',
+                            radiusClasses,
                             sizeClasses,
                             getBubbleVariantClass(resolvedVariant),
                             tailClass,
+                            className,
                             bubbleClassName,
                         )}
                     >
@@ -2628,6 +2652,8 @@ export interface ChatTypingProps extends React.HTMLAttributes<HTMLDivElement> {
     label?: string;
     /** Directional bubble corner tail. */
     tail?: boolean;
+    /** Extra classes applied to the outer row wrapper element (.vibe-chat-row). */
+    wrapperClassName?: string;
     /** Override UI locale ('en' | 'id'). */
     locale?: 'en' | 'id' | string;
 }
@@ -2645,6 +2671,7 @@ export const ChatTyping = React.forwardRef<HTMLDivElement, ChatTypingProps>(func
         name,
         label,
         tail,
+        wrapperClassName,
         locale,
         className,
         ...props
@@ -2658,6 +2685,12 @@ export const ChatTyping = React.forwardRef<HTMLDivElement, ChatTypingProps>(func
     const normalizedPosition = normalizePosition(position);
     const rowPositionClass = normalizedPosition === 'end' ? 'vibe-chat-row-end' : 'vibe-chat-row-start';
     const resolvedTail = tail ?? chatCtx?.tail ?? true;
+    const effectiveAlign = chatCtx?.align ?? 'split';
+    const radiusClasses = resolvedTail
+        ? effectiveAlign === 'right' || (effectiveAlign !== 'left' && normalizedPosition === 'end')
+            ? 'rounded-2xl rounded-tr-xs'
+            : 'rounded-2xl rounded-tl-xs'
+        : 'rounded-2xl';
     const avatarCfg = React.useMemo(() => resolveAvatarConfig(avatar, name), [avatar, name]);
     const shouldRenderAvatar = showAvatar && Boolean(avatarCfg.src || avatarCfg.name || avatarCfg.initials);
 
@@ -2674,7 +2707,7 @@ export const ChatTyping = React.forwardRef<HTMLDivElement, ChatTypingProps>(func
             className={cn(
                 'vibe-chat-row vibe-chat-typing flex items-start gap-2.5 w-full',
                 rowPositionClass,
-                className,
+                wrapperClassName,
             )}
             {...props}
         >
@@ -2698,8 +2731,10 @@ export const ChatTyping = React.forwardRef<HTMLDivElement, ChatTypingProps>(func
                 <div
                     className={cn(
                         'vibe-chat-bubble px-3.5 py-3 inline-flex items-center gap-1.5',
+                        radiusClasses,
                         variantClass,
                         resolvedTail && 'vibe-chat-bubble-tail',
+                        className,
                     )}
                 >
                     <span

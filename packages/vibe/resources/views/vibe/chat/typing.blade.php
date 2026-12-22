@@ -1,5 +1,9 @@
 @blaze
 
+@aware([
+    'align' => 'split',
+])
+
 @props([
     'position' => 'start', // start | end | left | right | incoming | outgoing
     'variant' => 'secondary',
@@ -9,6 +13,7 @@
     'name' => null,
     'label' => null,
     'tail' => true,
+    'wrapperClass' => null,
     'locale' => null,
 ])
 
@@ -31,6 +36,12 @@
     };
 
     $tailClass = $tail ? 'vibe-chat-bubble-tail' : '';
+    $radiusClasses = $tail
+        ? ($align === 'right' || ($align !== 'left' && $normalizedPosition === 'end')
+            ? 'rounded-2xl rounded-tr-xs'
+            : 'rounded-2xl rounded-tl-xs')
+        : 'rounded-2xl';
+    $wrapperAttrBag = new \Illuminate\View\ComponentAttributeBag($wrapperClass ? ['class' => $wrapperClass] : []);
     $avatarCfg = is_array($avatar) ? $avatar : ($avatar ? ['src' => (string) $avatar] : []);
     $avatarSrc = $avatarCfg['src'] ?? null;
     $avatarName = $avatarCfg['name'] ?? $name;
@@ -48,7 +59,8 @@
 <div
     role="status"
     aria-label="{{ $resolvedAria }}"
-    {{ $attributes->twMerge(['class' => "vibe-chat-row {$rowPositionClass} vibe-chat-typing flex items-start gap-2.5 w-full"]) }}
+    {{ $attributes->except(['class']) }}
+    {{ $wrapperAttrBag->twMerge(['class' => "vibe-chat-row {$rowPositionClass} vibe-chat-typing flex items-start gap-2.5 w-full"]) }}
 >
     @if ($shouldRenderAvatar)
         <div class="vibe-chat-avatar shrink-0 mt-0.5">
@@ -68,7 +80,7 @@
             <span class="px-1 text-xs font-semibold text-foreground">{{ $name }}</span>
         @endif
 
-        <div class="vibe-chat-bubble px-3.5 py-3 inline-flex items-center gap-1.5 {{ $variantClasses }} {{ $tailClass }}">
+        <div {{ $attributes->only(['class'])->twMerge(['class' => trim("vibe-chat-bubble px-3.5 py-3 inline-flex items-center gap-1.5 {$radiusClasses} {$variantClasses} {$tailClass}")]) }}>
             <span class="vibe-chat-typing-dot size-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
             <span class="vibe-chat-typing-dot size-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
             <span class="vibe-chat-typing-dot size-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>

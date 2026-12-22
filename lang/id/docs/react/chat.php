@@ -141,8 +141,9 @@ return [
                     'footer' => 'Node React kustom menggantikan footer status/edit bawaan.',
                     'actions' => 'Kontrol aksi saat hover/fokus di sebelah gelembung.',
                     'maxWidth' => 'Kelas utilitas pembatas lebar maksimum kolom gelembung.',
+                    'wrapperClassName' => 'Kelas tambahan untuk wrapper baris luar `.vibe-chat-row` (`className` langsung menarget permukaan gelembung `.vibe-chat-bubble` lewat `cn`).',
                     'locale' => 'Penimpa bahasa untuk label status, edit, dan ARIA.',
-                    'bubbleClassName' => 'Kelas CSS tambahan langsung pada gelembung pesan.',
+                    'bubbleClassName' => 'Alias kompatibel mundur untuk `className` yang digabung ke permukaan `.vibe-chat-bubble`.',
                 ],
             ],
             'helpers' => [
