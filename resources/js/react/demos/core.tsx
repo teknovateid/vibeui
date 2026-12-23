@@ -17,6 +17,11 @@ import {
     Empty,
     Modal,
     ModalClose,
+    ModalContent,
+    ModalDescription,
+    ModalFooter,
+    ModalHeader,
+    ModalTitle,
     Separator,
     Skeleton,
     Stat,
@@ -1175,30 +1180,32 @@ export function ClipboardBankAccountDemo() {
     const toast = useVibeToast();
 
     return (
-        <Card className="w-full max-w-xl p-5 sm:p-6">
-            <div className="flex items-start justify-between gap-3">
-                <div>
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Bank Mandiri · Virtual Account</p>
-                    <p className="mt-0.5 text-sm font-medium text-foreground">PT Teknovate Digital Indonesia</p>
+        <Card className="w-full max-w-xl" padding="none">
+            <CardContent className="p-5 sm:p-6 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Bank Mandiri · Virtual Account</p>
+                        <p className="mt-0.5 text-sm font-medium text-foreground">PT Teknovate Digital Indonesia</p>
+                    </div>
+                    <Badge variant="info">Instant Verification</Badge>
                 </div>
-                <Badge variant="info">Instant Verification</Badge>
-            </div>
 
-            <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/40 px-4 py-3.5">
-                <span className="font-mono text-xl sm:text-3xl font-bold tracking-wide tabular-nums text-foreground select-all">
-                    8801 2345 6789 0120
-                </span>
-                <Clipboard
-                    mode="inline"
-                    variant="secondary"
-                    bubble="top"
-                    buttonText="Copy"
-                    copiedText="Copied"
-                    value="8801234567890120"
-                    className="shrink-0 self-start sm:self-auto"
-                    onCopy={() => toast.success('Account number copied to clipboard.')}
-                />
-            </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/40 px-4 py-3.5">
+                    <span className="font-mono text-xl sm:text-3xl font-bold tracking-wide tabular-nums text-foreground select-all">
+                        8801 2345 6789 0120
+                    </span>
+                    <Clipboard
+                        mode="inline"
+                        variant="secondary"
+                        bubble="top"
+                        buttonText="Copy"
+                        copiedText="Copied"
+                        value="8801234567890120"
+                        className="shrink-0 self-start sm:self-auto"
+                        onCopy={() => toast.success('Account number copied to clipboard.')}
+                    />
+                </div>
+            </CardContent>
         </Card>
     );
 }
@@ -1614,21 +1621,12 @@ export function SkeletonModalDemo() {
                 Inspect Member in Modal
             </Button>
 
-            <Modal
-                open={open}
-                onOpenChange={handleOpenChange}
-                size="md"
-                title="Member Profile Details"
-                description="Shows a layout-matched skeleton placeholder while fetching modal data."
-                footer={
-                    <div className="flex w-full items-center justify-end gap-2">
-                        <Button variant="secondary" onClick={startAsyncLoad} disabled={loading}>
-                            Reload Skeleton
-                        </Button>
-                        <ModalClose />
-                    </div>
-                }
-            >
+            <Modal open={open} onOpenChange={handleOpenChange} size="md">
+                <ModalHeader>
+                    <ModalTitle>Member Profile Details</ModalTitle>
+                    <ModalDescription>Shows a layout-matched skeleton placeholder while fetching modal data.</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
                 <p role="status" className="sr-only">
                     {statusText}
                 </p>
@@ -1677,6 +1675,13 @@ export function SkeletonModalDemo() {
                         </p>
                     </Skeleton>
                 </div>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={startAsyncLoad} disabled={loading}>
+                        Reload Skeleton
+                    </Button>
+                    <ModalClose />
+                </ModalFooter>
             </Modal>
         </>
     );

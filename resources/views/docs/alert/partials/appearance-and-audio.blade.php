@@ -8,39 +8,43 @@
     <div class="space-y-4">
         <vibe:preview :title="__('docs/alert.blur.preview_title')">
             <vibe:preview.code>
-{{-- 1. Blurred Center Alert (triggers ambient glow + frosted backdrop) --}}
-vibeAlert({
+<\vibe:button variant="destructive" @click="vibeAlert({
     type: 'error',
     blur: 'lg',
-    title: '{{ __('docs/alert.blur.blur_center_title') }}',
-    message: '{{ __('docs/alert.blur.blur_center_msg') }}'
-});
+    title: 'Critical Error',
+    message: 'Frosted backdrop with ambient glow.'
+})">
+    Blurred Center Alert
+</\vibe:button>
 
-{{-- 2. Without Blur (disables backdrop blur, ambient glow, and default scrim) --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'info',
     blur: false,
-    title: '{{ __('docs/alert.blur.no_blur_title') }}',
-    message: '{{ __('docs/alert.blur.no_blur_msg') }}'
-});
+    title: 'No Blur',
+    message: 'Disables backdrop blur and ambient glow.'
+})">
+    Without Blur
+</\vibe:button>
 
-{{-- 3. Dimmed Scrim Without Blur --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'warning',
     blur: 'none',
     blocking: true,
-    title: '{{ __('docs/alert.blur.no_blur_blocking_title') }}',
-    message: '{{ __('docs/alert.blur.no_blur_blocking_msg') }}'
-});
+    title: 'Dimmed Scrim',
+    message: 'Solid dim overlay without blur.'
+})">
+    Dimmed No Blur
+</\vibe:button>
 
-{{-- 4. Non-Centered Blurred Alert (border + minimal ambient only) --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'success',
     position: 'top-right',
     blur: 'md',
-    title: '{{ __('docs/alert.blur.corner_blur_title') }}',
-    message: '{{ __('docs/alert.blur.corner_blur_msg') }}'
-});
+    title: 'Corner Alert',
+    message: 'Minimal border and ambient glow.'
+})">
+    Corner Blur
+</\vibe:button>
             </vibe:preview.code>
             @php
                 $blurDemos = [
@@ -107,37 +111,41 @@ vibeAlert({
     <div class="space-y-4">
         <vibe:preview :title="__('docs/alert.sound_timeout.preview_title')">
             <vibe:preview.code>
-{{-- 1. Built-in Web Audio preset ('chime', 'pop', 'beep') --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'success',
     sound: 'chime',
-    title: '{{ __('docs/alert.sound_timeout.preset_title') }}',
-    message: '{{ __('docs/alert.sound_timeout.preset_msg') }}'
-});
+    title: 'Sound Preset',
+    message: 'Plays built-in Web Audio chime.'
+})">
+    Chime Preset
+</\vibe:button>
 
-{{-- 2. Custom audio URL / asset path --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'info',
-    sound: '{{ asset('vibe/sounds/mixkit-software-interface-remove-2576.wav') }}',
-    title: '{{ __('docs/alert.sound_timeout.custom_url_title') }}',
-    message: '{{ __('docs/alert.sound_timeout.custom_url_msg') }}'
-});
+    sound: '/vibe/sounds/mixkit-software-interface-remove-2576.wav',
+    title: 'Custom Sound',
+    message: 'Plays an external audio asset.'
+})">
+    Custom URL
+</\vibe:button>
 
-{{-- 3. Without Sound (silenced per alert via false, null, or 'none') --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'success',
     sound: false,
-    title: '{{ __('docs/alert.sound_timeout.muted_title') }}',
-    message: '{{ __('docs/alert.sound_timeout.muted_msg') }}'
-});
+    title: 'Muted Alert',
+    message: 'Silenced for this alert only.'
+})">
+    Without Sound
+</\vibe:button>
 
-{{-- 4. Sticky alert (disable auto-dismiss) --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'warning',
     timeout: false,
-    title: '{{ __('docs/alert.sound_timeout.sticky_title') }}',
-    message: '{{ __('docs/alert.sound_timeout.sticky_msg') }}'
-});
+    title: 'Sticky Alert',
+    message: 'Stays visible until dismissed manually.'
+})">
+    Sticky Alert
+</\vibe:button>
             </vibe:preview.code>
             @php
                 $audioDemos = [
@@ -211,19 +219,30 @@ vibeAlert({
 >
     <vibe:preview :title="__('docs/alert.positions.preview_title')">
         <vibe:preview.code>
-{{-- 7 Screen Anchors --}}
-vibeAlert({ position: 'top-right', type: 'info', message: '{{ __('docs/alert.positions.demo_msg', ['position' => 'top-right']) }}' });
-vibeAlert({ position: 'center', type: 'info', message: '{{ __('docs/alert.positions.demo_msg', ['position' => 'center']) }}' });
-vibeAlert({ position: 'bottom-right', type: 'info', message: '{{ __('docs/alert.positions.demo_msg', ['position' => 'bottom-right']) }}' });
+<\vibe:button variant="secondary" @click="vibeAlert({ position: 'top-right', type: 'info', message: 'Anchored at top-right' })">
+    Top Right
+</\vibe:button>
+<\vibe:button variant="primary" @click="vibeAlert({ position: 'center', type: 'info', message: 'Anchored at center' })">
+    Center
+</\vibe:button>
+<\vibe:button variant="secondary" @click="vibeAlert({ position: 'bottom-right', type: 'info', message: 'Anchored at bottom-right' })">
+    Bottom Right
+</\vibe:button>
 
-{{-- Body Alignment & Custom Bare Colored Icon --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({ type: 'info', align: 'start', title: 'Start Aligned', message: 'Left-aligned alert body.' })">
+    Align Start
+</\vibe:button>
+<\vibe:button variant="secondary" @click="vibeAlert({ type: 'info', align: 'end', title: 'End Aligned', message: 'Right-aligned alert body.' })">
+    Align End
+</\vibe:button>
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'success',
-    align: 'start',
-    icon: '<svg class="size-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/></svg>',
-    title: '{{ __('docs/alert.positions.custom_icon_title') }}',
-    message: '{{ __('docs/alert.positions.custom_icon_msg') }}'
-});
+    icon: '<svg class=&quot;size-9&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot;><path stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; d=&quot;M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z&quot;/></svg>',
+    title: 'Custom Icon',
+    message: 'Render any inline SVG icon.'
+})">
+    Custom Icon
+</\vibe:button>
         </vibe:preview.code>
         @php
             $positionAnchorItems = ['top-left' => 'top_left', 'top-center' => 'top_center', 'top-right' => 'top_right', 'center' => 'center', 'bottom-left' => 'bottom_left', 'bottom-center' => 'bottom_center', 'bottom-right' => 'bottom_right'];

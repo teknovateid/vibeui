@@ -47,16 +47,23 @@ JS;
         }">
             <vibe:preview :title="__('docs/typography.families.preview_title')" :center="false">
                 <vibe:preview.code>
-{{-- Built-in fonts registered via vite.config.js & resources/css/vibe/app.css --}}
-<h1 class="font-sans text-3xl font-bold tracking-tight">
-    {{ __('docs/typography.families.specimen_heading') }}
-</h1>
-<p class="font-sans text-base text-muted-foreground leading-relaxed max-w-[65ch]">
-    {{ __('docs/typography.families.specimen_body') }}
-</p>
-<code class="font-mono text-xs vibe-code-inline">
-    {{ __('docs/typography.families.mono_sample') }}
-</code>
+<div x-data="{ activeFont: 'Figtree' }" class="space-y-5">
+    <\vibe:button.group variant="ghost" class="flex-wrap gap-2 p-0">
+        <\vibe:button variant="secondary" @click="activeFont = 'Figtree'">Figtree</\vibe:button>
+        <\vibe:button variant="secondary" @click="activeFont = 'Inter'">Inter</\vibe:button>
+        <\vibe:button variant="secondary" @click="activeFont = 'Outfit'">Outfit</\vibe:button>
+    </\vibe:button.group>
+
+    <\vibe:card class="p-5 sm:p-6 space-y-4">
+        <p class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground text-balance">
+            Built for clarity and fast scanning.
+        </p>
+        <p class="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
+            Balanced line heights and semantic font roles keep dashboards readable.
+        </p>
+        <code class="vibe-code-inline text-xs">tabular-nums font-mono</code>
+    </\vibe:card>
+</div>
                 </vibe:preview.code>
 
                 <div class="p-4 sm:p-6 space-y-5 w-full">
@@ -123,16 +130,22 @@ JS;
     >
         <vibe:preview :title="__('docs/typography.scale.preview_title')" :center="false">
             <vibe:preview.code>
-<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground text-balance">
-    {{ __('docs/typography.scale.roles.h1.sample') }}
-</h1>
-<p class="vibe-lead">
-    {{ __('docs/typography.scale.roles.lead.sample') }}
-</p>
-<p class="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
-    {{ __('docs/typography.scale.roles.body.sample') }}
-</p>
-<p class="text-2xl font-bold tabular-nums">$12,480.00</p>
+<div class="space-y-5">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-foreground text-balance">Page Heading</h1>
+    <p class="vibe-lead">Supporting lead paragraph.</p>
+    <p class="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">Body copy styled for readability.</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <\vibe:card class="p-4 space-y-1">
+            <span class="text-xs font-semibold text-muted-foreground">Proportional</span>
+            <div class="font-mono text-sm">111,111.00 / 888,888.88</div>
+        </\vibe:card>
+        <\vibe:card class="p-4 space-y-1 border-primary/40">
+            <span class="text-xs font-semibold text-primary">Tabular (tabular-nums)</span>
+            <div class="font-mono tabular-nums text-sm">111,111.00 / 888,888.88</div>
+        </\vibe:card>
+    </div>
+</div>
             </vibe:preview.code>
 
             <div class="w-full p-4 sm:p-6 space-y-5">

@@ -157,9 +157,29 @@
     >
         <vibe:preview :title="__('docs/breadcrumb.icons_separators.preview_title')" :center="false">
             <vibe:preview.code>
-<\vibe:breadcrumb :title="false" separator="slash">...</\vibe:breadcrumb>
-<\vibe:breadcrumb :title="false" separator="arrow">...</\vibe:breadcrumb>
-<\vibe:breadcrumb :title="false" separator="dot">...</\vibe:breadcrumb>
+<\vibe:breadcrumb :title="false" separator="chevron" wrap>
+    <\vibe:breadcrumb.item href="#">Home</\vibe:breadcrumb.item>
+    <\vibe:breadcrumb.item href="#">Orders</\vibe:breadcrumb.item>
+    <\vibe:breadcrumb.item active>Invoice</\vibe:breadcrumb.item>
+</\vibe:breadcrumb>
+
+<\vibe:breadcrumb :title="false" separator="slash" wrap>
+    <\vibe:breadcrumb.item href="#">Home</\vibe:breadcrumb.item>
+    <\vibe:breadcrumb.item href="#">Orders</\vibe:breadcrumb.item>
+    <\vibe:breadcrumb.item active>Invoice</\vibe:breadcrumb.item>
+</\vibe:breadcrumb>
+
+<\vibe:breadcrumb :title="false" separator="arrow" wrap>
+    <\vibe:breadcrumb.item href="#">Home</\vibe:breadcrumb.item>
+    <\vibe:breadcrumb.item href="#">Orders</\vibe:breadcrumb.item>
+    <\vibe:breadcrumb.item active>Invoice</\vibe:breadcrumb.item>
+</\vibe:breadcrumb>
+
+<\vibe:breadcrumb :title="false" separator="dot" wrap>
+    <\vibe:breadcrumb.item href="#">Home</\vibe:breadcrumb.item>
+    <\vibe:breadcrumb.item href="#">Orders</\vibe:breadcrumb.item>
+    <\vibe:breadcrumb.item active>Invoice</\vibe:breadcrumb.item>
+</\vibe:breadcrumb>
             </vibe:preview.code>
 
             <div class="w-full space-y-5">

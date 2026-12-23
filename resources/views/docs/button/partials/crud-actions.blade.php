@@ -32,16 +32,21 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <\vibe:input name="name" label="{{ __('docs/button.button_show.field_name') }}" />
-            <\vibe:input name="email" label="{{ __('docs/button.button_show.field_email') }}" />
-            <\vibe:select name="role" label="{{ __('docs/button.button_show.field_role') }}" :options="['admin' => __('docs/button.button_show.role_admin'), 'user' => __('docs/button.button_show.role_user')]" />
+            <\vibe:input name="name" label="Full Name" />
+            <\vibe:input name="email" label="Email" />
+            <\vibe:textarea name="bio" label="Bio" class="sm:col-span-2" rows="2" />
+            <\vibe:select name="role" label="Role" :options="['admin' => 'Admin', 'user' => 'User']" />
             <div class="flex items-center pt-5">
-                <\vibe:switch name="is_active" label="{{ __('docs/button.button_show.field_active') }}" />
+                <\vibe:switch name="is_active" label="Active" />
             </div>
         </div>
 
         <\vibe:table dense>
-            ...
+            <\vibe:table.header>
+                <\vibe:table.column class="w-12 text-center">#</\vibe:table.column>
+                <\vibe:table.column>Product</\vibe:table.column>
+                <\vibe:table.column class="text-right">Price</\vibe:table.column>
+            </\vibe:table.header>
             <tbody vibe:show:each="products">
                 <template>
                     <tr>
@@ -81,6 +86,58 @@
                     </div>
                 </div>
             </div>
+
+            <vibe:modal id="user-detail-modal" max-width="2xl">
+                <div class="p-6 space-y-6">
+                    <div class="flex items-center gap-4">
+                        <vibe:avatar vibe:show="avatar" size="xl" />
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 vibe:toc:ignore class="text-lg font-bold text-foreground" vibe:show="name"></h3>
+                                <vibe:badge variant="success" vibe:show="status"></vibe:badge>
+                            </div>
+                            <p class="text-xs text-muted-foreground" vibe:show="email"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <vibe:input name="name" :label="__('docs/button.button_show.field_name')" />
+                        <vibe:input name="email" :label="__('docs/button.button_show.field_email')" />
+                        <vibe:textarea name="bio" :label="__('docs/button.button_show.field_bio')" class="sm:col-span-2" rows="2" />
+                        <vibe:select name="role" :label="__('docs/button.button_show.field_role')" :options="['admin' => __('docs/button.button_show.role_admin'), 'user' => __('docs/button.button_show.role_user')]" />
+                        <div class="flex items-center pt-5">
+                            <vibe:switch name="is_active" :label="__('docs/button.button_show.field_active')" />
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 vibe:toc:ignore class="text-xs font-semibold text-foreground uppercase tracking-wider">
+                            {{ __('docs/button.button_show.products_heading') }}
+                        </h4>
+                        <vibe:table dense>
+                            <vibe:table.header>
+                                <vibe:table.column class="w-12 text-center">{{ __('docs/button.button_show.col_no') }}</vibe:table.column>
+                                <vibe:table.column>{{ __('docs/button.button_show.col_product') }}</vibe:table.column>
+                                <vibe:table.column class="text-right">{{ __('docs/button.button_show.col_price') }}</vibe:table.column>
+                            </vibe:table.header>
+                            <tbody vibe:show:each="products" class="divide-y divide-border/60">
+                                <template>
+                                    <tr class="hover:bg-muted/30 transition-colors">
+                                        <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe:show="$iteration"></td>
+                                        <td class="py-2.5 px-3 font-medium text-foreground" vibe:show="name"></td>
+                                        <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe:show="price"></td>
+                                    </tr>
+                                </template>
+                                <tr vibe:show:empty class="show-empty hidden">
+                                    <td colspan="3" class="py-4 text-center text-xs text-muted-foreground">
+                                        {{ __('docs/button.button_show.empty_products') }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </vibe:table>
+                    </div>
+                </div>
+            </vibe:modal>
         </vibe:preview>
 
         <div class="space-y-4">
@@ -136,58 +193,6 @@
             </div>
         </div>
     </div>
-
-    <vibe:modal id="user-detail-modal" max-width="2xl">
-        <div class="p-6 space-y-6">
-            <div class="flex items-center gap-4">
-                <vibe:avatar vibe:show="avatar" size="xl" />
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h3 vibe:toc:ignore class="text-lg font-bold text-foreground" vibe:show="name"></h3>
-                        <vibe:badge variant="success" vibe:show="status"></vibe:badge>
-                    </div>
-                    <p class="text-xs text-muted-foreground" vibe:show="email"></p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <vibe:input name="name" :label="__('docs/button.button_show.field_name')" />
-                <vibe:input name="email" :label="__('docs/button.button_show.field_email')" />
-                <vibe:textarea name="bio" :label="__('docs/button.button_show.field_bio')" class="sm:col-span-2" rows="2" />
-                <vibe:select name="role" :label="__('docs/button.button_show.field_role')" :options="['admin' => __('docs/button.button_show.role_admin'), 'user' => __('docs/button.button_show.role_user')]" />
-                <div class="flex items-center pt-5">
-                    <vibe:switch name="is_active" :label="__('docs/button.button_show.field_active')" />
-                </div>
-            </div>
-
-            <div class="space-y-2">
-                <h4 vibe:toc:ignore class="text-xs font-semibold text-foreground uppercase tracking-wider">
-                    {{ __('docs/button.button_show.products_heading') }}
-                </h4>
-                <vibe:table dense>
-                    <vibe:table.header>
-                        <vibe:table.column class="w-12 text-center">{{ __('docs/button.button_show.col_no') }}</vibe:table.column>
-                        <vibe:table.column>{{ __('docs/button.button_show.col_product') }}</vibe:table.column>
-                        <vibe:table.column class="text-right">{{ __('docs/button.button_show.col_price') }}</vibe:table.column>
-                    </vibe:table.header>
-                    <tbody vibe:show:each="products" class="divide-y divide-border/60">
-                        <template>
-                            <tr class="hover:bg-muted/30 transition-colors">
-                                <td class="py-2.5 px-3 text-center text-xs text-muted-foreground" vibe:show="$iteration"></td>
-                                <td class="py-2.5 px-3 font-medium text-foreground" vibe:show="name"></td>
-                                <td class="py-2.5 px-3 text-right font-semibold text-primary" vibe:show="price"></td>
-                            </tr>
-                        </template>
-                        <tr vibe:show:empty class="show-empty hidden">
-                            <td colspan="3" class="py-4 text-center text-xs text-muted-foreground">
-                                {{ __('docs/button.button_show.empty_products') }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </vibe:table>
-            </div>
-        </div>
-    </vibe:modal>
 </x-docs.ui.section>
 
 {{-- Subcomponent 3: Edit (<vibe:button.edit>) --}}
@@ -409,6 +414,12 @@
         <vibe:preview :title="__('docs/button.button_delete.preview_table_title')">
             <vibe:preview.code>
 <\vibe:table dense>
+    <\vibe:table.header>
+        <\vibe:table.column>User</\vibe:table.column>
+        <\vibe:table.column>Email</\vibe:table.column>
+        <\vibe:table.column>Role</\vibe:table.column>
+        <\vibe:table.column align="right">Action</\vibe:table.column>
+    </\vibe:table.header>
     <\vibe:table.rows>
         <\vibe:table.row>
             <\vibe:table.cell variant="strong">Masum Parvej</\vibe:table.cell>
@@ -417,7 +428,7 @@
             <\vibe:table.cell align="right">
                 <div class="flex items-center justify-end gap-1">
                     <\vibe:button.show :url="route('docs.button.show-demo')" target="user-detail-modal" size="icon-xs" variant="ghost" />
-                    <\vibe:button.delete size="icon-xs" variant="ghost" action="..." />
+                    <\vibe:button.delete size="icon-xs" variant="ghost" action="handleDelete()" />
                 </div>
             </\vibe:table.cell>
         </\vibe:table.row>

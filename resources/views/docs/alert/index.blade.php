@@ -357,61 +357,58 @@
     >
         <vibe:preview :title="__('docs/alert.callbacks.preview_title')">
             <vibe:preview.code>
-{{-- 1. On Confirm -> Toast, On Cancel -> New Confirmation Alert --}}
-vibeAlert({
+<\vibe:button variant="primary" @click="vibeAlert({
     type: 'confirm',
-    title: '{{ __('docs/alert.callbacks.cancel_confirm_title') }}',
-    message: '{{ __('docs/alert.callbacks.cancel_confirm_msg') }}',
+    title: 'Publish changes?',
+    message: 'Confirm to publish or cancel to abort.',
     confirmButton: {
-        text: '{{ __('docs/alert.callbacks.save_publish_btn') }}',
-        action: () => $vibe.toast.success('{{ __('docs/alert.callbacks.published_toast') }}')
+        text: 'Save & Publish',
+        action: () => $vibe.toast.success('Published!')
     },
     closeButton: {
-        text: '{{ __('docs/alert.callbacks.cancel_btn') }}',
+        text: 'Cancel',
         action: () => vibeAlert({
             type: 'confirm',
-            title: '{{ __('docs/alert.callbacks.abort_title') }}',
-            message: '{{ __('docs/alert.callbacks.abort_msg') }}',
+            title: 'Discard draft?',
+            message: 'Unsaved edits will be lost.',
             confirmButton: {
-                text: '{{ __('docs/alert.callbacks.abort_yes_btn') }}',
+                text: 'Yes, discard',
                 class: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-                action: () => $vibe.toast.warning('{{ __('docs/alert.callbacks.aborted_toast') }}')
+                action: () => $vibe.toast.warning('Draft discarded.')
             },
-            closeButton: { text: '{{ __('docs/alert.callbacks.keep_editing_btn') }}' }
+            closeButton: { text: 'Keep editing' }
         })
     }
-});
+})">
+    Confirm -> Toast / Cancel -> Confirm
+</\vibe:button>
 
-{{-- 2. Reversed: On Confirm -> Follow-up Alert, On Cancel -> Info Toast --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'confirm',
-    title: '{{ __('docs/alert.callbacks.confirm_alert_title') }}',
-    message: '{{ __('docs/alert.callbacks.confirm_alert_msg') }}',
+    title: 'Run migration?',
+    message: 'Proceed to apply schema changes.',
     confirmButton: {
-        text: '{{ __('docs/alert.callbacks.proceed_btn') }}',
+        text: 'Proceed',
         action: () => vibeAlert({
             type: 'success',
-            title: '{{ __('docs/alert.callbacks.step2_done_title') }}',
-            message: '{{ __('docs/alert.callbacks.step2_done_msg') }}'
+            title: 'Migration complete',
+            message: 'All tables updated.'
         })
     },
     closeButton: {
-        text: '{{ __('docs/alert.callbacks.cancel_btn') }}',
-        action: () => $vibe.toast.info('{{ __('docs/alert.callbacks.cancelled_toast') }}')
+        text: 'Cancel',
+        action: () => $vibe.toast.info('Migration cancelled.')
     }
-});
+})">
+    Confirm -> Alert / Cancel -> Toast
+</\vibe:button>
 
-{{-- 3. FIFO Confirm Queue (2 confirmations triggered together run sequentially) --}}
-$vibe.alert.confirm({
-    title: '{{ __('docs/alert.callbacks.queue_step1_title') }}',
-    message: '{{ __('docs/alert.callbacks.queue_step1_msg') }}',
-    confirmButton: { text: '{{ __('docs/alert.callbacks.next_btn') }}', action: () => $vibe.toast.info('{{ __('docs/alert.callbacks.queue_step1_done') }}') }
-});
-$vibe.alert.confirm({
-    title: '{{ __('docs/alert.callbacks.queue_step2_title') }}',
-    message: '{{ __('docs/alert.callbacks.queue_step2_msg') }}',
-    confirmButton: { text: '{{ __('docs/alert.callbacks.finish_btn') }}', action: () => $vibe.toast.success('{{ __('docs/alert.callbacks.queue_step2_done') }}') }
-});
+<\vibe:button variant="secondary" @click="
+    $vibe.alert.confirm({ title: 'Step 1', message: 'Confirm step 1.', confirmButton: { text: 'Next', action: () => $vibe.toast.info('Step 1 done') } });
+    $vibe.alert.confirm({ title: 'Step 2', message: 'Confirm step 2.', confirmButton: { text: 'Finish', action: () => $vibe.toast.success('All done') } });
+">
+    Queued Confirmations (FIFO)
+</\vibe:button>
             </vibe:preview.code>
             @php
                 $callbacksConfig = [

@@ -20,6 +20,7 @@ import {
     NavLabel,
     NavPinned,
     Sheet,
+    SheetContent,
     Show,
     ShowEach,
     ShowList,
@@ -1069,7 +1070,7 @@ export function NavMinifiedSheetDemo() {
                 showToggle
                 showClose={false}
             >
-                <div className="p-2.5 flex-1 overflow-y-auto">
+                <SheetContent className="p-2.5">
                     <Nav variant="sidebar" density="compact">
                         <NavItem active href="#overview" onClick={(e) => e.preventDefault()} icon={<PlusIcon />}>
                             {minified ? '' : 'Overview'}
@@ -1078,7 +1079,7 @@ export function NavMinifiedSheetDemo() {
                             {minified ? '' : 'Analytics'}
                         </NavItem>
                     </Nav>
-                </div>
+                </SheetContent>
             </Sheet>
             <div className="flex-1 p-4 flex flex-col items-center justify-center gap-2">
                 <p className="text-xs text-muted-foreground">{minified ? 'Minified icon rail (64px)' : 'Expanded sidebar (210px)'}</p>

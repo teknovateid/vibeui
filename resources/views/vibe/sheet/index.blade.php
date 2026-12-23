@@ -202,7 +202,10 @@
 
     $sheetXDataExpr = "typeof window.vibeSheet === 'function' ? window.vibeSheet({$sheetConfigJson}) : Object.assign({$sheetConfigJson}, { isResizing: false, isExpanding: false, isEntering: false, isClosing: false, isPopping: false, isInitialized: false, lastTriggerTime: 0, startSize: 0, startPos: 0, isMobile: typeof window !== 'undefined' ? window.innerWidth < 768 : false, get isHorizontal() { return this.position === 'left' || this.position === 'right'; }, get usesOverlayGpuTransition() { return (this.layout === 'fixed' || this.layout === 'absolute') && this.behavior === 'collapsible'; }, get normalizedAnimation() { if (!this.animation || this.animation === false || this.animation === 'false' || this.animation === 'none') return null; if (this.animation === true || this.animation === 'auto' || this.animation === 'slide') return 'slide'; return ['fade-up', 'pop', 'bounce', 'pulse', 'wobble', 'shake'].includes(this.animation) ? this.animation : null; }, get usesOverlayEntryKeyframe() { var a = this.normalizedAnimation; return Boolean(a && a !== 'pulse' && (this.layout === 'fixed' || this.layout === 'absolute')); }, get activeAnimationClass() { var c = []; if (this.isPopping) c.push('animate-vibe-dismiss-pop'); var a = this.normalizedAnimation; if (this.state !== 'collapsed' && a === 'pulse') c.push('animate-vibe-pulse'); if (this.isEntering) { if (a === 'slide' && (this.layout === 'fixed' || this.layout === 'absolute')) c.push('animate-vibe-slide-' + (this.position || 'right')); else if (a === 'fade-up') c.push('animate-vibe-fade-up'); else if (a === 'pop') c.push('animate-vibe-pop'); else if (a === 'bounce') c.push('animate-vibe-bounce'); else if (a === 'wobble') c.push('animate-vibe-wobble'); else if (a === 'shake' && !c.includes('animate-vibe-shake')) c.push('animate-vibe-shake'); } return c.join(' '); }, get currentSize() { if (this.isResizing || this.behavior === 'static') return this.size; if (!this.usesOverlayGpuTransition && this.state === 'collapsed') return 0; if (this.state === 'minified') return this.isMobile ? 0 : this.minifiedSize; if (this.isMobile) { if (this.mobileSize === 'full') return '100%'; var n = parseInt(this.mobileSize, 10) || 280; var m = this.isHorizontal ? Math.min(n, window.innerWidth - 48) : Math.min(n, window.innerHeight - 48); return Math.max(0, m); } return this.size; }, toggle() {}, close() {}, open() {}, saveToStorage() {}, startResize() {}, doResize() {}, stopResize() {}, stepResize() {}, handleOutsideClick() {}, handleEscape() {}, triggerPop() {}, handleBackdropClick() {}, handleAnimationEnd() {}, init() { var self = this; var attach = function() { if (self._vibeSheetBound || typeof window.vibeSheet !== 'function') return; self._vibeSheetBound = true; var comp = window.vibeSheet({$sheetConfigJson}); Object.keys(comp).forEach(function(k) { if (k !== 'init' && k !== 'isHorizontal' && k !== 'currentSize' && k !== 'usesOverlayGpuTransition' && k !== 'normalizedAnimation' && k !== 'usesOverlayEntryKeyframe' && k !== 'activeAnimationClass' && typeof comp[k] === 'function') { self[k] = comp[k]; } }); comp.init.call(self); }; if (typeof window.vibeSheet === 'function') { attach(); } else { window.addEventListener('vibe-sheet-ready', attach, { once: true }); } } })";
 
-    $sheetWindowEventsAttr = "@mouseup.window=\"stopResize()\" @touchend.window=\"stopResize()\" @touchcancel.window=\"stopResize()\" @mousemove.window=\"doResize(\$event)\" @touchmove.window=\"doResize(\$event)\" @open-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { lastTriggerTime = Date.now(); state = 'expanded'; saveToStorage(); }\" @close-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}' || t === '*' || !t) { state = 'collapsed'; saveToStorage(); }\" @toggle-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { lastTriggerTime = Date.now(); toggle(); }\" @keydown.escape.window=\"handleEscape()\"";
+    $xPersist = $attributes->get('x-persist');
+    $sheetAttributes = $xPersist !== null ? $attributes->except('x-persist') : $attributes;
+
+    $sheetWindowEventsAttr = "@mouseup.window=\"stopResize()\" @touchend.window=\"stopResize()\" @touchcancel.window=\"stopResize()\" @open-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { lastTriggerTime = Date.now(); state = 'expanded'; saveToStorage(); }\" @close-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}' || t === '*' || !t) { state = 'collapsed'; saveToStorage(); }\" @toggle-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { lastTriggerTime = Date.now(); toggle(); }\" @keydown.escape.window=\"handleEscape()\"";
     $sheetInitialInlineStyle = ($position === 'left' || $position === 'right' ? "width: {$initialSize}px" : "height: {$initialSize}px") . ($initialSize === 0 ? '; border-width: 0px' : '');
     $sheetAlpineStyleExpr = "[isHorizontal ? (typeof currentSize === 'string' ? `width: \${currentSize}` : `width: \${currentSize}px`) : (typeof currentSize === 'string' ? `height: \${currentSize}` : `height: \${currentSize}px`), (!usesOverlayGpuTransition && currentSize === 0) ? 'border-width: 0' : '', isExpanding ? 'overflow: hidden' : ''].filter(Boolean).join('; ')";
     $sheetAlpineClassExpr = "{ 'is-expanded': state === 'expanded', 'is-collapsed': state === 'collapsed', 'is-minified': state === 'minified', 'is-entering': isEntering, 'is-closing': isClosing, 'is-popping': isPopping, 'vibe-sheet-transition-gpu': usesOverlayGpuTransition && !isResizing && isInitialized && !(isEntering && usesOverlayEntryKeyframe), 'transition-[width,height,transform] duration-300 ease-in-out': !usesOverlayGpuTransition && !isResizing && isInitialized, 'animate-vibe-dismiss-pop': isPopping, 'animate-vibe-shake': isEntering && normalizedAnimation === 'shake', 'animate-vibe-pulse': state !== 'collapsed' && normalizedAnimation === 'pulse', 'animate-vibe-fade-up': isEntering && normalizedAnimation === 'fade-up', 'animate-vibe-pop': isEntering && normalizedAnimation === 'pop', 'animate-vibe-bounce': isEntering && normalizedAnimation === 'bounce', 'animate-vibe-wobble': isEntering && normalizedAnimation === 'wobble', 'animate-vibe-slide-right': isEntering && normalizedAnimation === 'slide' && (layout === 'fixed' || layout === 'absolute') && (position || 'right') === 'right', 'animate-vibe-slide-left': isEntering && normalizedAnimation === 'slide' && (layout === 'fixed' || layout === 'absolute') && position === 'left', 'animate-vibe-slide-top': isEntering && normalizedAnimation === 'slide' && (layout === 'fixed' || layout === 'absolute') && position === 'top', 'animate-vibe-slide-bottom': isEntering && normalizedAnimation === 'slide' && (layout === 'fixed' || layout === 'absolute') && position === 'bottom' }";
@@ -213,6 +216,9 @@
     @vite(['resources/js/vibe/sheet.js'])
 @endPushOnce
 
+@if ($xPersist !== null)
+<div x-persist="{{ $xPersist }}" class="contents">
+@endif
 @if ($teleport)
 <div class="vibe-sheet-root contents" x-data="{!! $sheetXDataExpr !!}" {!! $sheetWindowEventsAttr !!}>
     <template x-teleport="body">
@@ -237,7 +243,7 @@
                 :class="{{ $sheetAlpineClassExpr }}"
                 @animationend="handleAnimationEnd($event)"
                 @click.outside="handleOutsideClick($event)"
-                {{ $attributes->twMerge(['class' => $sheetStaticBaseClass]) }}
+                {{ $sheetAttributes->twMerge(['class' => $sheetStaticBaseClass]) }}
             >
                 <vibe:partials.sheet-body
                     :id="$id"
@@ -276,7 +282,7 @@
     style="{{ $sheetInitialInlineStyle }}"
     :style="{{ $sheetAlpineStyleExpr }}"
     :class="{{ $sheetAlpineClassExpr }}"
-    {{ $attributes->twMerge(['class' => $sheetStaticBaseClass]) }}
+    {{ $sheetAttributes->twMerge(['class' => $sheetStaticBaseClass]) }}
 >
     <vibe:partials.sheet-body
         :id="$id"
@@ -297,5 +303,8 @@
         :showEdgeResizeHandle="$showEdgeResizeHandle"
         :customEdgeHandle="$customEdgeHandleSlot"
     >{{ $slot }}</vibe:partials.sheet-body>
+</div>
+@endif
+@if ($xPersist !== null)
 </div>
 @endif

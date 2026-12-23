@@ -434,3 +434,126 @@ JS;
     }
 });
 
+test('persisted sheet wraps x-persist on a plain Alpine-free container and uses pointerdown resize handle', function () {
+    $html = Blade::render(
+        '<vibe:sheet id="persisted-sidebar" layout="relative" :resizable="true" x-persist="vibe-sidebar-test"><vibe:sheet.content>Body</vibe:sheet.content></vibe:sheet>'
+    );
+
+    expect($html)
+        ->toContain('<div x-persist="vibe-sidebar-test" class="contents">')
+        ->toContain('@pointerdown.prevent="startResize($event)"')
+        ->not->toContain('@mousemove.window=')
+        ->not->toContain('@touchmove.window=');
+
+    expect(preg_match('/<div x-persist="vibe-sidebar-test"[^>]*>/', $html, $wrapperMatch))->toBe(1)
+        ->and($wrapperMatch[0])->not->toContain('x-data');
+
+    expect(preg_match('/<div[^>]*id="persisted-sidebar"[^>]*>/', $html, $sheetMatch))->toBe(1)
+        ->and($sheetMatch[0])
+        ->toContain('x-data=')
+        ->not->toContain('x-persist=');
+});
+
+test('sheet drag resize uses document-level pointer listeners and cleans up on pointerup and livewire:navigating', function () {
+    $nvmNode = glob('/home/fahril/.nvm/versions/node/*/bin/node');
+    $nodeBin = $nvmNode ? end($nvmNode) : trim((string) shell_exec('command -v node 2>/dev/null'));
+    if ($nodeBin === '') {
+        $this->markTestSkipped('Node binary is not available for JS execution verification.');
+    }
+
+    $sheetPath = realpath(resource_path('js/vibe/sheet.js'));
+    expect($sheetPath)->not->toBeFalse();
+
+    $script = <<<'JS'
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const require = createRequire(process.argv[2]);
+const { JSDOM } = require('jsdom');
+
+const dom = new JSDOM('<!doctype html><html><body><div id="sidebar-test" class="vibe-sheet vibe-sheet-relative vibe-sheet-left is-expanded" style="width:260px"></div></body></html>');
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.HTMLElement = dom.window.HTMLElement;
+globalThis.Element = dom.window.Element;
+globalThis.SVGElement = dom.window.SVGElement;
+globalThis.NodeList = dom.window.NodeList;
+globalThis.Node = dom.window.Node;
+globalThis.CustomEvent = dom.window.CustomEvent;
+globalThis.getComputedStyle = dom.window.getComputedStyle;
+globalThis.requestAnimationFrame = (fn) => fn();
+
+const { vibeSheet } = await import(pathToFileURL(process.argv[2]).href);
+const sheetEl = document.getElementById('sidebar-test');
+sheetEl.getBoundingClientRect = () => ({ width: 260, height: 800 });
+
+const sheet = vibeSheet({
+    id: 'sidebar-test',
+    position: 'left',
+    layout: 'relative',
+    behavior: 'minify',
+    size: 260,
+    minSize: 150,
+    maxSize: 420,
+    minifiedSize: 76,
+    resizable: true,
+    state: 'expanded',
+});
+sheet.$el = sheetEl;
+sheet.$nextTick = (cb) => cb();
+sheet.$watch = () => {};
+sheet.init();
+
+// Right-click must not initiate drag resize
+sheet.startResize({ type: 'pointerdown', button: 2, clientX: 260, clientY: 100 });
+assert.equal(sheet.isResizing, false);
+
+// Primary pointer button attaches document listeners and tracks move
+sheet.startResize({ type: 'pointerdown', button: 0, clientX: 260, clientY: 100 });
+assert.equal(sheet.isResizing, true);
+assert.equal(document.body.style.cursor, 'col-resize');
+assert.equal(document.body.style.webkitUserSelect, 'none');
+assert.equal(document.body.style.userSelect, 'none');
+
+const moveEvt = new dom.window.Event('pointermove');
+moveEvt.clientX = 340;
+moveEvt.clientY = 100;
+document.dispatchEvent(moveEvt);
+assert.equal(sheet.size, 340);
+
+// pointerup finishes resize and clears body styles + listeners
+document.dispatchEvent(new dom.window.Event('pointerup'));
+assert.equal(sheet.isResizing, false);
+assert.equal(document.body.style.cursor, '');
+assert.equal(document.body.style.webkitUserSelect, '');
+assert.equal(document.body.style.userSelect, '');
+
+const moveAfterUp = new dom.window.Event('pointermove');
+moveAfterUp.clientX = 400;
+moveAfterUp.clientY = 100;
+document.dispatchEvent(moveAfterUp);
+assert.equal(sheet.size, 340);
+
+// Mid-drag livewire:navigating stops resize and cleans up
+sheet.startResize({ type: 'pointerdown', button: 0, clientX: 340, clientY: 100 });
+assert.equal(sheet.isResizing, true);
+document.dispatchEvent(new dom.window.Event('livewire:navigating'));
+assert.equal(sheet.isResizing, false);
+assert.equal(document.body.style.cursor, '');
+assert.equal(document.body.style.webkitUserSelect, '');
+assert.equal(document.body.style.userSelect, '');
+
+console.log('SHEET_POINTER_RESIZE_OK');
+JS;
+
+    $tmpFile = sys_get_temp_dir() . '/vibe_sheet_pointer_test_' . uniqid() . '.mjs';
+    file_put_contents($tmpFile, $script);
+    try {
+        $out = shell_exec(escapeshellarg($nodeBin) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($sheetPath) . ' 2>&1');
+        expect((string) $out)->toContain('SHEET_POINTER_RESIZE_OK');
+    } finally {
+        @unlink($tmpFile);
+    }
+});
+

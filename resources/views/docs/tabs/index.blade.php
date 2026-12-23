@@ -24,13 +24,25 @@
         <vibe:preview.code>
 <\vibe:tabs default="overview" variant="pill">
     <\vibe:tabs.list>
-        <\vibe:tabs.tab name="overview">{{ __('docs/tabs.hero_preview.tab_overview') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="analytics">{{ __('docs/tabs.hero_preview.tab_analytics') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="settings">{{ __('docs/tabs.hero_preview.tab_settings') }}</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="overview">Overview</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="analytics">Analytics</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="settings">Settings</\vibe:tabs.tab>
     </\vibe:tabs.list>
-    <\vibe:tabs.panel name="overview">{{ __('docs/tabs.hero_preview.overview_text') }}</\vibe:tabs.panel>
-    <\vibe:tabs.panel name="analytics">{{ __('docs/tabs.hero_preview.analytics_text') }}</\vibe:tabs.panel>
-    <\vibe:tabs.panel name="settings">{{ __('docs/tabs.hero_preview.settings_text') }}</\vibe:tabs.panel>
+    <\vibe:tabs.panel name="overview">
+        <\vibe:card variant="container">
+            <p class="text-sm text-muted-foreground">Key metrics and workspace activity summary.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
+    <\vibe:tabs.panel name="analytics">
+        <\vibe:card variant="container">
+            <p class="text-sm text-muted-foreground">Traffic trends, conversion funnels, and latency charts.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
+    <\vibe:tabs.panel name="settings">
+        <\vibe:card variant="container">
+            <p class="text-sm text-muted-foreground">Configure workspace defaults and integrations.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
 </\vibe:tabs>
         </vibe:preview.code>
 

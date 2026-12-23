@@ -6,6 +6,11 @@ import {
     DataTable,
     Input,
     Modal,
+    ModalContent,
+    ModalDescription,
+    ModalFooter,
+    ModalHeader,
+    ModalTitle,
     Radio,
     RadioGroup,
     Switch,
@@ -967,19 +972,12 @@ export function DataTableFullSpecDemo() {
                 ]}
             />
 
-            <Modal
-                open={Boolean(detailRow)}
-                onOpenChange={(open) => !open && setDetailRow(null)}
-                size="lg"
-                title={detailRow ? `User Detail #${detailRow.id}` : 'User Detail'}
-                description="Full record snapshot inspected from DataTable row."
-                footer={
-                    <div className="flex items-center justify-end gap-2 w-full">
-                        <Button variant="secondary" onClick={() => setDetailRow(null)}>Close</Button>
-                        {detailRow ? <Button variant="primary" onClick={() => openEditModal(detailRow)}>Edit Data</Button> : null}
-                    </div>
-                }
-            >
+            <Modal open={Boolean(detailRow)} onOpenChange={(open) => !open && setDetailRow(null)} size="lg">
+                <ModalHeader>
+                    <ModalTitle>{detailRow ? `User Detail #${detailRow.id}` : 'User Detail'}</ModalTitle>
+                    <ModalDescription>Full record snapshot inspected from DataTable row.</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
                 {detailRow ? (
                     <div className="rounded-xl border border-border/80 bg-muted/20 p-4 space-y-3 text-xs">
                         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/70">
@@ -998,21 +996,19 @@ export function DataTableFullSpecDemo() {
                         </dl>
                     </div>
                 ) : null}
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setDetailRow(null)}>Close</Button>
+                    {detailRow ? <Button variant="primary" onClick={() => openEditModal(detailRow)}>Edit Data</Button> : null}
+                </ModalFooter>
             </Modal>
 
-            <Modal
-                open={Boolean(editRow)}
-                onOpenChange={(open) => !open && setEditRow(null)}
-                size="lg"
-                title={editRow ? `Edit User #${editRow.id}` : 'Edit User'}
-                description="Update user record with client validation feedback."
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => setEditRow(null)}>Cancel</Button>
-                        <Button type="submit" form="full-spec-react-edit-form" variant="primary">Save Changes</Button>
-                    </>
-                }
-            >
+            <Modal open={Boolean(editRow)} onOpenChange={(open) => !open && setEditRow(null)} size="lg">
+                <ModalHeader>
+                    <ModalTitle>{editRow ? `Edit User #${editRow.id}` : 'Edit User'}</ModalTitle>
+                    <ModalDescription>Update user record with client validation feedback.</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
                 <form id="full-spec-react-edit-form" onSubmit={submitEditModal} className="space-y-4">
                     <Input
                         label="Full Name"
@@ -1050,6 +1046,11 @@ export function DataTableFullSpecDemo() {
                         onCheckedChange={(checked) => setEditForm((prev) => ({ ...prev, active: checked }))}
                     />
                 </form>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setEditRow(null)}>Cancel</Button>
+                    <Button type="submit" form="full-spec-react-edit-form" variant="primary">Save Changes</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );

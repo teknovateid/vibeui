@@ -365,13 +365,15 @@ BLADE;
 
                 <vibe:preview :title="__('docs/filepond.presigned.preview_title')">
                     <vibe:preview.code>
-                        {{-- Frontend Blade Component --}}
+                        <div class="flex items-center gap-2 p-3.5 rounded-xl border border-border/80 bg-muted/30">
+                            <span class="text-xs font-semibold text-foreground">Direct Cloud Upload</span>
+                            <\vibe:badge variant="success" size="xs" class="rounded-full">S3 / R2 PUT</\vibe:badge>
+                        </div>
+
                         <\vibe:form action="{{ route('docs.filepond.request_test') }}" method="POST" class="space-y-3">
-                            <\vibe:filepond protect-upload name="cloud_file" label="{{ __('docs/filepond.presigned.label') }}" description="{{ __('docs/filepond.presigned.description') }}" presign-url="{{ route('docs.filepond.presigned') }}" presign-method="PUT" max-file-size="500MB" />
+                            <\vibe:filepond protect-upload name="cloud_file" label="Cloud File" description="Uploads directly to S3 / R2 via presigned PUT URL." presign-url="{{ route('docs.filepond.presigned') }}" presign-method="PUT" max-file-size="500MB" />
                             <div class="flex justify-end pt-1">
-                                <\vibe:button type="submit" variant="primary">
-                                    {{ __('docs/filepond.presigned.submit_btn_code') }}
-                                </\vibe:button>
+                                <\vibe:button type="submit" variant="primary">Submit Upload</\vibe:button>
                             </div>
                         </\vibe:form>
                     </vibe:preview.code>

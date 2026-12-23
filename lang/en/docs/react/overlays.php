@@ -118,7 +118,7 @@ return [
     'modal' => [
         'title' => 'Modal',
         'description' => 'Native Top-Layer `<dialog>.showModal()` modal featuring backdrop light-dismiss with pop feedback, 12 sizes, 3 vertical positions, 3 solid surface variants, keyframe animations, `[autofocus]` support, and `localStorage` state persistence (`persist`).',
-        'usage' => ['desc' => 'Bind `open` and `onOpenChange` to `<Modal>`. Defaults to `size="2xl"`, `position="center"`, `variant="default"`, `dismissible={true}`, and `showClose={true}`.'],
+        'usage' => ['desc' => 'Compose `<ModalHeader>`, `<ModalTitle>`, `<ModalDescription>`, `<ModalContent>`, and `<ModalFooter>` inside `<Modal>` bound to `open` and `onOpenChange`. Defaults to `size="2xl"`, `position="center"`, `variant="default"`, `dismissible={true}`, and `showClose={true}`.'],
         'sections' => [
             'basic_usage' => ['title' => 'Compound Composition', 'desc' => 'Compose `<ModalHeader>`, `<ModalTitle>`, `<ModalDescription>`, `<ModalContent>`, `<ModalFooter>`, and `<ModalClose>` inside `<Modal>` for structured dialogs.'],
             'variants' => ['title' => 'Surface Variants', 'desc' => 'Cycle through `default`, `elevated`, and `container` solid surface styles.'],
@@ -184,7 +184,7 @@ return [
     'sheet' => [
         'title' => 'Sheet',
         'description' => 'Edge-anchored slide-over drawer rendering on the native Top Layer from left, right, top, or bottom with semantic & custom pixel sizes, drag resizing (`resizable`, `<SheetHandle>`, `<SheetResizeHandle>`), minify/static/collapsible behaviors, sticky/relative layouts, `persist`, and entry animations.',
-        'usage' => ['desc' => 'Pass `open`, `onOpenChange`, and `position` (`right`, `left`, `top`, `bottom`) to `<Sheet>`. Defaults to `position="right"`, `size="md"`, `layout="fixed"`, `behavior="collapsible"`, and `dismissible={true}`.'],
+        'usage' => ['desc' => 'Compose `<SheetHeader>`, `<SheetTitle>`, `<SheetDescription>`, `<SheetContent>`, `<SheetFooter>`, and `<SheetClose>` inside `<Sheet>` with `open`, `onOpenChange`, and `position` (`right`, `left`, `top`, `bottom`). Defaults to `position="right"`, `size="md"`, `layout="fixed"`, `behavior="collapsible"`, and `dismissible={true}`.'],
         'sections' => [
             'variants' => ['title' => 'Surface & Sidebar Theme Variants', 'desc' => 'Supports `default`, `card`, `muted`, and dedicated `sidebar` palette tokens.'],
             'sizes' => ['title' => 'Size Scale & Custom Pixel Numbers', 'desc' => 'Pass named tokens `sm`..`2xl`, `full`, or explicit numeric pixel dimensions like `480`.'],

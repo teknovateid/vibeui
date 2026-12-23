@@ -4,6 +4,10 @@ import {
     Button,
     ButtonGroup,
     Modal,
+    ModalContent,
+    ModalFooter,
+    ModalHeader,
+    ModalTitle,
     Select,
     Stat,
     VibeMotion,
@@ -712,20 +716,20 @@ export function MotionComponentDefaultsDemo() {
                 <Stat label="Active Subscriptions" value="4,820" change="+18.4%" trend="up" description="counts up when revealed" />
             </div>
 
-            <Modal
-                open={modalOpen}
-                onOpenChange={setModalOpen}
-                title="Spring Modal Demo"
-                size="sm"
-                footer={
+            <Modal open={modalOpen} onOpenChange={setModalOpen} size="sm">
+                <ModalHeader>
+                    <ModalTitle>Spring Modal Demo</ModalTitle>
+                </ModalHeader>
+                <ModalContent>
+                    <p className="text-sm text-muted-foreground">
+                        Opened with SPRING.popover (scale: 0.95 → 1) and exits cleanly in 0.14s.
+                    </p>
+                </ModalContent>
+                <ModalFooter>
                     <Button variant="primary" onClick={() => setModalOpen(false)}>
                         Done
                     </Button>
-                }
-            >
-                <p className="text-sm text-muted-foreground">
-                    Opened with SPRING.popover (scale: 0.95 → 1) and exits cleanly in 0.14s.
-                </p>
+                </ModalFooter>
             </Modal>
         </div>
     );

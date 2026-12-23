@@ -34,19 +34,29 @@
 >
     <vibe:preview :title="__('docs/motion.playground.preview_title')">
         <vibe:preview.code>
-@verbatim
-<\vibe:card vibe:motion="fadeUp" vibe:motion:ease="popover" vibe:motion:trigger="load">
-    Spring-driven entrance on load
-</\vibe:card>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="lg:col-span-5 rounded-xl border border-border bg-card p-4 space-y-4">
+        <\vibe:select name="motion_preset" label="Preset" :options="['fadeUp' => 'fadeUp', 'zoomIn' => 'zoomIn', 'bounce' => 'bounce']" value="fadeUp" />
+        <\vibe:select name="motion_trigger" label="Trigger" :options="['load' => 'load', 'scroll' => 'scroll', 'hover' => 'hover', 'click' => 'click']" value="load" />
+        <\vibe:range name="motion_duration" label="Duration" min="0.15" max="1.4" step="0.05" value="0.45" showValue valueSuffix="s" />
+        <\vibe:checkbox label="Stagger Group Mode" />
+        <div class="flex gap-2">
+            <\vibe:button variant="primary" @click="replay()">Replay</\vibe:button>
+            <\vibe:button variant="secondary" @click="resetControls()">Reset</\vibe:button>
+        </div>
+    </div>
 
-<div class="grid grid-cols-3 gap-3" vibe:motion="zoomIn" vibe:motion:stagger="0.08" vibe:motion:trigger="scroll">
-    <\vibe:card class="vibe-stagger-item">Card 1</\vibe:card>
-    <\vibe:card class="vibe-stagger-item">Card 2</\vibe:card>
-    <\vibe:card class="vibe-stagger-item">Card 3</\vibe:card>
+    <div class="lg:col-span-7 space-y-4">
+        <div vibe:motion="fadeUp" vibe:motion:ease="popover" class="rounded-xl border border-border bg-card p-5 space-y-3">
+            <\vibe:badge variant="primary" class="rounded-full text-xs">Motion Stage</\vibe:badge>
+            <p class="text-sm text-muted-foreground">Live spring physics playground.</p>
+        </div>
+        <\vibe:button.group>
+            <\vibe:button size="sm" variant="secondary">HTML</\vibe:button>
+            <\vibe:button size="sm" variant="secondary">JS</\vibe:button>
+        </\vibe:button.group>
+    </div>
 </div>
-
-<\vibe:stat label="Revenue" value="$12,450" vibe:motion="count" vibe:motion:to="12450" />
-@endverbatim
         </vibe:preview.code>
 
 @pushOnce('head', 'vibe-motion-playground-script')

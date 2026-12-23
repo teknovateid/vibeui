@@ -22,23 +22,36 @@
 <x-docs.ui.section id="kustomisasi-skala-tooltip" :title="__('docs/chart.custom_scales.title')" :description="__('docs/chart.custom_scales.desc')" :badge="__('docs/chart.custom_scales.badge')" badgeVariant="warning" divider>
     <vibe:preview vibe:toc:ignore :title="__('docs/chart.custom_scales.preview_title')">
         <vibe:preview.code>
-<\vibe:chart id="chart-scales-drilldown" :config="[
-    'type' => 'bar',
-    'data' => [
-        'labels' => {!! $phpArr(__('docs/chart.custom_scales.labels')) !!},
-        'datasets' => [
-            ['label' => {!! $phpStr(__('docs/chart.custom_scales.datasets.revenue')) !!}, 'data' => [45000000, 58000000, 62000000, 54000000, 78000000, 92000000], 'borderColor' => 'primary', 'backgroundColor' => 'primary/20', 'yAxisID' => 'y'],
-            ['type' => 'line', 'label' => {!! $phpStr(__('docs/chart.custom_scales.datasets.growth')) !!}, 'data' => [12.5, 15.6, 17.3, -4.9, 27.6, 18.9], 'borderColor' => 'chart-3', 'borderDash' => [5, 5], 'yAxisID' => 'y1'],
-        ],
-    ],
-    'options' => [
-        'onClick' => 'function(evt, els, chart) { if (!els.length) return; const { datasetIndex, index } = els[0]; window.dispatchEvent(new CustomEvent(\'chart-clicked\', { detail: { label: chart.data.labels[index], value: chart.data.datasets[datasetIndex].data[index] } })); }',
-        'scales' => [
-            'y' => ['position' => 'left', 'ticks' => ['callback' => 'function(v) { return \'Rp \' + (v / 1000000).toLocaleString(\'id-ID\') + \' Jt\'; }']],
-            'y1' => ['position' => 'right', 'grid' => ['drawOnChartArea' => false], 'ticks' => ['callback' => 'function(v) { return v + \'%\'; }']],
-        ],
-    ],
-]" :height="280" />
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <\vibe:card.title>{{ __('docs/chart.custom_scales.card_title') }}</\vibe:card.title>
+                <\vibe:card.description>{{ __('docs/chart.custom_scales.card_desc') }}</\vibe:card.description>
+            </div>
+            <\vibe:badge variant="primary" class="rounded-full font-mono text-xs">Selected point</\vibe:badge>
+        </div>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <\vibe:chart id="chart-scales-drilldown" :config="[
+            'type' => 'bar',
+            'data' => [
+                'labels' => {!! $phpArr(__('docs/chart.custom_scales.labels')) !!},
+                'datasets' => [
+                    ['label' => {!! $phpStr(__('docs/chart.custom_scales.datasets.revenue')) !!}, 'data' => [45000000, 58000000, 62000000, 54000000, 78000000, 92000000], 'borderColor' => 'primary', 'backgroundColor' => 'primary/20', 'yAxisID' => 'y'],
+                    ['type' => 'line', 'label' => {!! $phpStr(__('docs/chart.custom_scales.datasets.growth')) !!}, 'data' => [12.5, 15.6, 17.3, -4.9, 27.6, 18.9], 'borderColor' => 'chart-3', 'borderDash' => [5, 5], 'yAxisID' => 'y1'],
+                ],
+            ],
+            'options' => [
+                'onClick' => 'function(evt, els, chart) { if (!els.length) return; const { datasetIndex, index } = els[0]; window.dispatchEvent(new CustomEvent(\'chart-clicked\', { detail: { label: chart.data.labels[index], value: chart.data.datasets[datasetIndex].data[index] } })); }',
+                'scales' => [
+                    'y' => ['position' => 'left', 'ticks' => ['callback' => 'function(v) { return \'Rp \' + (v / 1000000).toLocaleString(\'id-ID\') + \' Jt\'; }']],
+                    'y1' => ['position' => 'right', 'grid' => ['drawOnChartArea' => false], 'ticks' => ['callback' => 'function(v) { return v + \'%\'; }']],
+                ],
+            ],
+        ]" :height="280" />
+    </\vibe:card.content>
+</\vibe:card>
         </vibe:preview.code>
         <div
             class="w-full p-4 sm:p-6"
@@ -132,17 +145,31 @@
 <x-docs.ui.section id="zoom-pan" :title="__('docs/chart.zoom_pan.title')" :description="__('docs/chart.zoom_pan.desc')" :badge="__('docs/chart.zoom_pan.badge')" badgeVariant="primary" divider>
     <vibe:preview vibe:toc:ignore :title="__('docs/chart.zoom_pan.preview_title')">
         <vibe:preview.code>
-<div class="flex items-center gap-1.5">
-    <\vibe:button variant="secondary" @click="VibeChart.zoom('#chart-zoom-demo', 1.25)">{{ __('docs/chart.zoom_pan.zoom_in_title') }}</\vibe:button>
-    <\vibe:button variant="secondary" @click="VibeChart.zoom('#chart-zoom-demo', 0.8)">{{ __('docs/chart.zoom_pan.zoom_out_title') }}</\vibe:button>
-    <\vibe:button variant="secondary" @click="VibeChart.resetZoom('#chart-zoom-demo')">{{ __('docs/chart.zoom_pan.reset_title') }}</\vibe:button>
-    <\vibe:button variant="secondary" @click="VibeChart.download('#chart-zoom-demo', 'traffic-metrics.png')">{{ __('docs/chart.zoom_pan.download_title') }}</\vibe:button>
-</div>
-
-<\vibe:chart id="chart-zoom-demo" :zoom="[
-    'pan' => ['enabled' => true, 'mode' => 'x'],
-    'zoom' => ['wheel' => ['enabled' => true], 'pinch' => ['enabled' => true], 'mode' => 'x'],
-]" :config="$trafficConfig" :height="280" />
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <\vibe:card.title>{{ __('docs/chart.zoom_pan.card_title') }}</\vibe:card.title>
+                <\vibe:card.description>{{ __('docs/chart.zoom_pan.card_desc') }}</\vibe:card.description>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <\vibe:button variant="plain" @click="toggleDragMode()">Pan / Select</\vibe:button>
+                <\vibe:button.group variant="surface">
+                    <\vibe:button variant="plain" size="none" @click="VibeChart.zoom('#chart-zoom-demo', 1.25)">+</\vibe:button>
+                    <\vibe:button variant="plain" size="none" @click="VibeChart.zoom('#chart-zoom-demo', 0.8)">-</\vibe:button>
+                    <\vibe:button variant="plain" size="none" @click="VibeChart.resetZoom('#chart-zoom-demo')">Reset</\vibe:button>
+                    <\vibe:button variant="plain" size="none" @click="VibeChart.download('#chart-zoom-demo', 'traffic-metrics.png')">PNG</\vibe:button>
+                </\vibe:button.group>
+            </div>
+        </div>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <\vibe:chart id="chart-zoom-demo" :zoom="[
+            'pan' => ['enabled' => true, 'mode' => 'x'],
+            'zoom' => ['wheel' => ['enabled' => true], 'pinch' => ['enabled' => true], 'mode' => 'x'],
+        ]" :config="$trafficConfig" :height="280" />
+    </\vibe:card.content>
+</\vibe:card>
         </vibe:preview.code>
         <div
             class="w-full p-4 sm:p-6"
@@ -243,15 +270,13 @@
             <h3 id="state-empty" class="text-base font-semibold text-foreground">{{ __('docs/chart.states.empty_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.states.empty_title')">
                 <vibe:preview.code>
-@@if ($salesSeries->isEmpty())
-    <\vibe:chart.empty
-        :height="220"
-        title="{{ __('docs/chart.states.empty_title') }}"
-        description="{{ __('docs/chart.states.empty_desc') }}"
-    />
-@@else
-    <\vibe:chart :config="$chartConfig" :height="240" />
-@@endif
+<\vibe:chart.empty
+    class="max-w-lg mx-auto"
+    :height="220"
+    titleTag="p"
+    title="No chart data available"
+    description="Connect a dataset or adjust your active date filter to render metrics."
+/>
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:chart.empty
@@ -269,17 +294,25 @@
             <h3 id="state-responsive" class="text-base font-semibold text-foreground">{{ __('docs/chart.states.height_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.states.height_title')">
                 <vibe:preview.code>
-<\vibe:chart
-    id="chart-responsive-height"
-    height="clamp(180px, 26vw, 260px)"
-    :config="[
-        'type' => 'line',
-        'data' => [
-            'labels' => {!! $phpArr(__('docs/chart.line.months')) !!},
-            'datasets' => [['label' => {!! $phpStr(__('docs/chart.states.responsive_dataset')) !!}, 'data' => [24, 38, 34, 49, 61, 74], 'borderColor' => 'chart-2', 'fill' => true]],
-        ],
-    ]"
-/>
+<\vibe:card>
+    <\vibe:card.header>
+        <\vibe:card.title>{{ __('docs/chart.states.height_title') }}</\vibe:card.title>
+        <\vibe:card.description>{{ __('docs/chart.states.height_desc') }}</\vibe:card.description>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <\vibe:chart
+            id="chart-responsive-height"
+            height="clamp(180px, 26vw, 260px)"
+            :config="[
+                'type' => 'line',
+                'data' => [
+                    'labels' => {!! $phpArr(__('docs/chart.line.months')) !!},
+                    'datasets' => [['label' => {!! $phpStr(__('docs/chart.states.responsive_dataset')) !!}, 'data' => [24, 38, 34, 49, 61, 74], 'borderColor' => 'chart-2', 'fill' => true]],
+                ],
+            ]"
+        />
+    </\vibe:card.content>
+</\vibe:card>
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
@@ -311,16 +344,37 @@
 <x-docs.ui.section id="direct-js" :title="__('docs/chart.direct_js.title')" :description="__('docs/chart.direct_js.desc')" :badge="__('docs/chart.direct_js.badge')" badgeVariant="info" divider>
     <vibe:preview vibe:toc:ignore :title="__('docs/chart.direct_js.preview_title')">
         <vibe:preview.code>
-<div class="w-full h-72"><canvas id="standalone-radar-demo"></canvas></div>
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <\vibe:card.title>{{ __('docs/chart.direct_js.card_title') }}</\vibe:card.title>
+                <\vibe:card.description>{{ __('docs/chart.direct_js.card_desc') }}</\vibe:card.description>
+            </div>
+            <div class="flex items-center gap-2">
+                <\vibe:button variant="secondary" @click="randomizeRadar()">Update Data</\vibe:button>
+                <\vibe:button variant="secondary" @click="VibeChart.download('#standalone-radar-demo', 'radar-benchmark.png')">Export PNG</\vibe:button>
+            </div>
+        </div>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <div class="w-full h-72"><canvas id="standalone-radar-demo"></canvas></div>
+    </\vibe:card.content>
+</\vibe:card>
 <script>
     document.addEventListener('vibe-chart-ready', () => {
         VibeChart.create('#standalone-radar-demo', {
             type: 'radar',
-            data: { labels: {!! $phpArr(__('docs/chart.direct_js.labels')) !!}, datasets: [...] },
+            data: {
+                labels: {!! $phpArr(__('docs/chart.direct_js.labels')) !!},
+                datasets: [
+                    { label: 'Vibe UI', data: [94, 88, 96, 90, 92, 95], borderColor: 'primary', backgroundColor: 'primary/20' },
+                    { label: 'Industry Avg', data: [70, 75, 68, 65, 80, 78], borderColor: 'muted-foreground', backgroundColor: 'muted-foreground/15' },
+                ],
+            },
         });
     });
 
-    VibeChart.update('#standalone-radar-demo', { datasets: [...] });
     VibeChart.download('#standalone-radar-demo', 'radar-benchmark.png');
 </script>
         </vibe:preview.code>

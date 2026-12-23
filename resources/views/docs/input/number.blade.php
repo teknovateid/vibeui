@@ -103,18 +103,11 @@
     >
         <vibe:preview :title="__('docs/number.data_posting.preview_title')">
             <vibe:preview.code>
-<\vibe:input.number
-    name="stock_clean"
-    label="{{ __('docs/number.data_posting.clean_label') }}"
-    value="1500000"
-/>
+<\vibe:input.number name="stock_clean" label="Stock (Clean Numeric)" value="1500000" />
+<p class="text-[11px] text-muted-foreground">Submitted value: <\vibe:badge variant="secondary" size="sm"><code>1500000</code></\vibe:badge></p>
 
-<\vibe:input.number
-    name="stock_formatted"
-    label="{{ __('docs/number.data_posting.formatted_label') }}"
-    value="1500000"
-    keep-format
-/>
+<\vibe:input.number name="stock_formatted" label="Stock (Formatted)" value="1500000" keep-format />
+<p class="text-[11px] text-muted-foreground">Submitted value: <\vibe:badge variant="secondary" size="sm"><code>"1.500.000"</code></\vibe:badge></p>
             </vibe:preview.code>
             <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="p-4 rounded-xl border border-border bg-card space-y-2">

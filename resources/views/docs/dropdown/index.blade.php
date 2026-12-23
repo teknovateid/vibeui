@@ -228,17 +228,36 @@
             <vibe:preview.code>
 <\vibe:dropdown>
     <x-slot:trigger><\vibe:button variant="secondary">Align Left</\vibe:button></x-slot:trigger>
-    <\vibe:dropdown.content align="left" width="56">...</\vibe:dropdown.content>
+    <\vibe:dropdown.content align="left" width="56">
+        <\vibe:dropdown.label>Left Menu</\vibe:dropdown.label>
+        <\vibe:dropdown.item>Item One</\vibe:dropdown.item>
+        <\vibe:dropdown.item>Item Two</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
 </\vibe:dropdown>
 
 <\vibe:dropdown>
     <x-slot:trigger><\vibe:button variant="secondary">Align Right</\vibe:button></x-slot:trigger>
-    <\vibe:dropdown.content align="right" width="64">...</\vibe:dropdown.content>
+    <\vibe:dropdown.content align="right" width="64">
+        <\vibe:dropdown.label>Notifications</\vibe:dropdown.label>
+        <\vibe:dropdown.item>
+            <div class="flex flex-col text-left py-0.5">
+                <span class="font-medium text-foreground text-xs">Deployment Complete</span>
+                <span class="text-[11px] text-muted-foreground">Production rolled out 2 minutes ago.</span>
+            </div>
+        </\vibe:dropdown.item>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item>Mark all as read</\vibe:dropdown.item>
+        <\vibe:dropdown.item>View all</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
 </\vibe:dropdown>
 
 <\vibe:dropdown>
     <x-slot:trigger><\vibe:button variant="secondary">Drop Up (top)</\vibe:button></x-slot:trigger>
-    <\vibe:dropdown.content align="top" width="48">...</\vibe:dropdown.content>
+    <\vibe:dropdown.content align="top" width="48">
+        <\vibe:dropdown.label>Top Menu</\vibe:dropdown.label>
+        <\vibe:dropdown.item>Item One</\vibe:dropdown.item>
+        <\vibe:dropdown.item>Item Two</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
 </\vibe:dropdown>
             </vibe:preview.code>
 
@@ -408,16 +427,33 @@
             <vibe:preview.code>
 <\vibe:dropdown>
     <x-slot:trigger>
-        <\vibe:button variant="secondary" size="icon" aria-label="{{ __('docs/dropdown.custom_trigger.more_actions') }}">
+        <div class="flex items-center gap-3 px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted/40 transition-colors cursor-pointer">
+            <\vibe:avatar name="Alex Rivera" size="sm" />
+            <div class="text-left">
+                <p class="text-xs font-semibold text-foreground leading-tight">Alex Rivera</p>
+                <p class="text-[11px] text-muted-foreground leading-tight">alex@company.com</p>
+            </div>
+        </div>
+    </x-slot:trigger>
+    <\vibe:dropdown.content align="left" width="52">
+        <\vibe:dropdown.item>My Profile</\vibe:dropdown.item>
+        <\vibe:dropdown.item>Billing</\vibe:dropdown.item>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item destructive>Logout</\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
+
+<\vibe:dropdown>
+    <x-slot:trigger>
+        <\vibe:button variant="secondary" size="icon" aria-label="More actions">
             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
         </\vibe:button>
     </x-slot:trigger>
-
     <\vibe:dropdown.content align="right" width="48">
-        <\vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.view_detail') }}</\vibe:dropdown.item>
-        <\vibe:dropdown.item>{{ __('docs/dropdown.custom_trigger.edit_data') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item>View Detail</\vibe:dropdown.item>
+        <\vibe:dropdown.item>Edit Data</\vibe:dropdown.item>
         <\vibe:dropdown.divider />
-        <\vibe:dropdown.item destructive>{{ __('docs/dropdown.custom_trigger.delete_data') }}</\vibe:dropdown.item>
+        <\vibe:dropdown.item destructive>Delete Data</\vibe:dropdown.item>
     </\vibe:dropdown.content>
 </\vibe:dropdown>
             </vibe:preview.code>
@@ -468,15 +504,25 @@
     >
         <vibe:preview :title="__('docs/dropdown.programmatic.preview_title')" minHeight="260px">
             <vibe:preview.code>
-<\vibe:button variant="primary" @click="$vibe.dropdown('remote-demo').toggle()">
-    {{ __('docs/dropdown.programmatic.toggle_btn') }}
-</\vibe:button>
-<\vibe:button variant="secondary" @click="$vibe.dropdown('remote-demo').show()">
-    {{ __('docs/dropdown.programmatic.open_btn') }}
-</\vibe:button>
-<\vibe:button variant="secondary" @click="$vibe.dropdowns.close()">
-    {{ __('docs/dropdown.programmatic.close_all_btn') }}
-</\vibe:button>
+<\vibe:button variant="primary" @click="$vibe.dropdown('remote-demo').toggle()">Toggle</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.dropdown('remote-demo').show()">Open</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.dropdowns.close()">Close All</\vibe:button>
+
+<\vibe:dropdown id="remote-demo">
+    <x-slot:trigger>
+        <\vibe:button variant="secondary">Target Dropdown</\vibe:button>
+    </x-slot:trigger>
+
+    <\vibe:dropdown.content align="left" width="56">
+        <\vibe:dropdown.label>Quick Actions</\vibe:dropdown.label>
+        <\vibe:dropdown.item>Edit Profile</\vibe:dropdown.item>
+        <\vibe:dropdown.item>Account Settings</\vibe:dropdown.item>
+        <\vibe:dropdown.divider />
+        <\vibe:dropdown.item destructive @click="$vibe.dropdown('remote-demo').close()">
+            Close Dropdown
+        </\vibe:dropdown.item>
+    </\vibe:dropdown.content>
+</\vibe:dropdown>
             </vibe:preview.code>
 
             <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-6 p-4">

@@ -9,13 +9,28 @@
         <vibe:preview.code>
 <\vibe:tabs default="profile" layout="rows" variant="pill">
     <\vibe:tabs.list>
-        <\vibe:tabs.tab name="profile">{{ __('docs/tabs.rows.tab_profile') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="account">{{ __('docs/tabs.rows.tab_account') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="billing">{{ __('docs/tabs.rows.tab_billing') }}</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="profile">Profile</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="account">Account</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="billing">Billing</\vibe:tabs.tab>
     </\vibe:tabs.list>
-    <\vibe:tabs.panel name="profile">...</\vibe:tabs.panel>
-    <\vibe:tabs.panel name="account">...</\vibe:tabs.panel>
-    <\vibe:tabs.panel name="billing">...</\vibe:tabs.panel>
+    <\vibe:tabs.panel name="profile">
+        <\vibe:card>
+            <p class="font-semibold text-sm text-foreground">Profile</p>
+            <p class="text-xs text-muted-foreground mt-1">Manage your public profile details.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
+    <\vibe:tabs.panel name="account">
+        <\vibe:card>
+            <p class="font-semibold text-sm text-foreground">Account</p>
+            <p class="text-xs text-muted-foreground mt-1">Update sign-in email and preferences.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
+    <\vibe:tabs.panel name="billing">
+        <\vibe:card>
+            <p class="font-semibold text-sm text-foreground">Billing</p>
+            <p class="text-xs text-muted-foreground mt-1">Manage plans and payment methods.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
 </\vibe:tabs>
         </vibe:preview.code>
 
@@ -60,15 +75,35 @@
         <vibe:preview.code>
 <\vibe:tabs default="general" layout="cols" variant="pill">
     <\vibe:tabs.list>
-        <\vibe:tabs.tab name="general">{{ __('docs/tabs.cols.tab_general') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="security">{{ __('docs/tabs.cols.tab_security') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="notifications">{{ __('docs/tabs.cols.tab_notifications') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="integrations">{{ __('docs/tabs.cols.tab_integrations') }}</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="general">General</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="security">Security</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="notifications">Notifications</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="integrations">Integrations</\vibe:tabs.tab>
     </\vibe:tabs.list>
-    <\vibe:tabs.panel name="general">...</\vibe:tabs.panel>
-    <\vibe:tabs.panel name="security">...</\vibe:tabs.panel>
-    <\vibe:tabs.panel name="notifications">...</\vibe:tabs.panel>
-    <\vibe:tabs.panel name="integrations">...</\vibe:tabs.panel>
+    <\vibe:tabs.panel name="general">
+        <\vibe:card>
+            <p class="font-semibold text-sm text-foreground">General</p>
+            <p class="text-xs text-muted-foreground mt-1">Basic workspace settings.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
+    <\vibe:tabs.panel name="security">
+        <\vibe:card>
+            <p class="font-semibold text-sm text-foreground">Security</p>
+            <p class="text-xs text-muted-foreground mt-1">Password, passkeys, and 2FA.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
+    <\vibe:tabs.panel name="notifications">
+        <\vibe:card>
+            <p class="font-semibold text-sm text-foreground">Notifications</p>
+            <p class="text-xs text-muted-foreground mt-1">Email and push alerts.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
+    <\vibe:tabs.panel name="integrations">
+        <\vibe:card>
+            <p class="font-semibold text-sm text-foreground">Integrations</p>
+            <p class="text-xs text-muted-foreground mt-1">Connected apps and webhooks.</p>
+        </\vibe:card>
+    </\vibe:tabs.panel>
 </\vibe:tabs>
         </vibe:preview.code>
 
@@ -121,16 +156,28 @@
             <vibe:preview.code>
 <\vibe:card class="p-0 overflow-hidden max-w-2xl">
     <\vibe:card.header class="border-b border-border/60">
-        <\vibe:card.title>{{ __('docs/tabs.card.rows_header_title') }}</\vibe:card.title>
-        <\vibe:card.description>{{ __('docs/tabs.card.rows_header_desc') }}</\vibe:card.description>
+        <\vibe:card.title>Account Settings</\vibe:card.title>
+        <\vibe:card.description>Update profile, password, and notification preferences.</\vibe:card.description>
     </\vibe:card.header>
     <\vibe:tabs default="profile" layout="rows" variant="underline" class="gap-0">
         <\vibe:tabs.list class="px-6 pt-2">
-            <\vibe:tabs.tab name="profile">{{ __('docs/tabs.card.rows_tab_profile') }}</\vibe:tabs.tab>
-            <\vibe:tabs.tab name="password">{{ __('docs/tabs.card.rows_tab_password') }}</\vibe:tabs.tab>
-            <\vibe:tabs.tab name="notifications">{{ __('docs/tabs.card.rows_tab_notifications') }}</\vibe:tabs.tab>
+            <\vibe:tabs.tab name="profile">Profile</\vibe:tabs.tab>
+            <\vibe:tabs.tab name="password">Password</\vibe:tabs.tab>
+            <\vibe:tabs.tab name="notifications">Notifications</\vibe:tabs.tab>
         </\vibe:tabs.list>
-        <\vibe:tabs.panel name="profile" class="p-6 space-y-4">...</\vibe:tabs.panel>
+        <\vibe:tabs.panel name="profile" class="p-6 space-y-4">
+            <\vibe:input label="Full Name" value="Alya Kusuma" />
+            <\vibe:input type="email" label="Email" value="alya@teknovate.co.id" />
+            <div class="flex justify-end"><\vibe:button variant="primary">Save Profile</\vibe:button></div>
+        </\vibe:tabs.panel>
+        <\vibe:tabs.panel name="password" class="p-6 space-y-4">
+            <\vibe:input type="password" label="Current Password" value="••••••••" />
+            <\vibe:input type="password" label="New Password" />
+            <div class="flex justify-end"><\vibe:button variant="primary">Update Password</\vibe:button></div>
+        </\vibe:tabs.panel>
+        <\vibe:tabs.panel name="notifications" class="p-6">
+            <\vibe:switch label="Email Notifications" description="Receive weekly summary digests." checked />
+        </\vibe:tabs.panel>
     </\vibe:tabs>
 </\vibe:card>
             </vibe:preview.code>
@@ -167,16 +214,26 @@
             <vibe:preview.code>
 <\vibe:card class="p-0 overflow-hidden max-w-3xl">
     <\vibe:card.header class="border-b border-border/60">
-        <\vibe:card.title>{{ __('docs/tabs.card.cols_header_title') }}</\vibe:card.title>
-        <\vibe:card.description>{{ __('docs/tabs.card.cols_header_desc') }}</\vibe:card.description>
+        <\vibe:card.title>Workspace Settings</\vibe:card.title>
+        <\vibe:card.description>Manage general info, team members, and billing.</\vibe:card.description>
     </\vibe:card.header>
     <\vibe:tabs default="general" variant="sidebar" class="p-0">
         <\vibe:tabs.list>
-            <\vibe:tabs.tab name="general">{{ __('docs/tabs.card.cols_tab_general') }}</\vibe:tabs.tab>
-            <\vibe:tabs.tab name="members">{{ __('docs/tabs.card.cols_tab_members') }}</\vibe:tabs.tab>
-            <\vibe:tabs.tab name="billing">{{ __('docs/tabs.card.cols_tab_billing') }}</\vibe:tabs.tab>
+            <\vibe:tabs.tab name="general">General</\vibe:tabs.tab>
+            <\vibe:tabs.tab name="members" badge="2">Members</\vibe:tabs.tab>
+            <\vibe:tabs.tab name="billing">Billing</\vibe:tabs.tab>
         </\vibe:tabs.list>
-        <\vibe:tabs.panel name="general" class="p-6">...</\vibe:tabs.panel>
+        <\vibe:tabs.panel name="general" class="p-6 space-y-4">
+            <\vibe:input label="Workspace Name" value="Teknovate Studio" />
+            <\vibe:button variant="primary">Save Workspace</\vibe:button>
+        </\vibe:tabs.panel>
+        <\vibe:tabs.panel name="members" class="p-6 space-y-3">
+            <div class="flex items-center justify-between text-sm"><span>Fahril</span><\vibe:badge>Owner</\vibe:badge></div>
+            <div class="flex items-center justify-between text-sm"><span>Nadia</span><\vibe:badge variant="secondary">Editor</\vibe:badge></div>
+        </\vibe:tabs.panel>
+        <\vibe:tabs.panel name="billing" class="p-6">
+            <\vibe:card.alert variant="info" title="Pro Plan" description="Renews monthly." />
+        </\vibe:tabs.panel>
     </\vibe:tabs>
 </\vibe:card>
             </vibe:preview.code>
@@ -218,9 +275,29 @@
 >
     <vibe:preview :title="__('docs/tabs.variants.preview_title')">
         <vibe:preview.code>
-<\vibe:tabs default="tab1" variant="pill">...</\vibe:tabs>
-<\vibe:tabs default="tab1" variant="underline">...</\vibe:tabs>
-<\vibe:tabs default="tab1" variant="button">...</\vibe:tabs>
+<\vibe:tabs default="t1" variant="pill">
+    <\vibe:tabs.list>
+        <\vibe:tabs.tab name="t1">Overview</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="t2">Commits</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="t3">Settings</\vibe:tabs.tab>
+    </\vibe:tabs.list>
+</\vibe:tabs>
+
+<\vibe:tabs default="t1" variant="underline">
+    <\vibe:tabs.list>
+        <\vibe:tabs.tab name="t1">Overview</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="t2">Commits</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="t3">Settings</\vibe:tabs.tab>
+    </\vibe:tabs.list>
+</\vibe:tabs>
+
+<\vibe:tabs default="t1" variant="button">
+    <\vibe:tabs.list>
+        <\vibe:tabs.tab name="t1">Overview</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="t2">Commits</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="t3">Settings</\vibe:tabs.tab>
+    </\vibe:tabs.list>
+</\vibe:tabs>
         </vibe:preview.code>
 
         <div class="w-full max-w-2xl space-y-6">
@@ -253,11 +330,50 @@
 >
     <vibe:preview :title="__('docs/tabs.sizes.preview_title')">
         <vibe:preview.code>
-<\vibe:tabs default="a" size="xs">...</\vibe:tabs>
-<\vibe:tabs default="a" size="sm">...</\vibe:tabs>
-<\vibe:tabs default="a" size="md">...</\vibe:tabs>
-<\vibe:tabs default="a" size="lg">...</\vibe:tabs>
-<\vibe:tabs default="a" size="xl">...</\vibe:tabs>
+<\vibe:badge variant="outline" class="font-mono">xs</\vibe:badge>
+<\vibe:tabs default="a" size="xs">
+    <\vibe:tabs.list>
+        <\vibe:tabs.tab name="a">General</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="b">Billing</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="c">API</\vibe:tabs.tab>
+    </\vibe:tabs.list>
+</\vibe:tabs>
+
+<\vibe:badge variant="outline" class="font-mono">sm</\vibe:badge>
+<\vibe:tabs default="a" size="sm">
+    <\vibe:tabs.list>
+        <\vibe:tabs.tab name="a">General</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="b">Billing</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="c">API</\vibe:tabs.tab>
+    </\vibe:tabs.list>
+</\vibe:tabs>
+
+<\vibe:badge variant="outline" class="font-mono">md</\vibe:badge>
+<\vibe:tabs default="a" size="md">
+    <\vibe:tabs.list>
+        <\vibe:tabs.tab name="a">General</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="b">Billing</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="c">API</\vibe:tabs.tab>
+    </\vibe:tabs.list>
+</\vibe:tabs>
+
+<\vibe:badge variant="outline" class="font-mono">lg</\vibe:badge>
+<\vibe:tabs default="a" size="lg">
+    <\vibe:tabs.list>
+        <\vibe:tabs.tab name="a">General</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="b">Billing</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="c">API</\vibe:tabs.tab>
+    </\vibe:tabs.list>
+</\vibe:tabs>
+
+<\vibe:badge variant="outline" class="font-mono">xl</\vibe:badge>
+<\vibe:tabs default="a" size="xl">
+    <\vibe:tabs.list>
+        <\vibe:tabs.tab name="a">General</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="b">Billing</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="c">API</\vibe:tabs.tab>
+    </\vibe:tabs.list>
+</\vibe:tabs>
         </vibe:preview.code>
 
         <div class="w-full max-w-xl space-y-4">
@@ -289,14 +405,17 @@
 <\vibe:tabs default="inbox" variant="pill">
     <\vibe:tabs.list>
         <\vibe:tabs.tab name="inbox" badge="12" badgeVariant="primary">
-            <x-slot:icon><svg class="size-4" ... /></x-slot:icon>
-            {{ __('docs/tabs.icons.tab_inbox') }}
+            <x-slot:icon><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/></svg></x-slot:icon>
+            Inbox
         </\vibe:tabs.tab>
-        <\vibe:tabs.tab name="sent">{{ __('docs/tabs.icons.tab_sent') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="archive">{{ __('docs/tabs.icons.tab_archive') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="spam" badge="2" badgeVariant="destructive">{{ __('docs/tabs.icons.tab_spam') }}</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="sent">Sent</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="archive">Archive</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="spam" badge="2" badgeVariant="destructive">Spam</\vibe:tabs.tab>
     </\vibe:tabs.list>
-    ...
+    <\vibe:tabs.panel name="inbox"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Unread inbox messages.</p></\vibe:card></\vibe:tabs.panel>
+    <\vibe:tabs.panel name="sent"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Sent messages history.</p></\vibe:card></\vibe:tabs.panel>
+    <\vibe:tabs.panel name="archive"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Archived conversations.</p></\vibe:card></\vibe:tabs.panel>
+    <\vibe:tabs.panel name="spam"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Flagged spam messages.</p></\vibe:card></\vibe:tabs.panel>
 </\vibe:tabs>
         </vibe:preview.code>
 
@@ -366,11 +485,17 @@
             <vibe:preview.code>
 <\vibe:tabs id="demo-persist-tabs" default="step1" :persist="true">
     <\vibe:tabs.list>
-        <\vibe:tabs.tab name="step1">{{ __('docs/tabs.persist.tab_step1') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="step2">{{ __('docs/tabs.persist.tab_step2') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="step3">{{ __('docs/tabs.persist.tab_step3') }}</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="step1">Step 1</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="step2">Step 2</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="step3">Step 3</\vibe:tabs.tab>
     </\vibe:tabs.list>
 </\vibe:tabs>
+<\vibe:button
+    variant="secondary"
+    @click="localStorage.removeItem('vibe_tabs_demo-persist-tabs'); $vibe.toast.info('Saved tab state cleared.')"
+>
+    Reset Saved Tab
+</\vibe:button>
             </vibe:preview.code>
 
             <div class="w-full max-w-xl space-y-4">
@@ -433,11 +558,13 @@ BLADE;
         <vibe:preview.code>
 <\vibe:tabs default="all" variant="pill">
     <\vibe:tabs.list class="rounded-full bg-card/80 backdrop-blur-md border border-border p-1.5 shadow-sm">
-        <\vibe:tabs.tab name="all" badge="38" class="rounded-full">{{ __('docs/tabs.custom.filter_all') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="active" badge="14" class="rounded-full">{{ __('docs/tabs.custom.filter_active') }}</\vibe:tabs.tab>
-        <\vibe:tabs.tab name="done" badge="24" badgeVariant="success" class="rounded-full">{{ __('docs/tabs.custom.filter_done') }}</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="all" badge="38" class="rounded-full">All</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="active" badge="14" class="rounded-full">Active</\vibe:tabs.tab>
+        <\vibe:tabs.tab name="done" badge="24" badgeVariant="success" class="rounded-full">Done</\vibe:tabs.tab>
     </\vibe:tabs.list>
-    <\vibe:tabs.panel name="all">...</\vibe:tabs.panel>
+    <\vibe:tabs.panel name="all"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Showing all 38 items.</p></\vibe:card></\vibe:tabs.panel>
+    <\vibe:tabs.panel name="active"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Showing 14 active items.</p></\vibe:card></\vibe:tabs.panel>
+    <\vibe:tabs.panel name="done"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Showing 24 completed items.</p></\vibe:card></\vibe:tabs.panel>
 </\vibe:tabs>
         </vibe:preview.code>
 

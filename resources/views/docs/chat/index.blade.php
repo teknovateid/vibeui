@@ -1203,6 +1203,15 @@ BLADE;
 @@endphp
 
 <\vibe:chat id="ai-assistant" :surface="true" :fullHeight="true" :autoScroll="true" class="h-160">
+    <\x-slot:header>
+        <div class="flex items-center justify-between w-full">
+            <span class="text-sm font-semibold text-foreground">Assistant Full-Height Preview</span>
+            <\vibe:badge variant="secondary" size="xs">fullHeight="true"</\vibe:badge>
+        </div>
+    </\x-slot:header>
+
+    <\vibe:chat.date label="Today" />
+
     <\vibe:chat.bubble
         position="start"
         name="Smart Cafe AI"
@@ -1231,17 +1240,13 @@ BLADE;
         - Gunakan susu oat untuk rasa lebih creamy
         - Cek stok di [Katalog Produk](/products/matcha)
         <\x-slot:extras>
-            <\vibe:card class="p-3">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-semibold">Uji Matcha Latte</p>
-                        <p class="text-[11px] text-muted-foreground">Rp 32.000 • Stok 14</p>
-                    </div>
-                    <\vibe:button size="xs" variant="secondary" :disabled="$busy" wire:click="addProduct(@@js($product))">
-                        Tambah
-                    </\vibe:button>
+            <div class="rounded-xl border border-border/80 bg-card p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold text-foreground truncate">Uji Matcha Latte</p>
+                    <p class="text-[11px] text-muted-foreground">Rp 32.000 • Stok 14</p>
                 </div>
-            </\vibe:card>
+                <\vibe:badge variant="secondary" size="xs">Pending</\vibe:badge>
+            </div>
         </\x-slot:extras>
         <\x-slot:footer>
             <span>2 alat MCP dipanggil</span>

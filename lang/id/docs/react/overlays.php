@@ -118,7 +118,7 @@ return [
     'modal' => [
         'title' => 'Modal',
         'description' => 'Dialog `<dialog>.showModal()` Top-Layer native dilengkapi umpan balik pop saat backdrop diklik, 12 ukuran lebar, 3 posisi vertikal, 3 varian permukaan solid, animasi masuk keyframe, dukungan `[autofocus]`, serta persistensi `localStorage` (`persist`).',
-        'usage' => ['desc' => 'Ikat `open` dan `onOpenChange` pada `<Modal>`. Default memakai `size="2xl"`, `position="center"`, `variant="default"`, `dismissible={true}`, dan `showClose={true}`.'],
+        'usage' => ['desc' => 'Susun `<ModalHeader>`, `<ModalTitle>`, `<ModalDescription>`, `<ModalContent>`, dan `<ModalFooter>` di dalam `<Modal>` dengan `open` dan `onOpenChange`. Default memakai `size="2xl"`, `position="center"`, `variant="default"`, `dismissible={true}`, dan `showClose={true}`.'],
         'sections' => [
             'basic_usage' => ['title' => 'Komposisi Compound Subkomponen', 'desc' => 'Susun `<ModalHeader>`, `<ModalTitle>`, `<ModalDescription>`, `<ModalContent>`, `<ModalFooter>`, dan `<ModalClose>` di dalam `<Modal>` untuk dialog terstruktur.'],
             'variants' => ['title' => 'Varian Permukaan Modal', 'desc' => 'Coba gaya permukaan solid `default`, `elevated`, dan `container` secara langsung.'],
@@ -184,7 +184,7 @@ return [
     'sheet' => [
         'title' => 'Sheet',
         'description' => 'Panel laci geser di Top-Layer dari tepi kiri, kanan, atas, maupun bawah layar dilengkapi ukuran piksel khusus, ubah ukuran dengan seret (`resizable`, `<SheetHandle>`, `<SheetResizeHandle>`), mode `minify`/`static`/`collapsible`, tata letak `sticky`/`relative`, `persist`, dan animasi masuk.',
-        'usage' => ['desc' => 'Teruskan `open`, `onOpenChange`, dan `position` (`right`, `left`, `top`, `bottom`) ke `<Sheet>`. Default memakai `position="right"`, `size="md"`, `layout="fixed"`, `behavior="collapsible"`, dan `dismissible={true}`.'],
+        'usage' => ['desc' => 'Susun `<SheetHeader>`, `<SheetTitle>`, `<SheetDescription>`, `<SheetContent>`, `<SheetFooter>`, dan `<SheetClose>` di dalam `<Sheet>` dengan `open`, `onOpenChange`, dan `position` (`right`, `left`, `top`, `bottom`). Default memakai `position="right"`, `size="md"`, `layout="fixed"`, `behavior="collapsible"`, dan `dismissible={true}`.'],
         'sections' => [
             'variants' => ['title' => 'Varian Permukaan & Tema Sidebar', 'desc' => 'Mendukung gaya `default`, `card`, `muted`, serta token warna khusus `sidebar`.'],
             'sizes' => ['title' => 'Skala Ukuran & Angka Piksel Kustom', 'desc' => 'Teruskan ukuran `sm`..`2xl`, `full`, maupun angka piksel pasti seperti `480` secara langsung.'],

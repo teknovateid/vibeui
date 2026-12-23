@@ -158,14 +158,21 @@ JS;
 
         <vibe:preview :title="__('docs/sound.presets.preview_title')">
             <vibe:preview.code>
-@verbatim
-<div class="flex flex-wrap gap-2">
-    <\vibe:button variant="secondary" @click="$vibe.playAudio('chime', { channel: 'toast' })">chime</\vibe:button>
-    <\vibe:button variant="secondary" @click="$vibe.playAudio('pop', { channel: 'toast' })">pop</\vibe:button>
-    <\vibe:button variant="secondary" @click="$vibe.playAudio('beep', { channel: 'toast' })">beep</\vibe:button>
-    <\vibe:button variant="primary" @click="vibeToast({ type: 'success', sound: 'chime', title: 'Saved', message: 'Played Web Audio chime.' })">Toast + Chime</\vibe:button>
+<div x-data="{ channel: 'toast', lastPlayed: 'Idle' }" class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <\vibe:button.group>
+            <\vibe:button ::variant="channel === 'toast' ? 'primary' : 'secondary'" @click="channel = 'toast'">Toast</\vibe:button>
+            <\vibe:button ::variant="channel === 'alert' ? 'primary' : 'secondary'" @click="channel = 'alert'">Alert</\vibe:button>
+        </\vibe:button.group>
+        <\vibe:badge variant="secondary" class="rounded-full font-mono text-xs" x-text="lastPlayed" />
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <\vibe:button variant="secondary" @click="$vibe.playAudio('chime', { channel })">chime</\vibe:button>
+        <\vibe:button variant="secondary" @click="$vibe.playAudio('pop', { channel })">pop</\vibe:button>
+        <\vibe:button variant="secondary" @click="$vibe.playAudio('beep', { channel })">beep</\vibe:button>
+        <\vibe:button variant="primary" @click="vibeToast({ type: 'success', sound: 'chime', title: 'Saved', message: 'Played Web Audio chime.' })">Toast + Chime</\vibe:button>
+    </div>
 </div>
-@endverbatim
             </vibe:preview.code>
             <div
                 x-data="{

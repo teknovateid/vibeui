@@ -362,23 +362,21 @@
     >
         <vibe:preview :title="__('docs/toast.stack.preview_title')">
             <vibe:preview.code>
-{{-- Burst multiple notifications simultaneously --}}
 <\vibe:button variant="secondary" @click="
-    $vibe.toast.info('{{ __('docs/toast.stack.burst.m1') }}', '{{ __('docs/toast.stack.burst.t1') }}');
-    $vibe.toast.warning('{{ __('docs/toast.stack.burst.m2') }}', '{{ __('docs/toast.stack.burst.t2') }}');
-    $vibe.toast.success('{{ __('docs/toast.stack.burst.m3') }}', '{{ __('docs/toast.stack.burst.t3') }}');
+    $vibe.toast.info('Synced workspace settings.', 'Updated');
+    $vibe.toast.warning('API rate limit near 80%.', 'Warning');
+    $vibe.toast.success('Deployment live.', 'Success');
 ">
-    {{ __('docs/toast.stack.burst_btn') }}
+    Burst 3 Toasts
 </\vibe:button>
 
-{{-- Override anchor position per toast or globally via <vibe:toast position="..." /> --}}
 <\vibe:button variant="secondary" @click="vibeToast({
     position: 'top-center',
     type: 'info',
-    title: '{{ __('docs/toast.stack.positions.top_center') }}',
-    message: '{{ __('docs/toast.stack.demo_msg', ['position' => 'top-center']) }}'
+    title: 'Top Center',
+    message: 'Anchored at top-center.'
 })">
-    {{ __('docs/toast.stack.positions.top_center') }}
+    Top Center
 </\vibe:button>
             </vibe:preview.code>
             @php
@@ -500,41 +498,42 @@
     >
         <vibe:preview :title="__('docs/toast.actions.preview_title')">
             <vibe:preview.code>
-// Undo action
-$vibe.toast.success('{{ __('docs/toast.actions.archived_msg') }}', {
-    title: '{{ __('docs/toast.actions.archived_title') }}',
+<\vibe:button variant="secondary" @click="$vibe.toast.success('Item archived.', {
+    title: 'Archived',
     keepTitle: true,
     action: {
-        label: '{{ __('docs/toast.actions.undo_btn') }}',
-        onClick: () => $vibe.toast.info('{{ __('docs/toast.actions.restored_msg') }}'),
-    },
-});
+        label: 'Undo',
+        onClick: () => $vibe.toast.info('Item restored.')
+    }
+})">
+    Trigger Undo Toast
+</\vibe:button>
 
-// Retry + Cancel buttons
-$vibe.toast.error('{{ __('docs/toast.actions.fail_msg') }}', {
-    title: '{{ __('docs/toast.actions.fail_title') }}',
+<\vibe:button variant="secondary" @click="$vibe.toast.error('Upload failed.', {
+    title: 'Network Error',
     action: {
-        label: '{{ __('docs/toast.actions.retry_btn') }}',
+        label: 'Retry',
         variant: 'primary',
         onClick: () => $vibe.toast.promise(new Promise(r => setTimeout(r, 1200)), {
-            loading: '{{ __('docs/toast.actions.retry_loading') }}',
-            success: '{{ __('docs/toast.actions.retry_success') }}',
-            error: '{{ __('docs/toast.actions.retry_fail') }}',
-        }),
+            loading: 'Retrying...',
+            success: 'Uploaded!',
+            error: 'Still failing.'
+        })
     },
-    cancel: '{{ __('docs/toast.actions.dismiss_btn') }}',
-});
+    cancel: 'Dismiss'
+})">
+    Trigger Retry Toast
+</\vibe:button>
 
-// Multiple actions with safe link & Livewire dispatch example
-$vibe.toast.info('{{ __('docs/toast.actions.invite_msg') }}', {
-    title: '{{ __('docs/toast.actions.invite_title') }}',
+<\vibe:button variant="secondary" @click="$vibe.toast.info('You were invited to Core UI.', {
+    title: 'Team Invitation',
     actions: [
-        { label: '{{ __('docs/toast.actions.view_btn') }}', href: '#api-reference' },
-        { label: '{{ __('docs/toast.actions.accept_btn') }}', variant: 'primary', onClick: () => $vibe.toast.success('{{ __('docs/toast.actions.accepted_msg') }}') },
-    ],
-});
-// From Livewire PHP:
-// $this->dispatch('toast', ['type' => 'success', 'message' => 'Item deleted', 'action' => ['label' => 'Undo', 'event' => 'restore-post', 'payload' => ['id' => $post->id]]]);
+        { label: 'View', href: '#api-reference' },
+        { label: 'Accept', variant: 'primary', onClick: () => $vibe.toast.success('Invitation accepted.') }
+    ]
+})">
+    Trigger Multi-Action Toast
+</\vibe:button>
             </vibe:preview.code>
             @php
                 $actionDemos = [

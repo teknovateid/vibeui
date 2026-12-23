@@ -120,10 +120,65 @@
     >
         <vibe:preview :title="__('docs/table.variants.preview_title')" :center="false">
             <vibe:preview.code>
-<\vibe:table variant="default">...</\vibe:table>
-<\vibe:table variant="striped">...</\vibe:table>
-<\vibe:table variant="bordered">...</\vibe:table>
-<\vibe:table variant="flush">...</\vibe:table>
+<\vibe:table variant="default">
+    <\vibe:table.header>
+        <\vibe:table.column>Product</\vibe:table.column>
+        <\vibe:table.column>Category</\vibe:table.column>
+        <\vibe:table.column align="right">Price</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">Mechanical Keyboard</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">Accessories</\vibe:table.cell>
+            <\vibe:table.cell align="right">Rp 1.250.000</\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+</\vibe:table>
+
+<\vibe:table variant="striped">
+    <\vibe:table.header>
+        <\vibe:table.column>Product</\vibe:table.column>
+        <\vibe:table.column>Category</\vibe:table.column>
+        <\vibe:table.column align="right">Price</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">Wireless Mouse</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">Accessories</\vibe:table.cell>
+            <\vibe:table.cell align="right">Rp 450.000</\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+</\vibe:table>
+
+<\vibe:table variant="bordered">
+    <\vibe:table.header>
+        <\vibe:table.column>Product</\vibe:table.column>
+        <\vibe:table.column>Category</\vibe:table.column>
+        <\vibe:table.column align="right">Price</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">4K Monitor</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">Display</\vibe:table.cell>
+            <\vibe:table.cell align="right">Rp 5.900.000</\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+</\vibe:table>
+
+<\vibe:table variant="flush">
+    <\vibe:table.header>
+        <\vibe:table.column>Product</\vibe:table.column>
+        <\vibe:table.column>Category</\vibe:table.column>
+        <\vibe:table.column align="right">Price</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">Mechanical Keyboard</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">Accessories</\vibe:table.cell>
+            <\vibe:table.cell align="right">Rp 1.250.000</\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+</\vibe:table>
             </vibe:preview.code>
 
             <div class="w-full space-y-8">
@@ -176,13 +231,27 @@
             <vibe:preview.code>
 <\vibe:table dense>
     <\vibe:table.header>
-        <\vibe:table.column>{{ __('docs/table.dense.invoice') }}</\vibe:table.column>
-        <\vibe:table.column>{{ __('docs/table.dense.client') }}</\vibe:table.column>
-        <\vibe:table.column align="right">{{ __('docs/table.dense.amount') }}</\vibe:table.column>
+        <\vibe:table.column>Invoice</\vibe:table.column>
+        <\vibe:table.column>Date</\vibe:table.column>
+        <\vibe:table.column>Client</\vibe:table.column>
+        <\vibe:table.column align="right">Amount</\vibe:table.column>
     </\vibe:table.header>
-    <\vibe:table.rows>...</\vibe:table.rows>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell class="font-mono">INV-2026-001</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">2026-08-01</\vibe:table.cell>
+            <\vibe:table.cell>PT Sinar Karya</\vibe:table.cell>
+            <\vibe:table.cell align="right">$1,500.00</\vibe:table.cell>
+        </\vibe:table.row>
+        <\vibe:table.row>
+            <\vibe:table.cell class="font-mono">INV-2026-002</\vibe:table.cell>
+            <\vibe:table.cell variant="muted">2026-08-05</\vibe:table.cell>
+            <\vibe:table.cell>Teknovate Corp</\vibe:table.cell>
+            <\vibe:table.cell align="right">$2,750.00</\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
     <\vibe:table.footer>
-        <\vibe:table.cell colspan="2" variant="strong">{{ __('docs/table.dense.total') }}</\vibe:table.cell>
+        <\vibe:table.cell colspan="3" variant="strong">Total</\vibe:table.cell>
         <\vibe:table.cell align="right" variant="strong">$4,250.00</\vibe:table.cell>
     </\vibe:table.footer>
 </\vibe:table>
@@ -230,10 +299,23 @@
             <vibe:preview.code>
 <\vibe:table>
     <\vibe:table.header>
-        <\vibe:table.column sortable :sorted="true" direction="asc">{{ __('docs/table.sortable.department') }}</\vibe:table.column>
-        <\vibe:table.column sortable align="right">{{ __('docs/table.sortable.performance') }}</\vibe:table.column>
+        <\vibe:table.column sortable :sorted="true" direction="asc">Department</\vibe:table.column>
+        <\vibe:table.column sortable align="right">Performance</\vibe:table.column>
     </\vibe:table.header>
-    <\vibe:table.rows>...</\vibe:table.rows>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">Engineering</\vibe:table.cell>
+            <\vibe:table.cell align="right">98%</\vibe:table.cell>
+        </\vibe:table.row>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">Product</\vibe:table.cell>
+            <\vibe:table.cell align="right">94%</\vibe:table.cell>
+        </\vibe:table.row>
+        <\vibe:table.row>
+            <\vibe:table.cell variant="strong">Design</\vibe:table.cell>
+            <\vibe:table.cell align="right">96%</\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
 </\vibe:table>
             </vibe:preview.code>
 
@@ -271,24 +353,30 @@
     >
         <vibe:preview :title="__('docs/table.selection.preview_title')" :center="false">
             <vibe:preview.code>
-<\vibe:table selectable>
-    <\vibe:table.header>
-        <\vibe:table.column class="w-10">
-            <\vibe:checkbox vibe:table:select-all aria-label="{{ __('docs/table.selection.select_all_rows') }}" />
-        </\vibe:table.column>
-        <\vibe:table.column>{{ __('docs/table.selection.user') }}</\vibe:table.column>
-        <\vibe:table.column>{{ __('docs/table.selection.plan') }}</\vibe:table.column>
-        <\vibe:table.column align="right">{{ __('docs/table.selection.action') }}</\vibe:table.column>
-    </\vibe:table.header>
-    <\vibe:table.rows>
-        <\vibe:table.row value="1" :selected="true">
-            <\vibe:table.cell><\vibe:checkbox checked aria-label="Select row 1" /></\vibe:table.cell>
-            <\vibe:table.cell variant="strong">Dani Ramadhan</\vibe:table.cell>
-            <\vibe:table.cell variant="muted">Enterprise</\vibe:table.cell>
-            <\vibe:table.cell align="right"><\vibe:button size="xs" variant="secondary">{{ __('docs/table.selection.edit') }}</\vibe:button></\vibe:table.cell>
-        </\vibe:table.row>
-    </\vibe:table.rows>
-</\vibe:table>
+<div x-data="{ selectedValues: ['1'] }" @vibe-table-selection-change="selectedValues = $event.detail.values" class="space-y-3">
+    <div class="flex items-center justify-between text-xs text-muted-foreground">
+        <span>Hold Shift to select a range.</span>
+        <\vibe:badge variant="secondary" class="font-mono" x-text="selectedValues.length + ' selected'" />
+    </div>
+    <\vibe:table selectable>
+        <\vibe:table.header>
+            <\vibe:table.column class="w-10">
+                <\vibe:checkbox vibe:table:select-all aria-label="Select all rows" />
+            </\vibe:table.column>
+            <\vibe:table.column>User</\vibe:table.column>
+            <\vibe:table.column>Plan</\vibe:table.column>
+            <\vibe:table.column align="right">Action</\vibe:table.column>
+        </\vibe:table.header>
+        <\vibe:table.rows>
+            <\vibe:table.row value="1" :selected="true">
+                <\vibe:table.cell><\vibe:checkbox checked aria-label="Select row 1" /></\vibe:table.cell>
+                <\vibe:table.cell variant="strong">Dani Ramadhan</\vibe:table.cell>
+                <\vibe:table.cell variant="muted">Enterprise</\vibe:table.cell>
+                <\vibe:table.cell align="right"><\vibe:button size="xs" variant="secondary">Edit</\vibe:button></\vibe:table.cell>
+            </\vibe:table.row>
+        </\vibe:table.rows>
+    </\vibe:table>
+</div>
             </vibe:preview.code>
 
             <div class="w-full space-y-3" x-data="{ selectedValues: ['1'] }" @vibe-table-selection-change="selectedValues = $event.detail.values">
@@ -457,20 +545,31 @@
     >
         <vibe:preview :title="__('docs/table.resize_density.preview_title')" :center="false">
             <vibe:preview.code>
-<\vibe:table resizable show-size-control size="md" storage-key="docs-table-layout">
-    <\vibe:table.header>
-        <\vibe:table.column column-key="service" width="220" min-width="140">{{ __('docs/table.resize_density.col_service') }}</\vibe:table.column>
-        <\vibe:table.column column-key="region" width="160">{{ __('docs/table.resize_density.col_region') }}</\vibe:table.column>
-        <\vibe:table.column column-key="latency" :resizable="false" align="right">{{ __('docs/table.resize_density.col_latency') }}</\vibe:table.column>
-    </\vibe:table.header>
-    <\vibe:table.rows>
-        <\vibe:table.row>
-            <\vibe:table.cell variant="strong">Auth Gateway</\vibe:table.cell>
-            <\vibe:table.cell variant="muted">ap-southeast-1</\vibe:table.cell>
-            <\vibe:table.cell align="right">18 ms</\vibe:table.cell>
-        </\vibe:table.row>
-    </\vibe:table.rows>
-</\vibe:table>
+<div x-data="{ rowOrder: ['t-1', 't-2', 't-3'], colOrder: ['task', 'owner', 'priority'] }" class="space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span>Drag handles to reorder rows or columns.</span>
+        <div class="flex flex-wrap items-center gap-1.5 font-mono">
+            <\vibe:badge variant="secondary" x-text="'rows: ' + rowOrder.join(' -> ')" />
+            <\vibe:badge variant="secondary" x-text="'cols: ' + colOrder.join(' -> ')" />
+        </div>
+    </div>
+    <\vibe:table resizable show-size-control size="md" storage-key="docs-table-layout">
+        <\vibe:table.header>
+            <\vibe:table.column column-key="service" width="220" min-width="140">Service</\vibe:table.column>
+            <\vibe:table.column column-key="region" width="160">Region</\vibe:table.column>
+            <\vibe:table.column column-key="status" width="140">Status</\vibe:table.column>
+            <\vibe:table.column column-key="latency" :resizable="false" align="right">Latency</\vibe:table.column>
+        </\vibe:table.header>
+        <\vibe:table.rows>
+            <\vibe:table.row>
+                <\vibe:table.cell variant="strong">Auth Gateway</\vibe:table.cell>
+                <\vibe:table.cell variant="muted">ap-southeast-1</\vibe:table.cell>
+                <\vibe:table.cell><\vibe:badge variant="success" class="rounded-full">Healthy</\vibe:badge></\vibe:table.cell>
+                <\vibe:table.cell align="right">18 ms</\vibe:table.cell>
+            </\vibe:table.row>
+        </\vibe:table.rows>
+    </\vibe:table>
+</div>
             </vibe:preview.code>
 
             <div class="w-full space-y-2">

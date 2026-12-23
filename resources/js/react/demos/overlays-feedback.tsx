@@ -100,23 +100,22 @@ export function ModalOverviewDemo() {
                     Dismissible: {dismissible ? 'true (light-dismiss + Esc)' : 'false (pop feedback)'}
                 </Button>
             </div>
-            <Modal
-                open={open}
-                onOpenChange={setOpen}
-                position={position}
-                dismissible={dismissible}
-                title={`Modal (${position})`}
-                description={dismissible ? 'Click backdrop or press Escape to close.' : 'Backdrop click pops the dialog instead of closing.'}
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-                        <Button variant="primary" onClick={() => setOpen(false)}>Confirm</Button>
-                    </>
-                }
-            >
-                <p className="text-sm text-muted-foreground">
-                    Renders in the browser Top Layer via native <code className="font-mono">&lt;dialog&gt;</code> with automatic scroll locking.
-                </p>
+            <Modal open={open} onOpenChange={setOpen} position={position} dismissible={dismissible}>
+                <ModalHeader>
+                    <ModalTitle>Modal ({position})</ModalTitle>
+                    <ModalDescription>
+                        {dismissible ? 'Click backdrop or press Escape to close.' : 'Backdrop click pops the dialog instead of closing.'}
+                    </ModalDescription>
+                </ModalHeader>
+                <ModalContent>
+                    <p className="text-sm text-muted-foreground">
+                        Renders in the browser Top Layer via native <code className="font-mono">&lt;dialog&gt;</code> with automatic scroll locking.
+                    </p>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+                    <Button variant="primary" onClick={() => setOpen(false)}>Confirm</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -138,11 +137,17 @@ export function ModalVariantsDemo() {
                     if (!next) setVariant(null);
                 }}
                 variant={variant ?? 'default'}
-                title={`Modal variant="${variant}"`}
-                description="Solid opaque modal surface variants."
-                footer={<Button variant="secondary" onClick={() => setVariant(null)}>Close</Button>}
             >
-                <p className="text-sm text-muted-foreground">Inspect backdrop border, elevation, and surface contrast.</p>
+                <ModalHeader>
+                    <ModalTitle>Modal variant=&quot;{variant}&quot;</ModalTitle>
+                    <ModalDescription>Solid opaque modal surface variants.</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
+                    <p className="text-sm text-muted-foreground">Inspect backdrop border, elevation, and surface contrast.</p>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setVariant(null)}>Close</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -164,13 +169,19 @@ export function ModalSizesDemo() {
                     if (!next) setSize(null);
                 }}
                 size={size ?? 'md'}
-                title={`Modal size="${size}"`}
-                description="Responsive max-width scale from xs (20rem) to full viewport."
-                footer={<Button variant="secondary" onClick={() => setSize(null)}>Done</Button>}
             >
-                <p className="text-sm text-muted-foreground">
-                    Supports xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, 7xl, and full.
-                </p>
+                <ModalHeader>
+                    <ModalTitle>Modal size=&quot;{size}&quot;</ModalTitle>
+                    <ModalDescription>Responsive max-width scale from xs (20rem) to full viewport.</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
+                    <p className="text-sm text-muted-foreground">
+                        Supports xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, 7xl, and full.
+                    </p>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setSize(null)}>Done</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -192,11 +203,17 @@ export function ModalPositionsDemo() {
                 onOpenChange={(open) => { if (!open) setPos(null); }}
                 position={pos ?? 'center'}
                 size="md"
-                title={`Modal position="${pos}"`}
-                description="Rendered in native HTML <dialog> Top Layer."
-                footer={<Button variant="secondary" onClick={() => setPos(null)}>Close</Button>}
             >
-                <p className="text-sm text-muted-foreground">Aligned cleanly inside viewport with Escape &amp; backdrop dismissal.</p>
+                <ModalHeader>
+                    <ModalTitle>Modal position=&quot;{pos}&quot;</ModalTitle>
+                    <ModalDescription>Rendered in native HTML &lt;dialog&gt; Top Layer.</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
+                    <p className="text-sm text-muted-foreground">Aligned cleanly inside viewport with Escape &amp; backdrop dismissal.</p>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setPos(null)}>Close</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -246,24 +263,20 @@ export function ModalNonDismissibleDemo() {
             <Button variant="destructive" onClick={() => setOpen(true)}>
                 Open Static Modal
             </Button>
-            <Modal
-                open={open}
-                onOpenChange={setOpen}
-                dismissible={false}
-                showClose={false}
-                size="md"
-                title={<span className="text-destructive">Confirm Permanent Deletion</span>}
-                description="Click outside on the backdrop or press Escape to see the non-dismissible pop rejection feedback."
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-                        <Button variant="destructive" onClick={() => setOpen(false)}>Yes, Delete Now</Button>
-                    </>
-                }
-            >
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                    Critical confirmations stay anchored until an explicit action button is clicked.
-                </p>
+            <Modal open={open} onOpenChange={setOpen} dismissible={false} showClose={false} size="md">
+                <ModalHeader>
+                    <ModalTitle className="text-destructive">Confirm Permanent Deletion</ModalTitle>
+                    <ModalDescription>Click outside on the backdrop or press Escape to see the non-dismissible pop rejection feedback.</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                        Critical confirmations stay anchored until an explicit action button is clicked.
+                    </p>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+                    <Button variant="destructive" onClick={() => setOpen(false)}>Yes, Delete Now</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -329,27 +342,23 @@ export function ModalPersistenceDemo() {
             >
                 Reset Stored State
             </Button>
-            <Modal
-                id="docs-persist-only-modal"
-                persist
-                size="md"
-                title="System Release v2.4"
-                description="While open, this dialog stays open even if you refresh the page."
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => closeModal('docs-persist-only-modal')}>Dismiss</Button>
-                        <Button variant="primary" onClick={() => closeModal('docs-persist-only-modal')}>Close &amp; Save State</Button>
-                    </>
-                }
-            >
-                <div className="space-y-3 text-sm">
+            <Modal id="docs-persist-only-modal" persist size="md">
+                <ModalHeader>
+                    <ModalTitle>System Release v2.4</ModalTitle>
+                    <ModalDescription>While open, this dialog stays open even if you refresh the page.</ModalDescription>
+                </ModalHeader>
+                <ModalContent className="space-y-3">
                     <CardAlert variant="info" description="Try refreshing your page before closing this modal to verify state restoration." />
                     <ul className="list-disc pl-5 space-y-1 text-muted-foreground text-xs">
                         <li>Synchronous initial hydration for uncontrolled modals.</li>
                         <li>Top-Layer dialog stacking with native backdrop blur.</li>
                         <li>Combine defaultOpen and persist for one-time announcements.</li>
                     </ul>
-                </div>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => closeModal('docs-persist-only-modal')}>Dismiss</Button>
+                    <Button variant="primary" onClick={() => closeModal('docs-persist-only-modal')}>Close &amp; Save State</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -367,25 +376,24 @@ export function ModalProgrammaticDemo() {
             <Button variant="secondary" onClick={() => closeAllModals()}>
                 Close All (closeAllModals)
             </Button>
-            <Modal
-                id="demo-programmatic-modal"
-                size="md"
-                title="Programmatic Modal"
-                description="Uncontrolled dialog driven solely by openModal(), toggleModal(), closeModal(), and closeAllModals()."
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => closeModal('demo-programmatic-modal')}>
-                            closeModal()
-                        </Button>
-                        <Button variant="primary" onClick={() => closeAllModals()}>
-                            closeAllModals()
-                        </Button>
-                    </>
-                }
-            >
-                <p className="text-sm text-muted-foreground">
-                    No parent <code className="font-mono">useState</code> required when using an explicit <code className="font-mono">id</code>.
-                </p>
+            <Modal id="demo-programmatic-modal" size="md">
+                <ModalHeader>
+                    <ModalTitle>Programmatic Modal</ModalTitle>
+                    <ModalDescription>Uncontrolled dialog driven solely by openModal(), toggleModal(), closeModal(), and closeAllModals().</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
+                    <p className="text-sm text-muted-foreground">
+                        No parent <code className="font-mono">useState</code> required when using an explicit <code className="font-mono">id</code>.
+                    </p>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => closeModal('demo-programmatic-modal')}>
+                        closeModal()
+                    </Button>
+                    <Button variant="primary" onClick={() => closeAllModals()}>
+                        closeAllModals()
+                    </Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -407,11 +415,17 @@ export function ModalAnimationsDemo() {
                 onOpenChange={(next) => { if (!next) setAnim(null); }}
                 animation={anim ?? 'fade-up'}
                 size="sm"
-                title={`animation="${anim}"`}
-                description="CSS keyframe entry animation paired with @starting-style."
-                footer={<Button variant="secondary" onClick={() => setAnim(null)}>Close</Button>}
             >
-                <p className="text-sm text-muted-foreground">Pass animation=&#123;false&#125; to disable dialog motion completely.</p>
+                <ModalHeader>
+                    <ModalTitle>animation=&quot;{anim}&quot;</ModalTitle>
+                    <ModalDescription>CSS keyframe entry animation paired with @starting-style.</ModalDescription>
+                </ModalHeader>
+                <ModalContent>
+                    <p className="text-sm text-muted-foreground">Pass animation=&#123;false&#125; to disable dialog motion completely.</p>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setAnim(null)}>Close</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -435,28 +449,25 @@ export function ModalPersistFormDemo() {
                 Clear Persisted Flag
             </Button>
 
-            <Modal
-                id="docs-persist-modal"
-                persist
-                open={open}
-                onOpenChange={setOpen}
-                size="md"
-                title="Edit API Token"
-                description="Open state hydrates from localStorage and autofocus highlights the first field."
-            >
+            <Modal id="docs-persist-modal" persist open={open} onOpenChange={setOpen} size="md">
                 <VibeForm
-                    className="space-y-4"
                     onSubmit={(e) => {
                         e.preventDefault();
                         toast.success('API token rotated.');
                         setOpen(false);
                     }}
                 >
-                    <Input name="label" label="Token Label" autoFocus defaultValue="prod-edge-cluster" required />
-                    <FormActions>
+                    <ModalHeader>
+                        <ModalTitle>Edit API Token</ModalTitle>
+                        <ModalDescription>Open state hydrates from localStorage and autofocus highlights the first field.</ModalDescription>
+                    </ModalHeader>
+                    <ModalContent className="space-y-4">
+                        <Input name="label" label="Token Label" autoFocus defaultValue="prod-edge-cluster" required />
+                    </ModalContent>
+                    <ModalFooter>
                         <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
                         <Button type="submit" variant="primary">Save Key</Button>
-                    </FormActions>
+                    </ModalFooter>
                 </VibeForm>
             </Modal>
         </div>
@@ -471,26 +482,22 @@ export function ModalCompositionDemo() {
             <Button variant="secondary" onClick={() => setOpen(true)}>
                 Open Scrollable Legal Modal
             </Button>
-            <Modal
-                open={open}
-                onOpenChange={setOpen}
-                size="lg"
-                title="Data Processing Addendum"
-                description="Subcomponents handle overflow scrolling inside long compliance copy."
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => setOpen(false)}>Decline</Button>
-                        <Button variant="primary" onClick={() => setOpen(false)}>Accept Terms</Button>
-                    </>
-                }
-            >
-                <div className="max-h-52 overflow-y-auto space-y-3 pr-1 text-sm text-muted-foreground">
+            <Modal open={open} onOpenChange={setOpen} size="lg">
+                <ModalHeader>
+                    <ModalTitle>Data Processing Addendum</ModalTitle>
+                    <ModalDescription>Subcomponents handle overflow scrolling inside long compliance copy.</ModalDescription>
+                </ModalHeader>
+                <ModalContent className="max-h-52 space-y-3 text-sm text-muted-foreground">
                     <p>Clause 1 — All tenant records persist encrypted at rest inside PostgreSQL 17 volumes.</p>
                     <p>Clause 2 — Telemetry retention automatically rotates every 90 calendar days.</p>
                     <p>Clause 3 — Webhook retries enforce exponential backoff up to 24 hours.</p>
                     <p>Clause 4 — Audit events emit structured JSON logs with HMAC SHA-256 verification headers.</p>
                     <p>Clause 5 — Workspace owners may export complete SQL snapshots on demand.</p>
-                </div>
+                </ModalContent>
+                <ModalFooter>
+                    <Button variant="secondary" onClick={() => setOpen(false)}>Decline</Button>
+                    <Button variant="primary" onClick={() => setOpen(false)}>Accept Terms</Button>
+                </ModalFooter>
             </Modal>
         </div>
     );
@@ -515,20 +522,21 @@ export function SheetOverviewDemo() {
                     Open {edge}
                 </Button>
             ))}
-            <Sheet
-                open={open}
-                onOpenChange={setOpen}
-                position={pos}
-                title={`Workspace Drawer (${pos})`}
-                description="Edge-anchored Top-Layer drawer with smooth @starting-style animation."
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
-                        <Button variant="primary" onClick={() => setOpen(false)}>Apply Filters</Button>
-                    </>
-                }
-            >
-                <p className="text-sm text-muted-foreground">Slide-over content stays crisp without z-index wars.</p>
+            <Sheet open={open} onOpenChange={setOpen} position={pos} showClose={false}>
+                <SheetHeader>
+                    <div className="min-w-0">
+                        <SheetTitle>Workspace Drawer ({pos})</SheetTitle>
+                        <SheetDescription>Edge-anchored Top-Layer drawer with smooth @starting-style animation.</SheetDescription>
+                    </div>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">Slide-over content stays crisp without z-index wars.</p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
+                    <Button variant="primary" onClick={() => setOpen(false)}>Apply Filters</Button>
+                </SheetFooter>
             </Sheet>
         </div>
     );
@@ -550,10 +558,18 @@ export function SheetVariantsDemo() {
                     if (!next) setVariant(null);
                 }}
                 variant={variant ?? 'default'}
-                title={`Sheet variant="${variant}"`}
-                footer={<Button variant="secondary" onClick={() => setVariant(null)}>Close</Button>}
+                showClose={false}
             >
-                <p className="text-sm text-muted-foreground">Surface styling adapted for sidebars, drawers, and inspector panels.</p>
+                <SheetHeader>
+                    <SheetTitle>Sheet variant=&quot;{variant}&quot;</SheetTitle>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">Surface styling adapted for sidebars, drawers, and inspector panels.</p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="secondary" onClick={() => setVariant(null)}>Close</Button>
+                </SheetFooter>
             </Sheet>
         </div>
     );
@@ -575,10 +591,18 @@ export function SheetSizesDemo() {
                     if (!next) setSize(null);
                 }}
                 size={size ?? 'md'}
-                title={`Sheet size="${size}"`}
-                footer={<Button variant="secondary" onClick={() => setSize(null)}>Close</Button>}
+                showClose={false}
             >
-                <p className="text-sm text-muted-foreground">Supports preset keywords and custom pixel numbers.</p>
+                <SheetHeader>
+                    <SheetTitle>Sheet size=&quot;{size}&quot;</SheetTitle>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">Supports preset keywords and custom pixel numbers.</p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="secondary" onClick={() => setSize(null)}>Close</Button>
+                </SheetFooter>
             </Sheet>
         </div>
     );
@@ -603,23 +627,38 @@ export function SheetEdgesDemo() {
                 open={edge !== null}
                 onOpenChange={(next) => { if (!next) setEdge(null); }}
                 position={edge ?? 'right'}
-                title={`Sheet edge "${edge}"`}
-                description={edge === 'bottom' ? 'Swipe downwards on the top drag pill to dismiss on mobile.' : 'Top-Layer dialog panel anchored cleanly to viewport edge.'}
-                footer={<Button variant="secondary" onClick={() => setEdge(null)}>Close</Button>}
+                showClose={false}
             >
-                <p className="text-sm text-muted-foreground">Swipe/Escape/backdrop dismiss works automatically when dismissible=true.</p>
+                <SheetHeader>
+                    <div className="min-w-0">
+                        <SheetTitle>Sheet edge &quot;{edge}&quot;</SheetTitle>
+                        <SheetDescription>
+                            {edge === 'bottom' ? 'Swipe downwards on the top drag pill to dismiss on mobile.' : 'Top-Layer dialog panel anchored cleanly to viewport edge.'}
+                        </SheetDescription>
+                    </div>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">Swipe/Escape/backdrop dismiss works automatically when dismissible=true.</p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="secondary" onClick={() => setEdge(null)}>Close</Button>
+                </SheetFooter>
             </Sheet>
 
-            <Sheet
-                open={lockedOpen}
-                onOpenChange={setLockedOpen}
-                dismissible={false}
-                showClose={false}
-                title="Unfinished Draft Guard"
-                description="dismissible={false} protects edits from accidental Escape or click-outside."
-                footer={<Button variant="primary" onClick={() => setLockedOpen(false)}>Done Editing</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Close explicitly using footer actions.</p>
+            <Sheet open={lockedOpen} onOpenChange={setLockedOpen} dismissible={false} showClose={false}>
+                <SheetHeader>
+                    <div className="min-w-0">
+                        <SheetTitle>Unfinished Draft Guard</SheetTitle>
+                        <SheetDescription>dismissible=&#123;false&#125; protects edits from accidental Escape or click-outside.</SheetDescription>
+                    </div>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">Close explicitly using footer actions.</p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="primary" onClick={() => setLockedOpen(false)}>Done Editing</Button>
+                </SheetFooter>
             </Sheet>
         </div>
     );
@@ -637,20 +676,22 @@ export function SheetResizableDemo() {
             <Button variant="secondary" onClick={() => setCustomOpen(true)}>
                 Custom Handle (SVG Indicator)
             </Button>
-            <Sheet
-                open={open}
-                onOpenChange={setOpen}
-                position="right"
-                resizable
-                minSize={280}
-                maxSize={640}
-                title="Drag-Resizable Sheet"
-                description="Drag the left vertical hairline handle between 280px and 640px (or use keyboard ArrowLeft/Right)."
-                footer={<Button variant="secondary" onClick={() => setOpen(false)}>Done</Button>}
-            >
-                <p className="text-sm text-muted-foreground">
-                    Powered by <code className="font-mono">SheetResizeHandle</code> and <code className="font-mono">useResizableSize</code>.
-                </p>
+            <Sheet open={open} onOpenChange={setOpen} position="right" resizable minSize={280} maxSize={640} showClose={false}>
+                <SheetHeader>
+                    <div className="min-w-0">
+                        <SheetTitle>Drag-Resizable Sheet</SheetTitle>
+                        <SheetDescription>Drag the left vertical hairline handle between 280px and 640px (or use keyboard ArrowLeft/Right).</SheetDescription>
+                    </div>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">
+                        Powered by <code className="font-mono">SheetResizeHandle</code> and <code className="font-mono">useResizableSize</code>.
+                    </p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="secondary" onClick={() => setOpen(false)}>Done</Button>
+                </SheetFooter>
             </Sheet>
             <Sheet
                 open={customOpen}
@@ -668,13 +709,13 @@ export function SheetResizableDemo() {
                         <rect x="4" y="4" width="40" height="4" rx="2" fill="currentColor" />
                     </svg>
                 </SheetHandle>
-                <div className="px-4 py-2 border-b border-border flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-foreground">Custom Draggable Bottom Sheet</h3>
+                <SheetHeader className="py-2">
+                    <SheetTitle className="text-sm">Custom Draggable Bottom Sheet</SheetTitle>
                     <Button variant="secondary" onClick={() => setCustomOpen(false)}>Done</Button>
-                </div>
-                <div className="p-4 text-sm text-muted-foreground">
+                </SheetHeader>
+                <SheetContent className="text-sm text-muted-foreground">
                     Drag the SVG indicator handle above to resize height between 180px and 460px.
-                </div>
+                </SheetContent>
             </Sheet>
         </div>
     );
@@ -705,23 +746,12 @@ export function SheetMobileBottomDemo() {
             >
                 <SheetHandle className="mt-1.5" />
 
-                <SheetHeader className="px-5 py-2 flex items-center justify-between border-b-0">
-                    <div className="space-y-0.5">
-                        <p className="font-bold text-xs text-foreground">Action Menu</p>
-                        <p className="text-[10px] text-muted-foreground">Drag the handle above to resize height.</p>
+                <SheetHeader className="px-5 py-2 border-b-0">
+                    <div className="space-y-0.5 min-w-0">
+                        <SheetTitle className="font-bold text-xs">Action Menu</SheetTitle>
+                        <SheetDescription className="text-[10px]">Drag the handle above to resize height.</SheetDescription>
                     </div>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Close"
-                        className="text-muted-foreground hover:text-foreground rounded-lg"
-                        onClick={() => setOpen(false)}
-                    >
-                        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M19 5L5 19M19 19L5 5" />
-                        </svg>
-                    </Button>
+                    <SheetClose className="shrink-0">Close</SheetClose>
                 </SheetHeader>
 
                 <SheetContent className="px-4 py-1 space-y-1">
@@ -772,16 +802,22 @@ export function SheetBehaviorsLayoutsDemo() {
                 layout={layout}
                 minified={minified}
                 onMinifiedChange={setMinified}
-                title={minified ? 'Nav' : 'Navigation Shell'}
-                footer={
+                showClose={false}
+            >
+                <SheetHeader>
+                    <SheetTitle>{minified ? 'Nav' : 'Navigation Shell'}</SheetTitle>
+                    {!minified ? <SheetClose className="shrink-0">Close</SheetClose> : null}
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-xs text-muted-foreground">
+                        {minified ? 'Mini' : 'Full navigation drawer body collapses cleanly to minifiedSize (68px).'}
+                    </p>
+                </SheetContent>
+                <SheetFooter>
                     <Button variant="secondary" onClick={() => setMinified((m) => !m)}>
                         {minified ? 'Expand' : 'Minify'}
                     </Button>
-                }
-            >
-                <p className="text-xs text-muted-foreground">
-                    {minified ? 'Mini' : 'Full navigation drawer body collapses cleanly to minifiedSize (68px).'}
-                </p>
+                </SheetFooter>
             </Sheet>
         </div>
     );
@@ -809,11 +845,21 @@ export function SheetPersistAnimationsDemo() {
                 onOpenChange={setOpen}
                 animation={anim}
                 backdrop={backdrop}
-                title={`Persist & ${String(anim)}`}
-                description="Remembers open state in localStorage across reloads."
-                footer={<Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>}
+                showClose={false}
             >
-                <p className="text-sm text-muted-foreground">backdrop=&#123;false&#125; lets background canvas stay crystal clear without dimming.</p>
+                <SheetHeader>
+                    <div className="min-w-0">
+                        <SheetTitle>Persist &amp; {String(anim)}</SheetTitle>
+                        <SheetDescription>Remembers open state in localStorage across reloads.</SheetDescription>
+                    </div>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">backdrop=&#123;false&#125; lets background canvas stay crystal clear without dimming.</p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
+                </SheetFooter>
             </Sheet>
         </div>
     );
@@ -1406,9 +1452,13 @@ export function SheetShowToggleDemo() {
                 open={open}
                 onOpenChange={setOpen}
                 showClose={false}
-                title="Navigation"
             >
-                <p className="text-xs text-muted-foreground">Click the floating edge toggle chevron to collapse or reopen.</p>
+                <SheetHeader>
+                    <SheetTitle>Navigation</SheetTitle>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-xs text-muted-foreground">Click the floating edge toggle chevron to collapse or reopen.</p>
+                </SheetContent>
             </Sheet>
             <div className="flex-1 p-4 flex flex-col items-center justify-center gap-2 text-center">
                 <p className="text-xs text-muted-foreground">{open ? 'Panel expanded' : 'Panel collapsed'}</p>
@@ -1436,9 +1486,15 @@ export function SheetOutsideClickDemo() {
                 size={300}
                 backdrop={false}
                 closeOnOutsideClick
-                title="Backdrop Off"
+                showClose={false}
             >
-                <p className="text-sm text-muted-foreground">Backdrop dimming is disabled while outside click and Escape still dismiss cleanly.</p>
+                <SheetHeader>
+                    <SheetTitle>Backdrop Off</SheetTitle>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">Backdrop dimming is disabled while outside click and Escape still dismiss cleanly.</p>
+                </SheetContent>
             </Sheet>
             <Sheet
                 open={backdropOpen}
@@ -1448,10 +1504,18 @@ export function SheetOutsideClickDemo() {
                 size="sm"
                 backdrop
                 closeOnOutsideClick
-                title="Backdrop On"
-                footer={<Button variant="secondary" onClick={() => setBackdropOpen(false)}>Close</Button>}
+                showClose={false}
             >
-                <p className="text-sm text-muted-foreground">Standard modal drawer with blurred backdrop dimming.</p>
+                <SheetHeader>
+                    <SheetTitle>Backdrop On</SheetTitle>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">Standard modal drawer with blurred backdrop dimming.</p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="secondary" onClick={() => setBackdropOpen(false)}>Close</Button>
+                </SheetFooter>
             </Sheet>
         </div>
     );
@@ -1469,16 +1533,20 @@ export function SheetProgrammaticDemo() {
             <Button variant="secondary" onClick={() => closeAllSheets()}>
                 Close All (closeAllSheets)
             </Button>
-            <Sheet
-                id="demo-programmatic-sheet"
-                defaultOpen={false}
-                position="right"
-                size="sm"
-                title="Programmatic Sheet"
-                description="Controlled imperatively by sheet ID without local React state."
-                footer={<Button variant="secondary" onClick={() => closeSheet('demo-programmatic-sheet')}>closeSheet()</Button>}
-            >
-                <p className="text-sm text-muted-foreground">Trigger from any toolbar button, shortcut, or callback.</p>
+            <Sheet id="demo-programmatic-sheet" defaultOpen={false} position="right" size="sm" showClose={false}>
+                <SheetHeader>
+                    <div className="min-w-0">
+                        <SheetTitle>Programmatic Sheet</SheetTitle>
+                        <SheetDescription>Controlled imperatively by sheet ID without local React state.</SheetDescription>
+                    </div>
+                    <SheetClose className="shrink-0">Close</SheetClose>
+                </SheetHeader>
+                <SheetContent>
+                    <p className="text-sm text-muted-foreground">Trigger from any toolbar button, shortcut, or callback.</p>
+                </SheetContent>
+                <SheetFooter>
+                    <Button variant="secondary" onClick={() => closeSheet('demo-programmatic-sheet')}>closeSheet()</Button>
+                </SheetFooter>
             </Sheet>
         </div>
     );

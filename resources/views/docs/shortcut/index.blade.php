@@ -113,16 +113,25 @@ JS;
 
         <vibe:preview :title="__('docs/shortcut.overview.preview_title')">
             <vibe:preview.code>
-@verbatim
-<div class="flex flex-wrap items-center gap-2">
-    <\vibe:button type="button" variant="primary" @click="window.VibeShortcut?.openModal()">
-        Buka Modal F1
-    </\vibe:button>
-    <\vibe:button type="button" variant="secondary" @click="window.VibeShortcut?.run('theme')">
-        Toggle Tema (Mod+D)
-    </\vibe:button>
-</div>
-@endverbatim
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <\vibe:card.title>Global Shortcuts</\vibe:card.title>
+                <\vibe:card.description>Press F1 or Mod+D anytime, or click below.</\vibe:card.description>
+            </div>
+            <\vibe:badge variant="outline" class="rounded-full font-mono text-[11px]">F1 / Mod+D</\vibe:badge>
+        </div>
+    </\vibe:card.header>
+    <\vibe:card.content class="flex flex-wrap items-center gap-2.5">
+        <\vibe:button type="button" variant="primary" @click="window.VibeShortcut?.openModal()">
+            Open F1 Modal
+        </\vibe:button>
+        <\vibe:button type="button" variant="secondary" @click="window.VibeShortcut?.run('theme')">
+            Toggle Theme (Mod+D)
+        </\vibe:button>
+    </\vibe:card.content>
+</\vibe:card>
             </vibe:preview.code>
             <div class="w-full p-4 sm:p-6">
                 <vibe:card>
@@ -213,12 +222,22 @@ JS;
 
         <vibe:preview :title="__('docs/shortcut.adding.preview_title')">
             <vibe:preview.code>
-@verbatim
-<div id="pos-toolbar" class="flex items-center gap-2">
-    <\vibe:button type="button" variant="primary" @click="window.VibeShortcut?.run('docs_demo_export')">
-        Export Demo (Mod+Shift+Y)
-    </\vibe:button>
-</div>
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <\vibe:card.title>Custom Export Shortcut</\vibe:card.title>
+                <\vibe:card.description>Scoped to the active panel via available().</\vibe:card.description>
+            </div>
+            <\vibe:button type="button" variant="primary" @click="window.VibeShortcut?.run('docs_demo_export')">
+                Export Demo (Mod+Shift+Y)
+            </\vibe:button>
+        </div>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <p class="text-xs text-muted-foreground">Press Mod+Shift+Y or click Export Demo.</p>
+    </\vibe:card.content>
+</\vibe:card>
 
 <script>
     const initPageShortcuts = () => {
@@ -233,14 +252,13 @@ JS;
             title: 'Export Demo',
             description: 'Scoped to the active panel via available().',
             canQuickRun: true,
-            available: () => Boolean(document.getElementById('pos-toolbar')),
+            available: () => Boolean(document.getElementById('shortcut-demo-box')),
         });
     };
 
     document.addEventListener('livewire:navigated', initPageShortcuts);
     initPageShortcuts();
 </script>
-@endverbatim
             </vibe:preview.code>
             @php
                 $addingDemoData = [

@@ -199,9 +199,15 @@
     >
         <vibe:preview :title="__('docs/accordion.sizes.preview_title')">
             <vibe:preview.code>
-<\vibe:accordion size="sm">...</\vibe:accordion>
-<\vibe:accordion size="md">...</\vibe:accordion>
-<\vibe:accordion size="lg">...</\vibe:accordion>
+<\vibe:accordion size="sm">
+    <\vibe:accordion.item value="sm" title="Small">Compact spacing for sidebars.</\vibe:accordion.item>
+</\vibe:accordion>
+<\vibe:accordion size="md">
+    <\vibe:accordion.item value="md" title="Medium">Default balanced spacing.</\vibe:accordion.item>
+</\vibe:accordion>
+<\vibe:accordion size="lg">
+    <\vibe:accordion.item value="lg" title="Large">Spacious layout for marketing FAQs.</\vibe:accordion.item>
+</\vibe:accordion>
             </vibe:preview.code>
 
             <div class="w-full max-w-xl space-y-4">

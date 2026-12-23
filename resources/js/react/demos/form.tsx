@@ -20,14 +20,23 @@ import {
     InputPhone,
     InputQuantity,
     Modal,
+    ModalContent,
+    ModalDescription,
     ModalFooter,
+    ModalHeader,
+    ModalTitle,
     Radio,
     RadioGroup,
     Range,
     Select,
     SelectRemote,
     Sheet,
+    SheetClose,
+    SheetContent,
+    SheetDescription,
     SheetFooter,
+    SheetHeader,
+    SheetTitle,
     Switch,
     Textarea,
     TextareaPrompt,
@@ -292,13 +301,7 @@ export function FormCardModalDemo() {
             <Button variant="secondary" onClick={() => setModalOpen(true)}>Open Modal Form</Button>
             <Button variant="secondary" onClick={() => setSheetOpen(true)}>Open Slide-Over Form</Button>
 
-            <Modal
-                open={modalOpen}
-                onOpenChange={setModalOpen}
-                size="md"
-                title="Create Workspace"
-                description="Submit right inside a Top-Layer modal dialog."
-            >
+            <Modal open={modalOpen} onOpenChange={setModalOpen} size="md">
                 <VibeForm
                     ajax
                     action={REACT_FORM_ACTION}
@@ -306,29 +309,27 @@ export function FormCardModalDemo() {
                     status="toast"
                     delay={0}
                     statusMessages={{ success: 'Project created via modal form.' }}
-                    className="space-y-4"
                     onSuccess={(data) => {
                         setModalOpen(false);
                         emitFormServerPayload(data, 'Modal Dialog Form');
                     }}
                 >
-                    <Input name="workspace" label="Workspace Name" placeholder="Core Infrastructure" defaultValue="Core Infrastructure" required />
-                    <Input name="slug" label="Slug" placeholder="core-infra" defaultValue="core-infra" />
-                    <ModalFooter className="px-0 pb-0">
+                    <ModalHeader>
+                        <ModalTitle>Create Workspace</ModalTitle>
+                        <ModalDescription>Submit right inside a Top-Layer modal dialog.</ModalDescription>
+                    </ModalHeader>
+                    <ModalContent className="space-y-4">
+                        <Input name="workspace" label="Workspace Name" placeholder="Core Infrastructure" defaultValue="Core Infrastructure" required />
+                        <Input name="slug" label="Slug" placeholder="core-infra" defaultValue="core-infra" />
+                    </ModalContent>
+                    <ModalFooter>
                         <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
                         <Button type="submit" variant="primary">Create Workspace</Button>
                     </ModalFooter>
                 </VibeForm>
             </Modal>
 
-            <Sheet
-                open={sheetOpen}
-                onOpenChange={setSheetOpen}
-                position="right"
-                size="sm"
-                title="Invite Team Member"
-                description="Side drawer workflow with form submit footer."
-            >
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen} position="right" size="sm" showClose={false}>
                 <VibeForm
                     ajax
                     action={REACT_FORM_ACTION}
@@ -336,15 +337,24 @@ export function FormCardModalDemo() {
                     status="toast"
                     delay={0}
                     statusMessages={{ success: 'Invitation sent to server.' }}
-                    className="flex flex-col gap-4"
+                    className="flex flex-col flex-1 min-h-0"
                     onSuccess={(data) => {
                         setSheetOpen(false);
                         emitFormServerPayload(data, 'Slide-Over Sheet Form');
                     }}
                 >
-                    <Input name="invite_email" type="email" label="Email Address" placeholder="dev@teknovate.id" defaultValue="dev@teknovate.id" required />
-                    <Textarea name="invite_note" label="Welcome Message" rows={3} placeholder="Welcome to the engineering workspace..." defaultValue="Welcome aboard!" />
-                    <SheetFooter className="px-0 pb-0 mt-auto">
+                    <SheetHeader>
+                        <div className="min-w-0">
+                            <SheetTitle>Invite Team Member</SheetTitle>
+                            <SheetDescription>Side drawer workflow with form submit footer.</SheetDescription>
+                        </div>
+                        <SheetClose className="shrink-0">Close</SheetClose>
+                    </SheetHeader>
+                    <SheetContent className="space-y-4">
+                        <Input name="invite_email" type="email" label="Email Address" placeholder="dev@teknovate.id" defaultValue="dev@teknovate.id" required />
+                        <Textarea name="invite_note" label="Welcome Message" rows={3} placeholder="Welcome to the engineering workspace..." defaultValue="Welcome aboard!" />
+                    </SheetContent>
+                    <SheetFooter>
                         <Button type="button" variant="secondary" onClick={() => setSheetOpen(false)}>Close</Button>
                         <Button type="submit" variant="primary">Send Invite</Button>
                     </SheetFooter>

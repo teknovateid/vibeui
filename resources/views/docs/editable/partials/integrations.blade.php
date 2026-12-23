@@ -7,21 +7,54 @@
 >
     <vibe:preview :title="__('docs/editable.livewire.preview')">
         <vibe:preview.code>
-{{-- Card using direct wire:model --}}
-<\vibe:editable wire:model="projectTitle" :value="$projectTitle" variant="flush" block />
+<\vibe:card>
+    <\vibe:card.header>
+        <\vibe:card.title class="w-full">
+            <\vibe:editable wire:model="projectTitle" :value="$projectTitle" label="Project Title" variant="flush" block saved-toast />
+        </\vibe:card.title>
+    </\vibe:card.header>
+    <\vibe:card.content class="space-y-4">
+        <\vibe:editable wire:model="projectSummary" :value="$projectSummary" type="textarea" :rows="2" label="Summary" variant="outline" block />
+        <div class="grid gap-4 sm:grid-cols-2">
+            <\vibe:editable wire:model="projectStatus" :value="$projectStatus" label="Status" variant="outline" :save-on-change="true" block>
+                <\x-slot:editor>
+                    <\vibe:select name="projectStatus" :options="['active' => 'Active', 'review' => 'In Review', 'archived' => 'Archived']" :value="$projectStatus" />
+                </\x-slot:editor>
+            </\vibe:editable>
+            <\vibe:editable wire:model="dueDate" :value="$dueDate" label="Due Date" variant="outline" :save-on-change="true" block>
+                <\x-slot:editor>
+                    <\vibe:date-time name="dueDate" :value="$dueDate" />
+                </\x-slot:editor>
+            </\vibe:editable>
+        </div>
+    </\vibe:card.content>
+    <\vibe:card.footer class="text-xs text-muted-foreground">Livewire Sync</\vibe:card.footer>
+</\vibe:card>
 
-{{-- Dense table row using wire-save + :wire-params --}}
-<\vibe:table.cell>
-    <\vibe:editable
-        name="name"
-        :value="$member['name']"
-        wire-save="updateMember"
-        :wire-params="[$member['id'], 'name']"
-        variant="flush"
-        size="sm"
-        block
-    />
-</\vibe:table.cell>
+<\vibe:table>
+    <\vibe:table.header>
+        <\vibe:table.column>Name</\vibe:table.column>
+        <\vibe:table.column>Role</\vibe:table.column>
+        <\vibe:table.column align="right">Budget</\vibe:table.column>
+    </\vibe:table.header>
+    <\vibe:table.rows>
+        <\vibe:table.row>
+            <\vibe:table.cell>
+                <\vibe:editable name="name" value="Raka Pratama" wire-save="updateMember" :wire-params="[1, 'name']" variant="flush" size="sm" block />
+            </\vibe:table.cell>
+            <\vibe:table.cell>
+                <\vibe:editable name="role" type="select" :options="['admin' => 'Admin', 'editor' => 'Editor', 'viewer' => 'Viewer']" value="admin" wire-save="updateMember" :wire-params="[1, 'role']" variant="flush" size="sm" :save-on-change="true" />
+            </\vibe:table.cell>
+            <\vibe:table.cell align="right">
+                <\vibe:editable name="budget" value="2500000" display-value="Rp 2.500.000" wire-save="updateMember" :wire-params="[1, 'budget']" variant="flush" size="sm">
+                    <\x-slot:editor>
+                        <\vibe:input.currency name="budget" value="2500000" currency="IDR" size="sm" />
+                    </\x-slot:editor>
+                </\vibe:editable>
+            </\vibe:table.cell>
+        </\vibe:table.row>
+    </\vibe:table.rows>
+</\vibe:table>
         </vibe:preview.code>
         <livewire:demo-editable />
     </vibe:preview>
@@ -36,22 +69,17 @@
 >
     <vibe:preview :title="__('docs/editable.api.preview')">
         <vibe:preview.code>
-{{-- 1. <vibe:form> wrapper (best for multi-field forms, headers, hooks, or batch submit) --}}
 <\vibe:form
     :action="route('docs.editable.demo.profile')"
     method="PATCH"
-    :headers="['X-Client-Context' => 'inline-editor']"
     on-success="$vibe.toast.success(data.message)"
-    class="grid gap-4 sm:grid-cols-2 w-full"
+    class="grid gap-4 sm:grid-cols-2 w-full max-w-2xl"
     novalidate
 >
     @@csrf
-    <\vibe:editable label="Display Name (min 3 chars)" name="display_name" value="Fahril Teknovate" variant="outline" block />
-    <\vibe:editable label="Contact Email (422 validation demo)" type="email" name="email" value="hello@vibeui.id" variant="outline" block />
+    <\vibe:editable label="Display Name (PATCH min:3)" name="display_name" value="Fahril Teknovate" variant="outline" block />
+    <\vibe:editable label="Contact Email (PATCH 422 demo)" type="email" name="email" value="hello@vibeui.id" variant="outline" block />
 </\vibe:form>
-
-{{-- 2. Standalone url shorthand (compact 1-liner ideal inside <vibe:table> cells) --}}
-<\vibe:editable :url="route('docs.editable.demo.item', 301)" name="title" value="Quick PATCH cell" saved-toast />
         </vibe:preview.code>
         <vibe:form
             :action="route('docs.editable.demo.profile')"

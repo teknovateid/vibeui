@@ -74,11 +74,24 @@
     >
         <vibe:preview :title="__('docs/swipe.basic_usage.preview_title')">
             <vibe:preview.code>
-<\vibe:swipe
-    label="{{ __('docs/swipe.basic_usage.label') }}"
-    confirmedLabel="{{ __('docs/swipe.basic_usage.confirmed') }}"
-    @click="clicks++"
-/>
+<div x-data="{ clicks: 0 }">
+    <\vibe:card variant="container" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+            <div>
+                <p class="font-semibold text-sm text-foreground">Slide to Confirm</p>
+                <p class="text-xs text-muted-foreground">Drag the handle right to trigger action.</p>
+            </div>
+            <\vibe:badge variant="secondary" class="font-mono">Count: <span x-text="clicks">0</span></\vibe:badge>
+        </div>
+
+        <\vibe:swipe
+            label="Slide to confirm"
+            confirmedLabel="Confirmed!"
+            :autoReset="1800"
+            @click="clicks++"
+        />
+    </\vibe:card>
+</div>
             </vibe:preview.code>
 
             <div class="w-full max-w-md space-y-4" x-data="{ clicks: 0 }">
@@ -136,11 +149,28 @@
     >
         <vibe:preview :title="__('docs/swipe.sizes.preview_title')">
             <vibe:preview.code>
-<\vibe:swipe size="xs" />
-<\vibe:swipe size="sm" />
-<\vibe:swipe size="md" />
-<\vibe:swipe size="lg" />
-<\vibe:swipe size="xl" />
+<div class="w-full max-w-sm space-y-3">
+    <div class="flex items-center gap-3">
+        <\vibe:badge variant="outline" class="font-mono w-10 justify-center shrink-0">xs</\vibe:badge>
+        <\vibe:swipe size="xs" label="Slide (xs)" />
+    </div>
+    <div class="flex items-center gap-3">
+        <\vibe:badge variant="outline" class="font-mono w-10 justify-center shrink-0">sm</\vibe:badge>
+        <\vibe:swipe size="sm" label="Slide (sm)" />
+    </div>
+    <div class="flex items-center gap-3">
+        <\vibe:badge variant="outline" class="font-mono w-10 justify-center shrink-0">md</\vibe:badge>
+        <\vibe:swipe size="md" label="Slide (md)" />
+    </div>
+    <div class="flex items-center gap-3">
+        <\vibe:badge variant="outline" class="font-mono w-10 justify-center shrink-0">lg</\vibe:badge>
+        <\vibe:swipe size="lg" label="Slide (lg)" />
+    </div>
+    <div class="flex items-center gap-3">
+        <\vibe:badge variant="outline" class="font-mono w-10 justify-center shrink-0">xl</\vibe:badge>
+        <\vibe:swipe size="xl" label="Slide (xl)" />
+    </div>
+</div>
             </vibe:preview.code>
 
             <div class="w-full max-w-sm space-y-3">

@@ -638,7 +638,15 @@ TSX,
                     'descKey' => 'components.modal.usage.desc',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, Modal } from 'vibeui';
+import {
+  Button,
+  Modal,
+  ModalContent,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+} from 'vibeui';
 
 export function Example() {
   const [open, setOpen] = useState(false);
@@ -646,8 +654,17 @@ export function Example() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>Open Modal</Button>
-      <Modal open={open} onOpenChange={setOpen} title="Settings">
-        Dialog content rendered in the native Top Layer.
+      <Modal open={open} onOpenChange={setOpen}>
+        <ModalHeader>
+          <ModalTitle>Settings</ModalTitle>
+          <ModalDescription>Manage workspace preferences.</ModalDescription>
+        </ModalHeader>
+        <ModalContent>
+          Dialog content rendered in the native Top Layer.
+        </ModalContent>
+        <ModalFooter>
+          <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
+        </ModalFooter>
       </Modal>
     </>
   );
@@ -989,7 +1006,16 @@ TSX,
                     'descKey' => 'components.sheet.usage.desc',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, Sheet } from 'vibeui';
+import {
+  Button,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from 'vibeui';
 
 export function Example() {
   const [open, setOpen] = useState(false);
@@ -997,8 +1023,21 @@ export function Example() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>Filters</Button>
-      <Sheet open={open} onOpenChange={setOpen} position="right" title="Filter Records">
-        Drawer body content.
+      <Sheet open={open} onOpenChange={setOpen} position="right" showClose={false}>
+        <SheetHeader>
+          <div className="min-w-0">
+            <SheetTitle>Filter Records</SheetTitle>
+            <SheetDescription>Refine table results by status and date.</SheetDescription>
+          </div>
+          <SheetClose className="shrink-0">Close</SheetClose>
+        </SheetHeader>
+        <SheetContent>
+          Drawer body content.
+        </SheetContent>
+        <SheetFooter>
+          <SheetClose>Cancel</SheetClose>
+          <Button variant="primary" onClick={() => setOpen(false)}>Apply</Button>
+        </SheetFooter>
       </Sheet>
     </>
   );

@@ -57,14 +57,22 @@
 >
     <vibe:preview :title="__('docs/modal.variants.preview_title')">
         <vibe:preview.code>
-<\vibe:button variant="secondary" @click="$vibe.modal('modal-variant-elevated').show()">Elevated</\vibe:button>
-<\vibe:button variant="secondary" @click="$vibe.modal('modal-variant-container').show()">Container</\vibe:button>
+<\vibe:button variant="secondary" class="capitalize" @click="$vibe.modal('modal-variant-default').show()">default</\vibe:button>
+<\vibe:button variant="secondary" class="capitalize" @click="$vibe.modal('modal-variant-elevated').show()">elevated</\vibe:button>
+<\vibe:button variant="secondary" class="capitalize" @click="$vibe.modal('modal-variant-container').show()">container</\vibe:button>
 
 <\vibe:modal id="modal-variant-elevated" variant="elevated" maxWidth="md">
-    <\vibe:modal.header>Elevated Variant</\vibe:modal.header>
-    <\vibe:modal.content>{{ __('docs/modal.variants.modal_desc', ['variant' => 'elevated']) }}</\vibe:modal.content>
+    <\vibe:modal.header>
+        <div class="flex items-center gap-2">
+            <span>Elevated Variant</span>
+            <\vibe:badge variant="outline" class="font-mono">elevated</\vibe:badge>
+        </div>
+    </\vibe:modal.header>
+    <\vibe:modal.content>
+        <p class="text-sm text-muted-foreground leading-relaxed">Solid elevated surface dialog.</p>
+    </\vibe:modal.content>
     <\vibe:modal.footer>
-        <\vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</\vibe:button>
+        <\vibe:button type="button" variant="secondary" @click="close">Close</\vibe:button>
     </\vibe:modal.footer>
 </\vibe:modal>
         </vibe:preview.code>
@@ -106,15 +114,24 @@
     <vibe:preview :title="__('docs/modal.sizes.preview_title')">
         <vibe:preview.code>
 <\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-size-sm')">Small (sm)</\vibe:button>
-<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-size-2xl')">Default (2xl)</\vibe:button>
-<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-size-5xl')">Extra Large (5xl)</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-size-md')">Medium (md)</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-size-lg')">Large (lg)</\vibe:button>
+<\vibe:button variant="primary" @click="$dispatch('open-modal', 'modal-size-2xl')">Default (2xl)</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-size-4xl')">Wide (4xl)</\vibe:button>
 <\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-size-full')">Full Width (full)</\vibe:button>
 
 <\vibe:modal id="modal-size-sm" maxWidth="sm">
-    <\vibe:modal.header>Small (sm)</\vibe:modal.header>
-    <\vibe:modal.content>{{ __('docs/modal.sizes.modal_desc', ['size' => 'sm']) }}</\vibe:modal.content>
+    <\vibe:modal.header>
+        <div class="flex items-center gap-2">
+            <span>Small Modal</span>
+            <\vibe:badge variant="outline" class="font-mono">sm</\vibe:badge>
+        </div>
+    </\vibe:modal.header>
+    <\vibe:modal.content>
+        <p class="text-sm text-muted-foreground leading-relaxed">Compact dialog sized at sm.</p>
+    </\vibe:modal.content>
     <\vibe:modal.footer>
-        <\vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</\vibe:button>
+        <\vibe:button type="button" variant="secondary" @click="close">Close</\vibe:button>
     </\vibe:modal.footer>
 </\vibe:modal>
         </vibe:preview.code>
@@ -162,9 +179,54 @@
 >
     <vibe:preview :title="__('docs/modal.positions.preview_title')">
         <vibe:preview.code>
-<\vibe:modal id="modal-pos-top" position="top">...</\vibe:modal>
-<\vibe:modal id="modal-pos-center" position="center">...</\vibe:modal>
-<\vibe:modal id="modal-pos-bottom" position="bottom">...</\vibe:modal>
+<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-pos-top')">Top</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-pos-center')">Center</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-pos-bottom')">Bottom</\vibe:button>
+
+<\vibe:modal id="modal-pos-top" position="top" maxWidth="md">
+    <\vibe:modal.header>
+        <div class="flex items-center gap-2">
+            <span>Top Modal</span>
+            <\vibe:badge variant="outline" class="font-mono">top</\vibe:badge>
+        </div>
+    </\vibe:modal.header>
+    <\vibe:modal.content>
+        <p class="text-sm text-muted-foreground leading-relaxed">Aligned to the top of the viewport.</p>
+    </\vibe:modal.content>
+    <\vibe:modal.footer>
+        <\vibe:button type="button" variant="secondary" @click="close">Close</\vibe:button>
+    </\vibe:modal.footer>
+</\vibe:modal>
+
+<\vibe:modal id="modal-pos-center" position="center" maxWidth="md">
+    <\vibe:modal.header>
+        <div class="flex items-center gap-2">
+            <span>Center Modal</span>
+            <\vibe:badge variant="outline" class="font-mono">center</\vibe:badge>
+        </div>
+    </\vibe:modal.header>
+    <\vibe:modal.content>
+        <p class="text-sm text-muted-foreground leading-relaxed">Centered in the viewport.</p>
+    </\vibe:modal.content>
+    <\vibe:modal.footer>
+        <\vibe:button type="button" variant="secondary" @click="close">Close</\vibe:button>
+    </\vibe:modal.footer>
+</\vibe:modal>
+
+<\vibe:modal id="modal-pos-bottom" position="bottom" maxWidth="md">
+    <\vibe:modal.header>
+        <div class="flex items-center gap-2">
+            <span>Bottom Modal</span>
+            <\vibe:badge variant="outline" class="font-mono">bottom</\vibe:badge>
+        </div>
+    </\vibe:modal.header>
+    <\vibe:modal.content>
+        <p class="text-sm text-muted-foreground leading-relaxed">Anchored near the bottom of the viewport.</p>
+    </\vibe:modal.content>
+    <\vibe:modal.footer>
+        <\vibe:button type="button" variant="secondary" @click="close">Close</\vibe:button>
+    </\vibe:modal.footer>
+</\vibe:modal>
         </vibe:preview.code>
 
         <div class="flex flex-wrap items-center justify-center gap-2.5">
@@ -255,8 +317,26 @@
 >
     <vibe:preview :title="__('docs/modal.animation.preview_title')">
         <vibe:preview.code>
-<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-anim-bounce')">bounce</\vibe:button>
-<\vibe:modal id="modal-anim-bounce" animation="bounce" maxWidth="md">...</\vibe:modal>
+<\vibe:button variant="secondary" class="font-mono text-xs" @click="$dispatch('open-modal', 'modal-anim-pop')">pop</\vibe:button>
+<\vibe:button variant="secondary" class="font-mono text-xs" @click="$dispatch('open-modal', 'modal-anim-bounce')">bounce</\vibe:button>
+<\vibe:button variant="secondary" class="font-mono text-xs" @click="$dispatch('open-modal', 'modal-anim-pulse')">pulse</\vibe:button>
+<\vibe:button variant="secondary" class="font-mono text-xs" @click="$dispatch('open-modal', 'modal-anim-wobble')">wobble</\vibe:button>
+<\vibe:button variant="secondary" class="font-mono text-xs" @click="$dispatch('open-modal', 'modal-anim-shake')">shake</\vibe:button>
+
+<\vibe:modal id="modal-anim-bounce" animation="bounce" maxWidth="md">
+    <\vibe:modal.header>
+        <div class="flex items-center gap-2">
+            <span>Entrance Animation</span>
+            <\vibe:badge variant="outline" class="font-mono">bounce</\vibe:badge>
+        </div>
+    </\vibe:modal.header>
+    <\vibe:modal.content>
+        <p class="text-sm text-muted-foreground leading-relaxed">Plays the selected entrance animation preset on open.</p>
+    </\vibe:modal.content>
+    <\vibe:modal.footer>
+        <\vibe:button type="button" variant="primary" @click="close">Close</\vibe:button>
+    </\vibe:modal.footer>
+</\vibe:modal>
         </vibe:preview.code>
 
         <div class="flex flex-wrap items-center justify-center gap-2.5">

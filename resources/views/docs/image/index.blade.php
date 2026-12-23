@@ -301,14 +301,26 @@
     >
         <vibe:preview :title="__('docs/image.compositions.preview_title')">
             <vibe:preview.code>
-<\vibe:card class="p-0 overflow-hidden max-w-sm">
-    <\vibe:image src="..." class="w-full aspect-video" />
-    <\vibe:card.content class="p-4 space-y-2">
-        <\vibe:badge variant="secondary">{{ __('docs/image.compositions.blog_card_category') }}</\vibe:badge>
-        <p class="font-semibold text-sm">{{ __('docs/image.compositions.blog_card_title') }}</p>
-        <p class="text-xs text-muted-foreground">{{ __('docs/image.compositions.blog_card_desc') }}</p>
-    </\vibe:card.content>
-</\vibe:card>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+    <\vibe:card class="p-0 overflow-hidden">
+        <\vibe:image src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80" alt="Workspace" class="w-full aspect-video" />
+        <\vibe:card.content class="p-4 space-y-2">
+            <\vibe:badge variant="secondary">Article</\vibe:badge>
+            <p class="font-semibold text-sm">Modern UI Systems</p>
+            <p class="text-xs text-muted-foreground">Consistent spacing and adaptive surfaces.</p>
+            <\vibe:button variant="secondary">Read More</\vibe:button>
+        </\vibe:card.content>
+    </\vibe:card>
+
+    <\vibe:card class="p-5 flex items-center gap-4">
+        <\vibe:image src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=250&auto=format&fit=crop&q=80" name="Alya Kusuma" class="size-16 rounded-full shrink-0" />
+        <div class="space-y-1.5 min-w-0">
+            <p class="font-semibold text-sm truncate">Alya Kusuma</p>
+            <p class="text-xs text-muted-foreground truncate">Product Designer</p>
+            <\vibe:button variant="secondary" size="xs">View Profile</\vibe:button>
+        </div>
+    </\vibe:card>
+</div>
             </vibe:preview.code>
 
             <div class="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">

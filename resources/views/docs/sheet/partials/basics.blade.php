@@ -63,15 +63,58 @@
 >
     <vibe:preview :title="__('docs/sheet.positions.preview_title')">
         <vibe:preview.code>
-<\vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'sheet-pos-right')">Right</\vibe:button>
-<\vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'sheet-pos-left')">Left</\vibe:button>
-<\vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'sheet-pos-top')">Top</\vibe:button>
-<\vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'sheet-pos-bottom')">Bottom</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'sheet-pos-right')">Right</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'sheet-pos-left')">Left</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'sheet-pos-top')">Top</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'sheet-pos-bottom')">Bottom</\vibe:button>
 
-<\vibe:sheet id="sheet-pos-right" position="right" size="sm">...</\vibe:sheet>
-<\vibe:sheet id="sheet-pos-left" position="left" size="sm">...</\vibe:sheet>
-<\vibe:sheet id="sheet-pos-top" position="top" :defaultSize="220">...</\vibe:sheet>
-<\vibe:sheet id="sheet-pos-bottom" position="bottom" :defaultSize="240">...</\vibe:sheet>
+<\vibe:sheet id="sheet-pos-right" position="right" :defaultSize="340">
+    <\vibe:sheet.header>
+        <div class="flex items-center justify-between">
+            <p class="font-semibold text-sm text-foreground">Right Sheet</p>
+            <\vibe:sheet.close />
+        </div>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-sm text-muted-foreground">Anchored to the right viewport edge.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
+
+<\vibe:sheet id="sheet-pos-left" position="left" :defaultSize="340">
+    <\vibe:sheet.header>
+        <div class="flex items-center justify-between">
+            <p class="font-semibold text-sm text-foreground">Left Sheet</p>
+            <\vibe:sheet.close />
+        </div>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-sm text-muted-foreground">Anchored to the left viewport edge.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
+
+<\vibe:sheet id="sheet-pos-top" position="top" :defaultSize="220">
+    <\vibe:sheet.header>
+        <div class="flex items-center justify-between">
+            <p class="font-semibold text-sm text-foreground">Top Sheet</p>
+            <\vibe:sheet.close />
+        </div>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-sm text-muted-foreground">Anchored to the top viewport edge.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
+
+<\vibe:sheet id="sheet-pos-bottom" position="bottom" :defaultSize="220">
+    <\vibe:sheet.header>
+        <div class="flex items-center justify-between">
+            <p class="font-semibold text-sm text-foreground">Bottom Sheet</p>
+            <\vibe:sheet.close />
+        </div>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-sm text-muted-foreground">Anchored to the bottom viewport edge.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
         </vibe:preview.code>
 
         <div class="w-full space-y-4">
@@ -119,9 +162,36 @@
 >
     <vibe:preview :title="__('docs/sheet.variants.preview_title')">
         <vibe:preview.code>
-<\vibe:sheet variant="default">...</\vibe:sheet>
-<\vibe:sheet variant="sidebar">...</\vibe:sheet>
-<\vibe:sheet variant="muted">...</\vibe:sheet>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'sheet-var-default')">Default</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'sheet-var-sidebar')">Sidebar</\vibe:button>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'sheet-var-muted')">Muted</\vibe:button>
+
+<\vibe:sheet id="sheet-var-default" variant="default" size="sm">
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm text-foreground">Default Variant</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-sm text-muted-foreground">Standard card surface sheet.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
+
+<\vibe:sheet id="sheet-var-sidebar" variant="sidebar" size="sm">
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm text-foreground">Sidebar Variant</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-sm text-muted-foreground">Sidebar surface token sheet.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
+
+<\vibe:sheet id="sheet-var-muted" variant="muted" size="sm">
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm text-foreground">Muted Variant</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-sm text-muted-foreground">Subtle muted background sheet.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
         </vibe:preview.code>
 
         <div class="flex flex-wrap items-center justify-center gap-2.5">
@@ -159,7 +229,7 @@
     <vibe:preview :title="__('docs/sheet.resizable.preview_title')">
         <vibe:preview.code>
 <\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-resizable')">
-    {{ __('docs/sheet.resizable.btn_open') }}
+    Open Resizable Drawer
 </\vibe:button>
 
 <\vibe:sheet
@@ -172,7 +242,7 @@
     :maxSize="480"
 >
     <x-slot:resizeHandle>
-        <span class="flex h-8 w-3.5 items-center justify-center rounded-full border border-border bg-card shadow-xs text-muted-foreground group-hover/resizer:text-foreground">
+        <span class="flex h-8 w-3.5 items-center justify-center rounded-full border border-border bg-card shadow-xs text-muted-foreground group-hover/resizer:text-foreground transition-colors">
             <svg class="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" />
                 <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
@@ -180,7 +250,13 @@
             </svg>
         </span>
     </x-slot:resizeHandle>
-    ...
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm">Resizable Navigation</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content class="space-y-2">
+        <p class="text-xs text-muted-foreground leading-relaxed">Drag the handle on the right edge to resize between 180px and 480px.</p>
+        <p class="text-xs text-muted-foreground/80">Double-click the handle to reset.</p>
+    </\vibe:sheet.content>
 </\vibe:sheet>
         </vibe:preview.code>
 
@@ -229,20 +305,42 @@
     <vibe:preview :title="__('docs/sheet.bottom_sheet.preview_title')">
         <vibe:preview.code>
 <\vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'demo-mobile-sheet')">
-    {{ __('docs/sheet.bottom_sheet.btn_toggle') }}
+    Open Bottom Sheet
 </\vibe:button>
 
 <\vibe:sheet
     id="demo-mobile-sheet"
     position="bottom"
+    behavior="collapsible"
     :resizable="true"
     :defaultSize="280"
     :minSize="160"
     :maxSize="420"
+    :dismissibleButton="false"
     class="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
 >
     <\vibe:sheet.handle class="mt-1.5" />
-    ...
+
+    <\vibe:sheet.header class="px-5 py-2 flex items-center justify-between border-b-0">
+        <div class="space-y-0.5">
+            <p class="font-bold text-xs text-foreground">Quick Actions</p>
+            <p class="text-[10px] text-muted-foreground">Drag down to dismiss or pick an action.</p>
+        </div>
+        <\vibe:sheet.close />
+    </\vibe:sheet.header>
+
+    <\vibe:sheet.content class="px-4 py-1 space-y-1">
+        <\vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">Share</\vibe:button>
+        <\vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">Download</\vibe:button>
+        <\vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">Bookmark</\vibe:button>
+        <\vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs text-destructive hover:bg-destructive/10">Delete</\vibe:button>
+    </\vibe:sheet.content>
+
+    <\vibe:sheet.footer class="px-5 py-3 flex justify-center">
+        <\vibe:button type="button" variant="secondary" class="w-full rounded-full" @click="close">
+            Cancel
+        </\vibe:button>
+    </\vibe:sheet.footer>
 </\vibe:sheet>
         </vibe:preview.code>
 

@@ -76,12 +76,23 @@ BLADE;
     >
         <vibe:preview :title="__('docs/motion.presets.preview_title')">
             <vibe:preview.code>
-@verbatim
-<\vibe:card vibe:motion="zoomIn" vibe:motion:ease="popover">Zoom In</\vibe:card>
-<\vibe:badge vibe:motion="bounce" vibe:motion:trigger="hover">Hover Bounce</\vibe:badge>
-<\vibe:badge vibe:motion="pulse" vibe:motion:repeat="infinite">Live Pulse</\vibe:badge>
-<span vibe:motion="count" vibe:motion:to="98.6%">98.6%</span>
-@endverbatim
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+    <button type="button" @click="window.VibeMotion?.preset('fadeUp', $el)" class="rounded-xl border border-border bg-card p-3 text-left">
+        <span class="block text-sm font-semibold">fadeUp</span>
+        <span class="block text-[11px] text-muted-foreground">Click to replay</span>
+    </button>
+    <button type="button" @click="window.VibeMotion?.preset('zoomIn', $el)" class="rounded-xl border border-border bg-card p-3 text-left">
+        <span class="block text-sm font-semibold">zoomIn</span>
+        <span class="block text-[11px] text-muted-foreground">Click to replay</span>
+    </button>
+    <button type="button" @click="window.VibeMotion?.preset('bounce', $el)" class="rounded-xl border border-border bg-card p-3 text-left">
+        <span class="block text-sm font-semibold">bounce</span>
+        <span class="block text-[11px] text-muted-foreground">Click to replay</span>
+    </button>
+    <button type="button" @click="window.VibeMotion?.countTo($el.querySelector('span'), 0, '$18,920')" class="rounded-xl border border-border bg-card p-3 text-left">
+        <span class="text-xl font-bold tabular-nums">$18,920</span>
+    </button>
+</div>
             </vibe:preview.code>
 
             <div
@@ -179,17 +190,24 @@ BLADE;
     >
         <vibe:preview :title="__('docs/motion.components.preview_title')">
             <vibe:preview.code>
-@verbatim
-{{-- Enabled by default across Modal, Sheet, Alert, Toast, Dropdown, ContextMenu, Tabs, Accordion, Stepper & Stat --}}
-<\vibe:modal id="demo-modal" title="Spring Modal">
-    Opens with VibeMotion SPRING.popover physics.
-</\vibe:modal>
+<div class="flex flex-wrap items-center gap-2.5">
+    <\vibe:button variant="primary" @click="vibeAlert({ type: 'success', title: 'Spring Entrance', message: 'Modal & Alert dialogs animate automatically with VibeMotion.SPRING.popover.' })">
+        Spring Alert
+    </\vibe:button>
+    <\vibe:button variant="secondary" @click="vibeAlert({ type: 'error', title: 'Error Feedback', message: 'Error & confirm alerts add a subtle horizontal shake.' })">
+        Error Alert
+    </\vibe:button>
+    <\vibe:button variant="secondary" @click="vibeToast({ type: 'info', title: 'Stack Spring', message: 'Toasts slide directionally and restore stack transforms cleanly.' })">
+        Toast Spring
+    </\vibe:button>
+    <\vibe:button variant="secondary" @click="$dispatch('open-modal', 'docs-motion-modal-demo')">
+        Open Spring Modal
+    </\vibe:button>
+</div>
 
-{{-- Disable motion explicitly on any built-in component --}}
-<\vibe:tabs :animation="false">...</\vibe:tabs>
-<\vibe:accordion :animation="false">...</\vibe:accordion>
-<\vibe:stat label="MRR" value="$12,450" :animation="false" />
-@endverbatim
+<div class="max-w-xs">
+    <\vibe:stat label="Active Users" value="4,820" change="+12.4%" trend="up" description="Animated counter by default" />
+</div>
             </vibe:preview.code>
             <div x-data="{}" class="w-full p-4 sm:p-5 space-y-5">
                 <div class="flex flex-wrap items-center gap-2.5">

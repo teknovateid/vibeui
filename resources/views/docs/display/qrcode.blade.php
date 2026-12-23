@@ -225,15 +225,20 @@
     >
         <vibe:preview :title="__('docs/display_qrcode.playground.preview_title')">
             <vibe:preview.code>
-<div x-data="{ text: 'https://vibeui.teknovate.co.id', qrSize: 180, qrLevel: 'M' }">
-    <\vibe:display.qrcode
-        x-bind:value="text"
-        x-bind:size="qrSize"
-        x-bind:level="qrLevel"
-        :downloadable="true"
-        :copyable="true"
-        label="{{ __('docs/display_qrcode.playground.scan_label') }}"
-    />
+<div x-data="{ text: 'https://vibeui.teknovate.co.id', qrSize: 180, qrLevel: 'M' }" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+    <div class="md:col-span-5 flex justify-center">
+        <\vibe:display.qrcode
+            x-bind:value="text"
+            x-bind:size="qrSize"
+            x-bind:level="qrLevel"
+            :downloadable="true"
+            :copyable="true"
+            label="Scan QR Code"
+        />
+    </div>
+    <div class="md:col-span-7 space-y-4">
+        <\vibe:input x-model="text" label="QR Content" placeholder="https://example.com" />
+    </div>
 </div>
             </vibe:preview.code>
             <div

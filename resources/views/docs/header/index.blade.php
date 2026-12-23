@@ -127,9 +127,29 @@
     >
         <vibe:preview vibe:toc:ignore :title="__('docs/header.sizes.preview_title')" :center="false">
             <vibe:preview.code>
-<\vibe:header size="sm">...</\vibe:header>
-<\vibe:header size="default">...</\vibe:header>
-<\vibe:header size="lg">...</\vibe:header>
+<\vibe:header size="sm" class="rounded-xl border">
+    <div>
+        <\vibe:header.heading>Small Header</\vibe:header.heading>
+        <\vibe:header.subheading>Compact padding for drawers or modals.</\vibe:header.subheading>
+    </div>
+    <\vibe:header.actions><\vibe:badge variant="outline" class="font-mono">size="sm"</\vibe:badge></\vibe:header.actions>
+</\vibe:header>
+
+<\vibe:header size="default" class="rounded-xl border">
+    <div>
+        <\vibe:header.heading>Default Header</\vibe:header.heading>
+        <\vibe:header.subheading>Standard responsive page spacing.</\vibe:header.subheading>
+    </div>
+    <\vibe:header.actions><\vibe:badge variant="outline" class="font-mono">size="default"</\vibe:badge></\vibe:header.actions>
+</\vibe:header>
+
+<\vibe:header size="lg" class="rounded-xl border">
+    <div>
+        <\vibe:header.heading>Large Header</\vibe:header.heading>
+        <\vibe:header.subheading>Spacious layout for top-level hubs.</\vibe:header.subheading>
+    </div>
+    <\vibe:header.actions><\vibe:badge variant="outline" class="font-mono">size="lg"</\vibe:badge></\vibe:header.actions>
+</\vibe:header>
             </vibe:preview.code>
 
             <div class="w-full space-y-4" vibe:toc:ignore>
@@ -161,9 +181,29 @@
     >
         <vibe:preview vibe:toc:ignore :title="__('docs/header.variants.preview_title')" :center="false">
             <vibe:preview.code>
-<\vibe:header variant="default">...</\vibe:header>
-<\vibe:header variant="header">...</\vibe:header>
-<\vibe:header variant="muted">...</\vibe:header>
+<\vibe:header variant="default" class="rounded-xl border">
+    <div>
+        <\vibe:header.heading>Default Variant</\vibe:header.heading>
+        <\vibe:header.subheading>Card surface background.</\vibe:header.subheading>
+    </div>
+    <\vibe:header.actions><\vibe:badge variant="secondary" class="font-mono">default</\vibe:badge></\vibe:header.actions>
+</\vibe:header>
+
+<\vibe:header variant="header" class="rounded-xl border">
+    <div>
+        <\vibe:header.heading>Header Variant</\vibe:header.heading>
+        <\vibe:header.subheading>Dedicated header surface token.</\vibe:header.subheading>
+    </div>
+    <\vibe:header.actions><\vibe:badge variant="secondary" class="font-mono">header</\vibe:badge></\vibe:header.actions>
+</\vibe:header>
+
+<\vibe:header variant="muted" class="rounded-xl border">
+    <div>
+        <\vibe:header.heading>Muted Variant</\vibe:header.heading>
+        <\vibe:header.subheading>Subtle neutral background.</\vibe:header.subheading>
+    </div>
+    <\vibe:header.actions><\vibe:badge variant="secondary" class="font-mono">muted</\vibe:badge></\vibe:header.actions>
+</\vibe:header>
             </vibe:preview.code>
 
             <div class="w-full space-y-4" vibe:toc:ignore>

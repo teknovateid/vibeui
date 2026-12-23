@@ -110,7 +110,7 @@ BLADE;
         previewSrc="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1800&auto=format&fit=crop&q=85"
         alt="Yosemite Valley"
         title="Yosemite Valley"
-        description="Hover and click the image (or press F) to inspect in <vibe:image.lightbox>."
+        description="Hover and click the image (or press F) to inspect in vibe:image.lightbox."
     />
     <vibe:slider.item
         src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&auto=format&fit=crop&q=80"
@@ -1187,7 +1187,7 @@ BLADE;
         <vibe:slider.caption badge="02" title="CSS Order Loop" description="Continuous wrapping without cloning DOM slides." :scrim="false" />
     </vibe:slider.item>
     <vibe:slider.item label="Step 3" class="h-full bg-card border border-border p-6 justify-center">
-        <vibe:slider.caption badge="03" title="Press F for Fullscreen" description="Opens the active slide inside <vibe:image.lightbox>." :scrim="false" />
+        <\vibe:slider.caption badge="03" title="Press F for Fullscreen" description="Opens the active slide inside vibe:image.lightbox." :scrim="false" />
     </vibe:slider.item>
 </vibe:slider>
             </vibe:preview.code>

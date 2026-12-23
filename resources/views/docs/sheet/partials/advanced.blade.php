@@ -8,7 +8,7 @@
     <vibe:preview :title="__('docs/sheet.behaviors.preview_title')">
         <vibe:preview.code>
 <\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-minify')">
-    {{ __('docs/sheet.behaviors.btn_open') }}
+    Open Minifiable Sidebar
 </\vibe:button>
 
 <\vibe:sheet
@@ -19,7 +19,30 @@
     :defaultSize="240"
     :minifiedSize="68"
 >
-    ...
+    <\vibe:sheet.header class="flex items-center justify-between gap-2">
+        <span class="font-semibold text-sm truncate" x-show="state === 'expanded'">Workspace</span>
+        <\vibe:badge variant="primary">UI</\vibe:badge>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content class="space-y-2">
+        <div class="px-2.5 py-2 rounded-lg bg-muted/60 text-xs font-medium flex items-center gap-2.5">
+            <span class="size-2 rounded-full bg-primary shrink-0"></span>
+            <span x-show="state === 'expanded'">Dashboard</span>
+        </div>
+        <div class="px-2.5 py-2 rounded-lg hover:bg-muted/40 text-xs flex items-center gap-2.5">
+            <span class="size-2 rounded-full bg-muted-foreground shrink-0"></span>
+            <span x-show="state === 'expanded'">Users</span>
+        </div>
+        <div class="px-2.5 py-2 rounded-lg hover:bg-muted/40 text-xs flex items-center gap-2.5">
+            <span class="size-2 rounded-full bg-muted-foreground shrink-0"></span>
+            <span x-show="state === 'expanded'">Settings</span>
+        </div>
+    </\vibe:sheet.content>
+    <\vibe:sheet.footer class="p-3 flex flex-col gap-2">
+        <\vibe:button type="button" size="xs" variant="secondary" class="w-full" @click="toggle()">
+            <span x-show="state !== 'minified'">Minify</span>
+            <span x-show="state === 'minified'">Expand</span>
+        </\vibe:button>
+    </\vibe:sheet.footer>
 </\vibe:sheet>
         </vibe:preview.code>
 
@@ -75,11 +98,16 @@
     <vibe:preview :title="__('docs/sheet.toggle.preview_title')">
         <vibe:preview.code>
 <\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-toggle')">
-    {{ __('docs/sheet.toggle.btn_open') }}
+    Open Sheet with Edge Toggle
 </\vibe:button>
 
 <\vibe:sheet id="demo-sheet-toggle" position="left" variant="sidebar" :showToggle="true" :defaultSize="260">
-    ...
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm">Edge Toggle Drawer</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content class="space-y-2">
+        <p class="text-xs text-muted-foreground">A floating toggle pill sits on the drawer edge for quick collapse.</p>
+    </\vibe:sheet.content>
 </\vibe:sheet>
         </vibe:preview.code>
 
@@ -117,17 +145,45 @@
     <vibe:preview :title="__('docs/sheet.outside_click.preview_title')">
         <vibe:preview.code>
 <\vibe:button variant="secondary" @click.stop="$dispatch('open-sheet', 'sheet-outside-clean')">
-    {{ __('docs/sheet.outside_click.btn_open_clean') }}
+    Open Without Backdrop
+</\vibe:button>
+<\vibe:button variant="primary" @click="$dispatch('open-sheet', 'sheet-outside-backdrop')">
+    Open With Backdrop
 </\vibe:button>
 
 <\vibe:sheet
     id="sheet-outside-clean"
     position="right"
     layout="fixed"
+    :defaultSize="300"
     :closeOnOutsideClick="true"
     :backdrop="false"
 >
-    ...
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm">Floating Inspector</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content class="space-y-2 text-xs text-muted-foreground">
+        <p>Click outside anywhere to dismiss without dimming the canvas.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
+
+<\vibe:sheet
+    id="sheet-outside-backdrop"
+    position="right"
+    layout="fixed"
+    :closeOnOutsideClick="true"
+    :backdrop="true"
+    size="sm"
+>
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm">Modal Drawer</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content class="text-sm text-muted-foreground space-y-2">
+        <p>Click the blurred backdrop or press Escape to close.</p>
+    </\vibe:sheet.content>
+    <\vibe:sheet.footer>
+        <\vibe:button variant="secondary" @click="close">Close</\vibe:button>
+    </\vibe:sheet.footer>
 </\vibe:sheet>
         </vibe:preview.code>
 
@@ -189,8 +245,23 @@
 >
     <vibe:preview :title="__('docs/sheet.persist.preview_title')">
         <vibe:preview.code>
-<\vibe:sheet id="demo-sheet-persist" position="right" layout="fixed" :persist="true" :resizable="true">
-    ...
+<\vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'demo-sheet-persist')">
+    Toggle Persistent Sheet
+</\vibe:button>
+<\vibe:button
+    variant="secondary"
+    @click="localStorage.removeItem('vibe_sheet_demo-sheet-persist'); $vibe.toast.info('Saved state cleared.')"
+>
+    Reset Saved State
+</\vibe:button>
+
+<\vibe:sheet id="demo-sheet-persist" position="right" layout="fixed" :persist="true" :resizable="true" size="sm">
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm">Persistent Drawer</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-sm text-muted-foreground leading-relaxed">Open/collapsed state and width persist in localStorage.</p>
+    </\vibe:sheet.content>
 </\vibe:sheet>
         </vibe:preview.code>
 
@@ -226,8 +297,36 @@
 >
     <vibe:preview :title="__('docs/sheet.animations.preview_title')">
         <vibe:preview.code>
-<\vibe:sheet id="demo-sheet-pop" position="right" animation="pop" size="sm">...</\vibe:sheet>
-<\vibe:sheet id="demo-sheet-locked" position="right" :dismissible="false" :dismissibleButton="false">...</\vibe:sheet>
+<\vibe:button type="button" variant="secondary" class="font-mono text-xs" @click="$dispatch('open-sheet', 'demo-sheet-animation')">pop</\vibe:button>
+<\vibe:button type="button" variant="destructive" @click="$dispatch('open-sheet', 'demo-sheet-locked')">Non-Dismissible</\vibe:button>
+
+<\vibe:sheet id="demo-sheet-animation" position="right" animation="pop" :defaultSize="340">
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm text-foreground">Animated Drawer</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content class="space-y-3">
+        <p class="text-xs text-muted-foreground leading-relaxed">Supports slide, pop, bounce, pulse, wobble, and shake presets.</p>
+        <div class="p-3 rounded-lg bg-muted/50 border border-border text-xs">
+            <span class="text-muted-foreground">Active:</span>
+            <\vibe:badge variant="secondary" class="ml-1 font-mono" x-text="normalizedAnimation || animation || 'default'" />
+        </div>
+    </\vibe:sheet.content>
+    <\vibe:sheet.footer>
+        <\vibe:button type="button" variant="secondary" @click="close">Close</\vibe:button>
+    </\vibe:sheet.footer>
+</\vibe:sheet>
+
+<\vibe:sheet id="demo-sheet-locked" position="right" animation="slide" :dismissible="false" :dismissibleButton="false" :defaultSize="340">
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm text-destructive">Non-Dismissible</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content>
+        <p class="text-xs text-muted-foreground leading-relaxed">Use the explicit Close button below to exit.</p>
+    </\vibe:sheet.content>
+    <\vibe:sheet.footer>
+        <\vibe:button type="button" variant="destructive" @click="close">Close</\vibe:button>
+    </\vibe:sheet.footer>
+</\vibe:sheet>
         </vibe:preview.code>
 
         <div
@@ -303,9 +402,18 @@
 >
     <vibe:preview :title="__('docs/sheet.programmatic.preview_title')">
         <vibe:preview.code>
-<\vibe:button variant="primary" @click="$vibe.sheet('demo-sheet-remote').toggle()">{{ __('docs/sheet.programmatic.toggle_btn') }}</\vibe:button>
-<\vibe:button variant="secondary" @click="$vibe.sheet('demo-sheet-remote').show()">{{ __('docs/sheet.programmatic.show_btn') }}</\vibe:button>
-<\vibe:button variant="secondary" @click="$vibe.sheets.close()">{{ __('docs/sheet.programmatic.close_all_btn') }}</\vibe:button>
+<\vibe:button variant="primary" @click="$vibe.sheet('demo-sheet-remote').toggle()">Toggle</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.sheet('demo-sheet-remote').show()">Show</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.sheets.close()">Close All</\vibe:button>
+
+<\vibe:sheet id="demo-sheet-remote" position="right" size="sm">
+    <\vibe:sheet.header>
+        <p class="font-semibold text-sm">Remote-Controlled Sheet</p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content class="text-sm text-muted-foreground space-y-2">
+        <p>Controlled via the <code>$vibe.sheet(id)</code> imperative API.</p>
+    </\vibe:sheet.content>
+</\vibe:sheet>
         </vibe:preview.code>
 
         <div class="w-full flex flex-wrap items-center justify-center gap-2.5">

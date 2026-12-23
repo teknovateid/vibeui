@@ -95,10 +95,18 @@
 </\vibe:button>
 
 {{-- Icon-Only Scales --}}
-<\vibe:button size="icon-xs" variant="secondary" aria-label="{{ __('docs/button.icons.filter') }}">...</\vibe:button>
-<\vibe:button size="icon-sm" variant="secondary" aria-label="{{ __('docs/button.icons.filter') }}">...</\vibe:button>
-<\vibe:button size="icon-md" variant="secondary" aria-label="{{ __('docs/button.icons.filter') }}">...</\vibe:button>
-<\vibe:button size="icon-lg" variant="secondary" aria-label="{{ __('docs/button.icons.filter') }}">...</\vibe:button>
+<\vibe:button size="icon-xs" variant="secondary" aria-label="Filter">
+    <svg class="size-3" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+</\vibe:button>
+<\vibe:button size="icon-sm" variant="secondary" aria-label="Filter">
+    <svg class="size-3.5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+</\vibe:button>
+<\vibe:button size="icon-md" variant="secondary" aria-label="Filter">
+    <svg class="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+</\vibe:button>
+<\vibe:button size="icon-lg" variant="secondary" aria-label="Filter">
+    <svg class="size-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+</\vibe:button>
             </vibe:preview.code>
             <div class="flex flex-wrap items-center justify-center gap-3">
                 <vibe:button variant="primary">

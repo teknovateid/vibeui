@@ -189,8 +189,17 @@
     >
         <vibe:preview :title="__('docs/nav.variants.preview_title')">
             <vibe:preview.code>
-<\vibe:nav id="nav-line" variant="line" indicator>...</\vibe:nav>
-<\vibe:nav id="nav-subtle" variant="subtle" density="compact">...</\vibe:nav>
+<\vibe:badge variant="outline" class="font-mono">line</\vibe:badge>
+<\vibe:nav id="nav-line" variant="line" :indicator="true">
+    <\vibe:nav.item href="#" :active="true" variant="line" :indicator="true">Dashboard</\vibe:nav.item>
+    <\vibe:nav.item href="#" variant="line" :indicator="true">Orders</\vibe:nav.item>
+</\vibe:nav>
+
+<\vibe:badge variant="outline" class="font-mono">subtle</\vibe:badge>
+<\vibe:nav id="nav-subtle" variant="subtle" density="compact">
+    <\vibe:nav.item href="#" :active="true" variant="subtle" density="compact">Dashboard</\vibe:nav.item>
+    <\vibe:nav.item href="#" variant="subtle" density="compact">Orders</\vibe:nav.item>
+</\vibe:nav>
             </vibe:preview.code>
 
             <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
@@ -254,14 +263,22 @@
     >
         <vibe:preview vibe:toc:ignore :title="__('docs/nav.minified.preview_title')" :center="false">
             <vibe:preview.code>
-<\vibe:sheet id="sidebar-mini" position="left" layout="relative" behavior="minify" :defaultSize="220" :minifiedSize="68">
-    <\vibe:sheet.content class="p-2">
-        <\vibe:nav id="minified-nav">
-            <\vibe:nav.item href="#" :active="true">{{ __('docs/nav.hero_preview.dashboard') }}</\vibe:nav.item>
-            <\vibe:nav.item href="#">{{ __('docs/nav.hero_preview.analytics') }}</\vibe:nav.item>
-        </\vibe:nav>
-    </\vibe:sheet.content>
-</\vibe:sheet>
+<div class="w-full h-64 border border-border rounded-xl overflow-hidden flex bg-background">
+    <\vibe:sheet id="sidebar-mini" position="left" layout="relative" variant="sidebar" behavior="minify" :defaultSize="220" :minifiedSize="68" defaultState="expanded">
+        <\vibe:sheet.content class="p-2">
+            <\vibe:nav id="minified-nav">
+                <\vibe:nav.item href="#" :active="true">Dashboard</\vibe:nav.item>
+                <\vibe:nav.item href="#">Analytics</\vibe:nav.item>
+            </\vibe:nav>
+        </\vibe:sheet.content>
+    </\vibe:sheet>
+
+    <div class="flex-1 p-6 flex items-center justify-center bg-muted/10">
+        <\vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'sidebar-mini')">
+            Toggle Minify
+        </\vibe:button>
+    </div>
+</div>
             </vibe:preview.code>
 
             <div class="w-full h-64 border border-border rounded-xl overflow-hidden flex bg-background">

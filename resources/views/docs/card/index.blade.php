@@ -142,12 +142,30 @@
     >
         <vibe:preview :title="__('docs/card.variants.preview_title')">
             <vibe:preview.code>
-<\vibe:card variant="default">...</\vibe:card>
-<\vibe:card variant="outline">...</\vibe:card>
-<\vibe:card variant="flat">...</\vibe:card>
-<\vibe:card variant="elevated">...</\vibe:card>
-<\vibe:card variant="container">...</\vibe:card>
-<\vibe:card variant="ghost">...</\vibe:card>
+<\vibe:card variant="default">
+    <\vibe:badge variant="secondary" size="xs">Default</\vibe:badge>
+    <p class="text-xs text-muted-foreground">Standard card surface.</p>
+</\vibe:card>
+<\vibe:card variant="outline">
+    <\vibe:badge variant="secondary" size="xs">Outline</\vibe:badge>
+    <p class="text-xs text-muted-foreground">Bordered transparent fill.</p>
+</\vibe:card>
+<\vibe:card variant="flat">
+    <\vibe:badge variant="secondary" size="xs">Flat</\vibe:badge>
+    <p class="text-xs text-muted-foreground">Flat surface without elevation.</p>
+</\vibe:card>
+<\vibe:card variant="elevated">
+    <\vibe:badge variant="secondary" size="xs">Elevated</\vibe:badge>
+    <p class="text-xs text-muted-foreground">Raised shadow card.</p>
+</\vibe:card>
+<\vibe:card variant="container">
+    <\vibe:badge variant="secondary" size="xs">Container</\vibe:badge>
+    <p class="text-xs text-muted-foreground">Muted container token.</p>
+</\vibe:card>
+<\vibe:card variant="ghost">
+    <\vibe:badge variant="secondary" size="xs">Ghost</\vibe:badge>
+    <p class="text-xs text-muted-foreground">Borderless transparent wrapper.</p>
+</\vibe:card>
             </vibe:preview.code>
             <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @foreach (['default', 'outline', 'flat', 'elevated', 'container', 'ghost'] as $v)

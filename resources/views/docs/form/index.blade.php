@@ -221,18 +221,17 @@ BLADE;
     >
         <vibe:preview :title="__('docs/form.local_storage.preview_title')">
             <vibe:preview.code>
+<\vibe:card class="p-3 text-xs text-muted-foreground flex items-center gap-2">
+    <span class="size-2 rounded-full bg-success"></span>
+    <span>Draft saves automatically in localStorage for 48 hours.</span>
+</\vibe:card>
+
 <\vibe:form id="article-draft-form" :save-to-storage="true" storage-type="local" :expire-hours="48" class="space-y-4">
-    <\vibe:input name="article_title" label="{{ __('docs/form.local_storage.article_title') }}" placeholder="{{ __('docs/form.local_storage.article_placeholder') }}" />
-
-    <\vibe:textarea name="content" label="{{ __('docs/form.local_storage.content_label') }}" rows="3" placeholder="{{ __('docs/form.local_storage.content_placeholder') }}" />
-
+    <\vibe:input name="article_title" label="Article Title" placeholder="Enter draft title..." />
+    <\vibe:textarea name="content" label="Content" rows="3" placeholder="Write your draft..." />
     <div class="flex items-center gap-2 pt-2">
-        <\vibe:button type="submit" variant="primary">
-            {{ __('docs/form.local_storage.submit_btn') }}
-        </\vibe:button>
-        <\vibe:button type="reset" variant="secondary">
-            {{ __('docs/form.local_storage.reset_btn') }}
-        </\vibe:button>
+        <\vibe:button type="submit" variant="primary">Save Draft</\vibe:button>
+        <\vibe:button type="reset" variant="secondary">Reset</\vibe:button>
     </div>
 </\vibe:form>
             </vibe:preview.code>

@@ -74,13 +74,33 @@
     <div class="space-y-4">
         <vibe:preview :title="__('docs/modal.persist.preview_title')">
             <vibe:preview.code>
+<\vibe:button variant="secondary" @click="$dispatch('open-modal', 'modal-persist-demo')">
+    Open Persistent Modal
+</\vibe:button>
+<\vibe:button
+    variant="secondary"
+    @click="localStorage.removeItem('vibe_modal_modal-persist-demo'); $vibe.toast.info('Saved state cleared.')"
+>
+    Reset Saved State
+</\vibe:button>
+
 <\vibe:modal id="modal-persist-demo" :persist="true" maxWidth="md">
-    <\vibe:modal.header>{{ __('docs/modal.persist.modal_title') }}</\vibe:modal.header>
-    <\vibe:modal.content>
-        <p>{{ __('docs/modal.persist.modal_desc') }}</p>
+    <\vibe:modal.header>
+        <span>Release Announcement</span>
+        <p class="text-sm font-normal text-muted-foreground">Remembers dismissal in localStorage.</p>
+    </\vibe:modal.header>
+    <\vibe:modal.content class="space-y-3 text-sm">
+        <\vibe:card.alert variant="info" description="Reload the page after dismissing to confirm persistence." />
+        <p class="font-medium text-foreground">Included features</p>
+        <ul class="list-disc pl-5 space-y-1 text-muted-foreground text-xs">
+            <li>Remembers open/dismissed state across reloads</li>
+            <li>Scoped per modal id</li>
+            <li>Clearable via localStorage.removeItem()</li>
+        </ul>
     </\vibe:modal.content>
     <\vibe:modal.footer>
-        <\vibe:button type="button" variant="primary" @click="close">{{ __('docs/modal.persist.btn_understand') }}</\vibe:button>
+        <\vibe:button type="button" variant="secondary" @click="close">Dismiss</\vibe:button>
+        <\vibe:button type="button" variant="primary" @click="close">Got It</\vibe:button>
     </\vibe:modal.footer>
 </\vibe:modal>
             </vibe:preview.code>
@@ -180,9 +200,20 @@ class UserManagement extends Component
 >
     <vibe:preview :title="__('docs/modal.programmatic.preview_title')">
         <vibe:preview.code>
-<\vibe:button variant="primary" @click="$vibe.modal('demo-programmatic-modal').show()">{{ __('docs/modal.programmatic.open_btn') }}</\vibe:button>
-<\vibe:button variant="secondary" @click="$vibe.modal('demo-programmatic-modal').toggle()">{{ __('docs/modal.programmatic.toggle_btn') }}</\vibe:button>
-<\vibe:button variant="secondary" @click="$vibe.modals.close()">{{ __('docs/modal.programmatic.close_all_btn') }}</\vibe:button>
+<\vibe:button variant="primary" @click="$vibe.modal('demo-programmatic-modal').show()">Open Modal</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.modal('demo-programmatic-modal').toggle()">Toggle</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.modals.close()">Close All</\vibe:button>
+
+<\vibe:modal id="demo-programmatic-modal" maxWidth="md">
+    <\vibe:modal.header>Programmatic Modal</\vibe:modal.header>
+    <\vibe:modal.content>
+        <p class="text-sm text-muted-foreground">Controlled via the $vibe.modal(id) API.</p>
+    </\vibe:modal.content>
+    <\vibe:modal.footer>
+        <\vibe:button type="button" variant="secondary" @click="$vibe.modal('demo-programmatic-modal').close()">Close</\vibe:button>
+        <\vibe:button type="button" variant="primary" @click="$vibe.modals.close()">Close All</\vibe:button>
+    </\vibe:modal.footer>
+</\vibe:modal>
         </vibe:preview.code>
 
         <div class="flex flex-wrap items-center justify-center gap-2.5">

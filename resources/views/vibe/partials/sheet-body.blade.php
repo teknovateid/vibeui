@@ -159,8 +159,7 @@
         :aria-valuenow="Math.round(Number(currentSize) || 0)"
         :aria-valuemin="minSize"
         :aria-valuemax="maxSize"
-        @mousedown.prevent="startResize($event)"
-        @touchstart.prevent="startResize($event)"
+        @pointerdown.prevent="startResize($event)"
         @keydown="stepResize($event)"
         class="{{ $hasCustomEdgeHandle ? ($isHorizontal ? 'hidden md:inline-flex' : 'inline-flex') : ($isHorizontal ? 'hidden md:flex' : 'flex') }} vibe-sheet-resize-handle absolute z-20 items-center justify-center group/resizer touch-none select-none [-webkit-user-select:none] focus-visible:outline-none"
         @if ($hasCustomEdgeHandle)

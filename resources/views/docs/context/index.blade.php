@@ -157,22 +157,40 @@
         <vibe:preview :title="__('docs/context.blade_table.preview_title')">
             <vibe:preview.code>
 <\vibe:table>
+    <\vibe:table.header>
+        <\vibe:table.column>ID</\vibe:table.column>
+        <\vibe:table.column>Name</\vibe:table.column>
+        <\vibe:table.column>Email</\vibe:table.column>
+        <\vibe:table.column>Role</\vibe:table.column>
+        <\vibe:table.column>Status</\vibe:table.column>
+    </\vibe:table.header>
     <\vibe:table.rows>
-        @foreach ($contextUsers as $user)
+        @@foreach ($contextUsers as $user)
             <\vibe:table.row
-                class="cursor-context-menu select-none"
-                @contextmenu.prevent="$dispatch('open-context', { menu: 'table-menu', x: $event.clientX, y: $event.clientY, data: {{ json_encode($user) }} })"
+                class="cursor-context-menu select-none hover:bg-muted/50"
+                @contextmenu.prevent="$dispatch('open-context', { menu: 'table-menu', x: $event.clientX, y: $event.clientY, data: @{{ json_encode($user) }} })"
             >
-                ...
+                <\vibe:table.cell class="font-mono text-xs">@{{ $user['id'] }}</\vibe:table.cell>
+                <\vibe:table.cell class="font-medium text-foreground">@{{ $user['name'] }}</\vibe:table.cell>
+                <\vibe:table.cell class="text-muted-foreground">@{{ $user['email'] }}</\vibe:table.cell>
+                <\vibe:table.cell><\vibe:badge variant="outline">@{{ $user['role'] }}</\vibe:badge></\vibe:table.cell>
+                <\vibe:table.cell>
+                    <\vibe:badge :variant="$user['status'] === 'active' ? 'success' : 'secondary'" class="rounded-full">
+                        @{{ $user['status'] === 'active' ? 'Active' : 'Inactive' }}
+                    </\vibe:badge>
+                </\vibe:table.cell>
             </\vibe:table.row>
-        @endforeach
+        @@endforeach
     </\vibe:table.rows>
 </\vibe:table>
 
 <\vibe:context.menu id="table-menu" width="52">
     <\vibe:context.label><span x-text="$context.data?.name ?? 'User'"></span></\vibe:context.label>
     <\vibe:context.divider />
-    <\vibe:context.item @click="$vibe.toast.info($context.data?.email)">{{ __('docs/context.blade_table.view_profile') }}</\vibe:context.item>
+    <\vibe:context.item @click="$vibe.toast.info('Edit ' + ($context.data?.name || ''))">Edit</\vibe:context.item>
+    <\vibe:context.item @click="$vibe.toast.info('Profile ' + ($context.data?.email || ''))">View Profile</\vibe:context.item>
+    <\vibe:context.divider />
+    <\vibe:context.item.delete x-on:click.stop="vibeConfirmDelete($el, () => { $vibe.toast.error('Deleted ' + ($context.data?.name || '')) })" />
 </\vibe:context.menu>
             </vibe:preview.code>
 
@@ -284,15 +302,25 @@ PHP;
     >
         <vibe:preview :title="__('docs/context.submenu.preview_title')" minHeight="220px">
             <vibe:preview.code>
+<\vibe:context menu="nested-context-menu">
+    <div class="w-full max-w-md border border-dashed border-border rounded-xl p-8 text-center cursor-context-menu select-none bg-muted/10">
+        <p class="text-sm text-muted-foreground">Right-click here for nested submenu actions.</p>
+    </div>
+</\vibe:context>
+
 <\vibe:context.menu id="nested-context-menu" width="52">
-    <\vibe:context.item>{{ __('docs/context.submenu.open') }}</\vibe:context.item>
-    <\vibe:context.sub label="{{ __('docs/context.submenu.export') }}">
-        <\vibe:context.item>{{ __('docs/context.submenu.export_pdf') }}</\vibe:context.item>
-        <\vibe:context.item>{{ __('docs/context.submenu.export_excel') }}</\vibe:context.item>
-        <\vibe:context.item>{{ __('docs/context.submenu.export_csv') }}</\vibe:context.item>
+    <\vibe:context.item>Open</\vibe:context.item>
+    <\vibe:context.sub label="Export">
+        <\vibe:context.item>Export PDF</\vibe:context.item>
+        <\vibe:context.item>Export Excel</\vibe:context.item>
+        <\vibe:context.item>Export CSV</\vibe:context.item>
+    </\vibe:context.sub>
+    <\vibe:context.sub label="Share">
+        <\vibe:context.item>Copy Link</\vibe:context.item>
+        <\vibe:context.item>Send Email</\vibe:context.item>
     </\vibe:context.sub>
     <\vibe:context.divider />
-    <\vibe:context.item>{{ __('docs/context.submenu.archive') }}</\vibe:context.item>
+    <\vibe:context.item>Archive</\vibe:context.item>
 </\vibe:context.menu>
             </vibe:preview.code>
 
@@ -330,8 +358,14 @@ PHP;
     >
         <vibe:preview :title="__('docs/context.destructive.preview_title')" minHeight="200px">
             <vibe:preview.code>
+<\vibe:context menu="delete-menu">
+    <div class="w-full max-w-md border border-dashed border-destructive/40 rounded-xl p-8 text-center cursor-context-menu select-none bg-destructive/5">
+        <p class="text-sm text-destructive">Right-click here to test confirmed delete.</p>
+    </div>
+</\vibe:context>
+
 <\vibe:context.menu id="delete-menu" width="48">
-    <\vibe:context.item>{{ __('docs/context.destructive.edit') }}</\vibe:context.item>
+    <\vibe:context.item>Edit</\vibe:context.item>
     <\vibe:context.divider />
     <\vibe:context.item.delete x-on:click.stop="vibeConfirmDelete($el, () => { $vibe.toast.error('Deleted!') })" />
 </\vibe:context.menu>
@@ -368,11 +402,20 @@ PHP;
     variant="primary"
     @click="$vibe.context('prog-menu').show($event.clientX, $event.clientY, { id: 42, name: 'Workspace Invoice' })"
 >
-    {{ __('docs/context.programmatic.btn_open') }}
+    Open Context Menu
 </\vibe:button>
 <\vibe:button variant="secondary" @click="$vibe.contexts.close()">
-    {{ __('docs/context.programmatic.btn_close_all') }}
+    Close All
 </\vibe:button>
+
+<\vibe:context.menu id="prog-menu" width="52">
+    <\vibe:context.label><span x-text="$context.data?.name ?? 'Record'"></span></\vibe:context.label>
+    <\vibe:context.divider />
+    <\vibe:context.item @click="$vibe.toast.info('Edit #' + ($context.data?.id ?? ''))">Edit</\vibe:context.item>
+    <\vibe:context.item @click="$vibe.toast.info('Duplicate #' + ($context.data?.id ?? ''))">Duplicate</\vibe:context.item>
+    <\vibe:context.divider />
+    <\vibe:context.item.delete x-on:click.stop="vibeConfirmDelete($el, () => { $vibe.toast.error('Deleted #' + ($context.data?.id ?? '')) })" />
+</\vibe:context.menu>
             </vibe:preview.code>
 
             <div class="flex flex-wrap items-center justify-center gap-3">

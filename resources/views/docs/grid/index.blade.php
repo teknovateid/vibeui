@@ -88,10 +88,16 @@
         <vibe:preview vibe:toc:ignore :title="__('docs/grid.showcase.preview_title')" :center="false">
             <vibe:preview.code>
 <\vibe:grid id="demo-grid-board" :cols="12" gap="4" :persist="true">
-    <\vibe:grid.toolbar title="{{ __('docs/grid.showcase.toolbar_title') }}" description="{{ __('docs/grid.showcase.toolbar_desc') }}" />
-    <\vibe:grid.card id="stats" title="{{ __('docs/grid.cards.user_stats') }}" :colSpan="4" :minColSpan="3" :maxColSpan="8">...</\vibe:grid.card>
-    <\vibe:grid.card id="orders" title="{{ __('docs/grid.cards.recent_orders') }}" :colSpan="4" :minColSpan="3" :maxColSpan="8">...</\vibe:grid.card>
-    <\vibe:grid.card id="latency" title="{{ __('docs/grid.cards.activity_log') }}" :colSpan="4" :minColSpan="3" :maxColSpan="12">...</\vibe:grid.card>
+    <\vibe:grid.toolbar title="Dashboard Grid" description="Drag or resize cards." />
+    <\vibe:grid.card id="stats" title="User Stats" :colSpan="4" :minColSpan="3" :maxColSpan="8">
+        <p class="text-xs text-muted-foreground">Resize using the edge handle.</p>
+    </\vibe:grid.card>
+    <\vibe:grid.card id="orders" title="Recent Orders" :colSpan="4" :minColSpan="3" :maxColSpan="8">
+        <p class="text-xs text-muted-foreground">Drag header to reorder.</p>
+    </\vibe:grid.card>
+    <\vibe:grid.card id="latency" title="Activity Log" :colSpan="4" :minColSpan="3" :maxColSpan="12">
+        <p class="text-xs text-muted-foreground">Flexible full-width expansion.</p>
+    </\vibe:grid.card>
 </\vibe:grid>
             </vibe:preview.code>
 
@@ -123,9 +129,15 @@
         <vibe:preview vibe:toc:ignore :title="__('docs/grid.lock.preview_title')" :center="false">
             <vibe:preview.code>
 <\vibe:grid id="lock-demo" :cols="12" :persist="false" dragHandle="visible">
-    <\vibe:grid.card id="lock-pos" title="{{ __('docs/grid.cards.card_lock_pos') }}" :colSpan="4" :reorderable="false">...</\vibe:grid.card>
-    <\vibe:grid.card id="lock-size" title="{{ __('docs/grid.cards.card_lock_size') }}" :colSpan="4" :resizable="false">...</\vibe:grid.card>
-    <\vibe:grid.card id="lock-both" title="{{ __('docs/grid.cards.card_lock_both') }}" :colSpan="4" :reorderable="false" :resizable="false">...</\vibe:grid.card>
+    <\vibe:grid.card id="lock-pos" title="Position Locked" :colSpan="4" :reorderable="false">
+        <p class="text-xs text-muted-foreground">Resizable only.</p>
+    </\vibe:grid.card>
+    <\vibe:grid.card id="lock-size" title="Size Locked" :colSpan="4" :resizable="false">
+        <p class="text-xs text-muted-foreground">Reorderable only.</p>
+    </\vibe:grid.card>
+    <\vibe:grid.card id="lock-both" title="Fully Locked" :colSpan="4" :reorderable="false" :resizable="false">
+        <p class="text-xs text-muted-foreground">Fixed position and width.</p>
+    </\vibe:grid.card>
 </\vibe:grid>
             </vibe:preview.code>
 

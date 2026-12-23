@@ -340,9 +340,15 @@
 
 <\vibe:form id="currency-show-demo" action="{{ route('docs.form.store') }}" method="POST">
     @@csrf
-    <\vibe:input.currency name="min_spent" label="{{ __('docs/input_sub.currency.sections.vibe_show.min_spent') }}" prefix="Rp" placeholder="0" required />
-    <\vibe:input.currency name="service_fee" label="{{ __('docs/input_sub.currency.sections.vibe_show.service_fee') }}" prefix="Rp" thousand-separator="." decimal-separator="," precision="2" placeholder="0,00" />
-    <\vibe:button type="submit" variant="primary">{{ __('docs/input_sub.currency.sections.vibe_show.submit_btn') }}</\vibe:button>
+    <\vibe:card>
+        <\vibe:card.content class="space-y-4 pt-5">
+            <\vibe:input.currency name="min_spent" label="Minimum Spent" prefix="Rp" placeholder="0" required />
+            <\vibe:input.currency name="service_fee" label="Service Fee" prefix="Rp" thousand-separator="." decimal-separator="," precision="2" placeholder="0,00" />
+        </\vibe:card.content>
+        <\vibe:card.footer>
+            <\vibe:button class="w-full" type="submit" variant="primary">Submit</\vibe:button>
+        </\vibe:card.footer>
+    </\vibe:card>
 </\vibe:form>
             </vibe:preview.code>
 

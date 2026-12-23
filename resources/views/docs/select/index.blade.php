@@ -118,19 +118,29 @@ BLADE;
                     <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.selected_methods.single_tab') }}</h3>
                     <vibe:preview :title="__('docs/select.selected_methods.single_tab')" :center="false" minHeight="360px">
                         <vibe:preview.code>
-                            {{-- Metode 1: Prop value pada <vibe:select> (Single) --}}
-                            <vibe:select name="status" label="{{ __('docs/select.selected_methods.method1_label') }}" value="active">
-                                <vibe:select.option value="draft">Draft</vibe:select.option>
-                                <vibe:select.option value="active">Active</vibe:select.option>
-                                <vibe:select.option value="archived">Archived</vibe:select.option>
-                            </vibe:select>
+<\vibe:card class="space-y-2">
+    <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-foreground">Method 1: value prop</span>
+        <\vibe:badge variant="primary" class="font-mono text-[10px]">value="active"</\vibe:badge>
+    </div>
+    <\vibe:select name="status" label="Status" value="active">
+        <\vibe:select.option value="draft">Draft</\vibe:select.option>
+        <\vibe:select.option value="active">Active</\vibe:select.option>
+        <\vibe:select.option value="archived">Archived</\vibe:select.option>
+    </\vibe:select>
+</\vibe:card>
 
-                            {{-- Metode 2: Atribut selected pada <vibe:select.option> (Single) --}}
-                            <vibe:select name="department" label="{{ __('docs/select.selected_methods.method2_label') }}">
-                                <vibe:select.option value="engineering">Engineering</vibe:select.option>
-                                <vibe:select.option value="design" selected>Product Design</vibe:select.option>
-                                <vibe:select.option value="marketing">Marketing</vibe:select.option>
-                            </vibe:select>
+<\vibe:card class="space-y-2">
+    <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-foreground">Method 2: selected attribute</span>
+        <\vibe:badge variant="success" class="font-mono text-[10px]">&lt;option selected&gt;</\vibe:badge>
+    </div>
+    <\vibe:select name="department" label="Department">
+        <\vibe:select.option value="engineering">Engineering</\vibe:select.option>
+        <\vibe:select.option value="design" selected>Product Design</\vibe:select.option>
+        <\vibe:select.option value="marketing">Marketing</\vibe:select.option>
+    </\vibe:select>
+</\vibe:card>
                         </vibe:preview.code>
 
                         <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
@@ -168,21 +178,31 @@ BLADE;
                     <h3 class="text-sm font-semibold text-foreground">{{ __('docs/select.selected_methods.multi_tab') }}</h3>
                     <vibe:preview :title="__('docs/select.selected_methods.multi_tab')" :center="false" minHeight="360px">
                         <vibe:preview.code>
-                            {{-- Metode 1: Prop :value array pada <vibe:select multiple> --}}
-                            <vibe:select name="frontend" label="{{ __('docs/select.selected_methods.multi_method1_label') }}" multiple :value="['react', 'vue']">
-                                <vibe:select.option value="react">React</vibe:select.option>
-                                <vibe:select.option value="vue">Vue.js</vibe:select.option>
-                                <vibe:select.option value="svelte">Svelte</vibe:select.option>
-                                <vibe:select.option value="angular">Angular</vibe:select.option>
-                            </vibe:select>
+<\vibe:card class="space-y-2">
+    <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-foreground">Method 1: :value array</span>
+        <\vibe:badge variant="primary" class="font-mono text-[10px]">:value="['react', 'vue']"</\vibe:badge>
+    </div>
+    <\vibe:select name="frontend" label="Frontend Stack" multiple :value="['react', 'vue']">
+        <\vibe:select.option value="react">React</\vibe:select.option>
+        <\vibe:select.option value="vue">Vue.js</\vibe:select.option>
+        <\vibe:select.option value="svelte">Svelte</\vibe:select.option>
+        <\vibe:select.option value="angular">Angular</\vibe:select.option>
+    </\vibe:select>
+</\vibe:card>
 
-                            {{-- Metode 2: Atribut selected pada beberapa <vibe:select.option> (Multiple) --}}
-                            <vibe:select name="backend" label="{{ __('docs/select.selected_methods.multi_method2_label') }}" multiple>
-                                <vibe:select.option value="php" selected>PHP</vibe:select.option>
-                                <vibe:select.option value="laravel" selected>Laravel</vibe:select.option>
-                                <vibe:select.option value="nodejs">Node.js</vibe:select.option>
-                                <vibe:select.option value="python">Python</vibe:select.option>
-                            </vibe:select>
+<\vibe:card class="space-y-2">
+    <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-foreground">Method 2: selected attributes</span>
+        <\vibe:badge variant="success" class="font-mono text-[10px]">multiple &lt;option selected&gt;</\vibe:badge>
+    </div>
+    <\vibe:select name="backend" label="Backend Stack" multiple>
+        <\vibe:select.option value="php" selected>PHP</\vibe:select.option>
+        <\vibe:select.option value="laravel" selected>Laravel</\vibe:select.option>
+        <\vibe:select.option value="nodejs">Node.js</\vibe:select.option>
+        <\vibe:select.option value="python">Python</\vibe:select.option>
+    </\vibe:select>
+</\vibe:card>
                         </vibe:preview.code>
 
                         <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">

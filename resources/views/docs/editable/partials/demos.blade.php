@@ -14,9 +14,16 @@
             <\vibe:card.title>
                 <\vibe:editable name="title" value="Q4 Product Launch" variant="flush" block />
             </\vibe:card.title>
+            <\vibe:card.description>Click any field below to edit inline.</\vibe:card.description>
         </\vibe:card.header>
         <\vibe:card.content class="space-y-3">
             <\vibe:editable type="select" name="status" value="active" :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']" variant="flush" />
+            <\vibe:editable name="price" value="12500000" display-value="Rp 12.500.000" variant="flush">
+                <\x-slot:editor>
+                    <\vibe:input.currency name="price" value="12500000" />
+                </\x-slot:editor>
+            </\vibe:editable>
+            <\vibe:editable type="date" name="due_date" value="2026-12-28" variant="flush" />
             <\vibe:editable type="textarea" name="summary" :rows="2" value="Cross-channel campaign assets" variant="flush" block />
         </\vibe:card.content>
     </\vibe:card>
@@ -105,6 +112,12 @@
     <vibe:preview :title="__('docs/editable.table_demo.preview')">
         <vibe:preview.code>
 <\vibe:table>
+    <\vibe:table.header>
+        <\vibe:table.column>Task (Default: Enter/Esc)</\vibe:table.column>
+        <\vibe:table.column>Note (:actions="true")</\vibe:table.column>
+        <\vibe:table.column>Status (vibe:select)</\vibe:table.column>
+        <\vibe:table.column>Schedule (vibe:date-time)</\vibe:table.column>
+    </\vibe:table.header>
     <\vibe:table.rows>
         <\vibe:table.row>
             <\vibe:table.cell>
@@ -115,6 +128,9 @@
             </\vibe:table.cell>
             <\vibe:table.cell>
                 <\vibe:editable :url="route('docs.editable.demo.item', 301)" type="select" name="status" :options="['draft' => 'Draft', 'active' => 'Active', 'paused' => 'Paused']" value="active" variant="flush" saved-toast />
+            </\vibe:table.cell>
+            <\vibe:table.cell>
+                <\vibe:editable :url="route('docs.editable.demo.item', 301)" type="date" name="due_date" value="2026-12-10" variant="flush" saved-toast />
             </\vibe:table.cell>
         </\vibe:table.row>
     </\vibe:table.rows>

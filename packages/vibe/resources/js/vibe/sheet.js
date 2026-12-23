@@ -81,6 +81,9 @@ export function vibeSheet(config = {}) {
         _popTimer: null,
         _motionCtrl: null,
         _previousFocus: null,
+        _resizeMoveHandler: null,
+        _resizeEndHandler: null,
+        _navigatingHandler: null,
         minifiedSize: 80,
         minSize: 0,
         maxSize: 600,
@@ -303,6 +306,11 @@ export function vibeSheet(config = {}) {
                 window.addEventListener('resize', this._onWindowResize);
             }
 
+            if (!this._navigatingHandler && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                this._navigatingHandler = () => this.stopResize();
+                document.addEventListener('livewire:navigating', this._navigatingHandler);
+            }
+
             if (this.persist) {
                 try {
                     const stored = localStorage.getItem(this.persistKey);
@@ -412,8 +420,13 @@ export function vibeSheet(config = {}) {
                     clearTimeout(this._expandTimer);
                     clearTimeout(this._enterTimer);
                     clearTimeout(this._popTimer);
+                    this.detachResizeListeners();
                     if (this._onWindowResize) {
                         window.removeEventListener('resize', this._onWindowResize);
+                    }
+                    if (this._navigatingHandler && typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                        document.removeEventListener('livewire:navigating', this._navigatingHandler);
+                        this._navigatingHandler = null;
                     }
                 });
             }
@@ -449,16 +462,38 @@ export function vibeSheet(config = {}) {
             return this.size;
         },
 
+        detachResizeListeners() {
+            if (typeof document === 'undefined' || typeof document.removeEventListener !== 'function') {
+                this._resizeMoveHandler = null;
+                this._resizeEndHandler = null;
+                return;
+            }
+            if (this._resizeMoveHandler) {
+                document.removeEventListener('pointermove', this._resizeMoveHandler);
+                document.removeEventListener('mousemove', this._resizeMoveHandler);
+                document.removeEventListener('touchmove', this._resizeMoveHandler);
+                this._resizeMoveHandler = null;
+            }
+            if (this._resizeEndHandler) {
+                document.removeEventListener('pointerup', this._resizeEndHandler);
+                document.removeEventListener('pointercancel', this._resizeEndHandler);
+                document.removeEventListener('mouseup', this._resizeEndHandler);
+                document.removeEventListener('touchend', this._resizeEndHandler);
+                document.removeEventListener('touchcancel', this._resizeEndHandler);
+                this._resizeEndHandler = null;
+            }
+        },
+
         startResize(e) {
-            if (e && e.type === 'mousedown' && e.button !== 0) return;
+            if (e && (e.type === 'pointerdown' || e.type === 'mousedown') && e.button !== undefined && e.button !== 0) return;
             if (this.isMobile && this.isHorizontal && this.mobileSize === 'full') return;
             if (this.behavior === 'static' && !this.resizable) return;
             this.isResizing = true;
             const rectSize = this.getSheetElement()?.getBoundingClientRect()?.[this.isHorizontal ? 'width' : 'height'];
             this.startSize = typeof this.currentSize === 'number' ? this.currentSize : (rectSize || this.size);
 
-            const clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : (e.clientX !== undefined ? e.clientX : 0);
-            const clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : (e.clientY !== undefined ? e.clientY : 0);
+            const clientX = (e?.touches && e.touches.length > 0) ? e.touches[0].clientX : (e?.clientX !== undefined ? e.clientX : 0);
+            const clientY = (e?.touches && e.touches.length > 0) ? e.touches[0].clientY : (e?.clientY !== undefined ? e.clientY : 0);
 
             if (this.isHorizontal) {
                 this.startPos = clientX;
@@ -468,7 +503,24 @@ export function vibeSheet(config = {}) {
                 document.body.style.cursor = 'row-resize';
             }
 
+            document.body.style.webkitUserSelect = 'none';
             document.body.style.userSelect = 'none';
+
+            this.detachResizeListeners();
+            if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                this._resizeMoveHandler = (ev) => this.doResize(ev);
+                this._resizeEndHandler = () => this.stopResize();
+                document.addEventListener('pointermove', this._resizeMoveHandler);
+                document.addEventListener('pointerup', this._resizeEndHandler);
+                document.addEventListener('pointercancel', this._resizeEndHandler);
+                if (!e || e.type !== 'pointerdown') {
+                    document.addEventListener('mousemove', this._resizeMoveHandler);
+                    document.addEventListener('mouseup', this._resizeEndHandler);
+                    document.addEventListener('touchmove', this._resizeMoveHandler, { passive: true });
+                    document.addEventListener('touchend', this._resizeEndHandler);
+                    document.addEventListener('touchcancel', this._resizeEndHandler);
+                }
+            }
         },
 
         doResize(e) {
@@ -535,9 +587,11 @@ export function vibeSheet(config = {}) {
         },
 
         stopResize() {
+            this.detachResizeListeners();
             if (this.isResizing) {
                 this.isResizing = false;
                 document.body.style.cursor = '';
+                document.body.style.webkitUserSelect = '';
                 document.body.style.userSelect = '';
                 this.saveToStorage();
                 // Ignore the synthetic click immediately dispatched when pointer release occurs outside the sheet.

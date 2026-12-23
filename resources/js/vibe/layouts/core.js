@@ -370,7 +370,7 @@ export function syncPersistedNavActiveState() {
         const shell = getRootShell();
         const sidebarId = shell?.getAttribute('vibe:sidebar:id') || (document.getElementById('sidebar-menu') ? 'sidebar-menu' : null);
         const sidebarEl = sidebarId ? document.getElementById(sidebarId) : null;
-        if (sidebarEl && sidebarEl.hasAttribute('x-persist') && sidebarEl.classList.contains('is-expanded')) {
+        if (sidebarEl && (sidebarEl.hasAttribute('x-persist') || Boolean(sidebarEl.closest('[x-persist]'))) && sidebarEl.classList.contains('is-expanded')) {
             window.dispatchEvent(new CustomEvent('close-sheet', { detail: sidebarId }));
         }
     }

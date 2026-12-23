@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Support\ReactDocs\DemoSourceExtractor;
 use App\Support\ReactDocs\FoundationsDocs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -92,7 +93,7 @@ final class ReactDocsPayload
             ];
             $adjacent = ['prev' => null, 'next' => null];
         } elseif ($foundationKey !== null) {
-            $page = FoundationsDocs::build($foundationKey);
+            $page = self::hydrateDemoCodes(FoundationsDocs::build($foundationKey));
             $breadcrumbs = self::foundationBreadcrumbs($routeName, $foundationKey, $page['title']);
             $adjacent = self::formatAdjacent(DocsCatalog::adjacent($routeName));
         } else {
@@ -234,7 +235,7 @@ final class ReactDocsPayload
             $heroPreview = [
                 'id' => $hp['id'] ?? null,
                 'demo' => $hp['demo'],
-                'code' => $hp['code'],
+                'code' => DemoSourceExtractor::forDemo($hp['demo']) ?? $hp['code'],
                 'title' => ! empty($hp['titleKey'])
                     ? __('docs/react.' . $hp['titleKey'])
                     : ($hp['title'] ?? __('docs/react.pages.common.hero_preview_title', ['title' => $title])),
@@ -278,7 +279,7 @@ final class ReactDocsPayload
                     $previews[] = [
                         'id' => $preview['id'] ?? null,
                         'demo' => $preview['demo'],
-                        'code' => $preview['code'],
+                        'code' => DemoSourceExtractor::forDemo($preview['demo']) ?? $preview['code'],
                         'title' => ! empty($preview['titleKey'])
                             ? __('docs/react.' . $preview['titleKey'])
                             : ($preview['title'] ?? __('docs/react.pages.common.live_preview')),
@@ -290,7 +291,7 @@ final class ReactDocsPayload
                 $previews[] = [
                     'id' => $section['previewId'] ?? null,
                     'demo' => $section['demo'],
-                    'code' => $section['code'],
+                    'code' => DemoSourceExtractor::forDemo($section['demo']) ?? $section['code'],
                     'title' => ! empty($section['previewTitleKey'])
                         ? __('docs/react.' . $section['previewTitleKey'])
                         : ($section['previewTitle'] ?? __('docs/react.pages.common.live_preview')),
@@ -738,5 +739,46 @@ final class ReactDocsPayload
                 'items' => __('docs/react.pages.notifications.items'),
             ],
         ];
+    }
+
+    /**
+     * Replace manual preview code strings in foundation pages with live demo TSX source.
+     *
+     * @param array<string, mixed> $page
+     * @return array<string, mixed>
+     */
+    private static function hydrateDemoCodes(array $page): array
+    {
+        if (! empty($page['heroPreview']['demo'])) {
+            $extracted = DemoSourceExtractor::forDemo((string) $page['heroPreview']['demo']);
+            if ($extracted !== null) {
+                $page['heroPreview']['code'] = $extracted;
+            }
+        }
+
+        if (! empty($page['sections']) && is_array($page['sections'])) {
+            foreach ($page['sections'] as &$section) {
+                if (! empty($section['demo']) && is_string($section['demo'])) {
+                    $extracted = DemoSourceExtractor::forDemo($section['demo']);
+                    if ($extracted !== null) {
+                        $section['code'] = $extracted;
+                    }
+                }
+                if (! empty($section['previews']) && is_array($section['previews'])) {
+                    foreach ($section['previews'] as &$preview) {
+                        if (! empty($preview['demo']) && is_string($preview['demo'])) {
+                            $extracted = DemoSourceExtractor::forDemo($preview['demo']);
+                            if ($extracted !== null) {
+                                $preview['code'] = $extracted;
+                            }
+                        }
+                    }
+                    unset($preview);
+                }
+            }
+            unset($section);
+        }
+
+        return $page;
     }
 }

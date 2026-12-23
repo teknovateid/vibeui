@@ -190,7 +190,8 @@ BLADE;
     placeholder="{{ __('docs/textarea.prompt.toolbar_placeholder') }}"
 >
     <x-slot:header>
-        <span class="text-muted-foreground">{{ __('docs/textarea.prompt.toolbar_header_badge') }}</span>
+        <span class="font-medium text-muted-foreground">AI Prompt Composer</span>
+        <\vibe:badge variant="secondary" size="xs" class="font-mono">previewPosition="bottom"</\vibe:badge>
     </x-slot:header>
     <x-slot:toolbarStart>
         <\vibe:select

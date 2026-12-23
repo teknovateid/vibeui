@@ -22,24 +22,53 @@
     {{-- Hero Preview --}}
     <vibe:preview :title="__('docs/show.hero_preview.title')">
         <vibe:preview.code>
-<\vibe:button.show
-    url="{{ route('docs.button.show-demo') }}"
-    target="user-hero-modal"
-    variant="primary"
->
-    {{ __('docs/show.hero_preview.trigger_btn') }}
+<\vibe:button.show url="/docs/button/show-demo" target="user-hero-modal" variant="primary">
+    View User Profile
 </\vibe:button.show>
 
 <\vibe:modal id="user-hero-modal" maxWidth="2xl">
-    <\vibe:modal.content class="space-y-4">
-        <div class="flex items-center gap-3">
-            <\vibe:avatar vibe:show="avatar" size="lg" />
+    <\vibe:modal.content class="space-y-5">
+        <div class="flex items-center gap-4">
+            <\vibe:avatar vibe:show="avatar" size="xl" />
             <div>
-                <p class="font-bold text-foreground" vibe:show="name"></p>
+                <div class="flex items-center gap-2">
+                    <p class="text-lg font-bold text-foreground" vibe:show="name"></p>
+                    <\vibe:badge variant="success" vibe:show="status" />
+                </div>
                 <p class="text-xs text-muted-foreground" vibe:show="email"></p>
             </div>
         </div>
-        <\vibe:input name="name" label="{{ __('docs/show.hero_preview.modal_name_label') }}" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <\vibe:input name="name" label="Full Name" />
+            <\vibe:input name="email" label="Email" />
+            <\vibe:textarea name="bio" label="Bio" class="sm:col-span-2" rows="2" />
+            <\vibe:select name="role" label="Role" :options="['admin' => 'Administrator', 'user' => 'Regular User']" />
+            <\vibe:input.currency name="min_spent" label="Minimum Spent" prefix="Rp" placeholder="0" />
+        </div>
+
+        <div class="space-y-2">
+            <p class="text-xs font-semibold text-foreground uppercase tracking-wider">Products</p>
+            <\vibe:table dense>
+                <\vibe:table.header>
+                    <\vibe:table.column class="w-12 text-center">#</\vibe:table.column>
+                    <\vibe:table.column>Product</\vibe:table.column>
+                    <\vibe:table.column class="text-right">Price</\vibe:table.column>
+                </\vibe:table.header>
+                <tbody vibe:show:each="products" class="divide-y divide-border/60">
+                    <template>
+                        <tr>
+                            <td class="py-2 px-3 text-center text-xs text-muted-foreground" vibe:show="$iteration"></td>
+                            <td class="py-2 px-3 font-medium text-foreground" vibe:show="name"></td>
+                            <td class="py-2 px-3 text-right font-semibold text-primary" vibe:show="price"></td>
+                        </tr>
+                    </template>
+                    <tr vibe:show:empty class="show-empty hidden">
+                        <td colspan="3" class="py-4 text-center text-xs text-muted-foreground">No products found.</td>
+                    </tr>
+                </tbody>
+            </\vibe:table>
+        </div>
     </\vibe:modal.content>
 </\vibe:modal>
         </vibe:preview.code>
@@ -172,13 +201,43 @@
     >
         <vibe:preview :title="__('docs/show.button_show.preview_title')">
             <vibe:preview.code>
-<\vibe:button.show url="{{ route('docs.button.show-demo') }}" target="user-sheet" variant="secondary">
-    {{ __('docs/show.button_show.trigger_sheet_btn') }}
+<\vibe:button.show url="/docs/button/show-demo" target="user-sheet" variant="secondary">
+    Open Sheet
 </\vibe:button.show>
 
-<\vibe:button.show url="{{ route('docs.button.show-demo') }}" target="user-inline-card" variant="secondary">
-    {{ __('docs/show.button_show.trigger_inline_btn') }}
+<\vibe:button.show url="/docs/button/show-demo" target="user-inline-card" variant="secondary">
+    Populate Inline Card
 </\vibe:button.show>
+
+<\vibe:sheet id="user-sheet" position="right" size="md">
+    <\vibe:sheet.header>
+        <p class="font-bold text-base" vibe:show="name">User</p>
+        <p class="text-xs text-muted-foreground" vibe:show="email"></p>
+    </\vibe:sheet.header>
+    <\vibe:sheet.content class="space-y-4">
+        <div class="flex items-center gap-3">
+            <\vibe:avatar vibe:show="avatar" size="lg" />
+            <div>
+                <p class="font-semibold text-sm text-foreground" vibe:show="name"></p>
+                <\vibe:badge variant="outline" vibe:show="role"></\vibe:badge>
+            </div>
+        </div>
+        <p class="text-xs text-muted-foreground leading-relaxed" vibe:show="bio"></p>
+        <\vibe:show.each key="skills" as="div" class="flex flex-wrap gap-1.5">
+            <\vibe:badge variant="surface" vibe:show="."></\vibe:badge>
+        </\vibe:show.each>
+    </\vibe:sheet.content>
+</\vibe:sheet>
+
+<\vibe:card id="user-inline-card" variant="container" class="border-dashed">
+    <div class="flex items-center gap-3">
+        <\vibe:avatar vibe:show="avatar" size="md" />
+        <div>
+            <p class="font-semibold text-sm text-foreground" vibe:show="name">Waiting for data</p>
+            <p class="text-xs text-muted-foreground" vibe:show="email">Click a button above to fetch JSON.</p>
+        </div>
+    </div>
+</\vibe:card>
             </vibe:preview.code>
 
             <div class="w-full max-w-xl space-y-5">
@@ -286,14 +345,26 @@
     >
         <vibe:preview :title="__('docs/show.javascript_api.preview_title')">
             <vibe:preview.code>
-<\vibe:card id="project-card" x-data="{ lastUpdated: null }" @vibe:show:success="lastUpdated = new Date().toLocaleTimeString()">
-    <p class="font-bold" vibe:show="title"></p>
-    <p class="text-xs text-muted-foreground" vibe:show="description"></p>
-</\vibe:card>
+<div x-data="{ status: '' }" @vibe:show:success="status = new Date().toLocaleTimeString()" class="space-y-4">
+    <\vibe:button variant="secondary" @click="VibeShow.populate({
+        title: 'Teknovate Design System',
+        description: 'Declarative JSON population across cards, badges, inputs, and loops.',
+        tags: ['Blade', 'Tailwind v4', 'Alpine.js', 'Pest']
+    }, $el.closest('[x-data]'))">
+        Populate via JavaScript
+    </\vibe:button>
 
-<script>
-VibeShow.populate({ title: 'Vibe UI 2.0', description: 'Zero boilerplate DOM population.' }, document.getElementById('project-card'));
-</script>
+    <\vibe:card variant="container" class="text-left space-y-2">
+        <div class="flex items-center justify-between gap-2">
+            <p class="font-semibold text-sm text-foreground" vibe:show="title">Default Title</p>
+            <\vibe:badge variant="outline" class="font-mono" x-show="status" x-text="status" />
+        </div>
+        <p class="text-xs text-muted-foreground" vibe:show="description">Click the button above to populate this card.</p>
+        <\vibe:show.each key="tags" as="div" class="flex flex-wrap gap-1.5 pt-1">
+            <\vibe:badge variant="secondary" vibe:show="."></\vibe:badge>
+        </\vibe:show.each>
+    </\vibe:card>
+</div>
             </vibe:preview.code>
 
             <div

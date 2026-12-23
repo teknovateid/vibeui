@@ -7,33 +7,36 @@
 >
     <vibe:preview :title="__('docs/alert.buttons.preview_title')">
         <vibe:preview.code>
-{{-- Horizontal row layout --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'warning',
-    title: '{{ __('docs/alert.buttons.row_title') }}',
-    message: '{{ __('docs/alert.buttons.row_msg') }}',
+    title: 'Row Buttons',
+    message: 'Buttons displayed horizontally.',
     buttonLayout: 'row',
     confirmButton: { text: 'OK' }
-});
+})">
+    Row Layout
+</\vibe:button>
 
-{{-- Stacked column layout --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'info',
-    title: '{{ __('docs/alert.buttons.col_title') }}',
-    message: '{{ __('docs/alert.buttons.col_msg') }}',
+    title: 'Column Buttons',
+    message: 'Buttons stacked vertically.',
     buttonLayout: 'col',
     confirmButton: { text: 'Action 1' },
     closeButton: { text: 'Action 2' }
-});
+})">
+    Column Layout
+</\vibe:button>
 
-{{-- Lock backdrop click / Esc closing --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     type: 'warning',
     closeOnOutside: false,
     timeout: false,
-    title: '{{ __('docs/alert.buttons.locked_title') }}',
-    message: '{{ __('docs/alert.buttons.locked_msg') }}'
-});
+    title: 'Locked Dialog',
+    message: 'Backdrop click and Escape are disabled.'
+})">
+    Locked Dismiss
+</\vibe:button>
         </vibe:preview.code>
         @php
             $layoutDemos = [
@@ -198,26 +201,29 @@ vibeAlert({
 >
     <vibe:preview :title="__('docs/alert.persist.preview_title')">
         <vibe:preview.code>
-{{-- Persist open state in LocalStorage --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     id: 'demo-persist-alert',
     persist: true,
     type: 'info',
-    title: '{{ __('docs/alert.persist.dialog_title') }}',
-    message: '{{ __('docs/alert.persist.dialog_msg') }}'
-});
+    title: 'Persistent Alert',
+    message: 'Saved in localStorage.'
+})">
+    LocalStorage Persist
+</\vibe:button>
 
-{{-- Persist only for active browser tab session --}}
-vibeAlert({
+<\vibe:button variant="secondary" @click="vibeAlert({
     id: 'demo-session-alert',
     persist: 'session',
     type: 'warning',
-    title: '{{ __('docs/alert.persist.session_title') }}',
-    message: '{{ __('docs/alert.persist.session_msg') }}'
-});
+    title: 'Session Alert',
+    message: 'Saved for active browser tab session.'
+})">
+    Session Persist
+</\vibe:button>
 
-{{-- Reset stored alert state --}}
-vibeAlert.reset('demo-persist-alert');
+<\vibe:button variant="secondary" @click="vibeAlert.reset('demo-persist-alert'); vibeAlert.reset('demo-session-alert')">
+    Reset Stored State
+</\vibe:button>
         </vibe:preview.code>
         @php
             $persistDemos = [

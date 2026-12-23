@@ -24,18 +24,33 @@
         <vibe:preview.code>
 <\vibe:stepper :default="1">
     <\vibe:stepper.header>
-        <\vibe:stepper.step step="1" title="{{ __('docs/stepper.hero_preview.step1_title') }}" description="{{ __('docs/stepper.hero_preview.step1_desc') }}" />
-        <\vibe:stepper.step step="2" title="{{ __('docs/stepper.hero_preview.step2_title') }}" description="{{ __('docs/stepper.hero_preview.step2_desc') }}" />
-        <\vibe:stepper.step step="3" title="{{ __('docs/stepper.hero_preview.step3_title') }}" description="{{ __('docs/stepper.hero_preview.step3_desc') }}" />
+        <\vibe:stepper.step step="1" title="Account" description="Basic info" />
+        <\vibe:stepper.step step="2" title="Workspace" description="Team preferences" />
+        <\vibe:stepper.step step="3" title="Review" description="Confirm setup" />
     </\vibe:stepper.header>
 
     <\vibe:stepper.panels>
-        <\vibe:stepper.panel step="1">{{ __('docs/stepper.hero_preview.panel1_desc') }}</\vibe:stepper.panel>
-        <\vibe:stepper.panel step="2">{{ __('docs/stepper.hero_preview.panel2_desc') }}</\vibe:stepper.panel>
-        <\vibe:stepper.panel step="3">{{ __('docs/stepper.hero_preview.panel3_desc') }}</\vibe:stepper.panel>
+        <\vibe:stepper.panel step="1">
+            <\vibe:card variant="container">
+                <p class="font-semibold text-sm text-foreground">Account Setup</p>
+                <p class="text-xs text-muted-foreground mt-1">Configure your profile details.</p>
+            </\vibe:card>
+        </\vibe:stepper.panel>
+        <\vibe:stepper.panel step="2">
+            <\vibe:card variant="container">
+                <p class="font-semibold text-sm text-foreground">Workspace</p>
+                <p class="text-xs text-muted-foreground mt-1">Choose regional defaults.</p>
+            </\vibe:card>
+        </\vibe:stepper.panel>
+        <\vibe:stepper.panel step="3">
+            <\vibe:card variant="container">
+                <p class="font-semibold text-sm text-foreground">Review</p>
+                <p class="text-xs text-muted-foreground mt-1">Double-check before finishing.</p>
+            </\vibe:card>
+        </\vibe:stepper.panel>
     </\vibe:stepper.panels>
 
-    <\vibe:stepper.actions>
+    <\vibe:stepper.actions class="pt-4">
         <\vibe:stepper.previous />
         <div class="flex items-center gap-2">
             <\vibe:stepper.next :hideOnLast="true" />
@@ -136,21 +151,35 @@
             <vibe:preview.code>
 <\vibe:stepper :default="1">
     <\vibe:stepper.header>
-        <\vibe:stepper.step step="1" title="{{ __('docs/stepper.basic.step1_title') }}" description="{{ __('docs/stepper.basic.step1_desc') }}" />
-        <\vibe:stepper.step step="2" title="{{ __('docs/stepper.basic.step2_title') }}" description="{{ __('docs/stepper.basic.step2_desc') }}" />
-        <\vibe:stepper.step step="3" title="{{ __('docs/stepper.basic.step3_title') }}" description="{{ __('docs/stepper.basic.step3_desc') }}" />
+        <\vibe:stepper.step step="1" title="Company" description="Legal identity" />
+        <\vibe:stepper.step step="2" title="Contact" description="Primary PIC" />
+        <\vibe:stepper.step step="3" title="Confirm" description="Review details" />
     </\vibe:stepper.header>
 
     <\vibe:stepper.panels>
-        <\vibe:stepper.panel step="1">...</\vibe:stepper.panel>
-        <\vibe:stepper.panel step="2">...</\vibe:stepper.panel>
-        <\vibe:stepper.panel step="3">...</\vibe:stepper.panel>
+        <\vibe:stepper.panel step="1">
+            <\vibe:card class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <\vibe:input label="Company Name" placeholder="PT Teknovate Digital" />
+                <\vibe:input label="Tax / Business ID" placeholder="1234567890" />
+            </\vibe:card>
+        </\vibe:stepper.panel>
+        <\vibe:stepper.panel step="2">
+            <\vibe:card class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <\vibe:input label="Contact Name" placeholder="Alya Kusuma" />
+                <\vibe:input label="Phone" placeholder="+62 812..." />
+            </\vibe:card>
+        </\vibe:stepper.panel>
+        <\vibe:stepper.panel step="3">
+            <\vibe:card.alert variant="info" title="Ready to submit" description="Verify your details before submitting." />
+        </\vibe:stepper.panel>
     </\vibe:stepper.panels>
 
-    <\vibe:stepper.actions>
+    <\vibe:stepper.actions class="pt-4">
         <\vibe:stepper.previous />
-        <\vibe:stepper.next :hideOnLast="true" />
-        <\vibe:stepper.finish />
+        <div class="flex items-center gap-2">
+            <\vibe:stepper.next :hideOnLast="true" />
+            <\vibe:stepper.finish />
+        </div>
     </\vibe:stepper.actions>
 </\vibe:stepper>
             </vibe:preview.code>
@@ -204,12 +233,24 @@
             <vibe:preview.code>
 <\vibe:stepper :default="1" :linear="true">
     <\vibe:stepper.header>
-        <\vibe:stepper.step step="1" title="{{ __('docs/stepper.linear.step1_title') }}" />
-        <\vibe:stepper.step step="2" title="{{ __('docs/stepper.linear.step2_title') }}" />
-        <\vibe:stepper.step step="3" title="{{ __('docs/stepper.linear.step3_title') }}" />
-        <\vibe:stepper.step step="4" title="{{ __('docs/stepper.linear.step4_title') }}" />
+        <\vibe:stepper.step step="1" title="Step 1" />
+        <\vibe:stepper.step step="2" title="Step 2" />
+        <\vibe:stepper.step step="3" title="Step 3" />
+        <\vibe:stepper.step step="4" title="Step 4" />
     </\vibe:stepper.header>
-    ...
+    <\vibe:stepper.panels>
+        <\vibe:stepper.panel step="1"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Complete step 1 first.</p></\vibe:card></\vibe:stepper.panel>
+        <\vibe:stepper.panel step="2"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Step 2 unlocked after step 1.</p></\vibe:card></\vibe:stepper.panel>
+        <\vibe:stepper.panel step="3"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Step 3 unlocked after step 2.</p></\vibe:card></\vibe:stepper.panel>
+        <\vibe:stepper.panel step="4"><\vibe:card variant="container"><p class="text-sm text-muted-foreground">Final confirmation step.</p></\vibe:card></\vibe:stepper.panel>
+    </\vibe:stepper.panels>
+    <\vibe:stepper.actions class="pt-4">
+        <\vibe:stepper.previous />
+        <div class="flex items-center gap-2">
+            <\vibe:stepper.next :hideOnLast="true" />
+            <\vibe:stepper.finish />
+        </div>
+    </\vibe:stepper.actions>
 </\vibe:stepper>
             </vibe:preview.code>
 
@@ -250,17 +291,44 @@
             <vibe:preview.code>
 <\vibe:stepper orientation="vertical" :default="1">
     <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        <div class="md:col-span-4">
+        <div class="md:col-span-5">
             <\vibe:stepper.header>
-                <\vibe:stepper.step step="1" title="{{ __('docs/stepper.vertical.step1_title') }}" description="{{ __('docs/stepper.vertical.step1_desc') }}" />
-                <\vibe:stepper.step step="2" title="{{ __('docs/stepper.vertical.step2_title') }}" description="{{ __('docs/stepper.vertical.step2_desc') }}" />
-                <\vibe:stepper.step step="3" title="{{ __('docs/stepper.vertical.step3_title') }}" description="{{ __('docs/stepper.vertical.step3_desc') }}" />
-                <\vibe:stepper.step step="4" title="{{ __('docs/stepper.vertical.step4_title') }}" description="{{ __('docs/stepper.vertical.step4_desc') }}" />
+                <\vibe:stepper.step step="1" title="Organization" description="Name and domain" />
+                <\vibe:stepper.step step="2" title="Admin" description="Owner account" />
+                <\vibe:stepper.step step="3" title="Invite" description="Add teammates" />
+                <\vibe:stepper.step step="4" title="Done" description="Ready to launch" />
             </\vibe:stepper.header>
         </div>
-        <div class="md:col-span-8 space-y-4">
-            <\vibe:stepper.panels>...</\vibe:stepper.panels>
-            <\vibe:stepper.actions>...</\vibe:stepper.actions>
+        <div class="md:col-span-7 space-y-4">
+            <\vibe:stepper.panels class="mt-0">
+                <\vibe:stepper.panel step="1">
+                    <\vibe:card class="space-y-3">
+                        <\vibe:input label="Organization Name" placeholder="Teknovate" />
+                        <\vibe:input label="Domain" placeholder="teknovate.id" />
+                    </\vibe:card>
+                </\vibe:stepper.panel>
+                <\vibe:stepper.panel step="2">
+                    <\vibe:card class="space-y-3">
+                        <\vibe:input label="Admin Name" placeholder="Fahril" />
+                        <\vibe:input type="email" label="Email" placeholder="fahril@teknovate.id" />
+                    </\vibe:card>
+                </\vibe:stepper.panel>
+                <\vibe:stepper.panel step="3">
+                    <\vibe:card>
+                        <\vibe:input type="email" label="Invite Email" placeholder="team@teknovate.id" />
+                    </\vibe:card>
+                </\vibe:stepper.panel>
+                <\vibe:stepper.panel step="4">
+                    <\vibe:card.alert variant="success" description="Workspace is ready to launch." />
+                </\vibe:stepper.panel>
+            </\vibe:stepper.panels>
+            <\vibe:stepper.actions class="pt-4 border-t border-border/60">
+                <\vibe:stepper.previous />
+                <div class="flex items-center gap-2">
+                    <\vibe:stepper.next :hideOnLast="true" />
+                    <\vibe:stepper.finish variant="primary">Launch</\vibe:stepper.finish>
+                </div>
+            </\vibe:stepper.actions>
         </div>
     </div>
 </\vibe:stepper>
@@ -362,9 +430,32 @@
     >
         <vibe:preview :title="__('docs/stepper.sizes.preview_title')">
             <vibe:preview.code>
-<\vibe:stepper size="sm" :default="2">...</\vibe:stepper>
-<\vibe:stepper size="md" :default="2">...</\vibe:stepper>
-<\vibe:stepper size="lg" :default="2">...</\vibe:stepper>
+<\vibe:badge variant="outline" class="font-mono">sm</\vibe:badge>
+<\vibe:stepper size="sm" :default="2">
+    <\vibe:stepper.header>
+        <\vibe:stepper.step step="1" title="Account" />
+        <\vibe:stepper.step step="2" title="Details" />
+        <\vibe:stepper.step step="3" title="Done" />
+    </\vibe:stepper.header>
+</\vibe:stepper>
+
+<\vibe:badge variant="outline" class="font-mono">md</\vibe:badge>
+<\vibe:stepper size="md" :default="2">
+    <\vibe:stepper.header>
+        <\vibe:stepper.step step="1" title="Account" />
+        <\vibe:stepper.step step="2" title="Details" />
+        <\vibe:stepper.step step="3" title="Done" />
+    </\vibe:stepper.header>
+</\vibe:stepper>
+
+<\vibe:badge variant="outline" class="font-mono">lg</\vibe:badge>
+<\vibe:stepper size="lg" :default="2">
+    <\vibe:stepper.header>
+        <\vibe:stepper.step step="1" title="Account" />
+        <\vibe:stepper.step step="2" title="Details" />
+        <\vibe:stepper.step step="3" title="Done" />
+    </\vibe:stepper.header>
+</\vibe:stepper>
             </vibe:preview.code>
 
             <div class="w-full max-w-2xl space-y-8">
@@ -395,12 +486,13 @@
             <vibe:preview.code>
 <\vibe:stepper :default="2">
     <\vibe:stepper.header>
-        <\vibe:stepper.step step="1" title="{{ __('docs/stepper.status.step_valid') }}" description="{{ __('docs/stepper.status.step_valid_desc') }}" />
-        <\vibe:stepper.step step="2" title="{{ __('docs/stepper.status.step_error') }}" description="{{ __('docs/stepper.status.step_error_desc') }}" :error="true" />
-        <\vibe:stepper.step step="3" title="{{ __('docs/stepper.status.step_pending') }}" description="{{ __('docs/stepper.status.step_pending_desc') }}" />
-        <\vibe:stepper.step step="4" title="{{ __('docs/stepper.status.step_locked') }}" description="{{ __('docs/stepper.status.step_locked_desc') }}" :disabled="true" />
+        <\vibe:stepper.step step="1" title="Validated" description="Completed successfully" />
+        <\vibe:stepper.step step="2" title="Error" description="Action required" :error="true" />
+        <\vibe:stepper.step step="3" title="Pending" description="Waiting for review" />
+        <\vibe:stepper.step step="4" title="Locked" description="Disabled step" :disabled="true" />
     </\vibe:stepper.header>
 </\vibe:stepper>
+<\vibe:card.alert variant="destructive" title="Validation Error" description="Fix the highlighted step before proceeding." />
             </vibe:preview.code>
 
             <div class="w-full max-w-2xl space-y-4">

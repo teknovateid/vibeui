@@ -119,20 +119,24 @@
             <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/chart.methods.banners.method1')) !!}</p>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.methods.tabs.method1')">
                 <vibe:preview.code>
-<\vibe:chart :config="[
-    'type' => 'bar',
-    'data' => [
-        'labels' => {!! $phpArr(__('docs/chart.usage.demo.labels')) !!},
-        'datasets' => [[
-            'label' => {!! $phpStr(__('docs/chart.usage.demo.dataset_label')) !!},
-            'data' => [8, 19, 34, 58],
-            'borderColor' => 'destructive',
-            'backgroundColor' => 'destructive/20',
-            'borderWidth' => 1.5,
-            'borderRadius' => 6,
-        ]],
-    ],
-]" :height="240" />
+<\vibe:card>
+    <\vibe:card.content>
+        <\vibe:chart :config="[
+            'type' => 'bar',
+            'data' => [
+                'labels' => {!! $phpArr(__('docs/chart.usage.demo.labels')) !!},
+                'datasets' => [[
+                    'label' => {!! $phpStr(__('docs/chart.usage.demo.dataset_label')) !!},
+                    'data' => [8, 19, 34, 58],
+                    'borderColor' => 'destructive',
+                    'backgroundColor' => 'destructive/20',
+                    'borderWidth' => 1.5,
+                    'borderRadius' => 6,
+                ]],
+            ],
+        ]" :height="240" />
+    </\vibe:card.content>
+</\vibe:card>
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
@@ -150,20 +154,24 @@
             <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/chart.methods.banners.method2')) !!}</p>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.methods.tabs.method2')">
                 <vibe:preview.code>
-<\vibe:chart
-    type="bar"
-    :data="[
-        'labels' => {!! $phpArr(__('docs/chart.usage.demo.labels')) !!},
-        'datasets' => [[
-            'label' => {!! $phpStr(__('docs/chart.usage.demo.dataset_label')) !!},
-            'data' => [8, 19, 34, 58],
-            'borderColor' => 'destructive',
-            'backgroundColor' => 'destructive/20',
-        ]],
-    ]"
-    :options="['plugins' => ['legend' => ['display' => true, 'position' => 'top']]]"
-    :height="240"
-/>
+<\vibe:card>
+    <\vibe:card.content>
+        <\vibe:chart
+            type="bar"
+            :data="[
+                'labels' => {!! $phpArr(__('docs/chart.usage.demo.labels')) !!},
+                'datasets' => [[
+                    'label' => {!! $phpStr(__('docs/chart.usage.demo.dataset_label')) !!},
+                    'data' => [8, 19, 34, 58],
+                    'borderColor' => 'destructive',
+                    'backgroundColor' => 'destructive/20',
+                ]],
+            ]"
+            :options="['plugins' => ['legend' => ['display' => true, 'position' => 'top']]]"
+            :height="240"
+        />
+    </\vibe:card.content>
+</\vibe:card>
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
@@ -181,7 +189,17 @@
             <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/chart.methods.banners.method3')) !!}</p>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.methods.tabs.method3')">
                 <vibe:preview.code>
-<\vibe:chart id="chart-method3-live" :config="$chartConfig" :height="240" />
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-mono text-muted-foreground">#chart-method3-live</span>
+            <\vibe:button variant="secondary" @click="randomizeMethod3()">Randomize Data</\vibe:button>
+        </div>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <\vibe:chart id="chart-method3-live" :config="$chartConfig" :height="240" />
+    </\vibe:card.content>
+</\vibe:card>
 <script>
     VibeChart.update('#chart-method3-live', {
         datasets: [{
@@ -239,7 +257,11 @@
             <p class="text-xs text-muted-foreground leading-relaxed">{!! \App\Support\DocsText::inline(__('docs/chart.methods.banners.method4')) !!}</p>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.methods.tabs.method4')">
                 <vibe:preview.code>
-<div class="w-full h-60"><canvas id="canvas-pure-js-demo" role="img" aria-label="{{ __('docs/chart.methods.tabs.method4') }}"></canvas></div>
+<\vibe:card>
+    <\vibe:card.content>
+        <div class="w-full h-60"><canvas id="canvas-pure-js-demo" role="img" aria-label="{{ __('docs/chart.methods.tabs.method4') }}"></canvas></div>
+    </\vibe:card.content>
+</\vibe:card>
 <script>
     document.addEventListener('vibe-chart-ready', () => {
         VibeChart.create('#canvas-pure-js-demo', {
@@ -306,16 +328,29 @@
 @@php
     $monthly = \App\Models\SalesMetric::where('category', 'Semua Kategori')->orderBy('id')->get();
 @@endphp
-<\vibe:chart :config="[
-    'type' => 'line',
-    'data' => [
-        'labels' => $monthly->pluck('month')->toArray(),
-        'datasets' => [
-            ['label' => {!! $phpStr(__('docs/chart.database.datasets.revenue')) !!}, 'data' => $monthly->pluck('revenue')->map(fn($v) => round($v / 1000000, 1))->toArray(), 'borderColor' => 'chart-1', 'fill' => true],
-            ['label' => {!! $phpStr(__('docs/chart.database.datasets.profit')) !!}, 'data' => $monthly->pluck('profit')->map(fn($v) => round($v / 1000000, 1))->toArray(), 'borderColor' => 'chart-2', 'fill' => true],
-        ],
-    ],
-]" :height="280" />
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <\vibe:card.title>{{ __('docs/chart.database.card_title') }}</\vibe:card.title>
+                <\vibe:card.description>{{ __('docs/chart.database.card_desc') }}</\vibe:card.description>
+            </div>
+            <\vibe:badge variant="success" class="rounded-full">12 months</\vibe:badge>
+        </div>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <\vibe:chart :config="[
+            'type' => 'line',
+            'data' => [
+                'labels' => $monthly->pluck('month')->toArray(),
+                'datasets' => [
+                    ['label' => {!! $phpStr(__('docs/chart.database.datasets.revenue')) !!}, 'data' => $monthly->pluck('revenue')->map(fn($v) => round($v / 1000000, 1))->toArray(), 'borderColor' => 'chart-1', 'fill' => true],
+                    ['label' => {!! $phpStr(__('docs/chart.database.datasets.profit')) !!}, 'data' => $monthly->pluck('profit')->map(fn($v) => round($v / 1000000, 1))->toArray(), 'borderColor' => 'chart-2', 'fill' => true],
+                ],
+            ],
+        ]" :height="280" />
+    </\vibe:card.content>
+</\vibe:card>
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <vibe:card>
@@ -367,13 +402,44 @@
             <h3 id="livewire-reactive" class="text-base font-semibold text-foreground">{{ __('docs/chart.livewire_demo.card_title') }}</h3>
             <vibe:preview vibe:toc:ignore :title="__('docs/chart.livewire_demo.card_title')">
                 <vibe:preview.code>
-<div
-    wire:ignore
-    x-data
-    @@demo-sales-chart-updated.window="VibeChart.update('#demo-livewire-sales-chart', $event.detail.payload)"
->
-    <\vibe:chart id="demo-livewire-sales-chart" :config="$initialConfig" :height="280" />
-</div>
+<\vibe:card>
+    <\vibe:card.header>
+        <div class="w-full flex flex-col gap-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <\vibe:card.title>Livewire Reactive Chart</\vibe:card.title>
+                    <\vibe:card.description>Filter periods, metrics, and orientation reactively via Livewire.</\vibe:card.description>
+                </div>
+                <\vibe:badge variant="outline" size="sm" class="rounded-full font-mono text-[11px]">wire:ignore + VibeChart.update()</\vibe:badge>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+                <\vibe:button.group variant="surface" size="sm" class="text-xs">
+                    <\vibe:button variant="plain" size="none" wire:click="$set('quarter', 'all')">All</\vibe:button>
+                    <\vibe:button variant="plain" size="none" wire:click="$set('quarter', 'h1')">H1</\vibe:button>
+                    <\vibe:button variant="plain" size="none" wire:click="$set('quarter', 'h2')">H2</\vibe:button>
+                </\vibe:button.group>
+                <\vibe:button.group variant="surface" size="sm" class="text-xs">
+                    <\vibe:button variant="plain" size="none" wire:click="$set('metric', 'revenue')">Revenue</\vibe:button>
+                    <\vibe:button variant="plain" size="none" wire:click="$set('metric', 'profit')">Profit</\vibe:button>
+                    <\vibe:button variant="plain" size="none" wire:click="$set('metric', 'orders_count')">Orders</\vibe:button>
+                </\vibe:button.group>
+                <\vibe:button.group variant="surface" size="sm" class="text-xs sm:ml-auto">
+                    <\vibe:button variant="plain" size="none" wire:click="$set('orientation', 'vertical')">Vertical</\vibe:button>
+                    <\vibe:button variant="plain" size="none" wire:click="$set('orientation', 'horizontal')">Horizontal</\vibe:button>
+                </\vibe:button.group>
+            </div>
+        </div>
+    </\vibe:card.header>
+    <\vibe:card.content>
+        <div
+            wire:ignore
+            x-data
+            @@demo-sales-chart-updated.window="window.VibeChart?.update('#demo-livewire-sales-chart', $event.detail?.payload ?? $event.detail?.[0]?.payload)"
+        >
+            <\vibe:chart id="demo-livewire-sales-chart" :config="$initialConfig" :height="280" />
+        </div>
+    </\vibe:card.content>
+</\vibe:card>
                 </vibe:preview.code>
                 <div class="w-full p-4 sm:p-6">
                     <livewire:demo-sales-chart />
