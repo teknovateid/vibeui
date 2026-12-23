@@ -3,7 +3,7 @@
  * Extensible, interrupt-safe animation runtime powered by `motion`,
  * shared across Blade (`window.VibeMotion` / `$vibe.motion`) and React (`vibeui`).
  */
-import { animate as motionEngineAnimate, scroll as motionEngineScroll, spring } from 'motion';
+import { animate as motionEngineAnimate, cancelFrame, scroll as motionEngineScroll, spring, visualElementStore } from 'motion';
 
 export const MOTION_EASE = {
     outExpo: [0.16, 1, 0.3, 1],
@@ -16,7 +16,7 @@ export const MOTION_SPRING = {
     popover: { type: spring, stiffness: 450, damping: 17, mass: 0.58 },
     bouncy: { type: spring, stiffness: 460, damping: 16 },
     soft: { type: spring, stiffness: 280, damping: 26 },
-    sheet: { type: spring, stiffness: 360, damping: 28, mass: 0.9 },
+    sheet: { type: spring, stiffness: 360, damping: 36, mass: 0.9 },
 };
 
 const BUILTIN_PRESETS = {
@@ -430,6 +430,35 @@ function attachOffscreenAutoPause(el, ctrl) {
     };
 }
 
+function resetMotionVisualElement(el) {
+    if (!el) return;
+    try {
+        const ve = visualElementStore?.get?.(el);
+        if (ve) {
+            if (typeof ve.render === 'function') {
+                cancelFrame(ve.render);
+            }
+            ve.unmount?.();
+            visualElementStore.delete(el);
+        }
+    } catch {
+        // Ignore visualElement cleanup errors in minimal test runtimes
+    }
+}
+
+export function resetMotionElement(target) {
+    for (const el of resolveElements(target)) {
+        activeElementAnimations.get(el)?.stop?.();
+        activeElementAnimations.delete(el);
+        resetMotionVisualElement(el);
+        if (el.style) {
+            el.style.transform = '';
+            el.style.filter = '';
+            el.style.opacity = '';
+        }
+    }
+}
+
 export function playMotion(target, keyframes, options = {}) {
     const elements = resolveElements(target);
     if (elements.length === 0 || !keyframes) {
@@ -490,9 +519,12 @@ export function playMotion(target, keyframes, options = {}) {
         const controls = elements.map((el) => {
             activeElementAnimations.get(el)?.stop?.();
             activeElementAnimations.delete(el);
-            if (!keepTransform && el.style) {
-                el.style.transform = '';
-                el.style.filter = '';
+            if (!keepTransform) {
+                resetMotionVisualElement(el);
+                if (el.style) {
+                    el.style.transform = '';
+                    el.style.filter = '';
+                }
             }
             if ('opacity' in keyframes && el.style) {
                 const finalOpacity = Array.isArray(keyframes.opacity) ? keyframes.opacity.at(-1) : keyframes.opacity;
@@ -508,6 +540,11 @@ export function playMotion(target, keyframes, options = {}) {
     return wrapControlGroup(
         elements.map((el) => {
             activeElementAnimations.get(el)?.stop?.();
+            if (!keepTransform) {
+                // Drop cached transform axes (e.g. x: '100%' from a prior slide exit) so subsequent
+                // scale/rotate/y presets do not compose stale off-screen translations.
+                resetMotionVisualElement(el);
+            }
             let stopped = false;
             const ctrl = safeAnimate(el, keyframes, animOpts);
             if (!ctrl) return null;
@@ -515,6 +552,7 @@ export function playMotion(target, keyframes, options = {}) {
             const clearInlineVisuals = (targetEl, resetOpacity = false) => {
                 if (!targetEl?.isConnected || !targetEl.style) return;
                 if (!keepTransform) {
+                    resetMotionVisualElement(targetEl);
                     targetEl.style.transform = '';
                     targetEl.style.filter = '';
                 }
@@ -1493,6 +1531,7 @@ export const VibeMotion = {
     register: registerMotion,
     unregister: unregisterMotion,
     play: playMotion,
+    reset: resetMotionElement,
     stagger: staggerMotion,
     sequence: sequenceMotion,
     onReveal: onRevealMotion,

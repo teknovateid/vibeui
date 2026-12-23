@@ -159,6 +159,7 @@ export interface VibeMotionApi {
     register: (name: string, definition: MotionPresetFactory, defaultOpts?: MotionOptions) => boolean;
     unregister: (name: string) => boolean;
     play: (target: MotionTarget, keyframes: Record<string, unknown>, opts?: MotionOptions) => MotionControlGroup;
+    reset: (target: MotionTarget) => void;
     stagger: (
         targets: MotionTarget,
         presetOrFn?: MotionPresetName | ((el: Element, index: number, opts: MotionOptions) => MotionControl | MotionControlGroup | null),
@@ -184,6 +185,7 @@ export declare const getMotionConfig: VibeMotionApi['getConfig'];
 export declare const isReducedMotion: VibeMotionApi['isReducedMotion'];
 export declare const safeAnimate: VibeMotionApi['animate'];
 export declare const playMotion: VibeMotionApi['play'];
+export declare const resetMotionElement: VibeMotionApi['reset'];
 export declare const registerMotion: VibeMotionApi['register'];
 export declare const unregisterMotion: VibeMotionApi['unregister'];
 export declare const getMotionPresets: VibeMotionApi['presets'];
