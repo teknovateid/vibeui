@@ -310,6 +310,39 @@ function attachCustomFileIcon(item, blobUrlSet, forceUpdate = false, comp = null
                 }
             }
 
+            const showAvatarFallback = () => {
+                let fallback = fileWrapper.querySelector('.filepond--avatar-fallback');
+                if (!fallback) {
+                    fallback = document.createElement('div');
+                    fallback.className = 'filepond--avatar-fallback';
+                    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    icon.setAttribute('viewBox', '0 0 24 24');
+                    icon.setAttribute('width', '26');
+                    icon.setAttribute('height', '26');
+                    icon.setAttribute('fill', 'none');
+                    icon.setAttribute('stroke', 'currentColor');
+                    icon.setAttribute('stroke-width', '1.75');
+                    icon.setAttribute('stroke-linecap', 'round');
+                    icon.setAttribute('stroke-linejoin', 'round');
+                    icon.setAttribute('aria-hidden', 'true');
+                    icon.innerHTML = '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
+                    const labelEl = document.createElement('span');
+                    labelEl.className = 'filepond--avatar-fallback-name';
+                    fallback.appendChild(icon);
+                    fallback.appendChild(labelEl);
+                    fileWrapper.prepend(fallback);
+                }
+                const labelEl = fallback.querySelector('.filepond--avatar-fallback-name');
+                if (labelEl) {
+                    labelEl.textContent = name || 'Avatar';
+                }
+            };
+
+            const hideAvatarFallback = () => {
+                const fallback = fileWrapper.querySelector('.filepond--avatar-fallback');
+                if (fallback) fallback.remove();
+            };
+
             if (avatarImgUrl) {
                 let avatarImg = fileWrapper.querySelector('.filepond--avatar-preview-img');
                 if (!avatarImg) {
@@ -318,9 +351,26 @@ function attachCustomFileIcon(item, blobUrlSet, forceUpdate = false, comp = null
                     avatarImg.alt = name || 'Avatar preview';
                     fileWrapper.prepend(avatarImg);
                 }
+                avatarImg.onload = () => {
+                    avatarImg.style.display = '';
+                    hideAvatarFallback();
+                };
+                avatarImg.onerror = () => {
+                    avatarImg.style.display = 'none';
+                    showAvatarFallback();
+                };
                 if (avatarImg.src !== avatarImgUrl) {
+                    avatarImg.style.display = '';
+                    hideAvatarFallback();
                     avatarImg.src = avatarImgUrl;
+                } else if (avatarImg.complete && avatarImg.naturalWidth === 0) {
+                    avatarImg.style.display = 'none';
+                    showAvatarFallback();
                 }
+            } else {
+                const staleImg = fileWrapper.querySelector('.filepond--avatar-preview-img');
+                if (staleImg) staleImg.remove();
+                showAvatarFallback();
             }
             return;
         }

@@ -59,6 +59,9 @@ export function vibeSlider(config = {}) {
         _autoplayTimer: null,
         _scrollRaf: null,
         _settleTimer: null,
+        _parkRestoreRaf1: null,
+        _parkRestoreRaf2: null,
+        _parkRestoreRaf3: null,
         _observer: null,
         _resizeObserver: null,
         _reducedMotionQuery: null,
@@ -174,6 +177,7 @@ export function vibeSlider(config = {}) {
 
         destroy() {
             this.stopAutoplay();
+            this.cancelParkRestore();
             if (this._observer) this._observer.disconnect();
             if (this._resizeObserver) this._resizeObserver.disconnect();
             if (this._resizeRaf) cancelAnimationFrame(this._resizeRaf);
@@ -185,6 +189,26 @@ export function vibeSlider(config = {}) {
             }
             if (this._scrollRaf) cancelAnimationFrame(this._scrollRaf);
             if (this._settleTimer) clearTimeout(this._settleTimer);
+        },
+
+        cancelParkRestore() {
+            if (this._parkRestoreRaf1) {
+                cancelAnimationFrame(this._parkRestoreRaf1);
+                this._parkRestoreRaf1 = null;
+            }
+            if (this._parkRestoreRaf2) {
+                cancelAnimationFrame(this._parkRestoreRaf2);
+                this._parkRestoreRaf2 = null;
+            }
+            if (this._parkRestoreRaf3) {
+                cancelAnimationFrame(this._parkRestoreRaf3);
+                this._parkRestoreRaf3 = null;
+            }
+            const track = this.getTrack();
+            if (track) {
+                track.classList.remove('is-snapping-disabled', 'is-overflow-locked', 'is-instant');
+            }
+            this._isCompensating = false;
         },
 
         getTrack() {
@@ -441,12 +465,24 @@ export function vibeSlider(config = {}) {
             const track = this.getTrack();
             if (!track || this.isFade) return;
 
+            if (this._isCompensating && this.pendingTarget === null) {
+                if (!this._hasSettleEvent) {
+                    if (this._settleTimer) clearTimeout(this._settleTimer);
+                    this._settleTimer = setTimeout(() => this.onTrackScrollEnd(), 120);
+                }
+                return;
+            }
+
             const currentScroll = this.isVertical ? track.scrollTop : track.scrollLeft;
 
             if (this.pendingTarget !== null && !this.isDragging) {
                 const withinDeadline = Date.now() < this._scriptedDeadline;
                 // Ignore stale scrollend fired at the exact pre-scroll coordinate before motion started
                 if (Math.abs(currentScroll - this._lastScrollPos) < 1 && withinDeadline) {
+                    if (!this._hasSettleEvent) {
+                        if (this._settleTimer) clearTimeout(this._settleTimer);
+                        this._settleTimer = setTimeout(() => this.onTrackScrollEnd(), 120);
+                    }
                     return;
                 }
 
@@ -454,7 +490,12 @@ export function vibeSlider(config = {}) {
                 const pendingEl = this.getSlideElements()[this.pendingTarget];
                 if (pendingEl && withinDeadline) {
                     const targetScroll = this.getClampedTargetScroll(track, pendingEl);
-                    if (Math.abs(currentScroll - targetScroll) > 4) {
+                    const nearest = this.computeNearestIndex();
+                    if (Math.abs(currentScroll - targetScroll) > 4 && nearest !== this.pendingTarget) {
+                        if (!this._hasSettleEvent) {
+                            if (this._settleTimer) clearTimeout(this._settleTimer);
+                            this._settleTimer = setTimeout(() => this.onTrackScrollEnd(), 120);
+                        }
                         return;
                     }
                 }
@@ -497,10 +538,10 @@ export function vibeSlider(config = {}) {
             }
 
             if (this.pendingNavReplay !== 0) {
-                const replay = this.pendingNavReplay;
-                this.pendingNavReplay = 0;
+                const dir = this.pendingNavReplay > 0 ? 1 : -1;
+                this.pendingNavReplay -= dir;
                 this.$nextTick(() => {
-                    if (replay > 0) this.next();
+                    if (dir > 0) this.next();
                     else this.prev();
                 });
             }
@@ -665,6 +706,7 @@ export function vibeSlider(config = {}) {
             const nextVal = String(index);
             if (prevParked === nextVal && !instant) return;
 
+            this.cancelParkRestore();
             const beforeOffset = this.getSlideOffset(track, currentSlide);
 
             this._isCompensating = true;
@@ -686,16 +728,22 @@ export function vibeSlider(config = {}) {
             }
 
             const restore = () => {
+                this._parkRestoreRaf1 = null;
+                this._parkRestoreRaf2 = null;
                 track.classList.remove('is-snapping-disabled', 'is-overflow-locked');
-                requestAnimationFrame(() => track.classList.remove('is-instant'));
                 this._isCompensating = false;
+                this._parkRestoreRaf3 = requestAnimationFrame(() => {
+                    this._parkRestoreRaf3 = null;
+                    track.classList.remove('is-instant');
+                });
             };
 
             if (skipLock || instant) {
                 restore();
             } else {
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(restore);
+                this._parkRestoreRaf1 = requestAnimationFrame(() => {
+                    this._parkRestoreRaf1 = null;
+                    this._parkRestoreRaf2 = requestAnimationFrame(restore);
                 });
             }
         },
@@ -756,7 +804,8 @@ export function vibeSlider(config = {}) {
                 return false;
             }
 
-            this._scriptedDeadline = Date.now() + 750;
+            const distance = Math.abs(target - current);
+            this._scriptedDeadline = Date.now() + Math.max(1200, Math.min(2500, Math.round(distance * 1.1) + 500));
             track.scrollTo({
                 top: this.isVertical ? target : track.scrollTop,
                 left: this.isVertical ? track.scrollLeft : target,
@@ -792,9 +841,16 @@ export function vibeSlider(config = {}) {
             const targetEl = els[clamped];
             if (!track || !targetEl) return;
 
+            this.cancelParkRestore();
+            this.pendingNavReplay = 0;
+
             // On marker click during CSS-order looping, restore DOM order first so marker scrolls in sequence
-            if (fromMarker && this.isSingleParkingLoop && clamped !== this.activeIndex) {
-                const currentEl = els[this.activeIndex];
+            const needsDomRestore = fromMarker
+                && this.isSingleParkingLoop
+                && (clamped !== this.activeIndex || this.pendingTarget !== null || track.style.getPropertyValue('--current') === 'initial');
+            if (needsDomRestore) {
+                const anchorIdx = this.pendingTarget !== null ? this.computeNearestIndex() : this.activeIndex;
+                const currentEl = els[anchorIdx];
                 const before = currentEl ? this.getSlideOffset(track, currentEl) : 0;
                 this._isCompensating = true;
                 track.classList.add('is-instant', 'is-snapping-disabled');
@@ -806,15 +862,21 @@ export function vibeSlider(config = {}) {
                         else track.scrollLeft += delta;
                     }
                 }
-                track.classList.remove('is-snapping-disabled');
-                requestAnimationFrame(() => track.classList.remove('is-instant'));
-                this._isCompensating = false;
             }
 
             this.pendingTarget = clamped;
             this.activeIndex = clamped;
             this.updateActiveClasses(clamped);
             const didAnimate = this.scrollToSlideEl(track, targetEl, instant);
+
+            if (this._isCompensating) {
+                track.classList.remove('is-snapping-disabled');
+                this._isCompensating = false;
+                this._parkRestoreRaf3 = requestAnimationFrame(() => {
+                    this._parkRestoreRaf3 = null;
+                    track.classList.remove('is-instant');
+                });
+            }
 
             if (!didAnimate) {
                 this.finalizeSettledSlide(clamped, { announce });
@@ -837,18 +899,41 @@ export function vibeSlider(config = {}) {
             const track = this.getTrack();
             const els = this.getSlideElements();
 
-            if (this.isSingleParkingLoop) {
-                if (track && track.style.getPropertyValue('--current') === 'initial') {
-                    this.pendingNavReplay = direction;
+            if (this.isSingleParkingLoop && track) {
+                this.cancelParkRestore();
+
+                if (track.style.getPropertyValue('--current') === 'initial') {
+                    const nextDomIdx = baseIndex + direction;
+                    if (nextDomIdx >= 0 && nextDomIdx < this.totalSlides) {
+                        const targetEl = els[nextDomIdx];
+                        if (targetEl) {
+                            this.pendingTarget = nextDomIdx;
+                            this.activeIndex = nextDomIdx;
+                            this.updateActiveClasses(nextDomIdx);
+                            const didAnimate = this.scrollToSlideEl(track, targetEl, false);
+                            if (!didAnimate) {
+                                this.finalizeSettledSlide(nextDomIdx, { announce: true });
+                            }
+                            return;
+                        }
+                    }
+                    this.pendingNavReplay += direction;
                     return;
                 }
-                if (this.pendingTarget !== null) {
+
+                let visual = this.getVisualSlideElements();
+                let currentEl = els[baseIndex];
+                let visualPos = visual.indexOf(currentEl);
+                let nextVisualEl = visual[visualPos + direction];
+
+                // Re-park mid-flight ONLY when rapid clicks step past the current parked visual boundary
+                if (!nextVisualEl && this.pendingTarget !== null) {
                     this.updateParkState(baseIndex, { instant: true, skipLock: true });
+                    visual = this.getVisualSlideElements();
+                    currentEl = els[baseIndex];
+                    visualPos = visual.indexOf(currentEl);
+                    nextVisualEl = visual[visualPos + direction];
                 }
-                const visual = this.getVisualSlideElements();
-                const currentEl = els[baseIndex];
-                const visualPos = visual.indexOf(currentEl);
-                const nextVisualEl = visual[visualPos + direction];
                 if (!nextVisualEl) return;
 
                 const targetDomIdx = els.indexOf(nextVisualEl);
@@ -1002,8 +1087,10 @@ export function vibeSlider(config = {}) {
             const track = this.getTrack();
             if (!track) return;
 
+            this.cancelParkRestore();
             this.pendingTarget = null;
             this._scriptedDeadline = 0;
+            this.pendingNavReplay = 0;
             this.isDragging = true;
             this._dragMoved = false;
             const startClient = this.isVertical ? event.clientY : event.clientX;
@@ -1028,6 +1115,13 @@ export function vibeSlider(config = {}) {
                 window.removeEventListener('pointermove', onMove);
                 window.removeEventListener('pointerup', onUp);
                 window.removeEventListener('pointercancel', onUp);
+                if (this._dragMoved && this.pendingTarget === null) {
+                    const nearest = this.computeNearestIndex();
+                    if (nearest !== this.activeIndex) {
+                        this.activeIndex = nearest;
+                        this.updateActiveClasses(nearest);
+                    }
+                }
             };
 
             window.addEventListener('pointermove', onMove);
@@ -1036,9 +1130,12 @@ export function vibeSlider(config = {}) {
         },
 
         onTouchStart(event) {
-            if (!this.isFade || !event.touches?.length) return;
+            if (!event.touches?.length) return;
+            this.cancelParkRestore();
             this.pendingTarget = null;
             this._scriptedDeadline = 0;
+            this.pendingNavReplay = 0;
+            if (!this.isFade) return;
             this._touchStartX = event.touches[0].clientX;
             this._touchStartY = event.touches[0].clientY;
         },
