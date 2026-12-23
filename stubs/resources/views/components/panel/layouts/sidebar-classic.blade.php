@@ -60,6 +60,7 @@
         <vibe:sheet
             variant="sidebar"
             :id="$sidebarId"
+            :x-persist="'vibe-sidebar-classic-' . $sidebarId . '-' . app()->getLocale() . '-' . ($panel ?: 'default')"
             :position="$sidebarPosition"
             layout="relative"
             class="sidebar absolute md:relative {{ $isRightSidebar ? 'order-2 right-0 md:border-l' : 'left-0 md:border-r' }} top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none bg-sidebar text-sidebar-foreground border-sidebar-border"
@@ -165,7 +166,12 @@
                                     Site settings
                                 </vibe:dropdown.item>
 
-                                <vibe:dropdown.item class="gap-3 flex w-full justify-between items-center" @click.stop="toggleTheme($event)">
+                                <vibe:dropdown.item
+                                    class="gap-3 flex w-full justify-between items-center"
+                                    x-data="{ isDark: typeof document !== 'undefined' && document.documentElement.classList.contains('dark') }"
+                                    @vibe-theme-changed.window="isDark = document.documentElement.classList.contains('dark')"
+                                    @click.stop="window.VibeTheme ? window.VibeTheme.toggle($event) : document.documentElement.classList.toggle('dark'); isDark = document.documentElement.classList.contains('dark')"
+                                >
                                     <span>Dark mode</span>
                                     <div class="w-8 h-4.5 rounded-full p-0.5 transition-colors duration-200 ease-in-out relative flex items-center" :class="isDark ? 'bg-primary' : 'bg-muted'">
                                         <div class="size-3.5 rounded-full bg-background shadow-xs transition-transform duration-200 ease-in-out" :class="isDark ? 'translate-x-3.5' : 'translate-x-0'"></div>
@@ -273,7 +279,9 @@
     </div>
 
     @if ($showSearch)
-        <x-partials.optional.search-modal />
+        <div x-persist="vibe-search-modal-{{ app()->getLocale() }}" class="contents">
+            <x-partials.optional.search-modal />
+        </div>
     @endif
 
     @isset($modals)

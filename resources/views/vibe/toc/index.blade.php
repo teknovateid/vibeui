@@ -515,8 +515,15 @@
                     // Run synchronously immediately during document parsing
                     populate();
 
-                    // Also support Livewire SPA navigation
-                    document.addEventListener('livewire:navigated', populate);
+                    // Also support Livewire SPA navigation (self-cleaning to prevent listener leaks)
+                    var onNavigated = function() {
+                        if (!root.isConnected) {
+                            document.removeEventListener('livewire:navigated', onNavigated);
+                            return;
+                        }
+                        populate();
+                    };
+                    document.addEventListener('livewire:navigated', onNavigated);
                 } catch (e) {}
             })();
         </script>

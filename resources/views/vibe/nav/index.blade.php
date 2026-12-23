@@ -164,10 +164,12 @@
     };
 })()" @if(!$attributes->has('aria-label') && !$attributes->has('aria-labelledby')) aria-label="Navigation" @endif {{ $attributes->twMerge(['class' => $navBaseClasses]) }}>
 
+    <svg aria-hidden="true" class="hidden" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="vibe-nav-icon-pin-solid" viewBox="0 0 24 24"><path d="M19.184 7.805l-2.965-2.967C14.192 2.809 13.18 1.795 12.09 2.035c-1.088.24-1.581 1.586-2.568 4.28L8.854 8.138c-.263.718-.395 1.077-.632 1.355a2.5 2.5 0 0 1-.36.331c-.296.213-.664.315-1.4.518-1.661.458-2.492.687-2.804 1.23-.136.235-.206.502-.204.773.004.627.613 1.236 1.83 2.455l1.415 1.416-4.476 4.48a.75.75 0 1 0 1.079 1.08l4.476-4.48 1.466 1.467c1.225 1.227 1.838 1.84 2.469 1.841.266 0 .527-.069.758-.201.548-.312.778-1.149 1.238-2.821.202-.735.304-1.103.516-1.399.093-.13.201-.248.322-.352.275-.239.632-.373 1.345-.641l1.844-.693c2.664-1.001 3.996-1.501 4.23-2.587.235-1.085-.77-2.092-2.783-4.106Z"/></symbol><symbol id="vibe-nav-icon-pin-outline" viewBox="0 0 24 24"><path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z"/></symbol></defs></svg>
+
     {{ $slot }}
 
     @pushOnce('head', 'vibe-nav-builder-script')
-    <script>
+    <script data-navigate-once="true">
         if (!window.VibeNavBuilder) {
             window.VibeNavBuilder = {
                 buildShortcut: function(el) {
@@ -232,21 +234,68 @@
                 let nav = scriptEl ? scriptEl.closest('nav') : document.getElementById('{{ $navId }}');
                 if (!nav) return;
 
-                let container = nav.querySelector('.vibe-nav-pinned-container, [vibe\\:nav\\:pinned-container]');
-                let pinnableNav = {{ $pinnable ? 'true' : 'false' }};
-                if (!container && !pinnableNav) return;
-
-                let key = (window.VIBE_PREFIX || 'vibe') + '-nav';
                 let stored = localStorage.getItem(key);
+                let navItem = null;
                 let pinned = [];
                 let navId = nav.getAttribute('vibe:nav:id') || nav.id || '{{ $navId }}';
                 if (stored) {
                     let data = JSON.parse(stored);
                     if (Array.isArray(data)) {
-                        let item = data.find(i => i.id === navId);
-                        if (item) pinned = item.pinned || [];
+                        navItem = data.find(i => i.id === navId) || null;
+                        if (navItem) pinned = navItem.pinned || [];
                     }
                 }
+
+                // 0. Restore persisted group & label open/closed states in a single pass
+                if (navItem) {
+                    nav.querySelectorAll('[data-nav-persist="group"]').forEach(el => {
+                        let groupId = el.getAttribute('data-nav-group-id');
+                        if (!groupId || !navItem.groups || navItem.groups[groupId] === undefined) return;
+                        let saved = navItem.groups[groupId];
+                        let isActive = el.getAttribute('data-nav-active') === '1';
+                        let grid = document.getElementById(el.getAttribute('data-nav-grid-id'));
+                        let chevron = document.getElementById(el.getAttribute('data-nav-chevron-id'));
+                        if (saved === false && !isActive) {
+                            if (grid) {
+                                grid.style.gridTemplateRows = '0fr';
+                                grid.classList.remove('is-open');
+                                grid.setAttribute('aria-hidden', 'true');
+                                grid.setAttribute('inert', '');
+                            }
+                            if (chevron) chevron.style.transform = 'rotate(-90deg)';
+                        } else if (saved === true) {
+                            if (grid) {
+                                grid.style.gridTemplateRows = '1fr';
+                                grid.classList.add('is-open');
+                                grid.setAttribute('aria-hidden', 'false');
+                                grid.removeAttribute('inert');
+                            }
+                            if (chevron) chevron.style.transform = 'none';
+                        }
+                    });
+
+                    nav.querySelectorAll('[data-nav-persist="label"]').forEach(el => {
+                        let labelId = el.getAttribute('data-nav-label-id');
+                        let isActive = el.getAttribute('data-nav-active') === '1';
+                        let savedOpen = el.getAttribute('data-nav-default-open') === '1';
+                        if (!isActive && labelId && navItem.labels && navItem.labels[labelId] !== undefined) {
+                            savedOpen = Boolean(navItem.labels[labelId]);
+                        }
+                        let grid = document.getElementById(el.getAttribute('data-nav-grid-id'));
+                        let chevron = document.getElementById(el.getAttribute('data-nav-chevron-id'));
+                        if (grid) {
+                            grid.style.gridTemplateRows = savedOpen ? '1fr' : '0fr';
+                            grid.classList.toggle('is-open', Boolean(savedOpen));
+                            grid.setAttribute('aria-hidden', savedOpen ? 'false' : 'true');
+                            if (savedOpen) { grid.removeAttribute('inert'); } else { grid.setAttribute('inert', ''); }
+                        }
+                        if (chevron) chevron.style.transform = savedOpen ? 'none' : 'rotate(-90deg)';
+                    });
+                }
+
+                let container = nav.querySelector('.vibe-nav-pinned-container, [vibe\\:nav\\:pinned-container]');
+                let pinnableNav = {{ $pinnable ? 'true' : 'false' }};
+                if (!container && !pinnableNav) return;
                 
                 let allPinnables = nav.querySelectorAll('[vibe\\:nav\\:pin-id]:not(.vibe-nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for]):not(.vibe-nav-group-flyout-content *):not([vibe\\:nav\\:group-flyout-content] *)');
                 let validPinnables = Array.from(allPinnables).filter(e => !(e.closest('.vibe-nav-type-group, [vibe\\:nav\\:pin-type="group"]') && e.getAttribute('vibe:nav:pin-type') !== 'group'));
@@ -302,7 +351,10 @@
 
             } catch (e) {}
         })();
+    </script>
 
+    @pushOnce('head', 'vibe-nav-floating-script')
+    <script data-navigate-once="true">
         if (!window.__vibeNavFloatingTooltipInit) {
             window.__vibeNavFloatingTooltipInit = true;
 
@@ -387,7 +439,8 @@
                 let groupTrigger = e.target.closest('.vibe-nav-group-trigger, [vibe\\:nav\\:group-trigger]');
 
                 if (groupWrapper && (groupTrigger || groupWrapper.contains(e.target))) {
-                    let groupContent = groupWrapper.querySelector('.vibe-nav-group-flyout-content, [vibe\\:nav\\:group-flyout-content]');
+                    let explicitFlyout = groupWrapper.querySelector('.vibe-nav-group-flyout-content, [vibe\\:nav\\:group-flyout-content]');
+                    let groupContent = explicitFlyout || groupWrapper.querySelector('.vibe-nav-group-content');
                     if (groupContent) {
                         hideTooltip();
                         clearTimeout(flyoutHideTimeout);
@@ -396,9 +449,29 @@
                         if (currentFlyoutTarget !== targetBtn) {
                             currentFlyoutTarget = targetBtn;
                             let flyout = getFloatingFlyout();
-                            flyout.replaceChildren(
-                    ...Array.from(groupContent.childNodes, (node) => node.cloneNode(true))
-                );
+                            if (explicitFlyout) {
+                                flyout.replaceChildren(
+                                    ...Array.from(explicitFlyout.childNodes, (node) => node.cloneNode(true))
+                                );
+                            } else {
+                                let wrapper = document.createElement('div');
+                                wrapper.className = 'flex flex-col gap-0.5';
+                                Array.from(groupContent.childNodes).forEach((node) => {
+                                    let clone = node.cloneNode(true);
+                                    if (clone.nodeType === 1) {
+                                        clone.removeAttribute('inert');
+                                        clone.removeAttribute('aria-hidden');
+                                        clone.querySelectorAll?.('[inert], [aria-hidden="true"]').forEach((child) => {
+                                            child.removeAttribute('inert');
+                                            if (!child.matches('svg, [aria-hidden="true"].vibe-nav-pin-icon')) {
+                                                child.removeAttribute('aria-hidden');
+                                            }
+                                        });
+                                    }
+                                    wrapper.appendChild(clone);
+                                });
+                                flyout.replaceChildren(wrapper);
+                            }
 
                             let rect = targetBtn.getBoundingClientRect();
                             flyout.style.display = 'flex';
@@ -471,4 +544,5 @@
             });
         }
     </script>
+    @endPushOnce
 </nav>

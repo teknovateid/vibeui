@@ -91,8 +91,10 @@
         {{ $slot }}
     </div>
 
-    <vibe:alert position="center" />
-    <vibe:toast position="top-right" />
+    <div x-persist="vibe-overlays-{{ app()->getLocale() }}" class="contents">
+        <vibe:alert position="center" />
+        <vibe:toast position="top-right" />
+    </div>
     @isset($overlays)
         {{ $overlays }}
     @endisset

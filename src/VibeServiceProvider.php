@@ -37,6 +37,7 @@ use Teknovate\VibeUi\Commands\SyncCommand;
 use Teknovate\VibeUi\Commands\TableMakeCommand;
 use Teknovate\VibeUi\Commands\VibeCommand;
 use Teknovate\VibeUi\Support\AssetPublisher;
+use Teknovate\VibeUi\Support\BoundedArrayCache;
 use Teknovate\VibeUi\Mcp\Handlers\PromptHandler;
 use Teknovate\VibeUi\Mcp\Handlers\ResourceHandler;
 use Teknovate\VibeUi\Mcp\Handlers\ToolHandler;
@@ -75,14 +76,16 @@ class VibeServiceProvider extends ServiceProvider
                 $factory = TailwindMerge::factory()
                     ->withConfiguration(config('tailwind-merge', []));
 
-                try {
-                    if ($app->bound('cache')) {
-                        $defaultStore = $app->isProduction() ? config('cache.default', 'array') : 'array';
-                        $cacheStore = config('tailwind-merge.cache', config('vibe.tailwind_merge_cache', $defaultStore));
-                        $factory->withCache($app->make('cache')->store($cacheStore));
+                $explicitStore = config('tailwind-merge.cache', config('vibe.tailwind_merge_cache'));
+
+                if (is_string($explicitStore) && $explicitStore !== '' && $app->bound('cache')) {
+                    try {
+                        $factory->withCache($app->make('cache')->store($explicitStore));
+                    } catch (\Throwable $e) {
+                        $factory->withCache(new BoundedArrayCache(4096));
                     }
-                } catch (\Throwable $e) {
-                    // Ignore cache store failure (e.g. during early bootstrap or testing)
+                } else {
+                    $factory->withCache(new BoundedArrayCache(4096));
                 }
 
                 return $factory->make();

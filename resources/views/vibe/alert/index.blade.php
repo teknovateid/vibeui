@@ -660,7 +660,7 @@
     </div>
 </div>
 
-<script>
+<script data-navigate-once="true">
     if (typeof window.vibeAlert === 'undefined') {
         window.vibeAlert = function(payload) {
             if (typeof payload === 'string') {

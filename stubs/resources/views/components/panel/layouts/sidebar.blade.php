@@ -72,6 +72,7 @@
         <vibe:sheet
             variant="sidebar"
             :id="$sidebarId"
+            :x-persist="'vibe-sidebar-' . $sidebarId . '-' . app()->getLocale() . '-' . ($panel ?: 'default')"
             :position="$sidebarPosition"
             layout="relative"
             class="sidebar absolute md:relative {{ $isRightSidebar ? 'order-2 right-0' : 'left-0' }} top-0 bottom-0 z-60 md:z-30 shadow-xl md:shadow-none {{ $sidebarSurfaceClasses }}"
@@ -203,7 +204,12 @@
                                     Site settings
                                 </vibe:dropdown.item>
 
-                                <vibe:dropdown.item class="gap-3 flex w-full justify-between items-center" @click.stop="toggleTheme($event)">
+                                <vibe:dropdown.item
+                                    class="gap-3 flex w-full justify-between items-center"
+                                    x-data="{ isDark: typeof document !== 'undefined' && document.documentElement.classList.contains('dark') }"
+                                    @vibe-theme-changed.window="isDark = document.documentElement.classList.contains('dark')"
+                                    @click.stop="window.VibeTheme ? window.VibeTheme.toggle($event) : document.documentElement.classList.toggle('dark'); isDark = document.documentElement.classList.contains('dark')"
+                                >
                                     <div class="flex items-center gap-3">
                                         <svg class="size-4 text-muted-foreground shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M12 22C17.523 22 22 17.523 22 12c0-.463-.693-.539-.933-.143C19.929 13.74 17.862 15 15.5 15 11.91 15 9 12.09 9 8.5c0-2.362 1.26-4.429 3.143-5.567.396-.24.32-.933-.143-.933C6.477 2 2 6.477 2 12c0 5.523 4.477 10 10 10Z" />
@@ -338,7 +344,9 @@
     </div>
 
     @if ($showSearch)
-        <x-partials.optional.search-modal />
+        <div x-persist="vibe-search-modal-{{ app()->getLocale() }}" class="contents">
+            <x-partials.optional.search-modal />
+        </div>
     @endif
 
     @isset($modals)
