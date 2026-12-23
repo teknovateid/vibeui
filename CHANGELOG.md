@@ -2,6 +2,14 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.18.6] - 2026-12-23
+
+### 🚀 Features
+- feat: add DemoSourceExtractor for extracting TSX source from React demos (85100dfe)
+- feat: enhance modal and sheet components with backdrop animations and improved transition effects (6f136c9c)
+- feat: add new demos for Show formatting and Nav minified sheet; enhance modal and dropdown components (25293b82)
+
+
 ## [0.18.5] - 2026-12-23
 
 ### 🚀 Features
