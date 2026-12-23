@@ -549,7 +549,7 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
                         id={mainContentId}
                         tabIndex={-1}
                         className={cn(
-                            'main-content-wrap p-[clamp(1rem,2.5vw,1.5rem)] w-full min-w-0 outline-none page-enter',
+                            'main-content-wrap p-[clamp(1rem,2.5vw,1.5rem)] w-full min-w-0 outline-none',
                             mainClassName,
                         )}
                     >

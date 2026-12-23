@@ -130,7 +130,7 @@
         </header>
 
         <div id="{{ $mainScrollId }}" vibe:scroll="main" class="scroll-main vibe-scroll main-shell flex-1 min-w-0 w-full scroll-pt-18 {{ $isHeaderSticky ? 'has-sticky-header' : '' }}" style="--docs-toc-top: {{ $isHeaderSticky ? '5rem' : '1.5rem' }}; --docs-subtabs-top: {{ $isHeaderSticky ? '3.5rem' : '0px' }};">
-            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap p-[clamp(1rem,2.5vw,1.5rem)] w-full min-w-0 outline-none page-enter">
+            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap p-[clamp(1rem,2.5vw,1.5rem)] w-full min-w-0 outline-none">
                 <div class="main-container content-max-width mx-auto w-full" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
                     {{ $slot }}
                 </div>

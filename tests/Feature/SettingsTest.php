@@ -302,6 +302,11 @@ test('appearance page organizes sections into accessible sub-tabs and segmented 
         ->assertSee('selectSidebarBorderMode(', false)
         ->assertSee('selectNavDensity(', false)
         ->assertSee('selectHeaderBorderMode(', false)
+        ->assertSee('selectMotionFeel(', false)
+        ->assertSee('togglePageMotion(', false)
+        ->assertDontSee('0.01ms', false)
+        ->assertDontSee('Smooth Transition Animation', false)
+        ->assertDontSee('Animasi Transisi Halus', false)
         ->assertDontSee('&check;', false)
         ->assertDontSee('bg-primary/10 text-primary font-semibold ring-1 ring-primary', false);
 
@@ -315,6 +320,14 @@ test('appearance page organizes sections into accessible sub-tabs and segmented 
             ->and(__('vibe/settings.appearance.tabs.chrome'))->toBeString()->not->toBeEmpty()
             ->and(__('vibe/settings.appearance.tabs.components'))->toBeString()->not->toBeEmpty()
             ->and(__('vibe/settings.appearance.tabs.effects'))->toBeString()->not->toBeEmpty()
+            ->and(__('vibe/settings.appearance.motion_feel_label'))->toBeString()->not->toBeEmpty()
+            ->and(__('vibe/settings.appearance.motion_page_label'))->toBeString()->not->toBeEmpty()
+            ->and(__('vibe/settings.appearance.motion_preset_label'))->toBeString()->not->toBeEmpty()
+            ->and(__('vibe/settings.appearance.motion_presets.fadeUp.name'))->toBeString()->not->toBeEmpty()
+            ->and(__('vibe/settings.appearance.theme_anim_title'))->toBeString()->not->toBeEmpty()
+            ->and(__('vibe/settings.appearance.theme_animations.curtain.name'))->toBeString()->not->toBeEmpty()
+            ->and(__('vibe/settings.appearance.read_only_banner_title'))->toBeString()->not->toBeEmpty()
+            ->and(__('vibe/settings.appearance.saving_badge'))->toBeString()->not->toBeEmpty()
             ->and(__('vibe/settings.appearance.semantic_presets.vibrant'))->toBeString()->not->toBeEmpty()
             ->and(__('vibe/settings.appearance.chart_presets.rainbow'))->toBeString()->not->toBeEmpty()
             ->and(__('vibe/settings.appearance.live_engine'))->toBeString()->not->toBeEmpty();

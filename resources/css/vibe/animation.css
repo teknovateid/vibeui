@@ -414,3 +414,17 @@
         transform: none !important;
     }
 }
+
+html.vibe-reduce-motion .animate-vibe-fade-up,
+html.vibe-reduce-motion .animate-vibe-translate-fade-up,
+html.vibe-reduce-motion .animate-vibe-shake,
+html.vibe-reduce-motion .animate-vibe-pop,
+html.vibe-reduce-motion .animate-vibe-bounce,
+html.vibe-reduce-motion .animate-vibe-pulse,
+html.vibe-reduce-motion .animate-vibe-wobble,
+html.vibe-reduce-motion .animate-vibe-dismiss-pop,
+html.vibe-reduce-motion [class*="animate-vibe-slide-"] {
+    animation: none !important;
+    transform: none !important;
+    translate: none !important;
+}

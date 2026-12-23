@@ -426,3 +426,30 @@ test('head assets serve clean external stylesheets and init script with cache he
         ->assertSee('@font-face', false)
         ->assertSee('font-family: "Inter"', false);
 });
+
+test('motionPreset and themeAnimation tokens persist cleanly via global save endpoint and render in vibeStyles', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('vibe.theme.global.save'), [
+            'tokens' => [
+                'reduceMotion' => false,
+                'motionPage' => true,
+                'motionFeel' => 'snappy',
+                'motionPreset' => 'blurIn',
+                'themeAnimation' => 'shutter',
+            ],
+            'css' => ':root {}',
+            'is_locked' => false,
+            'storage_mode' => 'global_only',
+        ])
+        ->assertOk()
+        ->assertJsonPath('theme.tokens.motionPreset', 'blurIn')
+        ->assertJsonPath('theme.tokens.themeAnimation', 'shutter')
+        ->assertJsonPath('theme.tokens.motionFeel', 'snappy');
+
+    $rendered = Blade::render('@vibeStyles');
+    expect($rendered)
+        ->toContain('"motionPreset":"blurIn"')
+        ->toContain('"themeAnimation":"shutter"');
+});

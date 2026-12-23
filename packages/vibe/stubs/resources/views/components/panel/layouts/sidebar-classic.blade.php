@@ -252,7 +252,7 @@
                 </div>
             @endisset
 
-            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap p-5 flex-1 min-w-0 w-full outline-none page-enter">
+            <main id="vibe-main-content" tabindex="-1" class="main-content-wrap p-5 flex-1 min-w-0 w-full outline-none">
                 <div class="main-container content-max-width mx-auto w-full" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
                     {{ $slot }}
                 </div>

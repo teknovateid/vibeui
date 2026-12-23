@@ -177,4 +177,23 @@ describe('Vibe UI React Motion & component integration', () => {
         expect(dropdown.style.background).not.toBe('transparent');
         expect(dropdown.style.border).not.toBe('0px');
     });
+
+    it('synchronizes VibeMotion runtime config with appearance settings tokens and reduced motion', () => {
+        VibeMotion.configure({ enabled: true, page: true, feel: 'popover', preset: 'fadeUp' });
+        expect(VibeMotion.isReducedMotion()).toBe(false);
+        expect(VibeMotion.getConfig()).toEqual({ enabled: true, page: true, feel: 'popover', preset: 'fadeUp' });
+
+        VibeMotion.configure({ enabled: false, page: false, feel: 'snappy', preset: 'blurIn' });
+        expect(VibeMotion.isReducedMotion()).toBe(true);
+        expect(document.documentElement.classList.contains('vibe-reduce-motion')).toBe(true);
+        expect(document.documentElement.classList.contains('vibe-no-page-motion')).toBe(true);
+        expect(VibeMotion.getConfig()).toEqual({ enabled: false, page: false, feel: 'snappy', preset: 'blurIn' });
+
+        VibeMotion.configure({ enabled: null, page: null, feel: null, preset: null });
+        document.documentElement.classList.remove('vibe-reduce-motion', 'vibe-no-page-motion');
+        window.localStorage.setItem('vibe-theme-tokens', JSON.stringify({ reduceMotion: true, motionPage: false, motionFeel: 'soft', motionPreset: 'zoomIn' }));
+        expect(VibeMotion.isReducedMotion()).toBe(true);
+        expect(VibeMotion.getConfig()).toEqual({ enabled: false, page: false, feel: 'soft', preset: 'zoomIn' });
+        window.localStorage.removeItem('vibe-theme-tokens');
+    });
 });

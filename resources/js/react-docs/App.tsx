@@ -62,18 +62,10 @@ export function ReactDocsApp({ initialPayload }: { initialPayload: DocsPayload }
 
     React.useEffect(() => {
         if (typeof window === 'undefined') return;
-        if (didMountRouteRef.current) {
-            const mainEl = document.getElementById('vibe-main-content') || document.querySelector('main');
-            if (mainEl) {
-                mainEl.classList.remove('page-enter');
-                void (mainEl as HTMLElement).offsetWidth;
-                mainEl.classList.add('page-enter');
-            }
-        } else {
-            didMountRouteRef.current = true;
-        }
+        const isRouteTransition = didMountRouteRef.current;
+        didMountRouteRef.current = true;
         if (!canAnimateElement() || !hasWaapiSupport()) return;
-        return animatePage(document, { force: true });
+        return animatePage(document, { force: isRouteTransition, deferFrame: true });
     }, [payload.route, payload.locale]);
 
     React.useEffect(() => {

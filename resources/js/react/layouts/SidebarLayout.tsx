@@ -626,7 +626,7 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
                             id={mainContentId}
                             tabIndex={-1}
                             className={cn(
-                                'main-content-wrap p-[clamp(1rem,2vw,1.5rem)] bg-background flex-1 min-w-0 w-full outline-none page-enter',
+                                'main-content-wrap p-[clamp(1rem,2vw,1.5rem)] bg-background flex-1 min-w-0 w-full outline-none',
                                 isFramed &&
                                     'md:overflow-x-clip md:border-x md:border-(--vibe-shell-border,color-mix(in_oklab,var(--border)_80%,transparent))',
                                 mainClassName,

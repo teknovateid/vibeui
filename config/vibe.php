@@ -67,7 +67,7 @@ return [
         'enabled' => env('VIBE_HISTORY_ENABLED', true),
         'auto_track' => true,
         'display_limit' => 10,
-        
+
         /*
         | Metode / Strategi saat halaman yang sama dikunjungi kembali:
         | - 'update_timestamp' : Update waktu akses & geser ke posisi paling atas (LIFO / MRU).
@@ -229,7 +229,7 @@ return [
     |
     */
     'theme' => [
-        'storage_mode' => env('VIBE_THEME_STORAGE_MODE', 'hybrid'),
+        'storage_mode' => env('VIBE_THEME_STORAGE_MODE', 'local_only'),
         'gate' => env('VIBE_THEME_GATE', null),
         'cache_key' => 'vibe:theme:global',
     ],

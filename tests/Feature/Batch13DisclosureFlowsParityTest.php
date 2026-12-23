@@ -76,5 +76,7 @@ test('blade stepper provides aria-orientation, keyboard roving handlers, aria-co
         ->toContain('x-bind:tabindex="isStepActive(\'1\') ? \'0\' : \'-1\'"')
         ->toContain(':tabindex="isStepActive(\'1\') ? \'0\' : null"')
         ->toContain('aria-hidden="true"')
+        ->toContain('.vibe-stepper-header [role=tab]:not([disabled])')
+        ->not->toContain('[role="tab"]')
         ->toContain('for (let i = this.currentIndex + 1; i < this.steps.length; i++)');
 });

@@ -227,6 +227,21 @@
             }
         }
 
+        var activeMotionTokens = null;
+        if (allowLocalTokens) {
+            try {
+                var rawTokens = localStorage.getItem(prefix + '-theme-tokens');
+                if (rawTokens) activeMotionTokens = JSON.parse(rawTokens);
+            } catch (e) {}
+        }
+        if (!activeMotionTokens && mode !== 'local_only' && g && g.tokens) {
+            activeMotionTokens = g.tokens;
+        }
+        if (activeMotionTokens && typeof activeMotionTokens === 'object') {
+            root.classList.toggle('vibe-reduce-motion', !!activeMotionTokens.reduceMotion);
+            root.classList.toggle('vibe-no-page-motion', activeMotionTokens.motionPage === false);
+        }
+
         // Prevent Alpine / Livewire wire:navigate from stripping the active theme class
         if (!window.__vibe_remove_attr_patched__) {
             window.__vibe_remove_attr_patched__ = true;
