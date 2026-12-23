@@ -834,11 +834,11 @@ export function MobileBottomSheet({ open, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       position="bottom"
-      layout="absolute"
+      layout="fixed"
       resizable
-      size={260}
-      minSize={140}
-      maxSize={380}
+      size={280}
+      minSize={160}
+      maxSize={420}
       showClose={false}
       className="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
     >

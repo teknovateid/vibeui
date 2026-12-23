@@ -7,28 +7,34 @@
 >
     <vibe:preview :title="__('docs/sheet.behaviors.preview_title')">
         <vibe:preview.code>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-minify')">
+    {{ __('docs/sheet.behaviors.btn_open') }}
+</\vibe:button>
+
 <\vibe:sheet
     id="demo-sheet-minify"
     position="left"
-    layout="relative"
+    variant="sidebar"
     behavior="minify"
-    :defaultSize="220"
+    :defaultSize="240"
     :minifiedSize="68"
 >
     ...
 </\vibe:sheet>
         </vibe:preview.code>
 
-        <div class="w-full h-72 border border-border rounded-xl overflow-hidden flex bg-background">
+        <div class="flex justify-center">
+            <vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-minify-live')">
+                {{ __('docs/sheet.behaviors.btn_open') }}
+            </vibe:button>
+
             <vibe:sheet
                 id="demo-sheet-minify-live"
                 position="left"
-                layout="relative"
                 variant="sidebar"
                 behavior="minify"
-                :defaultSize="220"
+                :defaultSize="240"
                 :minifiedSize="68"
-                defaultState="expanded"
             >
                 <vibe:sheet.header class="flex items-center justify-between gap-2">
                     <span class="font-semibold text-sm truncate" x-show="state === 'expanded'">{{ __('docs/sheet.behaviors.sheet_title') }}</span>
@@ -48,14 +54,13 @@
                         <span x-show="state === 'expanded'">{{ __('docs/sheet.behaviors.nav_settings') }}</span>
                     </div>
                 </vibe:sheet.content>
+                <vibe:sheet.footer class="p-3 flex flex-col gap-2">
+                    <vibe:button type="button" size="xs" variant="secondary" class="w-full" @click="toggle()">
+                        <span x-show="state !== 'minified'">{{ __('docs/sheet.behaviors.btn_minify') }}</span>
+                        <span x-show="state === 'minified'">{{ __('docs/sheet.behaviors.btn_expand') }}</span>
+                    </vibe:button>
+                </vibe:sheet.footer>
             </vibe:sheet>
-
-            <div class="flex-1 p-6 flex flex-col justify-center items-center gap-3 text-center bg-muted/10">
-                <vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'demo-sheet-minify-live')">
-                    {{ __('docs/sheet.behaviors.btn_minify') }}
-                </vibe:button>
-                <p class="text-xs text-muted-foreground max-w-xs">{{ __('docs/sheet.interactive.toggle_minify_hint') }}</p>
-            </div>
         </div>
     </vibe:preview>
 </x-docs.ui.section>
@@ -69,32 +74,35 @@
 >
     <vibe:preview :title="__('docs/sheet.toggle.preview_title')">
         <vibe:preview.code>
-<\vibe:sheet position="left" layout="relative" :showToggle="true" :defaultSize="240" defaultState="expanded">
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-toggle')">
+    {{ __('docs/sheet.toggle.btn_open') }}
+</\vibe:button>
+
+<\vibe:sheet id="demo-sheet-toggle" position="left" variant="sidebar" :showToggle="true" :defaultSize="260">
     ...
 </\vibe:sheet>
         </vibe:preview.code>
 
-        <div class="w-full h-64 border border-border rounded-xl overflow-hidden flex bg-background">
+        <div class="flex justify-center">
+            <vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-toggle-live')">
+                {{ __('docs/sheet.toggle.btn_open') }}
+            </vibe:button>
+
             <vibe:sheet
                 id="demo-sheet-toggle-live"
                 position="left"
-                layout="relative"
                 variant="sidebar"
                 :showToggle="true"
-                :defaultSize="240"
-                defaultState="expanded"
+                :defaultSize="260"
             >
                 <vibe:sheet.header>
                     <p class="font-semibold text-sm">{{ __('docs/sheet.toggle.sheet_title') }}</p>
                 </vibe:sheet.header>
-                <vibe:sheet.content>
+                <vibe:sheet.content class="space-y-2">
                     <p class="text-xs text-muted-foreground">{{ __('docs/sheet.toggle.sheet_desc') }}</p>
+                    <p class="text-xs text-muted-foreground/80">{{ __('docs/sheet.interactive.edge_button_hint') }}</p>
                 </vibe:sheet.content>
             </vibe:sheet>
-
-            <div class="flex-1 p-6 flex items-center justify-center text-center bg-muted/10">
-                <p class="text-xs text-muted-foreground max-w-xs">{{ __('docs/sheet.interactive.edge_button_hint') }}</p>
-            </div>
         </div>
     </vibe:preview>
 </x-docs.ui.section>
@@ -115,7 +123,7 @@
 <\vibe:sheet
     id="sheet-outside-clean"
     position="right"
-    layout="absolute"
+    layout="fixed"
     :closeOnOutsideClick="true"
     :backdrop="false"
 >
@@ -123,7 +131,7 @@
 </\vibe:sheet>
         </vibe:preview.code>
 
-        <div class="w-full h-72 border border-border rounded-xl overflow-hidden relative bg-muted/10 flex items-center justify-center gap-3 p-6">
+        <div class="flex flex-wrap items-center justify-center gap-3">
             <vibe:button variant="secondary" @click.stop="$dispatch('open-sheet', 'sheet-outside-clean-live')">
                 {{ __('docs/sheet.outside_click.btn_open_clean') }}
             </vibe:button>
@@ -135,8 +143,8 @@
             <vibe:sheet
                 id="sheet-outside-clean-live"
                 position="right"
-                layout="absolute"
-                :defaultSize="280"
+                layout="fixed"
+                :defaultSize="300"
                 :closeOnOutsideClick="true"
                 :backdrop="false"
             >

@@ -69,16 +69,17 @@ return [
     'resizable' => [
         'title' => 'Interactive Drag Resizing (`resizable`)',
         'desc' => 'Enable `:resizable="true"` with `:minSize` and `:maxSize` bounds to expose a live edge drag handle.',
-        'preview_title' => 'Resizable Inline Panel',
-        'hint' => 'Drag the vertical border separating panel and content to resize dynamically.',
+        'preview_title' => 'Resizable Page Drawer',
+        'btn_open' => 'Open Resizable Sheet',
+        'hint' => 'Drag the vertical border handle on the sheet edge to resize dynamically.',
         'sheet_title' => 'Resizable Panel',
         'sheet_desc' => 'Pull the border edge left or right to adjust width live.',
     ],
 
     'bottom_sheet' => [
         'title' => 'Mobile Bottom Sheet (Resizable & Rounded Top)',
-        'desc' => 'Combine `position="bottom"`, `layout="absolute"`, `:resizable="true"`, and `class="rounded-t-3xl"` to craft a swipeable mobile action sheet inside mobile viewports.',
-        'preview_title' => 'Simulated Mobile Bottom Sheet',
+        'desc' => 'Combine `position="bottom"`, `:resizable="true"`, `<vibe:sheet.handle />`, and `class="rounded-t-3xl"` to craft a swipeable bottom action sheet on the page.',
+        'preview_title' => 'Bottom Action Sheet',
         'btn_toggle' => 'Toggle Bottom Sheet',
         'sheet_title' => 'Action Menu',
         'sheet_desc' => 'Drag the handle above to resize height.',
@@ -93,7 +94,9 @@ return [
         'title' => 'Collapsible & Minify Behaviors',
         'desc' => 'Set `behavior="collapsible"` (collapses to `0px`), `behavior="minify"` (shrinks to `:minifiedSize`, ideal for icon sidebars), or `behavior="static"`.',
         'preview_title' => 'Minify Icon Rail Mode',
-        'btn_minify' => 'Toggle Minify Sheet',
+        'btn_open' => 'Open Minifiable Sheet',
+        'btn_minify' => 'Minify Rail',
+        'btn_expand' => 'Expand',
         'sheet_title' => 'Navigation',
         'nav_dashboard' => 'Dashboard',
         'nav_users' => 'Users',
@@ -104,8 +107,9 @@ return [
         'title' => 'Built-In Edge Toggle (`showToggle`)',
         'desc' => 'Pass `:showToggle="true"` to render an integrated rotating chevron handle directly on the sheet border.',
         'preview_title' => 'Built-In Chevron Toggle',
+        'btn_open' => 'Open Sheet with Toggle',
         'sheet_title' => 'Edge Toggle Panel',
-        'sheet_desc' => 'Click the chevron button on the border edge to collapse or expand.',
+        'sheet_desc' => 'Click the chevron button on the border edge to collapse the panel.',
     ],
 
     'layouts' => [

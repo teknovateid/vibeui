@@ -7,11 +7,11 @@
 >
     <vibe:preview :title="__('docs/sheet.basic_usage.preview_title')">
         <vibe:preview.code>
-<\vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-basic')" variant="primary">
+<\vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-basic-live')" variant="primary">
     {{ __('docs/sheet.basic_usage.btn_toggle') }}
 </\vibe:button>
 
-<\vibe:sheet id="demo-sheet-basic" position="right" layout="relative" :defaultSize="340" defaultState="expanded">
+<\vibe:sheet id="demo-sheet-basic-live" position="right" :defaultSize="340">
     <\vibe:sheet.header>
         <div class="flex items-center justify-between">
             <p class="font-semibold text-sm text-foreground">{{ __('docs/sheet.basic_usage.header_title') }}</p>
@@ -28,18 +28,12 @@
 </\vibe:sheet>
         </vibe:preview.code>
 
-        <div class="w-full h-80 border border-border rounded-xl overflow-hidden flex bg-background">
-            <div class="flex-1 p-6 flex flex-col justify-between bg-muted/10">
-                <div class="space-y-2">
-                    <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-basic-live')" variant="primary">
-                        {{ __('docs/sheet.basic_usage.btn_toggle') }}
-                    </vibe:button>
-                    <p class="text-xs text-muted-foreground">{{ __('docs/sheet.interactive.main_content_flexible') }}</p>
-                </div>
-                <div class="text-xs text-muted-foreground/70">{{ __('docs/sheet.interactive.form_placeholder') }}</div>
-            </div>
+        <div class="flex justify-center">
+            <vibe:button @click="$dispatch('toggle-sheet', 'demo-sheet-basic-live')" variant="primary">
+                {{ __('docs/sheet.basic_usage.btn_toggle') }}
+            </vibe:button>
 
-            <vibe:sheet id="demo-sheet-basic-live" position="right" layout="relative" :defaultSize="320" defaultState="expanded">
+            <vibe:sheet id="demo-sheet-basic-live" position="right" :defaultSize="340" :dismissibleButton="false">
                 <vibe:sheet.header>
                     <div class="flex items-center justify-between">
                         <p class="font-semibold text-foreground text-sm">{{ __('docs/sheet.basic_usage.header_title') }}</p>
@@ -164,14 +158,18 @@
 >
     <vibe:preview :title="__('docs/sheet.resizable.preview_title')">
         <vibe:preview.code>
+<\vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-resizable')">
+    {{ __('docs/sheet.resizable.btn_open') }}
+</\vibe:button>
+
 <\vibe:sheet
     id="demo-sheet-resizable"
     position="left"
-    layout="relative"
+    variant="sidebar"
     :resizable="true"
-    :defaultSize="260"
+    :defaultSize="280"
     :minSize="180"
-    :maxSize="420"
+    :maxSize="480"
 >
     <x-slot:resizeHandle>
         <span class="flex h-8 w-3.5 items-center justify-center rounded-full border border-border bg-card shadow-xs text-muted-foreground group-hover/resizer:text-foreground">
@@ -186,17 +184,19 @@
 </\vibe:sheet>
         </vibe:preview.code>
 
-        <div class="w-full h-72 border border-border rounded-xl overflow-hidden flex bg-background">
+        <div class="flex justify-center">
+            <vibe:button variant="secondary" @click="$dispatch('open-sheet', 'demo-sheet-resizable-live')">
+                {{ __('docs/sheet.resizable.btn_open') }}
+            </vibe:button>
+
             <vibe:sheet
                 id="demo-sheet-resizable-live"
                 position="left"
-                layout="relative"
                 variant="sidebar"
                 :resizable="true"
-                :defaultSize="250"
-                :minSize="170"
-                :maxSize="420"
-                defaultState="expanded"
+                :defaultSize="280"
+                :minSize="180"
+                :maxSize="480"
             >
                 <x-slot:resizeHandle>
                     <span class="flex h-8 w-3.5 items-center justify-center rounded-full border border-border bg-card shadow-xs text-muted-foreground group-hover/resizer:text-foreground transition-colors">
@@ -210,14 +210,11 @@
                 <vibe:sheet.header>
                     <p class="font-semibold text-sm">{{ __('docs/sheet.resizable.sheet_title') }}</p>
                 </vibe:sheet.header>
-                <vibe:sheet.content>
+                <vibe:sheet.content class="space-y-2">
                     <p class="text-xs text-muted-foreground leading-relaxed">{{ __('docs/sheet.resizable.sheet_desc') }}</p>
+                    <p class="text-xs text-muted-foreground/80">{{ __('docs/sheet.resizable.hint') }}</p>
                 </vibe:sheet.content>
             </vibe:sheet>
-
-            <div class="flex-1 p-6 flex flex-col justify-center items-center text-center bg-muted/10">
-                <p class="text-xs text-muted-foreground max-w-xs">{{ __('docs/sheet.resizable.hint') }}</p>
-            </div>
         </div>
     </vibe:preview>
 </x-docs.ui.section>
@@ -231,14 +228,17 @@
 >
     <vibe:preview :title="__('docs/sheet.bottom_sheet.preview_title')">
         <vibe:preview.code>
+<\vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'demo-mobile-sheet')">
+    {{ __('docs/sheet.bottom_sheet.btn_toggle') }}
+</\vibe:button>
+
 <\vibe:sheet
     id="demo-mobile-sheet"
     position="bottom"
-    layout="absolute"
     :resizable="true"
-    :defaultSize="260"
-    :minSize="140"
-    :maxSize="390"
+    :defaultSize="280"
+    :minSize="160"
+    :maxSize="420"
     class="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
 >
     <\vibe:sheet.handle class="mt-1.5" />
@@ -246,62 +246,45 @@
 </\vibe:sheet>
         </vibe:preview.code>
 
-        <div class="w-full space-y-4">
-            <div class="flex justify-center">
-                <vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'demo-mobile-sheet-live')">
-                    {{ __('docs/sheet.bottom_sheet.btn_toggle') }}
-                </vibe:button>
-            </div>
+        <div class="flex justify-center">
+            <vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'demo-mobile-sheet-live')">
+                {{ __('docs/sheet.bottom_sheet.btn_toggle') }}
+            </vibe:button>
 
-            <div class="max-w-xs mx-auto h-112 rounded-[2.5rem] border-4 border-muted-foreground/25 shadow-2xl bg-muted/20 relative overflow-hidden flex flex-col isolate">
-                <div class="h-10 shrink-0 px-6 flex items-center justify-between z-30 select-none pointer-events-none">
-                    <span class="text-[11px] font-semibold text-foreground">9:41</span>
-                    <div class="w-20 h-4 bg-foreground/90 rounded-full"></div>
-                    <div class="w-4 h-2.5 rounded-xs border border-foreground p-0.5"><div class="w-full h-full bg-foreground"></div></div>
-                </div>
+            <vibe:sheet
+                id="demo-mobile-sheet-live"
+                position="bottom"
+                behavior="collapsible"
+                :resizable="true"
+                :defaultSize="280"
+                :minSize="160"
+                :maxSize="420"
+                :dismissibleButton="false"
+                class="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
+            >
+                <vibe:sheet.handle class="mt-1.5" />
 
-                <div class="flex-1 p-4 space-y-3 overflow-y-auto">
-                    <div class="h-28 rounded-2xl bg-primary/10 border border-border p-4 flex flex-col justify-end">
-                        <span class="text-xs font-bold text-foreground">Mobile Workspace</span>
+                <vibe:sheet.header class="px-5 py-2 flex items-center justify-between border-b-0">
+                    <div class="space-y-0.5">
+                        <p class="font-bold text-xs text-foreground">{{ __('docs/sheet.bottom_sheet.sheet_title') }}</p>
+                        <p class="text-[10px] text-muted-foreground">{{ __('docs/sheet.bottom_sheet.sheet_desc') }}</p>
                     </div>
-                </div>
+                    <vibe:sheet.close />
+                </vibe:sheet.header>
 
-                <vibe:sheet
-                    id="demo-mobile-sheet-live"
-                    position="bottom"
-                    layout="absolute"
-                    behavior="collapsible"
-                    defaultState="expanded"
-                    :resizable="true"
-                    :defaultSize="260"
-                    :minSize="140"
-                    :maxSize="380"
-                    class="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
-                >
-                    <vibe:sheet.handle class="mt-1.5" />
+                <vibe:sheet.content class="px-4 py-1 space-y-1">
+                    <vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">{{ __('docs/sheet.bottom_sheet.item_share') }}</vibe:button>
+                    <vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">{{ __('docs/sheet.bottom_sheet.item_download') }}</vibe:button>
+                    <vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">{{ __('docs/sheet.bottom_sheet.item_bookmark') }}</vibe:button>
+                    <vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs text-destructive hover:bg-destructive/10">{{ __('docs/sheet.bottom_sheet.item_delete') }}</vibe:button>
+                </vibe:sheet.content>
 
-                    <vibe:sheet.header class="px-5 py-2 flex items-center justify-between border-b-0">
-                        <div class="space-y-0.5">
-                            <p class="font-bold text-xs text-foreground">{{ __('docs/sheet.bottom_sheet.sheet_title') }}</p>
-                            <p class="text-[10px] text-muted-foreground">{{ __('docs/sheet.bottom_sheet.sheet_desc') }}</p>
-                        </div>
-                        <vibe:sheet.close />
-                    </vibe:sheet.header>
-
-                    <vibe:sheet.content class="px-4 py-1 space-y-1">
-                        <vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">{{ __('docs/sheet.bottom_sheet.item_share') }}</vibe:button>
-                        <vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">{{ __('docs/sheet.bottom_sheet.item_download') }}</vibe:button>
-                        <vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs">{{ __('docs/sheet.bottom_sheet.item_bookmark') }}</vibe:button>
-                        <vibe:button variant="ghost" class="w-full justify-start gap-2.5 text-xs text-destructive hover:bg-destructive/10">{{ __('docs/sheet.bottom_sheet.item_delete') }}</vibe:button>
-                    </vibe:sheet.content>
-
-                    <vibe:sheet.footer class="px-5 py-3 flex justify-center">
-                        <vibe:button type="button" variant="secondary" class="w-full rounded-full" @click="close">
-                            {{ __('docs/sheet.bottom_sheet.btn_cancel') }}
-                        </vibe:button>
-                    </vibe:sheet.footer>
-                </vibe:sheet>
-            </div>
+                <vibe:sheet.footer class="px-5 py-3 flex justify-center">
+                    <vibe:button type="button" variant="secondary" class="w-full rounded-full" @click="close">
+                        {{ __('docs/sheet.bottom_sheet.btn_cancel') }}
+                    </vibe:button>
+                </vibe:sheet.footer>
+            </vibe:sheet>
         </div>
     </vibe:preview>
 </x-docs.ui.section>

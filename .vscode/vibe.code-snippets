@@ -99,8 +99,17 @@
         ],
         "description": "Vibe UI Date and Time Picker Component"
     },
-    "Vibe Card Full": {
+    "Vibe Card": {
         "prefix": "vibe:card",
+        "body": [
+            "<vibe:card${1:}>",
+            "\t$0",
+            "</vibe:card>"
+        ],
+        "description": "Vibe UI Card Component"
+    },
+    "Vibe Card Full": {
+        "prefix": "vibe:card:full",
         "body": [
             "<vibe:card variant=\"${1|default,outline,ghost,flat,muted,elevated,container|}\">",
             "\t<vibe:card.header>",
@@ -117,15 +126,6 @@
             "</vibe:card>"
         ],
         "description": "Vibe UI Card with Header, Content, and Footer"
-    },
-    "Vibe Card Simple": {
-        "prefix": "vibe:card:simple",
-        "body": [
-            "<vibe:card${1: variant=\"default\"}>",
-            "\t$0",
-            "</vibe:card>"
-        ],
-        "description": "Vibe UI Simple Card Component"
     },
     "Vibe Alert": {
         "prefix": "vibe:alert",
@@ -144,6 +144,15 @@
     "Vibe Modal": {
         "prefix": "vibe:modal",
         "body": [
+            "<vibe:modal id=\"${1:modal-id}\" maxWidth=\"${2|sm,md,lg,xl,2xl,3xl,4xl,5xl,full|}\" class=\"${3:p-6}\">",
+            "\t$0",
+            "</vibe:modal>"
+        ],
+        "description": "Vibe UI Modal Component"
+    },
+    "Vibe Modal Full": {
+        "prefix": "vibe:modal:full",
+        "body": [
             "<vibe:modal id=\"${1:modal-id}\" maxWidth=\"${2|sm,md,lg,xl,2xl,3xl,4xl,5xl,full|}\"${3:}>",
             "\t<vibe:modal.header>",
             "\t\t<h3>${4:Judul Modal}</h3>",
@@ -154,15 +163,24 @@
             "\t\t$0",
             "\t</vibe:modal.content>",
             "\t<vibe:modal.footer>",
-            "\t\t<vibe:button variant=\"outline\" size=\"sm\" @click=\"close\">${6:Batal}</vibe:button>",
+            "\t\t<vibe:button variant=\"secondary\" size=\"sm\" @click=\"close\">${6:Batal}</vibe:button>",
             "\t\t<vibe:button variant=\"primary\" size=\"sm\">${7:Simpan}</vibe:button>",
             "\t</vibe:modal.footer>",
             "</vibe:modal>"
         ],
-        "description": "Vibe UI Modal Component"
+        "description": "Vibe UI Modal with Header, Content, and Footer"
     },
     "Vibe Sheet": {
         "prefix": "vibe:sheet",
+        "body": [
+            "<vibe:sheet id=\"${1:sheet-id}\" position=\"${2|left,right,top,bottom|}\" defaultSize=\"${3:350}\"${4:}>",
+            "\t$0",
+            "</vibe:sheet>"
+        ],
+        "description": "Vibe UI Slide-Over Sheet Component"
+    },
+    "Vibe Sheet Full": {
+        "prefix": "vibe:sheet:full",
         "body": [
             "<vibe:sheet id=\"${1:sheet-id}\" position=\"${2|left,right,top,bottom|}\" defaultSize=\"${3:350}\"${4:}>",
             "\t<vibe:sheet.header>",
@@ -177,14 +195,14 @@
             "\t</vibe:sheet.footer>",
             "</vibe:sheet>"
         ],
-        "description": "Vibe UI Slide-Over Sheet Component"
+        "description": "Vibe UI Slide-Over Sheet with Header, Content, and Footer"
     },
     "Vibe Dropdown": {
         "prefix": "vibe:dropdown",
         "body": [
             "<vibe:dropdown align=\"${1|right,left|}\">",
             "\t<vibe:dropdown.trigger>",
-            "\t\t<vibe:button variant=\"outline\">${2:Menu Pilihan}</vibe:button>",
+            "\t\t<vibe:button variant=\"secondary\">${2:Menu Pilihan}</vibe:button>",
             "\t</vibe:dropdown.trigger>",
             "\t<vibe:dropdown.content>",
             "\t\t<vibe:dropdown.label>${3:Kelola}</vibe:dropdown.label>",
@@ -301,13 +319,11 @@
         "prefix": "vibe:preview",
         "body": [
             "<vibe:preview title=\"${1:Contoh Pratinjau}\">",
-            "\t<vibe:preview.content>",
-            "\t\t$2",
-            "\t</vibe:preview.content>",
             "\t<vibe:preview.code lang=\"blade\">",
-            "\t\t$3",
+            "\t\t$2",
             "\t</vibe:preview.code>",
-            "</vibe:preview>$0"
+            "\t$0",
+            "</vibe:preview>"
         ],
         "description": "Vibe UI Component Preview Block"
     },

@@ -100,6 +100,7 @@ const PRESET_ALIASES = {
     blurIn: 'blur-in',
     flipUp: 'flip-up',
     popIn: 'pop',
+    wobble: 'wiggle',
 };
 const customPresetOptions = new Map();
 const activeElementAnimations = new WeakMap();
@@ -1485,6 +1486,7 @@ export const VibeMotion = {
     pulse: (target, opts) => presetMotion('pulse', target, opts),
     shake: (target, opts) => presetMotion('shake', target, opts),
     wiggle: (target, opts) => presetMotion('wiggle', target, opts),
+    wobble: (target, opts) => presetMotion('wobble', target, opts),
     float: (target, opts) => presetMotion('float', target, opts),
     preset: presetMotion,
     presets: getMotionPresets,

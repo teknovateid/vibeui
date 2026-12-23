@@ -878,8 +878,8 @@ textarea:user-invalid {
         opacity: 1;
     }
 
-    dialog.vibe-modal,
-    [popover].vibe-toast-popover {
+    dialog.vibe-modal:where(:not(.vibe-motion-managed)),
+    [popover].vibe-toast-popover:where(:not(.vibe-motion-managed)) {
         opacity: 0;
         transition-property: opacity, transform, display, overlay;
         transition-duration: 0.38s;
@@ -907,7 +907,10 @@ textarea:user-invalid {
     dialog.vibe-modal[open]:where(:not(.is-closing)),
     [popover].vibe-toast-popover:is(:popover-open, .\:popover-open) {
         opacity: 1;
+    }
 
+    dialog.vibe-modal[open]:where(:not(.is-closing, .vibe-motion-managed)),
+    [popover].vibe-toast-popover:is(:popover-open, .\:popover-open):where(:not(.vibe-motion-managed)) {
         @starting-style {
             opacity: 0;
         }
@@ -920,13 +923,13 @@ textarea:user-invalid {
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        dialog.vibe-modal,
-        [popover].vibe-toast-popover {
+        dialog.vibe-modal:where(:not(.vibe-motion-managed)),
+        [popover].vibe-toast-popover:where(:not(.vibe-motion-managed)) {
             transform: translate3d(0, 8px, 0);
         }
 
-        dialog.vibe-modal[open]:where(:not(.is-closing)),
-        [popover].vibe-toast-popover:is(:popover-open, .\:popover-open) {
+        dialog.vibe-modal[open]:where(:not(.is-closing, .vibe-motion-managed)),
+        [popover].vibe-toast-popover:is(:popover-open, .\:popover-open):where(:not(.vibe-motion-managed)) {
             transform: translate3d(0, 0, 0);
 
             @starting-style {

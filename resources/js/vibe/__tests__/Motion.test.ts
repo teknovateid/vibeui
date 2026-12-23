@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VibeModalCore } from '../modal.js';
 import {
     MOTION_EASE,
     MOTION_SPRING,
@@ -53,9 +54,10 @@ describe('VibeMotion engine', () => {
         );
         const box = document.createElement('div');
         document.body.appendChild(box);
-        for (const alias of ['fadeIn', 'fadeUp', 'fadeDown', 'slideLeft', 'slideRight', 'zoomIn', 'zoomOut', 'blurIn', 'flipUp', 'popIn']) {
+        for (const alias of ['fadeIn', 'fadeUp', 'fadeDown', 'slideLeft', 'slideRight', 'zoomIn', 'zoomOut', 'blurIn', 'flipUp', 'popIn', 'wobble']) {
             expect(VibeMotion.preset(alias, box)).toBeTruthy();
         }
+        expect(typeof VibeMotion.wobble).toBe('function');
         expect(typeof MOTION_SPRING.popover.type).toBe('function');
         expect(MOTION_SPRING.popover.stiffness).toBe(450);
         expect(MOTION_EASE.outExpo).toHaveLength(4);
@@ -360,6 +362,87 @@ describe('VibeMotion engine', () => {
             await vi.advanceTimersByTimeAsync(20);
         } finally {
             vi.useRealTimers();
+            Element.prototype.animate = originalAnimate;
+            (globalThis as Record<string, unknown>).Animation = originalAnimation;
+            (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+        }
+    });
+
+    it('runs wobble WAAPI motion cleanly on Modal dialogs and keeps pulse/close state unblocked', async () => {
+        const calls: Array<{ el: Element; keyframes: unknown; options: unknown }> = [];
+        const originalAnimate = Element.prototype.animate;
+        const originalAnimation = (globalThis as Record<string, unknown>).Animation;
+        const originalKeyframeEffect = (globalThis as Record<string, unknown>).KeyframeEffect;
+
+        (globalThis as Record<string, unknown>).KeyframeEffect = class {
+            target: Element;
+            keyframes: unknown;
+            constructor(el: Element, keyframes: unknown) {
+                this.target = el;
+                this.keyframes = keyframes;
+                calls.push({ el, keyframes, options: null });
+            }
+            getTiming() {
+                return {};
+            }
+            getKeyframes() {
+                return [];
+            }
+        };
+        (globalThis as Record<string, unknown>).Animation = class {
+            finished = Promise.resolve();
+            play() {}
+            cancel() {}
+            pause() {}
+            commitStyles() {}
+            addEventListener() {}
+        };
+        Element.prototype.animate = vi.fn().mockImplementation(function (this: Element, keyframes: unknown, options: unknown) {
+            calls.push({ el: this, keyframes, options });
+            return {
+                finished: Promise.resolve(),
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+            };
+        }) as unknown as typeof Element.prototype.animate;
+
+        try {
+            const dlg = document.createElement('dialog') as HTMLDialogElement & {
+                showModal?: () => void;
+                close?: () => void;
+            };
+            dlg.className = 'vibe-modal';
+            dlg.showModal = () => {
+                dlg.open = true;
+                dlg.setAttribute('open', '');
+            };
+            dlg.close = () => {
+                dlg.open = false;
+                dlg.removeAttribute('open');
+            };
+            document.body.appendChild(dlg);
+
+            VibeModalCore.openDialog(dlg, { animation: 'wobble', autoFocus: false });
+            expect(dlg.open).toBe(true);
+            expect(dlg.classList.contains('vibe-motion-managed')).toBe(true);
+            // Flush motion-dom batched transform microtask before asserting KeyframeEffect / animate calls
+            await new Promise((r) => setTimeout(r, 30));
+            expect(calls.length).toBeGreaterThanOrEqual(2);
+
+            await VibeModalCore.closeDialog(dlg, { animation: 'wobble' });
+            await new Promise((r) => setTimeout(r, 30));
+            expect(dlg.open).toBe(false);
+            expect(dlg.classList.contains('vibe-motion-managed')).toBe(false);
+            expect(dlg.classList.contains('is-closing')).toBe(false);
+
+            // Pulse relies on CSS .animate-vibe-pulse continuous ring, so entry must not trap it under vibe-motion-managed
+            calls.length = 0;
+            VibeModalCore.openDialog(dlg, { animation: 'pulse', autoFocus: false });
+            await new Promise((r) => setTimeout(r, 30));
+            expect(dlg.open).toBe(true);
+            expect(dlg.classList.contains('vibe-motion-managed')).toBe(false);
+        } finally {
             Element.prototype.animate = originalAnimate;
             (globalThis as Record<string, unknown>).Animation = originalAnimation;
             (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;

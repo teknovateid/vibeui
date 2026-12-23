@@ -482,88 +482,70 @@ export function SheetResizableDemo() {
 }
 
 export function SheetMobileBottomDemo() {
-    const [open, setOpen] = React.useState(true);
+    const [open, setOpen] = React.useState(false);
 
     return (
-        <div className="w-full space-y-4">
-            <div className="flex justify-center">
-                <Button variant="secondary" onClick={() => setOpen((prev) => !prev)}>
-                    Toggle Mobile Sheet
-                </Button>
-            </div>
+        <div className="flex justify-center">
+            <Button variant="secondary" onClick={() => setOpen((prev) => !prev)}>
+                Toggle Bottom Sheet
+            </Button>
 
-            <div className="max-w-xs mx-auto h-112 rounded-[2.5rem] border-4 border-muted-foreground/25 shadow-2xl bg-muted/20 relative overflow-hidden flex flex-col isolate">
-                <div className="h-10 shrink-0 px-6 flex items-center justify-between z-30 select-none pointer-events-none">
-                    <span className="text-[11px] font-semibold text-foreground">9:41</span>
-                    <div className="w-20 h-4 bg-foreground/90 rounded-full" />
-                    <div className="w-4 h-2.5 rounded-xs border border-foreground p-0.5">
-                        <div className="w-full h-full bg-foreground" />
+            <Sheet
+                id="demo-react-mobile-sheet"
+                open={open}
+                onOpenChange={setOpen}
+                position="bottom"
+                layout="fixed"
+                behavior="collapsible"
+                resizable
+                size={280}
+                minSize={160}
+                maxSize={420}
+                showClose={false}
+                className="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
+            >
+                <SheetHandle className="mt-1.5" />
+
+                <SheetHeader className="px-5 py-2 flex items-center justify-between border-b-0">
+                    <div className="space-y-0.5">
+                        <p className="font-bold text-xs text-foreground">Action Menu</p>
+                        <p className="text-[10px] text-muted-foreground">Drag the handle above to resize height.</p>
                     </div>
-                </div>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Close"
+                        className="text-muted-foreground hover:text-foreground rounded-lg"
+                        onClick={() => setOpen(false)}
+                    >
+                        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M19 5L5 19M19 19L5 5" />
+                        </svg>
+                    </Button>
+                </SheetHeader>
 
-                <div className="flex-1 p-4 space-y-3 overflow-y-auto">
-                    <div className="h-28 rounded-2xl bg-primary/10 border border-border p-4 flex flex-col justify-end">
-                        <span className="text-xs font-bold text-foreground">Mobile Workspace</span>
-                    </div>
-                </div>
+                <SheetContent className="px-4 py-1 space-y-1">
+                    <Button type="button" variant="ghost" className="w-full justify-start gap-2.5 text-xs">
+                        Share Document Link
+                    </Button>
+                    <Button type="button" variant="ghost" className="w-full justify-start gap-2.5 text-xs">
+                        Download Attachments
+                    </Button>
+                    <Button type="button" variant="ghost" className="w-full justify-start gap-2.5 text-xs">
+                        Save to Bookmarks
+                    </Button>
+                    <Button type="button" variant="ghost" className="w-full justify-start gap-2.5 text-xs text-destructive hover:bg-destructive/10">
+                        Delete Item
+                    </Button>
+                </SheetContent>
 
-                <Sheet
-                    id="demo-react-mobile-sheet"
-                    open={open}
-                    onOpenChange={setOpen}
-                    position="bottom"
-                    layout="absolute"
-                    behavior="collapsible"
-                    resizable
-                    size={260}
-                    minSize={140}
-                    maxSize={380}
-                    showClose={false}
-                    className="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card"
-                >
-                    <SheetHandle className="mt-1.5" />
-
-                    <SheetHeader className="px-5 py-2 flex items-center justify-between border-b-0">
-                        <div className="space-y-0.5">
-                            <p className="font-bold text-xs text-foreground">Action Menu</p>
-                            <p className="text-[10px] text-muted-foreground">Drag the handle above to resize height.</p>
-                        </div>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label="Close"
-                            className="text-muted-foreground hover:text-foreground rounded-lg"
-                            onClick={() => setOpen(false)}
-                        >
-                            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M19 5L5 19M19 19L5 5" />
-                            </svg>
-                        </Button>
-                    </SheetHeader>
-
-                    <SheetContent className="px-4 py-1 space-y-1">
-                        <Button type="button" variant="ghost" className="w-full justify-start gap-2.5 text-xs">
-                            Share Document Link
-                        </Button>
-                        <Button type="button" variant="ghost" className="w-full justify-start gap-2.5 text-xs">
-                            Download Attachments
-                        </Button>
-                        <Button type="button" variant="ghost" className="w-full justify-start gap-2.5 text-xs">
-                            Save to Bookmarks
-                        </Button>
-                        <Button type="button" variant="ghost" className="w-full justify-start gap-2.5 text-xs text-destructive hover:bg-destructive/10">
-                            Delete Item
-                        </Button>
-                    </SheetContent>
-
-                    <SheetFooter className="px-5 py-3 flex justify-center">
-                        <Button type="button" variant="secondary" className="w-full rounded-full" onClick={() => setOpen(false)}>
-                            Close Menu
-                        </Button>
-                    </SheetFooter>
-                </Sheet>
-            </div>
+                <SheetFooter className="px-5 py-3 flex justify-center">
+                    <Button type="button" variant="secondary" className="w-full rounded-full" onClick={() => setOpen(false)}>
+                        Close Menu
+                    </Button>
+                </SheetFooter>
+            </Sheet>
         </div>
     );
 }
