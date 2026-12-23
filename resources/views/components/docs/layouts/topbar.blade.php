@@ -189,7 +189,9 @@
     </div>
 
     @if ($showSearch)
-        <x-docs.partials.optional.search-modal />
+        <div x-persist="vibe-search-modal-{{ app()->getLocale() }}" class="contents">
+            <x-docs.partials.optional.search-modal />
+        </div>
     @endif
 
     @isset($modals)

@@ -318,7 +318,7 @@ function appendHeadElement(
 
 export function SeoFavicon({
     enabled = true,
-    dir = '/favicon',
+    dir = '/vibe/favicon',
     themeColor = '#18181b',
     msTileColor = '#18181b',
     appName = 'Vibe UI',

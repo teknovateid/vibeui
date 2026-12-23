@@ -24,6 +24,14 @@
     id="{{ $pinnedContainerId }}"
     vibe:nav:pinned-container
     style="display: none;"
+    @if ($persist)
+        data-nav-persist="label"
+        data-nav-label-id="{{ $labelId }}"
+        data-nav-active="0"
+        data-nav-default-open="{{ $open ? '1' : '0' }}"
+        data-nav-grid-id="{{ $gridId }}"
+        data-nav-chevron-id="{{ $chevronId }}"
+    @endif
     {{ $attributes->twMerge(['class' => 'vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col group-[.is-minified]/sheet:border-none']) }}
     x-data="(function() {
         var defaultOpen = {{ $open ? 'true' : 'false' }};
@@ -134,57 +142,4 @@
         </div>
     </div>
 </div>
-
-@if ($persist)
-<script>
-    (function() {
-        try {
-            var key = (window.VIBE_PREFIX || 'vibe') + '-nav';
-            var stored = localStorage.getItem(key);
-            var defaultOpen = {{ $open ? 'true' : 'false' }};
-            var savedOpen = defaultOpen;
-
-            if (stored) {
-                var data = JSON.parse(stored);
-                if (Array.isArray(data)) {
-                    var navEl = document.getElementById('{{ $gridId }}')?.closest('nav');
-                    var navId = navEl ? (navEl.getAttribute('vibe:nav:id') || navEl.id) : 'sidebar-menu';
-                    var navItem = data.find(i => i.id === navId);
-                    if (navItem && navItem.labels && navItem.labels['{{ $labelId }}'] !== undefined) {
-                        savedOpen = navItem.labels['{{ $labelId }}'];
-                    }
-                }
-            }
-
-            // Apply correct state immediately — BEFORE container becomes visible
-            // This ensures Alpine finds DOM already in correct state → no FOUC on expand
-            var grid = document.getElementById('{{ $gridId }}');
-            var chevron = document.getElementById('{{ $chevronId }}');
-            if (grid) {
-                grid.style.gridTemplateRows = savedOpen ? '1fr' : '0fr';
-                grid.classList.toggle('is-open', Boolean(savedOpen));
-                grid.setAttribute('aria-hidden', savedOpen ? 'false' : 'true');
-                if (savedOpen) { grid.removeAttribute('inert'); } else { grid.setAttribute('inert', ''); }
-            }
-            if (chevron) chevron.style.transform = savedOpen ? 'none' : 'rotate(-90deg)';
-        } catch(e) {}
-    })();
-</script>
-@else
-<script>
-    (function() {
-        // No persist: apply default open state immediately to prevent FOUC
-        var grid = document.getElementById('{{ $gridId }}');
-        var chevron = document.getElementById('{{ $chevronId }}');
-        var open = {{ $open ? 'true' : 'false' }};
-        if (grid) {
-            grid.style.gridTemplateRows = open ? '1fr' : '0fr';
-            grid.classList.toggle('is-open', Boolean(open));
-            grid.setAttribute('aria-hidden', open ? 'false' : 'true');
-            if (open) { grid.removeAttribute('inert'); } else { grid.setAttribute('inert', ''); }
-        }
-        if (chevron) chevron.style.transform = open ? 'none' : 'rotate(-90deg)';
-    })();
-</script>
-@endif
 

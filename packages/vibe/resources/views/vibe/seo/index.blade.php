@@ -193,11 +193,16 @@
 @if($enabled)
     {{-- Render Favicon Suite if not explicitly disabled --}}
     @if($favicon !== false)
+        @php
+            $defaultFaviconDir = config('vibe.seo.favicon.dir', '/vibe/favicon');
+            $defaultFaviconThemeColor = config('vibe.seo.favicon.theme_color', '#0a0b0a');
+            $defaultFaviconMsTileColor = config('vibe.seo.favicon.ms_tile_color', '#0a0b0a');
+        @endphp
         <vibe:seo.favicon
             :enabled="is_array($favicon) ? ($favicon['enabled'] ?? true) : ($favicon ?? true)"
-            :dir="is_array($favicon) ? ($favicon['dir'] ?? '/favicon') : '/favicon'"
-            :themeColor="is_array($favicon) ? ($favicon['themeColor'] ?? '#18181b') : '#18181b'"
-            :msTileColor="is_array($favicon) ? ($favicon['msTileColor'] ?? '#18181b') : '#18181b'"
+            :dir="is_array($favicon) ? ($favicon['dir'] ?? $defaultFaviconDir) : $defaultFaviconDir"
+            :themeColor="is_array($favicon) ? ($favicon['themeColor'] ?? $defaultFaviconThemeColor) : $defaultFaviconThemeColor"
+            :msTileColor="is_array($favicon) ? ($favicon['msTileColor'] ?? $defaultFaviconMsTileColor) : $defaultFaviconMsTileColor"
         />
     @endif
 

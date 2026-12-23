@@ -94,7 +94,7 @@ test('toast state handle manages loading, live progress ticks, and finish transi
 
     $xDataExpr = html_entity_decode($xDataMatch[1], ENT_QUOTES | ENT_HTML5);
 
-    preg_match('/<script>(.*?)<\/script>/s', $toastBladeHtml, $scriptMatch);
+    preg_match('/<script\b[^>]*>(.*?)<\/script>/s', $toastBladeHtml, $scriptMatch);
     expect($scriptMatch)->not->toBeEmpty();
 
     $encodedXData = json_encode($xDataExpr, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

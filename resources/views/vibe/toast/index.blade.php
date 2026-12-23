@@ -790,7 +790,7 @@
     </div>
 </div>
 
-<script>
+<script data-navigate-once="true">
     if (typeof window.vibeToast === 'undefined') {
         (() => {
             const genId = () => `vibe-toast-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;

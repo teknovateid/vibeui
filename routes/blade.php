@@ -290,5 +290,6 @@ Route::prefix('docs/blade')->name('docs.')->group(function () {
             Route::view('/login-history', 'docs.settings.login-history')->middleware('idle:10')->name('login-history');
         });
     });
+    Route::get('/search/catalog', [SearchController::class, 'catalog'])->name('search.catalog');
     Route::get('/search/query', [SearchController::class, 'search'])->name('search.query');
 });

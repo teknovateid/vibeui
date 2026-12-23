@@ -146,7 +146,6 @@ test('all docs navigation menus and search modal include typography and catalog 
         'components.docs.partials.sidebar-classic-menu',
         'components.docs.partials.topbar-menu',
         'components.docs.partials.topbar-sheet-menu',
-        'components.docs.partials.optional.search-modal',
     ] as $view) {
         $normalized = str_replace(['\\\\/', '\\/'], '/', view($view)->render());
         expect($normalized)->toContain($expectedUrl)
@@ -154,6 +153,23 @@ test('all docs navigation menus and search modal include typography and catalog 
             ->toContain(route('docs.shortcut.index'))
             ->toContain(route('docs.sound.index'));
     }
+
+    $searchModalHtml = str_replace(['\\\\/', '\\/'], '/', view('components.docs.partials.optional.search-modal')->render());
+    expect($searchModalHtml)
+        ->toContain(route('docs.search.catalog', ['locale' => app()->getLocale()]))
+        ->toContain('data-navigate-once="true"')
+        ->not->toContain('"menuItems":');
+
+    $catalogResponse = $this->getJson(route('docs.search.catalog', ['locale' => 'en']));
+    $catalogResponse->assertOk()
+        ->assertJsonStructure(['menuItems', 'actionItems']);
+
+    $catalogPayload = json_encode($catalogResponse->json(), JSON_UNESCAPED_SLASHES);
+    expect($catalogPayload)
+        ->toContain($expectedUrl)
+        ->toContain(route('docs.mcp.index'))
+        ->toContain(route('docs.shortcut.index'))
+        ->toContain(route('docs.sound.index'));
 });
 
 test('all blade docs navigation menus organize components into the five grouped categories without missing routes', function () {

@@ -29,7 +29,7 @@
 @endphp
 
 @pushOnce('head', 'vibe-preview-script')
-    <script>
+    <script data-navigate-once="true">
         if (!window.VibePreview) {
             window.VibePreview = {
                 getStored: function(id) {
@@ -138,9 +138,15 @@
 
                 <vibe:button size="xs" variant="plain" :x-data="false" vibe:preview:btn-tab="code" type="button" @click="tab = 'code'; $nextTick(() => {
                         let blocks = $el.closest('.vibe-preview')?.querySelectorAll('code.vibe-highlight-code, code[vibe\\:highlight]');
-                        if (blocks && window.hljs) {
+                        if (blocks) {
                             blocks.forEach(b => {
-                                if (b.dataset.highlighted !== 'yes') window.hljs.highlightElement(b);
+                                if (b.dataset.highlighted !== 'yes') {
+                                    if (window.VibeHighlight && typeof window.VibeHighlight.highlightElement === 'function') {
+                                        window.VibeHighlight.highlightElement(b);
+                                    } else if (window.hljs && typeof window.hljs.highlightElement === 'function') {
+                                        window.hljs.highlightElement(b);
+                                    }
+                                }
                             });
                         }
                     })" x-bind:class="{ 'is-active': tab === 'code' }" x-bind:aria-pressed="tab === 'code'" class="vibe-preview-btn-tab px-3 min-h-7 gap-1.5 {{ $tab === 'code' ? 'is-active' : '' }}" aria-label="{{ __('vibe/preview.show_code') }}">

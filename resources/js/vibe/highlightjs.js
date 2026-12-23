@@ -209,14 +209,71 @@ export function highlightElement(el) {
     }
 }
 
+let _highlightObserver = null;
+
+function yieldToMain() {
+    if (typeof window !== 'undefined' && 'scheduler' in window && typeof window.scheduler?.yield === 'function') {
+        return window.scheduler.yield();
+    }
+    return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function getHighlightObserver() {
+    if (typeof IntersectionObserver === 'undefined') return null;
+    if (!_highlightObserver) {
+        _highlightObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                observer.unobserve(el);
+                if (el.dataset.highlighted !== 'yes') {
+                    highlightElement(el);
+                }
+            });
+        }, { rootMargin: '250px' });
+    }
+    return _highlightObserver;
+}
+
 export function highlightAll() {
-    const run = () => {
-        document.querySelectorAll('code.highlight-code:not([data-highlighted="yes"]), code[vibe\\:highlight]:not([data-highlighted="yes"])').forEach((el) => {
+    const run = async () => {
+        const blocks = Array.from(
+            document.querySelectorAll('code.highlight-code:not([data-highlighted="yes"]), code[vibe\\:highlight]:not([data-highlighted="yes"])')
+        );
+        if (blocks.length === 0) return;
+
+        const observer = getHighlightObserver();
+        const immediate = [];
+        const vh = typeof window !== 'undefined' ? (window.innerHeight || 800) : 800;
+
+        for (const el of blocks) {
+            // Skip hidden blocks (e.g. inactive <vibe:preview> Code tabs); highlighted on demand when revealed
+            if (el.offsetParent === null) continue;
+
+            if (observer) {
+                const rect = el.getBoundingClientRect();
+                if (rect.top > vh + 250 || rect.bottom < -250) {
+                    observer.observe(el);
+                    continue;
+                }
+            }
+            immediate.push(el);
+        }
+
+        // Break up highlighting work with a 50ms budget to avoid blocking INP/main thread
+        let deadline = (typeof performance !== 'undefined' ? performance.now() : 0) + 50;
+        for (const el of immediate) {
+            if (!el.isConnected || el.dataset.highlighted === 'yes') continue;
             highlightElement(el);
-        });
+            if (typeof performance !== 'undefined' && performance.now() >= deadline) {
+                await yieldToMain();
+                deadline = performance.now() + 50;
+            }
+        }
     };
+
     if (typeof requestAnimationFrame !== 'undefined') {
-        requestAnimationFrame(run);
+        requestAnimationFrame(() => { run(); });
     } else {
         run();
     }
@@ -244,6 +301,11 @@ highlightAll();
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', highlightAll);
 }
+document.addEventListener('livewire:navigating', () => {
+    if (_highlightObserver) {
+        _highlightObserver.disconnect();
+    }
+});
 document.addEventListener('livewire:navigated', highlightAll);
 window.addEventListener('vibe-highlight-ready', highlightAll);
 

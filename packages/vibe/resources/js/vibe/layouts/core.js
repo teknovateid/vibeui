@@ -269,6 +269,113 @@ export function syncSidebarLayoutState(layoutSelector) {
     }
 }
 
+export function syncPersistedNavActiveState() {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+    const normalizePath = (value) => {
+        try {
+            const url = new URL(value, window.location.origin);
+            return url.pathname.replace(/\/+$/, '') || '/';
+        } catch (e) {
+            return '';
+        }
+    };
+
+    const currentPath = normalizePath(window.location.href);
+    const variantActiveClasses = {
+        primary: ['bg-primary', 'text-primary-foreground', 'font-semibold', 'shadow-xs'],
+        subtle: ['bg-muted', 'text-foreground', 'font-semibold'],
+        line: ['bg-transparent', 'text-foreground', 'font-semibold'],
+        default: ['bg-[var(--nav-active-bg)]', 'text-[var(--nav-active-fg)]', 'font-semibold'],
+    };
+    const variantInactiveClasses = {
+        primary: ['text-muted-foreground', 'hover:bg-primary/10', 'hover:text-primary'],
+        subtle: ['text-muted-foreground', 'hover:bg-muted/80', 'hover:text-foreground'],
+        line: ['text-muted-foreground', 'hover:bg-[var(--nav-hover-bg)]', 'hover:text-[var(--nav-hover-fg)]'],
+        default: ['text-muted-foreground', 'hover:bg-[var(--nav-hover-bg)]', 'hover:text-[var(--nav-hover-fg)]'],
+    };
+    const indicatorClasses = [
+        'before:absolute',
+        'before:left-0',
+        'before:top-1.5',
+        'before:bottom-1.5',
+        'before:w-1',
+        'before:rounded-r-sm',
+        'before:bg-[var(--nav-indicator)]',
+    ];
+
+    const resolveVariant = (el, nav) => {
+        const clsList = `${el.className || ''} ${nav?.className || ''}`;
+        if (clsList.includes('vibe-nav-variant-primary')) return 'primary';
+        if (clsList.includes('vibe-nav-variant-subtle')) return 'subtle';
+        if (clsList.includes('vibe-nav-variant-line')) return 'line';
+        return 'default';
+    };
+
+    const applyActiveClasses = (el, nav, isActive) => {
+        const variant = resolveVariant(el, nav);
+        const hasIndicator = variant === 'line'
+            || el.classList.contains('vibe-nav-indicator')
+            || Boolean(nav?.classList.contains('vibe-nav-indicator'));
+
+        el.classList.remove(...variantActiveClasses[variant], ...variantInactiveClasses[variant], ...indicatorClasses);
+        if (isActive) {
+            el.classList.add(...variantActiveClasses[variant], 'vibe-nav-item-active');
+            if (hasIndicator) el.classList.add(...indicatorClasses);
+        } else {
+            el.classList.add(...variantInactiveClasses[variant]);
+            el.classList.remove('vibe-nav-item-active');
+        }
+
+        const icon = el.querySelector('.vibe-nav-pin-icon, [vibe\\:nav\\:pin-icon]');
+        if (icon) {
+            icon.classList.toggle('text-current', isActive);
+            icon.classList.toggle('text-muted-foreground', !isActive);
+            icon.classList.toggle('group-hover/nav-item:text-foreground', !isActive);
+        }
+    };
+
+    document.querySelectorAll('[x-persist] nav.vibe-nav').forEach((nav) => {
+        nav.querySelectorAll('.vibe-nav-type-item[href]:not(.vibe-nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for])').forEach((item) => {
+            const href = item.getAttribute('href');
+            if (!href || href === '#') return;
+            const isActive = normalizePath(href) === currentPath;
+            applyActiveClasses(item, nav, isActive);
+            if (isActive) {
+                item.setAttribute('aria-current', 'page');
+            } else {
+                item.removeAttribute('aria-current');
+            }
+        });
+
+        nav.querySelectorAll('.vibe-nav-group:not(.vibe-nav-pinned-shortcut):not([vibe\\:nav\\:pinned-shortcut-for])').forEach((group) => {
+            const hasActiveChild = Boolean(group.querySelector('.vibe-nav-group-content .vibe-nav-type-item.vibe-nav-item-active'));
+            group.classList.toggle('vibe-nav-group-active', hasActiveChild);
+
+            const trigger = group.querySelector('.vibe-nav-group-trigger');
+            if (trigger) {
+                applyActiveClasses(trigger, nav, hasActiveChild);
+            }
+
+            if (hasActiveChild) {
+                const alpineData = group._x_dataStack && group._x_dataStack[0];
+                if (alpineData && 'open' in alpineData && !alpineData.open) {
+                    alpineData.open = true;
+                }
+            }
+        });
+    });
+
+    if (window.innerWidth < 768) {
+        const shell = getRootShell();
+        const sidebarId = shell?.getAttribute('vibe:sidebar:id') || (document.getElementById('sidebar-menu') ? 'sidebar-menu' : null);
+        const sidebarEl = sidebarId ? document.getElementById(sidebarId) : null;
+        if (sidebarEl && sidebarEl.hasAttribute('x-persist') && sidebarEl.classList.contains('is-expanded')) {
+            window.dispatchEvent(new CustomEvent('close-sheet', { detail: sidebarId }));
+        }
+    }
+}
+
 export function registerLayoutRuntime(onReady = null) {
     if (typeof window === 'undefined') return;
 
@@ -301,6 +408,7 @@ export function registerLayoutRuntime(onReady = null) {
         document.addEventListener('alpine:init', registerAlpine);
         document.addEventListener('livewire:navigated', () => {
             syncRootAttributes();
+            syncPersistedNavActiveState();
             initStickyHeaders();
         });
     }

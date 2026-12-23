@@ -1,5 +1,5 @@
 <vibe:nav.label :title="__('docs/react.groups.get_started')" persist>
-    <vibe:nav.item href="{{ route('docs.react.index') }}" :active="request()->routeIs('docs.react.index')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.index') }}" :active="request()->routeIs('docs.react.index')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="2" />
@@ -11,7 +11,7 @@
         {{ __('docs/react.nav.overview') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.installation') }}" :active="request()->routeIs('docs.react.installation')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.installation') }}" :active="request()->routeIs('docs.react.installation')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 7v7m-3-3 3 3 3-3" />
@@ -22,7 +22,7 @@
         {{ __('docs/react.nav.installation') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.directories') }}" :active="request()->routeIs('docs.react.directories')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.directories') }}" :active="request()->routeIs('docs.react.directories')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
@@ -31,7 +31,7 @@
         {{ __('docs/react.nav.directories') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.design_system') }}" :active="request()->routeIs('docs.react.design_system')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.design_system') }}" :active="request()->routeIs('docs.react.design_system')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="13.5" cy="6.5" r="0.5" fill="currentColor" />
@@ -44,7 +44,7 @@
         {{ __('docs/react.nav.design_system') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.typography') }}" :active="request()->routeIs('docs.react.typography')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.typography') }}" :active="request()->routeIs('docs.react.typography')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 7V4h16v3M9 20h6M12 4v16" />
@@ -53,7 +53,7 @@
         {{ __('docs/react.nav.typography') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.theming') }}" :active="request()->routeIs('docs.react.theming')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.theming') }}" :active="request()->routeIs('docs.react.theming')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9" />
@@ -63,7 +63,7 @@
         {{ __('docs/react.nav.theming') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.layouts') }}" :active="request()->routeIs('docs.react.layouts')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.layouts') }}" :active="request()->routeIs('docs.react.layouts')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -73,7 +73,7 @@
         {{ __('docs/react.nav.layouts') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.ai') }}" :active="request()->routeIs('docs.react.ai')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.ai') }}" :active="request()->routeIs('docs.react.ai')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 8V4H8" />
@@ -84,7 +84,7 @@
         {{ __('docs/react.nav.ai') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.shortcut') }}" :active="request()->routeIs('docs.react.shortcut')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.shortcut') }}" :active="request()->routeIs('docs.react.shortcut')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <rect width="20" height="14" x="2" y="5" rx="2" />
@@ -94,7 +94,7 @@
         {{ __('docs/react.nav.shortcut') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.sound') }}" :active="request()->routeIs('docs.react.sound')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.sound') }}" :active="request()->routeIs('docs.react.sound')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
@@ -105,7 +105,7 @@
         {{ __('docs/react.nav.sound') }}
     </vibe:nav.item>
 
-    <vibe:nav.item href="{{ route('docs.react.motion') }}" :active="request()->routeIs('docs.react.motion')">
+    <vibe:nav.item wire:navigate.hover href="{{ route('docs.react.motion') }}" :active="request()->routeIs('docs.react.motion')">
         <x-slot:icon>
             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48l2.12 2.12M5.64 18.36l2.12-2.12m8.48-8.48l2.12-2.12" />
@@ -215,7 +215,7 @@
                 <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{!! $group['icon'] !!}</svg>
             </x-slot:icon>
             @foreach ($group['routes'] as $routeName => $labelKey)
-                <vibe:nav.item href="{{ route($routeName) }}" :active="request()->routeIs($routeName)">
+                <vibe:nav.item wire:navigate.hover href="{{ route($routeName) }}" :active="request()->routeIs($routeName)">
                     {{ __('docs/react.nav.' . $labelKey) }}
                 </vibe:nav.item>
             @endforeach

@@ -107,7 +107,7 @@
                 if (window.VibeHistoryBuilder && wrapper) {
                     window.VibeHistoryBuilder.render(wrapper, items, currentUrl, function() {
                         self.renderHistory();
-                    });
+                    }, @js(__('vibe/nav.remove_from_history')));
                 }
                 this.itemCount = items.length;
                 if (container) {
@@ -149,7 +149,8 @@
     </div>
 </div>
 
-<script>
+@pushOnce('head', 'vibe-history-builder-script')
+<script data-navigate-once="true">
     if (!window.VibeHistoryBuilder) {
         window.VibeHistoryBuilder = {
             clockSvg: '<svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>',
@@ -171,9 +172,10 @@
                 });
                 return svg;
             },
-            render: function(wrapper, items, currentUrl, onDeleted) {
+            render: function(wrapper, items, currentUrl, onDeleted, removeLabel) {
                 if (!wrapper) return;
                 wrapper.replaceChildren();
+                var delLabel = removeLabel || (window.VibeCommonI18n && window.VibeCommonI18n.delete) || 'Remove from history';
                 var minCls = 'group-[.is-minified]/sheet:w-11 group-[.is-minified]/sheet:h-11 group-[.is-minified]/sheet:rounded-lg group-[.is-minified]/sheet:px-0 group-[.is-minified]/sheet:justify-center group-[.is-minified]/sheet:mx-auto';
                 items.forEach(function(item) {
                     var safeHref = (!window.VibeCore || window.VibeCore.isSafeUrl(item.url)) ? item.url : '#';
@@ -225,8 +227,8 @@
                     var delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.setAttribute('vibe:nav:history-delete', 'true');
-                    delBtn.title = '{{ __('vibe/nav.remove_from_history') }}';
-                    delBtn.setAttribute('aria-label', '{{ __('vibe/nav.remove_from_history') }}');
+                    delBtn.title = delLabel;
+                    delBtn.setAttribute('aria-label', delLabel);
                     delBtn.className = 'vibe-nav-history-delete inline-flex items-center justify-center size-5 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 ml-1 opacity-0 pointer-events-none group-hover/nav-item:opacity-100 group-hover/nav-item:pointer-events-auto group-focus-within/nav-item:opacity-100 group-focus-within/nav-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity duration-150 group-[.is-minified]/sheet:hidden cursor-pointer [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto';
                     delBtn.replaceChildren(window.VibeHistoryBuilder.createSvgIcon('size-3 pointer-events-none', [
                         ['path', { d: 'M19 5L5 19M19 19L5 5' }],
@@ -262,7 +264,10 @@
             }
         };
     }
+</script>
+@endPushOnce
 
+<script>
     (function() {
         try {
             var prefix = window.VIBE_PREFIX || 'vibe';
@@ -291,7 +296,7 @@
 
             var currentUrl = window.location.pathname + window.location.search;
             if (window.VibeHistoryBuilder) {
-                window.VibeHistoryBuilder.render(wrapper, items, currentUrl);
+                window.VibeHistoryBuilder.render(wrapper, items, currentUrl, null, @js(__('vibe/nav.remove_from_history')));
             }
 
             // Counter (anti-FOUC untuk teks "X / max")

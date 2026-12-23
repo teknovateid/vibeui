@@ -4,11 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\SalesMetric;
 use App\Models\User;
+use App\Support\DocsSearchCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
+    /**
+     * Return the memoized static menu & quick-action catalog for the global search modal.
+     */
+    public function catalog(Request $request): JsonResponse
+    {
+        $requestedLocale = (string) $request->query('locale', '');
+        $locale = in_array($requestedLocale, ['en', 'id'], true) ? $requestedLocale : app()->getLocale();
+
+        return response()
+            ->json(DocsSearchCatalog::forLocale($locale))
+            ->header('Cache-Control', 'public, max-age=300');
+    }
+
     /**
      * Search database records for the global search modal.
      */

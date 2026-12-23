@@ -155,3 +155,25 @@ test('collapsible nav sections share smooth grid transitions with inert collapse
     expect($pinnedHtml)->toContain('vibe-nav-collapsible')->not->toContain('vibe-nav-collapsible is-open');
     expect($historyHtml)->toContain('vibe-nav-collapsible')->not->toContain('vibe-nav-collapsible is-open');
 });
+
+test('nav group renders each child link once and reuses pin svg symbols without duplicating slot markup', function () {
+    $html = Blade::render(
+        <<<'BLADE'
+        <vibe:nav id="slim-nav" pinnable>
+            <vibe:nav.group title="Components" persist>
+                <vibe:nav.item href="/docs/blade/button">Button</vibe:nav.item>
+                <vibe:nav.item href="/docs/blade/badge">Badge</vibe:nav.item>
+            </vibe:nav.group>
+        </vibe:nav>
+        BLADE
+    );
+
+    expect(substr_count($html, ' href="/docs/blade/button"'))->toBe(1)
+        ->and(substr_count($html, ' href="/docs/blade/badge"'))->toBe(1)
+        ->and($html)->not->toContain('class="vibe-nav-group-flyout-content')
+        ->and($html)->toContain('id="vibe-nav-icon-pin-solid"')
+        ->and($html)->toContain('id="vibe-nav-icon-pin-outline"')
+        ->and($html)->toContain('<use href="#vibe-nav-icon-pin-solid" />')
+        ->and($html)->toContain('<use href="#vibe-nav-icon-pin-outline" />')
+        ->and($html)->toContain('data-nav-persist="group"');
+});
