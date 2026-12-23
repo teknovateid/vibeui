@@ -255,8 +255,13 @@ export function appearanceController() {
                     _pendingGlobalSave: false,
                     _debounceSaveTimer: null,
                     _listenersBound: false,
+                    _lastReadOnlyToastAt: 0,
                     isResettingGlobal: false,
                     isSavingStorageMode: false,
+
+                    get isReadOnlyGlobal() {
+                        return !this.canManageGlobal && (this.storageMode === 'global_only' || (this.isGlobalLocked && this.storageMode !== 'local_only'));
+                    },
 
 
                     presets: {
@@ -707,6 +712,11 @@ export function appearanceController() {
                         { id: 'custom', name: 'Custom' },
                     ],
                     reduceMotion: false,
+                    motionPage: true,
+                    motionFeel: 'popover',
+                    motionPreset: 'fadeUp',
+                    themeAnimation: 'curtain',
+                    _themePreviewToDark: true,
                     glassEffect: true,
                     copied: false,
 
@@ -994,6 +1004,18 @@ export function appearanceController() {
                             this.reduceMotion = !!parsed.reduceMotion;
                             this.motionActive = !this.reduceMotion;
                         }
+                        if (typeof parsed.motionPage !== 'undefined') {
+                            this.motionPage = !!parsed.motionPage;
+                        }
+                        if (typeof parsed.motionFeel === 'string' && ['popover', 'snappy', 'soft', 'outExpo'].includes(parsed.motionFeel)) {
+                            this.motionFeel = parsed.motionFeel;
+                        }
+                        if (typeof parsed.motionPreset === 'string' && ['fadeUp', 'fadeIn', 'fadeDown', 'zoomIn', 'blurIn', 'flipUp', 'slideLeft', 'slideRight', 'popIn'].includes(parsed.motionPreset)) {
+                            this.motionPreset = parsed.motionPreset;
+                        }
+                        if (typeof parsed.themeAnimation === 'string' && ['curtain', 'shutter', 'diagonal', 'wipe'].includes(parsed.themeAnimation)) {
+                            this.themeAnimation = parsed.themeAnimation;
+                        }
                         if (typeof parsed.glassEffect !== 'undefined') this.glassEffect = !!parsed.glassEffect;
                     },
 
@@ -1046,6 +1068,7 @@ export function appearanceController() {
 
                         this.updateIsDarkNow();
                         this.syncActiveModeValues();
+                        this.syncMotionEngine();
 
                         const shouldBeDark = this.mode === 'dark' || (this.mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
                         if (document.documentElement.classList.contains('dark') !== shouldBeDark) {
@@ -1082,6 +1105,11 @@ export function appearanceController() {
                             });
 
                             window.addEventListener('pagehide', () => {
+                                if (!this.$el || !this.$el.isConnected) return;
+                                this.flushPendingGlobalSave();
+                            });
+
+                            window.addEventListener('beforeunload', () => {
                                 if (!this.$el || !this.$el.isConnected) return;
                                 this.flushPendingGlobalSave();
                             });
@@ -1718,6 +1746,7 @@ export function appearanceController() {
                         this.mode = newMode;
                         this.updateIsDarkNow();
                         this.syncActiveModeValues();
+                        this.syncMotionEngine();
                         if (window.VibeTheme) {
                             window.VibeTheme.setMode(newMode, event);
                         } else {
@@ -1894,6 +1923,19 @@ export function appearanceController() {
                         }
                     },
 
+                    syncMotionEngine() {
+                        const root = document.documentElement;
+                        root.classList.toggle('vibe-reduce-motion', !!this.reduceMotion);
+                        root.classList.toggle('vibe-no-page-motion', !this.motionPage);
+                        window.VibeMotion?.configure?.({
+                            enabled: !this.reduceMotion,
+                            page: !!this.motionPage,
+                            feel: this.motionFeel,
+                            preset: this.motionPreset,
+                        });
+                        window.VibeTheme?.setAnimation?.(this.themeAnimation);
+                    },
+
                     toggleMotion(val) {
                         if (typeof val !== 'undefined') {
                             this.motionActive = !!val;
@@ -1902,7 +1944,111 @@ export function appearanceController() {
                         }
                         this.reduceMotion = !this.motionActive;
                         this.applyTheme();
-                        this.notify(this.reduceMotion ? 'reduced_motion_on' : 'reduced_motion_off', this.reduceMotion ? 'Reduced motion enabled.' : 'Smooth animation enabled.');
+                        if (this.motionActive) {
+                            this.$nextTick?.(() => this.replayMotionPreview());
+                        }
+                        this.notify(this.reduceMotion ? 'reduced_motion_on' : 'reduced_motion_off', this.reduceMotion ? 'Reduced motion enabled.' : 'VibeMotion enabled.');
+                    },
+
+                    togglePageMotion(val) {
+                        this.motionPage = typeof val !== 'undefined' ? !!val : !this.motionPage;
+                        this.applyTheme();
+                        this.notify(this.motionPage ? 'motion_page_on' : 'motion_page_off', this.motionPage ? 'Page & scroll motion enabled.' : 'Page & scroll motion disabled.');
+                    },
+
+                    selectMotionFeel(feel) {
+                        if (!['popover', 'snappy', 'soft', 'outExpo'].includes(feel)) return;
+                        this.motionFeel = feel;
+                        this.applyTheme();
+                        if (this.$refs?.motionFeelPreview && window.VibeMotion && this.motionActive) {
+                            window.VibeMotion.preset('pop', this.$refs.motionFeelPreview, { ease: feel });
+                        }
+                        this.replayMotionPreview();
+                        const feelLabel = this.i18n?.motion_feels?.[feel] || feel;
+                        this.notify('motion_feel_updated', `Motion feel: ${feelLabel}`, { feel: feelLabel });
+                    },
+
+                    selectMotionPreset(preset) {
+                        const valid = ['fadeUp', 'fadeIn', 'fadeDown', 'zoomIn', 'blurIn', 'flipUp', 'slideLeft', 'slideRight', 'popIn'];
+                        if (!valid.includes(preset)) return;
+                        this.motionPreset = preset;
+                        this.applyTheme();
+                        this.replayMotionPreview();
+                        const presetLabel = this.motionPresetName(preset);
+                        this.notify('motion_preset_updated', `Entrance animation: ${presetLabel}`, { preset: presetLabel });
+                    },
+
+                    motionPresetName(preset = this.motionPreset) {
+                        const entry = this.motionPresetsI18n?.[preset];
+                        if (entry && typeof entry === 'object' && entry.name) {
+                            return entry.name;
+                        }
+                        return typeof entry === 'string' ? entry : preset;
+                    },
+
+                    replayMotionPreview() {
+                        if (!this.motionActive || !this.$refs?.motionPresetPreview || !window.VibeMotion) return;
+                        window.VibeMotion.preset(this.motionPreset, this.$refs.motionPresetPreview, { ease: this.motionFeel });
+                    },
+
+                    selectThemeAnimation(anim) {
+                        if (!['curtain', 'shutter', 'diagonal', 'wipe'].includes(anim)) return;
+                        this.themeAnimation = anim;
+                        this.applyTheme();
+                        this.previewThemeAnimation(anim);
+                        const animEntry = this.themeAnimationsI18n?.[anim];
+                        const animLabel = (animEntry && typeof animEntry === 'object' ? animEntry.name : animEntry) || anim;
+                        this.notify('theme_animation_updated', `Theme transition: ${animLabel}`, { animation: animLabel });
+                    },
+
+                    previewThemeAnimation(anim = this.themeAnimation) {
+                        const overlay = this.$refs?.themeAnimOverlay;
+                        if (!overlay || typeof overlay.animate !== 'function') return;
+                        const valid = ['curtain', 'shutter', 'diagonal', 'wipe'];
+                        const resolvedAnim = valid.includes(anim) ? anim : 'curtain';
+                        const toDark = !this._themePreviewToDark;
+                        this._themePreviewToDark = toDark;
+
+                        const base = this.$refs?.themeAnimBase;
+                        if (base) {
+                            base.style.backgroundColor = toDark ? '#ffffff' : '#18181b';
+                            base.style.color = toDark ? '#09090b' : '#fafafa';
+                        }
+                        overlay.style.backgroundColor = toDark ? '#18181b' : '#ffffff';
+                        overlay.style.color = toDark ? '#fafafa' : '#09090b';
+                        overlay.style.opacity = '1';
+
+                        if (this.reduceMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+                            overlay.style.clipPath = 'inset(0 0 0 0)';
+                            return;
+                        }
+
+                        let clipPathFrames;
+                        if (resolvedAnim === 'shutter') {
+                            clipPathFrames = ['inset(0 50% 0 50%)', 'inset(0 0 0 0)'];
+                        } else if (resolvedAnim === 'diagonal') {
+                            clipPathFrames = toDark
+                                ? ['polygon(0 0, 0 0, 0 0, 0 0)', 'polygon(0 0, 200% 0, 0 200%, 0 0)']
+                                : ['polygon(100% 0, 100% 0, 100% 0, 100% 0)', 'polygon(100% 0, -100% 0, 100% 200%, 100% 0)'];
+                        } else if (resolvedAnim === 'wipe') {
+                            clipPathFrames = ['inset(0 0 0 100%)', 'inset(0 0 0 0)'];
+                        } else {
+                            clipPathFrames = toDark
+                                ? ['inset(0 0 100% 0)', 'inset(0 0 0 0)']
+                                : ['inset(100% 0 0 0)', 'inset(0 0 0 0)'];
+                        }
+
+                        overlay.getAnimations?.().forEach((a) => a.cancel());
+                        const ctrl = overlay.animate(
+                            { clipPath: clipPathFrames },
+                            { duration: 650, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'forwards' },
+                        );
+                        ctrl.finished?.then?.(() => {
+                            if (base && overlay.isConnected) {
+                                base.style.backgroundColor = toDark ? '#18181b' : '#ffffff';
+                                base.style.color = toDark ? '#fafafa' : '#09090b';
+                            }
+                        })?.catch?.(() => {});
                     },
 
                     toggleGlassEffect(val) {
@@ -2028,8 +2174,14 @@ export function appearanceController() {
                         this.selectedFontName = 'Figtree';
                         this.selectedFontValue = "'Figtree', ui-sans-serif, system-ui, sans-serif";
                         this.tablesView = 'default';
+                        this.motionActive = true;
                         this.reduceMotion = false;
+                        this.motionPage = true;
+                        this.motionFeel = 'popover';
+                        this.motionPreset = 'fadeUp';
+                        this.themeAnimation = 'curtain';
                         this.glassEffect = true;
+                        this.syncMotionEngine();
 
                         this.syncActiveModeValues();
 
@@ -2901,13 +3053,22 @@ export function appearanceController() {
                             `;
                         }
 
-                        // Reduced motion
+                        // Reduced motion (disable spatial keyframes & page transitions without global 0.01ms override)
                         if (this.reduceMotion) {
                             css += `
-                                *, *::before, *::after {
-                                    animation-duration: 0.01ms !important;
-                                    animation-iteration-count: 1 !important;
-                                    transition-duration: 0.01ms !important;
+                                .page-enter,
+                                .animate-vibe-fade-up,
+                                .animate-vibe-translate-fade-up,
+                                .animate-vibe-shake,
+                                .animate-vibe-pop,
+                                .animate-vibe-bounce,
+                                .animate-vibe-pulse,
+                                .animate-vibe-wobble,
+                                .animate-vibe-dismiss-pop,
+                                [class*="animate-vibe-slide-"] {
+                                    animation: none !important;
+                                    transform: none !important;
+                                    translate: none !important;
                                 }
                             `;
                         }
@@ -2944,6 +3105,7 @@ export function appearanceController() {
                         const css = this.buildThemeCss();
 
                         syncOverrideStyleElement(styleId, css);
+                        this.syncMotionEngine();
 
                         // Sinkronkan ke ThemeManager agar persisten lintas navigasi
                         if (window.VibeTheme && typeof window.VibeTheme.setCssOverride === 'function') {
@@ -2990,6 +3152,10 @@ export function appearanceController() {
                             selectedFontValue: this.selectedFontValue,
                             tablesView: this.tablesView,
                             reduceMotion: this.reduceMotion,
+                            motionPage: this.motionPage,
+                            motionFeel: this.motionFeel,
+                            motionPreset: this.motionPreset,
+                            themeAnimation: this.themeAnimation,
                             glassEffect: this.glassEffect,
                         };
 
@@ -3041,11 +3207,22 @@ export function appearanceController() {
                         if (!this.canManageGlobal) return;
                         if (this._debounceSaveTimer) {
                             clearTimeout(this._debounceSaveTimer);
+                            this._debounceSaveTimer = null;
+                        }
+                        const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+                        const isContinuousInput = !!(
+                            activeEl
+                            && activeEl.tagName === 'INPUT'
+                            && ['text', 'color', 'range', 'search'].includes(activeEl.type)
+                        );
+                        if (!isContinuousInput) {
+                            this.saveGlobalSettings(true);
+                            return;
                         }
                         this._debounceSaveTimer = setTimeout(() => {
                             this._debounceSaveTimer = null;
                             this.saveGlobalSettings(true);
-                        }, 250);
+                        }, 180);
                     },
 
                     flushPendingGlobalSave() {
@@ -3105,6 +3282,7 @@ export function appearanceController() {
 
                         this.updateIsDarkNow();
                         this.syncActiveModeValues();
+                        this.syncMotionEngine();
                         this.applyTheme(true);
                     },
 
@@ -3247,6 +3425,7 @@ export function appearanceController() {
 
                             const response = await fetch('/vibe-api/theme/global', {
                                 method: 'POST',
+                                keepalive: true,
                                 headers: {
                                     'Content-Type': 'application/json',
                                     'Accept': 'application/json',
@@ -3372,6 +3551,7 @@ export function appearanceController() {
 
                         this.updateIsDarkNow();
                         this.syncActiveModeValues();
+                        this.syncMotionEngine();
                         this.applyTheme(true);
                         this.notify('local_reset_msg', 'Local preferences reset to global theme defaults.', {}, 'success', this.t('local_reset_title', 'Preferences Reset'));
                     },
@@ -3385,6 +3565,16 @@ export function appearanceController() {
                     },
 
                     notify(keyOrText, fallback = '', replacements = {}, type = 'info', title = null) {
+                        if (this.isReadOnlyGlobal && !['css_copied', 'css_copied_title', 'css_copy_failed', 'auto_contrast_title', 'read_only_preview', 'theme_mode'].includes(keyOrText)) {
+                            const now = Date.now();
+                            if (now - (this._lastReadOnlyToastAt || 0) < 3000) return;
+                            this._lastReadOnlyToastAt = now;
+                            keyOrText = 'read_only_preview';
+                            fallback = 'Preview only (not saved). Sign in to save global theme changes.';
+                            replacements = {};
+                            type = 'warning';
+                            title = this.t('read_only_banner_title', 'Global theme is enforced (Read-only)');
+                        }
                         if (window.vibeToast) {
                             let text = keyOrText;
                             if (this.i18n && this.i18n[keyOrText]) {

@@ -108,6 +108,13 @@ export type MotionSequenceStep =
           wait?: boolean;
       };
 
+export interface VibeMotionRuntimeConfig {
+    enabled: boolean;
+    page: boolean;
+    feel: 'popover' | 'snappy' | 'soft' | 'outExpo';
+    preset: MotionPresetName;
+}
+
 export interface VibeMotionApi {
     EASE: {
         outExpo: number[];
@@ -121,6 +128,13 @@ export interface VibeMotionApi {
         soft: MotionOptions;
         sheet: MotionOptions;
     };
+    configure: (opts?: {
+        enabled?: boolean | null;
+        page?: boolean | null;
+        feel?: 'popover' | 'snappy' | 'soft' | 'outExpo' | null;
+        preset?: MotionPresetName | null;
+    }) => VibeMotionRuntimeConfig;
+    getConfig: () => VibeMotionRuntimeConfig;
     isReducedMotion: () => boolean;
     animate: (target: unknown, keyframes: unknown, options?: MotionOptions) => MotionControl;
     fadeIn: (target: MotionTarget, opts?: MotionOptions) => MotionControlGroup;
@@ -157,12 +171,14 @@ export interface VibeMotionApi {
     ) => () => void;
     countTo: (target: MotionTarget, from?: number | string, to?: number | string, opts?: MotionCountOptions) => MotionControl | null;
     init: (root?: ParentNode | null) => () => void;
-    animatePage: (root?: ParentNode | null, opts?: { force?: boolean }) => () => void;
+    animatePage: (root?: ParentNode | null, opts?: { force?: boolean; deferFrame?: boolean }) => () => void;
     destroy: () => void;
 }
 
 export declare const MOTION_EASE: VibeMotionApi['EASE'];
 export declare const MOTION_SPRING: VibeMotionApi['SPRING'];
+export declare const configureMotion: VibeMotionApi['configure'];
+export declare const getMotionConfig: VibeMotionApi['getConfig'];
 export declare const isReducedMotion: VibeMotionApi['isReducedMotion'];
 export declare const safeAnimate: VibeMotionApi['animate'];
 export declare const playMotion: VibeMotionApi['play'];

@@ -175,6 +175,11 @@ describe('VibeMotion engine', () => {
             expect(typeof stop).toBe('function');
             expect(animateSpy).toHaveBeenCalled();
 
+            // Calling animatePage a second time without force should NOT re-run or cancel active blocks
+            const initialCalls = animateSpy.mock.calls.length;
+            VibeMotion.animatePage(document);
+            expect(animateSpy.mock.calls.length).toBe(initialCalls);
+
             animateSpy.mockClear();
             document.getElementById('docs-content')!.setAttribute('vibe:motion:page', 'false');
             VibeMotion.animatePage(document, { force: true });
@@ -182,6 +187,182 @@ describe('VibeMotion engine', () => {
             stop();
         } finally {
             Element.prototype.animate = originalAnimate;
+        }
+    });
+
+    it('clears inline blur and opacity when blurIn is stopped and targets cohesive auth-container blocks', async () => {
+        document.body.innerHTML = `
+            <div class="layout-root layout-auth-card">
+                <div class="auth-container">
+                    <div class="brand-header">Logo</div>
+                    <div class="vibe-card auth-card">
+                        <main id="vibe-main-content">
+                            <div class="space-y-5">
+                                <div class="space-y-1">Heading</div>
+                                <form>Form</form>
+                            </div>
+                        </main>
+                    </div>
+                    <div class="auth-footer">Footer</div>
+                </div>
+            </div>
+        `;
+
+        const animatedTargets: Element[] = [];
+        const animateSpy = vi.fn().mockImplementation(function (this: HTMLElement) {
+            animatedTargets.push(this);
+            return {
+                finished: Promise.resolve(),
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+            };
+        });
+        const originalAnimate = Element.prototype.animate;
+        const originalAnimation = (globalThis as Record<string, unknown>).Animation;
+        const originalKeyframeEffect = (globalThis as Record<string, unknown>).KeyframeEffect;
+
+        (globalThis as Record<string, unknown>).KeyframeEffect = class {
+            target: Element;
+            constructor(el: Element) {
+                this.target = el;
+                animatedTargets.push(el);
+            }
+            getTiming() {
+                return {};
+            }
+            getKeyframes() {
+                return [];
+            }
+        };
+        (globalThis as Record<string, unknown>).Animation = class {
+            effect: unknown;
+            finished = Promise.resolve();
+            constructor(effect: unknown) {
+                this.effect = effect;
+            }
+            play() {}
+            cancel() {}
+            pause() {}
+            commitStyles() {}
+            addEventListener() {}
+        };
+        Element.prototype.animate = animateSpy as unknown as typeof Element.prototype.animate;
+
+        try {
+            VibeMotion.configure({ enabled: true, page: true, feel: 'popover', preset: 'blurIn' });
+
+            const targetEl = document.querySelector('.auth-card') as HTMLElement;
+            const ctrl = VibeMotion.preset('blurIn', targetEl, { ease: 'popover' });
+            await Promise.resolve();
+            targetEl.style.filter = 'blur(6px)';
+            targetEl.style.opacity = '0.2';
+            ctrl.stop();
+            expect(targetEl.style.filter).toBe('');
+            expect(targetEl.style.opacity).toBe('');
+
+            animatedTargets.length = 0;
+            const stopPage = VibeMotion.animatePage(document, { force: true });
+            await Promise.resolve();
+            expect(animatedTargets).toContain(targetEl);
+            expect(animatedTargets).not.toContain(document.querySelector('form'));
+            stopPage();
+            expect(targetEl.style.filter).toBe('');
+            expect(targetEl.style.opacity).toBe('');
+        } finally {
+            VibeMotion.configure({ enabled: null, page: null, feel: null, preset: null });
+            Element.prototype.animate = originalAnimate;
+            (globalThis as Record<string, unknown>).Animation = originalAnimation;
+            (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+        }
+    });
+
+    it('defers initial and navigated page entrances to painted frame, includes docs TOC aside, and restores opacity on cancel', async () => {
+        document.body.innerHTML = `
+            <main id="vibe-main-content">
+                <div class="grid grid-cols-12">
+                    <div id="docs-content">
+                        <header>Title</header>
+                        <div class="vibe-preview">Preview</div>
+                    </div>
+                    <aside>TOC</aside>
+                </div>
+            </main>
+        `;
+
+        const animatedEls: Element[] = [];
+        const originalAnimate = Element.prototype.animate;
+        const originalAnimation = (globalThis as Record<string, unknown>).Animation;
+        const originalKeyframeEffect = (globalThis as Record<string, unknown>).KeyframeEffect;
+
+        (globalThis as Record<string, unknown>).KeyframeEffect = class {
+            target: Element;
+            constructor(el: Element) {
+                this.target = el;
+                animatedEls.push(el);
+            }
+            getTiming() {
+                return {};
+            }
+            getKeyframes() {
+                return [];
+            }
+        };
+        (globalThis as Record<string, unknown>).Animation = class {
+            effect: unknown;
+            finished = Promise.resolve();
+            constructor(effect: unknown) {
+                this.effect = effect;
+            }
+            play() {}
+            cancel() {}
+            pause() {}
+            commitStyles() {}
+            addEventListener() {}
+        };
+        Element.prototype.animate = vi.fn().mockImplementation(function (this: Element) {
+            animatedEls.push(this);
+            return {
+                finished: Promise.resolve(),
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+            };
+        }) as unknown as typeof Element.prototype.animate;
+
+        vi.useFakeTimers();
+
+        try {
+            const header = document.querySelector('header') as HTMLElement;
+            const aside = document.querySelector('aside') as HTMLElement;
+
+            // Cancel before double-rAF completes -> pre-hidden opacity must restore immediately
+            const stopCancelled = VibeMotion.animatePage(document, { deferFrame: true });
+            expect(header.style.opacity).toBe('0.001');
+            expect(aside.style.opacity).toBe('0.001');
+            expect(animatedEls.length).toBe(0);
+            stopCancelled();
+            expect(header.style.opacity).toBe('');
+            expect(aside.style.opacity).toBe('');
+
+            // Normal completion across 2 animation frames starts WAAPI on #docs-content blocks + <aside>
+            const stop = VibeMotion.animatePage(document, { force: true, deferFrame: true });
+            expect(header.style.opacity).toBe('0.001');
+            expect(animatedEls.length).toBe(0);
+
+            await vi.advanceTimersByTimeAsync(120);
+
+            expect(header.style.opacity).toBe('');
+            expect(aside.style.opacity).toBe('');
+            expect(animatedEls).toContain(header);
+            expect(animatedEls).toContain(aside);
+            stop();
+            await vi.advanceTimersByTimeAsync(20);
+        } finally {
+            vi.useRealTimers();
+            Element.prototype.animate = originalAnimate;
+            (globalThis as Record<string, unknown>).Animation = originalAnimation;
+            (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
         }
     });
 });

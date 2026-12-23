@@ -18,7 +18,7 @@
             <vibe:tabs selected="appearance" variant="sidebar" class="md:min-h-155">
                 @include('[path].settings.tabs', ['active' => 'appearance'])
 
-                <div class="flex-1 min-w-0 p-4 sm:p-6 space-y-8" 
+                <div class="flex-1 min-w-0 p-4 sm:p-6 space-y-8"
                     x-data="Object.assign(appearanceController(), {
                         styleNames: @js(__('vibe/settings.appearance.style_names')),
                         radiiLabels: @js(__('vibe/settings.appearance.radii_labels')),
@@ -26,6 +26,8 @@
                         semanticPresetsI18n: @js(__('vibe/settings.appearance.semantic_presets')),
                         chartPresetsI18n: @js(__('vibe/settings.appearance.chart_presets')),
                         fontsI18n: @js(__('vibe/settings.appearance.fonts_desc')),
+                        motionPresetsI18n: @js(__('vibe/settings.appearance.motion_presets')),
+                        themeAnimationsI18n: @js(__('vibe/settings.appearance.theme_animations')),
                         storageModesI18n: @js(__('vibe/settings.appearance.storage_modes')),
                         appearanceTabs: @js(__('vibe/settings.appearance.tabs')),
                         i18n: @js(__('vibe/settings.appearance.toasts')),
@@ -53,7 +55,7 @@
                             { prop: 'semanticCustomInfo', token: '--info', label: @js(__('vibe/settings.appearance.status_info_bg')) },
                             { prop: 'semanticCustomInfoFg', token: '--info-foreground', label: @js(__('vibe/settings.appearance.status_info_fg')) },
                         ],
-                    })" 
+                    })"
                     x-init="init()"
                 >
                     {{-- Header with Status --}}
@@ -74,10 +76,35 @@
                                         {{ __('vibe/settings.appearance.local_only_badge') }}
                                     </vibe:badge>
                                 </template>
+                                <template x-if="isSavingGlobal">
+                                    <vibe:badge variant="secondary" class="rounded-full">
+                                        {{ __('vibe/settings.appearance.saving_badge') }}
+                                    </vibe:badge>
+                                </template>
                             </div>
                             <p class="mt-1 text-muted-foreground text-sm leading-relaxed">
                                 {{ __('vibe/settings.appearance.header_desc') }}
                             </p>
+                        </div>
+
+                        {{-- Read-only Global Enforcement Notice --}}
+                        <div x-show="isReadOnlyGlobal" x-cloak class="rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-0.5 text-sm">
+                                <div class="font-semibold text-foreground">{{ __('vibe/settings.appearance.read_only_banner_title') }}</div>
+                                <p class="text-xs text-muted-foreground leading-relaxed">{{ __('vibe/settings.appearance.read_only_banner_desc') }}</p>
+                            </div>
+                            @if (Route::has('dev.login.demo'))
+                                <form method="POST" action="{{ route('dev.login.demo') }}" class="shrink-0">
+                                    @csrf
+                                    <vibe:button type="submit" variant="secondary">
+                                        {{ __('vibe/settings.appearance.read_only_sign_in_demo') }}
+                                    </vibe:button>
+                                </form>
+                            @elseif (Route::has('login'))
+                                <vibe:button :href="route('login')" variant="secondary" class="shrink-0">
+                                    {{ __('vibe/settings.appearance.read_only_sign_in') }}
+                                </vibe:button>
+                            @endif
                         </div>
 
                         {{-- Global Lock & Updated At Banner --}}
@@ -99,7 +126,7 @@
                         <div
                             role="tablist"
                             aria-label="{{ __('vibe/settings.appearance.section_tabs_label') }}"
-                            class="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden whitespace-nowrap -mb-px"
+                            class="flex items-center gap-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden whitespace-nowrap -mb-px"
                         >
                             <template x-for="tabId in appearanceTabOrder" :key="tabId">
                                 <button
@@ -199,8 +226,8 @@
                             {{-- Preset Swatches --}}
                             <div class="flex items-center gap-2.5 flex-wrap">
                                 <template x-for="color in primaryColors" :key="color.hex">
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         @click="selectPrimaryColor(color.hex)"
                                         class="size-9 rounded-lg transition-all duration-150 cursor-pointer shrink-0 border border-border/40 shadow-2xs hover:scale-105 relative flex items-center justify-center"
                                         :style="{ backgroundColor: color.hex }"
@@ -218,25 +245,25 @@
                             <div class="flex flex-wrap items-center gap-3 pt-1">
                                 <span class="text-sm text-muted-foreground font-medium whitespace-nowrap shrink-0">{{ __('vibe/settings.appearance.custom_color_label') }}</span>
                                 <div class="w-36 shrink-0">
-                                    <vibe:input 
-                                        prefix="#" 
-                                        x-model="customHexInput" 
-                                        @input="onHexInput($event.target.value)" 
-                                        class="font-mono font-semibold uppercase" 
-                                        placeholder="18181B" 
-                                        maxlength="6" 
+                                    <vibe:input
+                                        prefix="#"
+                                        x-model="customHexInput"
+                                        @input="onHexInput($event.target.value)"
+                                        class="font-mono font-semibold uppercase"
+                                        placeholder="18181B"
+                                        maxlength="6"
                                     />
                                 </div>
-                                <label 
-                                    class="relative size-10 rounded-lg border border-border/60 ring-1 ring-border/40 cursor-pointer shadow-xs transition-transform hover:scale-105 shrink-0 flex items-center justify-center overflow-hidden" 
+                                <label
+                                    class="relative size-10 rounded-lg border border-border/60 ring-1 ring-border/40 cursor-pointer shadow-xs transition-transform hover:scale-105 shrink-0 flex items-center justify-center overflow-hidden"
                                     :style="{ backgroundColor: customHex, borderColor: customHex, '--tw-ring-color': customHex }"
                                     :title="@js(__('vibe/settings.appearance.color_picker_title'))"
                                 >
-                                    <input 
-                                        type="color" 
-                                        x-model="customHex" 
-                                        @input.debounce.50ms="onColorPickerChange($event.target.value)" 
-                                        class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                    <input
+                                        type="color"
+                                        x-model="customHex"
+                                        @input.debounce.50ms="onColorPickerChange($event.target.value)"
+                                        class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                     />
                                 </label>
                             </div>
@@ -271,7 +298,7 @@
                                             <vibe:button
                                                 type="button"
                                                 variant="plain"
-                                                
+
                                                 @click="setPrimaryFgMode('auto')"
                                                 x-bind:class="primaryFgMode === 'auto' ? 'bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50'"
                                             >
@@ -280,7 +307,7 @@
                                             <vibe:button
                                                 type="button"
                                                 variant="plain"
-                                                
+
                                                 @click="setPrimaryFgMode('custom')"
                                                 x-bind:class="primaryFgMode === 'custom' ? 'bg-muted text-card-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-card-foreground hover:bg-muted/50'"
                                             >
@@ -328,12 +355,12 @@
                         <div class="xl:col-span-8 space-y-4 w-full min-w-0">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
                                 {{-- Card 1: System preference --}}
-                                <button 
-                                    type="button" 
-                                    @click="setMode('system', $event)" 
+                                <button
+                                    type="button"
+                                    @click="setMode('system', $event)"
                                     class="group text-left cursor-pointer transition-all duration-200"
                                 >
-                                    <div 
+                                    <div
                                         class="relative w-full aspect-16/10 rounded-xl border p-1.5 transition-all overflow-hidden bg-card"
                                         :class="mode === 'system' ? 'border-border ring-2 ring-primary/40 shadow-md' : 'border-border/80 hover:border-border hover:bg-muted/30'"
                                     >
@@ -377,12 +404,12 @@
                                 </button>
 
                                 {{-- Card 2: Light --}}
-                                <button 
-                                    type="button" 
-                                    @click="setMode('light', $event)" 
+                                <button
+                                    type="button"
+                                    @click="setMode('light', $event)"
                                     class="group text-left cursor-pointer transition-all duration-200"
                                 >
-                                    <div 
+                                    <div
                                         class="relative w-full aspect-16/10 rounded-xl border p-1.5 transition-all overflow-hidden bg-card"
                                         :class="mode === 'light' ? 'border-border ring-2 ring-primary/40 shadow-md' : 'border-border/80 hover:border-border hover:bg-muted/30'"
                                     >
@@ -417,12 +444,12 @@
                                 </button>
 
                                 {{-- Card 3: Dark --}}
-                                <button 
-                                    type="button" 
-                                    @click="setMode('dark', $event)" 
+                                <button
+                                    type="button"
+                                    @click="setMode('dark', $event)"
                                     class="group text-left cursor-pointer transition-all duration-200"
                                 >
-                                    <div 
+                                    <div
                                         class="relative w-full aspect-16/10 rounded-xl border p-1.5 transition-all overflow-hidden bg-card"
                                         :class="mode === 'dark' ? 'border-border ring-2 ring-primary/40 shadow-md' : 'border-border/80 hover:border-border hover:bg-muted/30'"
                                     >
@@ -467,12 +494,12 @@
                                         </svg>
                                     </div>
                                     <div class="flex-1 min-w-0">
-                                        <vibe:switch 
-                                            :label="__('vibe/settings.appearance.high_contrast_label')" 
-                                            :description="__('vibe/settings.appearance.high_contrast_desc')" 
-                                            labelPlacement="justify" 
-                                            x-model="highContrast" 
-                                            @change="toggleHighContrast($el.checked)" 
+                                        <vibe:switch
+                                            :label="__('vibe/settings.appearance.high_contrast_label')"
+                                            :description="__('vibe/settings.appearance.high_contrast_desc')"
+                                            labelPlacement="justify"
+                                            x-model="highContrast"
+                                            @change="toggleHighContrast($el.checked)"
                                         />
                                     </div>
                                 </div>
@@ -495,8 +522,8 @@
                         <div class="xl:col-span-8 space-y-4 w-full min-w-0">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <template x-for="surface in surfacePresets" :key="surface.id">
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         @click="selectSurfacePreset(surface.id)"
                                         class="h-full p-3 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer group"
                                         :class="selectedSurface === surface.id ? 'border-border bg-muted/60 ring-1 ring-primary/40 shadow-2xs' : 'border-border/80 bg-card hover:bg-muted/40'"
@@ -692,8 +719,8 @@
                             {{-- Preset Status Themes --}}
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                 <template x-for="st in semanticPresets" :key="st.id">
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         @click="selectSemanticPreset(st.id)"
                                         class="p-3.5 rounded-xl border text-left transition-all cursor-pointer group"
                                         :class="selectedSemantic === st.id ? 'border-border bg-muted/60 ring-1 ring-primary/40 shadow-2xs' : 'border-border/80 bg-card hover:bg-muted/40'"
@@ -816,10 +843,10 @@
                                 <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.sidebar_surface_style') }}</label>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                     <template x-for="st in sidebarStyles" :key="st.id">
-                                        <vibe:button 
-                                            type="button" 
-                                            variant="secondary" 
-                                             
+                                        <vibe:button
+                                            type="button"
+                                            variant="secondary"
+
                                             @click="selectSidebarStyle(st.id)"
                                             class="justify-center transition-all"
                                             x-bind:class="sidebarStyle === st.id ? 'border! border-border! bg-muted! text-foreground! font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border! border-border/80! bg-card/50! text-muted-foreground! hover:text-foreground! hover:bg-muted/40!'"
@@ -846,30 +873,30 @@
                                         </vibe:button>
                                     </div>
                                 </div>
-                                
+
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     {{-- Sidebar Background --}}
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.background_color') }} (<code class="text-xs font-mono">--sidebar</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: sidebarCustomBg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="sidebarCustomBg" 
-                                                    @input.debounce.50ms="onSidebarCustomBgChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="sidebarCustomBg"
+                                                    @input.debounce.50ms="onSidebarCustomBgChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="sidebarCustomBgInput" 
-                                                    @input="onSidebarCustomBgInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="sidebarCustomBgInput"
+                                                    @input="onSidebarCustomBgInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -879,24 +906,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.sidebar_fg') }} (<code class="text-xs font-mono">--sidebar-foreground</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: currentSidebarResolved.fg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    :value="currentSidebarResolved.fg" 
-                                                    @input.debounce.50ms="setModeColorValue('sidebarCustomFg', $event.target.value, { sidebarFgMode: 'custom' })" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    :value="currentSidebarResolved.fg"
+                                                    @input.debounce.50ms="setModeColorValue('sidebarCustomFg', $event.target.value, { sidebarFgMode: 'custom' })"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="sidebarCustomFgInput" 
-                                                    @input="onModeColorInput('sidebarCustomFg', $event.target.value, { sidebarFgMode: 'custom' })" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="sidebarCustomFgInput"
+                                                    @input="onModeColorInput('sidebarCustomFg', $event.target.value, { sidebarFgMode: 'custom' })"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -906,24 +933,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.border_color') }} (<code class="text-xs font-mono">--sidebar-border</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: sidebarCustomBorder }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="sidebarCustomBorder" 
-                                                    @input.debounce.50ms="onSidebarCustomBorderChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="sidebarCustomBorder"
+                                                    @input.debounce.50ms="onSidebarCustomBorderChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="sidebarCustomBorderInput" 
-                                                    @input="onSidebarCustomBorderInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="sidebarCustomBorderInput"
+                                                    @input="onSidebarCustomBorderInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -935,31 +962,31 @@
                             <div class="space-y-1.5">
                                 <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.sidebar_border_mode_label') }}</label>
                                 <vibe:button.group variant="surface"  class="flex sm:inline-flex w-full sm:w-auto flex-wrap sm:flex-nowrap" aria-label="{{ __('vibe/settings.appearance.sidebar_border_mode_label') }}">
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectSidebarBorderMode('default')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectSidebarBorderMode('default')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="sidebarBorderMode === 'default' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
                                         {{ __('vibe/settings.appearance.border_mode.default') }}
                                     </vibe:button>
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectSidebarBorderMode('none')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectSidebarBorderMode('none')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="sidebarBorderMode === 'none' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
                                         {{ __('vibe/settings.appearance.border_mode.none') }}
                                     </vibe:button>
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectSidebarBorderMode('high')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectSidebarBorderMode('high')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="sidebarBorderMode === 'high' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
@@ -988,10 +1015,10 @@
                                 <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.nav_style_label') }}</label>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                     <template x-for="st in navStyles" :key="st.id">
-                                        <vibe:button 
-                                            type="button" 
-                                            variant="secondary" 
-                                             
+                                        <vibe:button
+                                            type="button"
+                                            variant="secondary"
+
                                             @click="selectNavStyle(st.id)"
                                             class="justify-center transition-all"
                                             x-bind:class="navStyle === st.id ? 'border! border-border! bg-muted! text-foreground! font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border! border-border/80! bg-card/50! text-muted-foreground! hover:text-foreground! hover:bg-muted/40!'"
@@ -1005,30 +1032,30 @@
                             {{-- Custom Nav Color Pickers (Shown when style is 'custom') --}}
                             <vibe:card x-show="navStyle === 'custom'" x-cloak class="p-4 border border-border/80 bg-muted/30 space-y-3">
                                 <span class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.nav_custom_title') }}</span>
-                                
+
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     {{-- Nav Active Bg --}}
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.nav_active_bg') }} (<code class="text-xs font-mono">--nav-active-bg</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: navCustomActiveBg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="navCustomActiveBg" 
-                                                    @input.debounce.50ms="onNavCustomActiveBgChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="navCustomActiveBg"
+                                                    @input.debounce.50ms="onNavCustomActiveBgChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="navCustomActiveBgInput" 
-                                                    @input="onNavCustomActiveBgInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="navCustomActiveBgInput"
+                                                    @input="onNavCustomActiveBgInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1038,24 +1065,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.nav_active_fg') }} (<code class="text-xs font-mono">--nav-active-fg</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: navCustomActiveFg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="navCustomActiveFg" 
-                                                    @input.debounce.50ms="onNavCustomActiveFgChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="navCustomActiveFg"
+                                                    @input.debounce.50ms="onNavCustomActiveFgChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="navCustomActiveFgInput" 
-                                                    @input="onNavCustomActiveFgInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="navCustomActiveFgInput"
+                                                    @input="onNavCustomActiveFgInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1065,24 +1092,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.nav_indicator') }} (<code class="text-xs font-mono">--nav-indicator</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: navCustomIndicator }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="navCustomIndicator" 
-                                                    @input.debounce.50ms="onNavCustomIndicatorChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="navCustomIndicator"
+                                                    @input.debounce.50ms="onNavCustomIndicatorChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="navCustomIndicatorInput" 
-                                                    @input="onNavCustomIndicatorInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="navCustomIndicatorInput"
+                                                    @input="onNavCustomIndicatorInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1092,24 +1119,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.nav_hover_bg') }} (<code class="text-xs font-mono">--nav-hover-bg</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: navCustomHoverBg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="navCustomHoverBg" 
-                                                    @input.debounce.50ms="setModeColorValue('navCustomHoverBg', $event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="navCustomHoverBg"
+                                                    @input.debounce.50ms="setModeColorValue('navCustomHoverBg', $event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="navCustomHoverBgInput" 
-                                                    @input="onModeColorInput('navCustomHoverBg', $event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="navCustomHoverBgInput"
+                                                    @input="onModeColorInput('navCustomHoverBg', $event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1119,24 +1146,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.nav_hover_fg') }} (<code class="text-xs font-mono">--nav-hover-fg</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: navCustomHoverFg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="navCustomHoverFg" 
-                                                    @input.debounce.50ms="setModeColorValue('navCustomHoverFg', $event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="navCustomHoverFg"
+                                                    @input.debounce.50ms="setModeColorValue('navCustomHoverFg', $event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="navCustomHoverFgInput" 
-                                                    @input="onModeColorInput('navCustomHoverFg', $event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="navCustomHoverFgInput"
+                                                    @input="onModeColorInput('navCustomHoverFg', $event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1148,31 +1175,31 @@
                             <div class="space-y-1.5">
                                 <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.nav_density_label') }}</label>
                                 <vibe:button.group variant="surface"  class="flex sm:inline-flex w-full sm:w-auto flex-wrap sm:flex-nowrap" aria-label="{{ __('vibe/settings.appearance.nav_density_label') }}">
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectNavDensity('compact')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectNavDensity('compact')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="navDensity === 'compact' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
                                         {{ __('vibe/settings.appearance.nav_density.compact') }}
                                     </vibe:button>
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectNavDensity('default')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectNavDensity('default')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="navDensity === 'default' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
                                         {{ __('vibe/settings.appearance.nav_density.default') }}
                                     </vibe:button>
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectNavDensity('relaxed')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectNavDensity('relaxed')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="navDensity === 'relaxed' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
@@ -1183,12 +1210,12 @@
 
                             {{-- Active Indicator Switch --}}
                             <vibe:card class="p-3.5 border border-border/80 bg-card">
-                                <vibe:switch 
-                                    :label="__('vibe/settings.appearance.nav_indicator_label')" 
-                                    :description="__('vibe/settings.appearance.nav_indicator_desc')" 
-                                    labelPlacement="justify" 
-                                    x-model="navIndicator" 
-                                    @change="toggleNavIndicator($el.checked)" 
+                                <vibe:switch
+                                    :label="__('vibe/settings.appearance.nav_indicator_label')"
+                                    :description="__('vibe/settings.appearance.nav_indicator_desc')"
+                                    labelPlacement="justify"
+                                    x-model="navIndicator"
+                                    @change="toggleNavIndicator($el.checked)"
                                 />
                             </vibe:card>
                         </div>
@@ -1209,12 +1236,12 @@
                         <div class="xl:col-span-8 space-y-4 w-full min-w-0">
                             {{-- Header Blur Glassmorphism Switch --}}
                             <vibe:card class="p-3.5 border border-border/80 bg-card">
-                                <vibe:switch 
-                                    :label="__('vibe/settings.appearance.header_blur_label')" 
-                                    :description="__('vibe/settings.appearance.header_blur_desc')" 
-                                    labelPlacement="justify" 
-                                    x-model="headerGlassEffect" 
-                                    @change="toggleHeaderGlassEffect($el.checked)" 
+                                <vibe:switch
+                                    :label="__('vibe/settings.appearance.header_blur_label')"
+                                    :description="__('vibe/settings.appearance.header_blur_desc')"
+                                    labelPlacement="justify"
+                                    x-model="headerGlassEffect"
+                                    @change="toggleHeaderGlassEffect($el.checked)"
                                 />
                             </vibe:card>
 
@@ -1223,10 +1250,10 @@
                                 <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.header_surface_style') }}</label>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                                     <template x-for="st in headerStyles" :key="st.id">
-                                        <vibe:button 
-                                            type="button" 
-                                            variant="secondary" 
-                                             
+                                        <vibe:button
+                                            type="button"
+                                            variant="secondary"
+
                                             @click="selectHeaderStyle(st.id)"
                                             class="justify-center transition-all"
                                             x-bind:class="headerStyle === st.id ? 'border! border-border! bg-muted! text-foreground! font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border! border-border/80! bg-card/50! text-muted-foreground! hover:text-foreground! hover:bg-muted/40!'"
@@ -1253,30 +1280,30 @@
                                         </vibe:button>
                                     </div>
                                 </div>
-                                
+
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     {{-- Header Background --}}
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.background_color') }} (<code class="text-xs font-mono">--header</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: headerCustomBg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="headerCustomBg" 
-                                                    @input.debounce.50ms="onHeaderCustomBgChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="headerCustomBg"
+                                                    @input.debounce.50ms="onHeaderCustomBgChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="headerCustomBgInput" 
-                                                    @input="onHeaderCustomBgInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="headerCustomBgInput"
+                                                    @input="onHeaderCustomBgInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1286,24 +1313,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.header_fg') }} (<code class="text-xs font-mono">--header-foreground</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: currentHeaderResolved.fg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    :value="currentHeaderResolved.fg" 
-                                                    @input.debounce.50ms="setModeColorValue('headerCustomFg', $event.target.value, { headerFgMode: 'custom' })" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    :value="currentHeaderResolved.fg"
+                                                    @input.debounce.50ms="setModeColorValue('headerCustomFg', $event.target.value, { headerFgMode: 'custom' })"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="headerCustomFgInput" 
-                                                    @input="onModeColorInput('headerCustomFg', $event.target.value, { headerFgMode: 'custom' })" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="headerCustomFgInput"
+                                                    @input="onModeColorInput('headerCustomFg', $event.target.value, { headerFgMode: 'custom' })"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1313,24 +1340,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.border_color') }} (<code class="text-xs font-mono">--header-border</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: headerCustomBorder }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="headerCustomBorder" 
-                                                    @input.debounce.50ms="onHeaderCustomBorderChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="headerCustomBorder"
+                                                    @input.debounce.50ms="onHeaderCustomBorderChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="headerCustomBorderInput" 
-                                                    @input="onHeaderCustomBorderInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="headerCustomBorderInput"
+                                                    @input="onHeaderCustomBorderInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1342,31 +1369,31 @@
                             <div class="space-y-1.5">
                                 <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.header_border_mode_label') }}</label>
                                 <vibe:button.group variant="surface"  class="flex sm:inline-flex w-full sm:w-auto flex-wrap sm:flex-nowrap" aria-label="{{ __('vibe/settings.appearance.header_border_mode_label') }}">
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectHeaderBorderMode('default')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectHeaderBorderMode('default')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="headerBorderMode === 'default' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
                                         {{ __('vibe/settings.appearance.border_mode.default') }}
                                     </vibe:button>
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectHeaderBorderMode('none')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectHeaderBorderMode('none')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="headerBorderMode === 'none' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
                                         {{ __('vibe/settings.appearance.border_mode.none') }}
                                     </vibe:button>
-                                    <vibe:button 
-                                        type="button" 
-                                        variant="plain" 
-                                         
-                                        @click="selectHeaderBorderMode('high')" 
+                                    <vibe:button
+                                        type="button"
+                                        variant="plain"
+
+                                        @click="selectHeaderBorderMode('high')"
                                         class="flex-1 sm:flex-initial justify-center"
                                         x-bind:class="headerBorderMode === 'high' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
                                     >
@@ -1398,8 +1425,8 @@
                         <div class="xl:col-span-8 space-y-4 w-full min-w-0">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <template x-for="ch in chartPresets" :key="ch.id">
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         @click="selectChartPreset(ch.id)"
                                         class="p-3.5 rounded-xl border text-left transition-all cursor-pointer group"
                                         :class="selectedChartPreset === ch.id ? 'border-border bg-muted/60 ring-1 ring-primary/40 shadow-2xs' : 'border-border/80 bg-card hover:bg-muted/40'"
@@ -1436,13 +1463,13 @@
                         <div class="xl:col-span-8 space-y-3 w-full min-w-0">
                             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                                 <template x-for="r in radii" :key="r.value">
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         @click="selectRadius(r.value)"
                                         class="p-3 rounded-xl border text-left flex flex-col items-center gap-2 transition-all cursor-pointer group"
                                         :class="selectedRadius === r.value ? 'border-border bg-muted/60 ring-1 ring-primary/40 shadow-2xs' : 'border-border/80 bg-card hover:bg-muted/40'"
                                     >
-                                        <div 
+                                        <div
                                             class="size-9 border-2 border-dashed transition-all"
                                             :class="selectedRadius === r.value ? 'border-primary bg-primary/15' : 'border-muted-foreground/40 bg-muted/40'"
                                             :style="{ borderRadius: r.value }"
@@ -1469,8 +1496,8 @@
                         <div class="xl:col-span-8 space-y-3 w-full min-w-0">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup">
                                 <template x-for="f in fonts" :key="f.name">
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         @click="selectFont(f.name, f.value)"
                                         role="radio"
                                         :aria-checked="(selectedFontName === f.name).toString()"
@@ -1488,7 +1515,7 @@
                                             </span>
                                         </div>
 
-                                        <div 
+                                        <div
                                             class="size-4.5 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors"
                                             :class="selectedFontName === f.name ? 'border-primary bg-primary text-primary-foreground' : 'border-border/80 bg-muted/40'"
                                         >
@@ -1520,12 +1547,12 @@
                                 <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.table_density_label') }}</label>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                                     {{-- Default Card --}}
-                                    <button 
-                                        type="button" 
-                                        @click="setTablesView('default')" 
+                                    <button
+                                        type="button"
+                                        @click="setTablesView('default')"
                                         class="group text-left cursor-pointer transition-all duration-200"
                                     >
-                                        <div 
+                                        <div
                                             class="relative w-full aspect-16/10 rounded-xl border p-2 transition-all overflow-hidden bg-card"
                                             :class="tablesView === 'default' ? 'border-border ring-2 ring-primary/40 shadow-md' : 'border-border/80 hover:border-border hover:bg-muted/30'"
                                         >
@@ -1566,12 +1593,12 @@
                                     </button>
 
                                     {{-- Compact Card --}}
-                                    <button 
-                                        type="button" 
-                                        @click="setTablesView('compact')" 
+                                    <button
+                                        type="button"
+                                        @click="setTablesView('compact')"
                                         class="group text-left cursor-pointer transition-all duration-200"
                                     >
-                                        <div 
+                                        <div
                                             class="relative w-full aspect-16/10 rounded-xl border p-2 transition-all overflow-hidden bg-card"
                                             :class="tablesView === 'compact' ? 'border-border ring-2 ring-primary/40 shadow-md' : 'border-border/80 hover:border-border hover:bg-muted/30'"
                                         >
@@ -1620,11 +1647,11 @@
                                 <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.table_surface_style') }}</label>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                     <template x-for="st in tableStyles" :key="st.id">
-                                        <vibe:button 
-                                            type="button" 
-                                            variant="secondary" 
-                                             
-                                            @click="selectTableStyle(st.id)" 
+                                        <vibe:button
+                                            type="button"
+                                            variant="secondary"
+
+                                            @click="selectTableStyle(st.id)"
                                             class="justify-center transition-all cursor-pointer"
                                             x-bind:class="tableStyle === st.id ? 'border! border-border! bg-muted! text-foreground! font-semibold ring-1 ring-primary/40 shadow-2xs' : 'border! border-border/80! bg-card/50! text-muted-foreground! hover:text-foreground! hover:bg-muted/40!'"
                                             x-text="styleNames[st.id] || st.name"
@@ -1650,30 +1677,30 @@
                                         </vibe:button>
                                     </div>
                                 </div>
-                                
+
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                     {{-- Table Header Background --}}
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.table_header_bg') }} (<code class="text-xs font-mono">--table-header</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: tableCustomHeaderBg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="tableCustomHeaderBg" 
-                                                    @input.debounce.50ms="onTableCustomHeaderBgChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="tableCustomHeaderBg"
+                                                    @input.debounce.50ms="onTableCustomHeaderBgChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="tableCustomHeaderBgInput" 
-                                                    @input="onTableCustomHeaderBgInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="tableCustomHeaderBgInput"
+                                                    @input="onTableCustomHeaderBgInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1683,24 +1710,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.table_header_fg') }} (<code class="text-xs font-mono">--table-header-foreground</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: currentTableResolved.fg }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    :value="currentTableResolved.fg" 
-                                                    @input.debounce.50ms="setModeColorValue('tableCustomHeaderFg', $event.target.value, { tableFgMode: 'custom' })" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    :value="currentTableResolved.fg"
+                                                    @input.debounce.50ms="setModeColorValue('tableCustomHeaderFg', $event.target.value, { tableFgMode: 'custom' })"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="tableCustomHeaderFgInput" 
-                                                    @input="onModeColorInput('tableCustomHeaderFg', $event.target.value, { tableFgMode: 'custom' })" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="tableCustomHeaderFgInput"
+                                                    @input="onModeColorInput('tableCustomHeaderFg', $event.target.value, { tableFgMode: 'custom' })"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1710,24 +1737,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.table_border') }} (<code class="text-xs font-mono">--table-border</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: tableCustomBorder }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="tableCustomBorder" 
-                                                    @input.debounce.50ms="onTableCustomBorderChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="tableCustomBorder"
+                                                    @input.debounce.50ms="onTableCustomBorderChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="tableCustomBorderInput" 
-                                                    @input="onTableCustomBorderInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="tableCustomBorderInput"
+                                                    @input="onTableCustomBorderInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1737,24 +1764,24 @@
                                     <div class="space-y-1">
                                         <label class="text-xs text-muted-foreground font-medium block">{{ __('vibe/settings.appearance.table_row_hover') }} (<code class="text-xs font-mono">--table-row-hover</code>)</label>
                                         <div class="flex items-center gap-2">
-                                            <label 
+                                            <label
                                                 class="relative size-11 sm:size-9 rounded-lg ring-1 ring-border cursor-pointer shadow-2xs shrink-0 overflow-hidden"
                                                 :style="{ backgroundColor: tableCustomRowHover }"
                                             >
-                                                <input 
-                                                    type="color" 
-                                                    x-model="tableCustomRowHover" 
-                                                    @input.debounce.50ms="onTableCustomRowHoverChange($event.target.value)" 
-                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer" 
+                                                <input
+                                                    type="color"
+                                                    x-model="tableCustomRowHover"
+                                                    @input.debounce.50ms="onTableCustomRowHoverChange($event.target.value)"
+                                                    class="opacity-0 absolute inset-0 size-full cursor-pointer"
                                                 />
                                             </label>
                                             <div class="w-full min-w-0">
-                                                <vibe:input 
-                                                    prefix="#" 
-                                                    x-model="tableCustomRowHoverInput" 
-                                                    @input="onTableCustomRowHoverInput($event.target.value)" 
-                                                    class="font-mono font-semibold uppercase" 
-                                                    maxlength="6" 
+                                                <vibe:input
+                                                    prefix="#"
+                                                    x-model="tableCustomRowHoverInput"
+                                                    @input="onTableCustomRowHoverInput($event.target.value)"
+                                                    class="font-mono font-semibold uppercase"
+                                                    maxlength="6"
                                                 />
                                             </div>
                                         </div>
@@ -1769,7 +1796,7 @@
                                     <span class="text-xs text-muted-foreground">{{ __('vibe/settings.appearance.table_preview_desc') }}</span>
                                 </div>
                                 <div class="rounded-xl border border-table-border bg-card overflow-x-auto shadow-2xs">
-                                    <table class="w-full min-w-[340px] text-sm text-left border-collapse">
+                                    <table class="w-full min-w-85 text-sm text-left border-collapse">
                                         <thead class="bg-table-header text-table-header-foreground border-b border-table-border font-semibold uppercase tracking-wider text-xs">
                                             <tr>
                                                 <th class="py-2.5 px-3 w-8 text-center">
@@ -1829,23 +1856,230 @@
                         </div>
 
                         <div class="xl:col-span-8 space-y-3 w-full min-w-0">
-                            <vibe:card class="p-4 border border-border/80 bg-card">
-                                <vibe:switch 
-                                    :label="__('vibe/settings.appearance.motion_label')" 
-                                    :description="__('vibe/settings.appearance.motion_desc_detail')" 
-                                    labelPlacement="justify" 
-                                    x-model="motionActive" 
-                                    @change="toggleMotion($el.checked)" 
+                            <vibe:card class="p-4 border border-border/80 bg-card space-y-4">
+                                <vibe:switch
+                                    :label="__('vibe/settings.appearance.motion_label')"
+                                    :description="__('vibe/settings.appearance.motion_desc_detail')"
+                                    labelPlacement="justify"
+                                    x-model="motionActive"
+                                    @change="toggleMotion($el.checked)"
                                 />
+
+                                <div x-show="motionActive" x-cloak class="pt-3.5 border-t border-border/60 space-y-4">
+                                    {{-- Page & Entrance Animation Preset --}}
+                                    <div class="space-y-2.5">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.motion_preset_label') }}</label>
+                                                <p class="text-xs text-muted-foreground">{{ __('vibe/settings.appearance.motion_preset_desc') }}</p>
+                                            </div>
+                                            <vibe:button
+                                                type="button"
+                                                variant="secondary"
+                                                class="cursor-pointer"
+                                                @click="replayMotionPreview()"
+                                            >
+                                                <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polygon points="6 3 20 12 6 21 6 3" />
+                                                </svg>
+                                                <span>{{ __('vibe/settings.appearance.motion_preview_btn') }}</span>
+                                            </vibe:button>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="group" aria-label="{{ __('vibe/settings.appearance.motion_preset_label') }}">
+                                            @foreach(['fadeUp', 'fadeIn', 'fadeDown', 'zoomIn', 'blurIn', 'flipUp', 'slideLeft', 'slideRight', 'popIn'] as $presetKey)
+                                                <button
+                                                    type="button"
+                                                    @click="selectMotionPreset('{{ $presetKey }}')"
+                                                    x-bind:aria-pressed="motionPreset === '{{ $presetKey }}'"
+                                                    x-bind:class="motionPreset === '{{ $presetKey }}' ? 'border-primary bg-muted/60 text-foreground shadow-2xs ring-1 ring-primary/30' : 'border-border/70 bg-card text-muted-foreground hover:text-foreground hover:bg-muted/35'"
+                                                    class="flex items-start justify-between gap-2 p-2.5 rounded-lg border text-left transition-colors cursor-pointer"
+                                                >
+                                                    <div class="min-w-0 space-y-0.5">
+                                                        <span class="block text-xs font-semibold truncate text-foreground">
+                                                            {{ __("vibe/settings.appearance.motion_presets.{$presetKey}.name") }}
+                                                        </span>
+                                                        <span class="block text-[11px] leading-snug text-muted-foreground line-clamp-1">
+                                                            {{ __("vibe/settings.appearance.motion_presets.{$presetKey}.desc") }}
+                                                        </span>
+                                                    </div>
+                                                    <span
+                                                        class="size-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors"
+                                                        x-bind:class="motionPreset === '{{ $presetKey }}' ? 'border-primary bg-primary text-primary-foreground' : 'border-border/80 bg-muted/40'"
+                                                    >
+                                                        <svg x-show="motionPreset === '{{ $presetKey }}'" class="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                                                            <polyline points="20 6 9 17 4 12" />
+                                                        </svg>
+                                                    </span>
+                                                </button>
+                                            @endforeach
+                                        </div>
+
+                                        {{-- Live Entrance Preview Stage --}}
+                                        <div class="rounded-lg border border-border/60 bg-muted/25 p-3 overflow-hidden">
+                                            <div
+                                                x-ref="motionPresetPreview"
+                                                class="rounded-md border border-border/70 bg-card px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-2xs"
+                                            >
+                                                <div class="min-w-0 space-y-0.5">
+                                                    <div class="text-xs font-semibold text-foreground">
+                                                        {{ __('vibe/settings.appearance.motion_preview_title') }}
+                                                    </div>
+                                                    <div class="text-[11px] text-muted-foreground truncate">
+                                                        {{ __('vibe/settings.appearance.motion_preview_desc') }}
+                                                    </div>
+                                                </div>
+                                                <vibe:badge variant="secondary" class="rounded-full shrink-0">
+                                                    <span x-text="motionPresetName(motionPreset)">Fade Up</span>
+                                                </vibe:badge>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Motion Feel & Spring --}}
+                                    <div class="pt-3 border-t border-border/50 space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label class="text-sm font-semibold text-foreground block">{{ __('vibe/settings.appearance.motion_feel_label') }}</label>
+                                            <span
+                                                x-ref="motionFeelPreview"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-foreground border border-border/60"
+                                            >
+                                                <span class="size-1.5 rounded-full bg-primary"></span>
+                                                <span>{{ __('vibe/settings.appearance.motion_feel_preview') }}</span>
+                                            </span>
+                                        </div>
+
+                                        <vibe:button.group variant="surface" class="flex sm:inline-flex w-full sm:w-auto flex-wrap sm:flex-nowrap" aria-label="{{ __('vibe/settings.appearance.motion_feel_label') }}">
+                                            <vibe:button
+                                                type="button"
+                                                variant="plain"
+                                                @click="selectMotionFeel('popover')"
+                                                class="flex-1 sm:flex-initial justify-center"
+                                                x-bind:class="motionFeel === 'popover' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
+                                            >
+                                                {{ __('vibe/settings.appearance.motion_feels.popover') }}
+                                            </vibe:button>
+                                            <vibe:button
+                                                type="button"
+                                                variant="plain"
+                                                @click="selectMotionFeel('snappy')"
+                                                class="flex-1 sm:flex-initial justify-center"
+                                                x-bind:class="motionFeel === 'snappy' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
+                                            >
+                                                {{ __('vibe/settings.appearance.motion_feels.snappy') }}
+                                            </vibe:button>
+                                            <vibe:button
+                                                type="button"
+                                                variant="plain"
+                                                @click="selectMotionFeel('soft')"
+                                                class="flex-1 sm:flex-initial justify-center"
+                                                x-bind:class="motionFeel === 'soft' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
+                                            >
+                                                {{ __('vibe/settings.appearance.motion_feels.soft') }}
+                                            </vibe:button>
+                                            <vibe:button
+                                                type="button"
+                                                variant="plain"
+                                                @click="selectMotionFeel('outExpo')"
+                                                class="flex-1 sm:flex-initial justify-center"
+                                                x-bind:class="motionFeel === 'outExpo' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
+                                            >
+                                                {{ __('vibe/settings.appearance.motion_feels.outExpo') }}
+                                            </vibe:button>
+                                        </vibe:button.group>
+                                    </div>
+
+                                    {{-- Page & Scroll Motion Toggle --}}
+                                    <div class="pt-3 border-t border-border/50">
+                                        <vibe:switch
+                                            :label="__('vibe/settings.appearance.motion_page_label')"
+                                            :description="__('vibe/settings.appearance.motion_page_desc')"
+                                            labelPlacement="justify"
+                                            x-model="motionPage"
+                                            @change="togglePageMotion($el.checked)"
+                                        />
+                                    </div>
+                                </div>
+                            </vibe:card>
+
+                            {{-- Theme Switch Transition Card --}}
+                            <vibe:card class="p-4 border border-border/80 bg-card space-y-3.5">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div class="space-y-0.5 min-w-0">
+                                        <div class="text-sm font-semibold text-foreground">{{ __('vibe/settings.appearance.theme_anim_title') }}</div>
+                                        <p class="text-xs text-muted-foreground leading-relaxed">{{ __('vibe/settings.appearance.theme_anim_desc') }}</p>
+                                    </div>
+                                    <vibe:button
+                                        type="button"
+                                        variant="secondary"
+                                        class="cursor-pointer shrink-0"
+                                        x-bind:disabled="!motionActive"
+                                        @click="previewThemeAnimation()"
+                                    >
+                                        <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polygon points="6 3 20 12 6 21 6 3" />
+                                        </svg>
+                                        <span>{{ __('vibe/settings.appearance.theme_anim_preview_btn') }}</span>
+                                    </vibe:button>
+                                </div>
+
+                                <div class="space-y-2.5" x-bind:class="!motionActive ? 'opacity-60' : ''">
+                                    <vibe:button.group variant="surface" class="flex sm:inline-flex w-full sm:w-auto flex-wrap sm:flex-nowrap" aria-label="{{ __('vibe/settings.appearance.theme_anim_title') }}">
+                                        @foreach(['curtain', 'shutter', 'diagonal', 'wipe'] as $animKey)
+                                            <vibe:button
+                                                type="button"
+                                                variant="plain"
+                                                @click="selectThemeAnimation('{{ $animKey }}')"
+                                                x-bind:aria-pressed="themeAnimation === '{{ $animKey }}'"
+                                                class="flex-1 sm:flex-initial justify-center"
+                                                x-bind:class="themeAnimation === '{{ $animKey }}' ? 'bg-muted text-foreground shadow-2xs ring-1 ring-border/60 font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'"
+                                            >
+                                                {{ __("vibe/settings.appearance.theme_animations.{$animKey}.name") }}
+                                            </vibe:button>
+                                        @endforeach
+                                    </vibe:button.group>
+
+                                    <p
+                                        class="text-xs text-muted-foreground"
+                                        x-text="!motionActive ? @js(__('vibe/settings.appearance.theme_anim_reduced_note')) : (themeAnimationsI18n?.[themeAnimation]?.desc || '')"
+                                    ></p>
+
+                                    {{-- Compact Light/Dark Clip-Path Mini Stage --}}
+                                    <div class="h-14 rounded-lg border border-border/70 relative overflow-hidden select-none">
+                                        <div
+                                            x-ref="themeAnimBase"
+                                            class="absolute inset-0 px-3.5 flex items-center justify-between bg-white text-zinc-950"
+                                        >
+                                            <div class="flex items-center gap-2">
+                                                <span class="size-2.5 rounded-full bg-amber-400"></span>
+                                                <span class="h-2 w-20 rounded-full bg-current/20"></span>
+                                                <span class="h-2 w-10 rounded-full bg-current/12 hidden sm:inline-block"></span>
+                                            </div>
+                                            <span class="text-[11px] font-medium opacity-70" x-text="(themeAnimationsI18n?.[themeAnimation]?.name || themeAnimation)">Curtain</span>
+                                        </div>
+                                        <div
+                                            x-ref="themeAnimOverlay"
+                                            class="absolute inset-0 px-3.5 flex items-center justify-between opacity-0 pointer-events-none"
+                                            aria-hidden="true"
+                                        >
+                                            <div class="flex items-center gap-2">
+                                                <span class="size-2.5 rounded-full bg-indigo-400"></span>
+                                                <span class="h-2 w-20 rounded-full bg-current/20"></span>
+                                                <span class="h-2 w-10 rounded-full bg-current/12 hidden sm:inline-block"></span>
+                                            </div>
+                                            <span class="text-[11px] font-medium opacity-75" x-text="(themeAnimationsI18n?.[themeAnimation]?.name || themeAnimation)">Curtain</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </vibe:card>
 
                             <vibe:card class="p-4 border border-border/80 bg-card">
-                                <vibe:switch 
-                                    :label="__('vibe/settings.appearance.glass_label')" 
-                                    :description="__('vibe/settings.appearance.glass_desc')" 
-                                    labelPlacement="justify" 
-                                    x-model="glassEffect" 
-                                    @change="toggleGlassEffect($el.checked)" 
+                                <vibe:switch
+                                    :label="__('vibe/settings.appearance.glass_label')"
+                                    :description="__('vibe/settings.appearance.glass_desc')"
+                                    labelPlacement="justify"
+                                    x-model="glassEffect"
+                                    @change="toggleGlassEffect($el.checked)"
                                 />
                             </vibe:card>
                         </div>

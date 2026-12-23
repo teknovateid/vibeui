@@ -312,7 +312,7 @@
                 @endisset
             </div>
 
-                <main id="vibe-main-content" tabindex="-1" class="{{ trim('main-content-wrap p-[clamp(1rem,2vw,1.5rem)] bg-background flex-1 min-w-0 w-full outline-none page-enter ' . ($isFramedShell ? 'md:overflow-x-clip md:border-x md:border-(--vibe-shell-border)' : '')) }}">
+                <main id="vibe-main-content" tabindex="-1" class="{{ trim('main-content-wrap p-[clamp(1rem,2vw,1.5rem)] bg-background flex-1 min-w-0 w-full outline-none ' . ($isFramedShell ? 'md:overflow-x-clip md:border-x md:border-(--vibe-shell-border)' : '')) }}">
                     <div class="main-container content-max-width mx-auto w-full" @style(['max-width: ' . $containerMaxWidth => filled($containerMaxWidth)])>
                         {{ $slot }}
                     </div>

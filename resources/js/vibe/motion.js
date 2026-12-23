@@ -24,11 +24,11 @@ const BUILTIN_PRESETS = {
         keyframes: { opacity: [0.001, 1] },
         options: { duration: 0.42, ease: MOTION_EASE.outExpo },
     }),
-    'fade-up': ({ distance = 14 } = {}) => ({
+    'fade-up': ({ distance = 18 } = {}) => ({
         keyframes: { opacity: [0.001, 1], y: [distance, 0] },
         options: { duration: 0.48, ease: MOTION_EASE.outExpo },
     }),
-    'fade-down': ({ distance = 14 } = {}) => ({
+    'fade-down': ({ distance = 18 } = {}) => ({
         keyframes: { opacity: [0.001, 1], y: [-distance, 0] },
         options: { duration: 0.48, ease: MOTION_EASE.outExpo },
     }),
@@ -42,18 +42,24 @@ const BUILTIN_PRESETS = {
     }),
     'zoom-in': ({ scale = 0.92 } = {}) => ({
         keyframes: { opacity: [0.001, 1], scale: [scale, 1] },
-        options: { duration: 0.44, ease: MOTION_EASE.outExpo },
+        options: { duration: 0.46, ease: MOTION_EASE.outExpo },
     }),
     'zoom-out': ({ scale = 1.08 } = {}) => ({
         keyframes: { opacity: [0.001, 1], scale: [scale, 1] },
-        options: { duration: 0.44, ease: MOTION_EASE.outExpo },
+        options: { duration: 0.46, ease: MOTION_EASE.outExpo },
     }),
-    'blur-in': ({ distance = 10 } = {}) => ({
-        keyframes: { opacity: [0.001, 1], y: [distance, 0], filter: ['blur(8px)', 'blur(0px)'] },
-        options: { duration: 0.56, ease: MOTION_EASE.outExpo },
+    'blur-in': ({ distance = 16 } = {}) => ({
+        keyframes: { opacity: [0.001, 1], y: [distance, 0], filter: ['blur(12px)', 'blur(0px)'] },
+        options: { duration: 0.58, ease: MOTION_EASE.outExpo },
     }),
-    'flip-up': ({ distance = 12 } = {}) => ({
-        keyframes: { opacity: [0.001, 1], y: [distance, 0], rotateX: [16, 0] },
+    'flip-up': ({ distance = 16 } = {}) => ({
+        keyframes: {
+            opacity: [0.001, 1],
+            transform: [
+                `perspective(900px) translateY(${distance}px) rotateX(12deg)`,
+                'perspective(900px) translateY(0px) rotateX(0deg)',
+            ],
+        },
         options: { duration: 0.54, ease: MOTION_EASE.outExpo },
     }),
     pop: ({ scale = 0.88 } = {}) => ({
@@ -104,24 +110,196 @@ const activePageCleanups = new Set();
 let initializedElements = new WeakSet();
 let initializedStaggerElements = new WeakSet();
 let activePageBlocks = new WeakSet();
+const runtimeMotionConfig = {
+    enabled: null,
+    page: null,
+    feel: null,
+    preset: null,
+};
+const VALID_MOTION_FEELS = new Set(['popover', 'snappy', 'soft', 'outExpo']);
+const CANONICAL_PAGE_PRESETS = {
+    'fade-in': 'fadeIn',
+    fadeIn: 'fadeIn',
+    'fade-up': 'fadeUp',
+    fadeUp: 'fadeUp',
+    'fade-down': 'fadeDown',
+    fadeDown: 'fadeDown',
+    'slide-left': 'slideLeft',
+    slideLeft: 'slideLeft',
+    'slide-right': 'slideRight',
+    slideRight: 'slideRight',
+    'zoom-in': 'zoomIn',
+    zoomIn: 'zoomIn',
+    'zoom-out': 'zoomOut',
+    zoomOut: 'zoomOut',
+    'blur-in': 'blurIn',
+    blurIn: 'blurIn',
+    'flip-up': 'flipUp',
+    flipUp: 'flipUp',
+    pop: 'popIn',
+    popIn: 'popIn',
+};
+const ENTRANCE_PRESETS = new Set([
+    'fade-in',
+    'fade-up',
+    'fade-down',
+    'slide-left',
+    'slide-right',
+    'zoom-in',
+    'zoom-out',
+    'blur-in',
+    'flip-up',
+    'pop',
+]);
+
+function readThemeTokensForMotion() {
+    if (typeof window === 'undefined') return null;
+    const prefix = window.VIBE_PREFIX || 'vibe';
+    const mode = window.VIBE_THEME_STORAGE_MODE || 'hybrid';
+    const g = window.VIBE_GLOBAL_THEME;
+    const isLocked = !!(g && g.is_locked);
+
+    if (mode !== 'global_only' && (!isLocked || mode === 'local_only')) {
+        try {
+            const raw = window.localStorage?.getItem(`${prefix}-theme-tokens`);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') return parsed;
+            }
+        } catch {
+            // Ignore storage errors
+        }
+    }
+
+    if (mode !== 'local_only' && g?.tokens && typeof g.tokens === 'object') {
+        return g.tokens;
+    }
+
+    try {
+        const legacyRaw = window.localStorage?.getItem('vibe-appearance');
+        if (legacyRaw) {
+            const parsed = JSON.parse(legacyRaw);
+            if (parsed && typeof parsed === 'object') return parsed;
+        }
+    } catch {
+        // Ignore storage errors
+    }
+
+    return null;
+}
+
+function syncMotionHtmlClasses() {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (!root) return;
+    const tokens = readThemeTokensForMotion();
+    if (runtimeMotionConfig.enabled !== null) {
+        root.classList.toggle('vibe-reduce-motion', !runtimeMotionConfig.enabled);
+    } else if (tokens && typeof tokens.reduceMotion === 'boolean') {
+        root.classList.toggle('vibe-reduce-motion', tokens.reduceMotion);
+    }
+    if (runtimeMotionConfig.page !== null) {
+        root.classList.toggle('vibe-no-page-motion', !runtimeMotionConfig.page);
+    } else if (tokens && typeof tokens.motionPage === 'boolean') {
+        root.classList.toggle('vibe-no-page-motion', tokens.motionPage === false);
+    }
+}
+
+export function configureMotion(options = {}) {
+    if (!options || typeof options !== 'object') return getMotionConfig();
+    if ('enabled' in options) {
+        runtimeMotionConfig.enabled = options.enabled === null ? null : Boolean(options.enabled);
+    }
+    if ('page' in options) {
+        runtimeMotionConfig.page = options.page === null ? null : Boolean(options.page);
+    }
+    if ('feel' in options) {
+        runtimeMotionConfig.feel =
+            options.feel && VALID_MOTION_FEELS.has(String(options.feel)) ? String(options.feel) : null;
+    }
+    if ('preset' in options) {
+        const rawPreset = options.preset ? String(options.preset).trim() : '';
+        runtimeMotionConfig.preset = CANONICAL_PAGE_PRESETS[rawPreset] || null;
+    }
+    if (typeof document !== 'undefined') {
+        const root = document.documentElement;
+        if (runtimeMotionConfig.enabled !== null) {
+            root.classList.toggle('vibe-reduce-motion', !runtimeMotionConfig.enabled);
+        }
+        if (runtimeMotionConfig.page !== null) {
+            root.classList.toggle('vibe-no-page-motion', !runtimeMotionConfig.page);
+        }
+    }
+    return getMotionConfig();
+}
+
+function getDefaultPagePreset() {
+    if (runtimeMotionConfig.preset && CANONICAL_PAGE_PRESETS[runtimeMotionConfig.preset]) {
+        return CANONICAL_PAGE_PRESETS[runtimeMotionConfig.preset];
+    }
+    const tokens = readThemeTokensForMotion();
+    if (typeof tokens?.motionPreset === 'string') {
+        const normalized = CANONICAL_PAGE_PRESETS[tokens.motionPreset.trim()];
+        if (normalized) return normalized;
+    }
+    return 'fadeUp';
+}
+
+export function getMotionConfig() {
+    const tokens = readThemeTokensForMotion();
+    const feel =
+        runtimeMotionConfig.feel
+        ?? (typeof tokens?.motionFeel === 'string' && VALID_MOTION_FEELS.has(tokens.motionFeel)
+            ? tokens.motionFeel
+            : 'popover');
+    const page =
+        runtimeMotionConfig.page !== null
+            ? runtimeMotionConfig.page
+            : tokens?.motionPage !== false;
+    return {
+        enabled: !isReducedMotion(),
+        page,
+        feel,
+        preset: getDefaultPagePreset(),
+    };
+}
 
 export function isReducedMotion() {
     if (typeof window === 'undefined') return false;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
         return true;
     }
-    try {
-        const raw = window.localStorage?.getItem('vibe-appearance');
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.reduceMotion === true) {
-                return true;
-            }
-        }
-    } catch {
-        // Ignore storage errors
+    if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('vibe-reduce-motion')) {
+        return true;
     }
-    return false;
+    if (runtimeMotionConfig.enabled !== null) {
+        return !runtimeMotionConfig.enabled;
+    }
+    const tokens = readThemeTokensForMotion();
+    return Boolean(tokens && tokens.reduceMotion === true);
+}
+
+function isPageMotionEnabled() {
+    if (isReducedMotion()) return false;
+    if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('vibe-no-page-motion')) {
+        return false;
+    }
+    if (runtimeMotionConfig.page !== null) {
+        return runtimeMotionConfig.page;
+    }
+    const tokens = readThemeTokensForMotion();
+    return tokens?.motionPage !== false;
+}
+
+function getDefaultMotionFeel() {
+    if (runtimeMotionConfig.feel && VALID_MOTION_FEELS.has(runtimeMotionConfig.feel)) {
+        return runtimeMotionConfig.feel;
+    }
+    const tokens = readThemeTokensForMotion();
+    if (typeof tokens?.motionFeel === 'string' && VALID_MOTION_FEELS.has(tokens.motionFeel)) {
+        return tokens.motionFeel;
+    }
+    return null;
 }
 
 function createNoopControl() {
@@ -266,11 +444,22 @@ export function playMotion(target, keyframes, options = {}) {
 
     const resolvedRepeat = parseRepeat(repeat);
     const resolvedEase = resolveEase(ease);
+    const hasFilterKeyframe = Boolean(keyframes && typeof keyframes === 'object' && 'filter' in keyframes);
+    const hasOpacityKeyframe = Boolean(keyframes && typeof keyframes === 'object' && 'opacity' in keyframes);
+    const finalOpacity = hasOpacityKeyframe ? (Array.isArray(keyframes.opacity) ? keyframes.opacity.at(-1) : keyframes.opacity) : undefined;
     const animOpts = { ...rest };
 
     if (resolvedEase) {
         const { _isSpring, ...easeProps } = resolvedEase;
-        if (_isSpring && resolvedRepeat !== Infinity) {
+        if (_isSpring && hasFilterKeyframe && resolvedRepeat !== Infinity) {
+            // Avoid negative spring overshoot on CSS filter radii (e.g. blur(8px) -> blur(0px))
+            delete animOpts.type;
+            delete animOpts.stiffness;
+            delete animOpts.damping;
+            delete animOpts.mass;
+            animOpts.ease = MOTION_EASE.outExpo;
+            animOpts.duration = ease === 'snappy' ? 0.4 : ease === 'soft' ? 0.65 : 0.52;
+        } else if (_isSpring && resolvedRepeat !== Infinity) {
             delete animOpts.ease;
             delete animOpts.duration;
             Object.assign(animOpts, easeProps);
@@ -322,6 +511,17 @@ export function playMotion(target, keyframes, options = {}) {
             const ctrl = safeAnimate(el, keyframes, animOpts);
             if (!ctrl) return null;
 
+            const clearInlineVisuals = (targetEl, resetOpacity = false) => {
+                if (!targetEl?.isConnected || !targetEl.style) return;
+                if (!keepTransform) {
+                    targetEl.style.transform = '';
+                    targetEl.style.filter = '';
+                }
+                if (resetOpacity && hasOpacityKeyframe && (finalOpacity === undefined || Number(finalOpacity) >= 0.99)) {
+                    targetEl.style.opacity = '';
+                }
+            };
+
             const origStop = ctrl.stop?.bind(ctrl);
             ctrl.stop = () => {
                 stopped = true;
@@ -330,6 +530,7 @@ export function playMotion(target, keyframes, options = {}) {
                     activeElementAnimations.delete(el);
                 }
                 origStop?.();
+                clearInlineVisuals(el, true);
             };
 
             activeElementAnimations.set(el, ctrl);
@@ -344,9 +545,8 @@ export function playMotion(target, keyframes, options = {}) {
                         if (activeElementAnimations.get(el) === ctrl) {
                             activeElementAnimations.delete(el);
                         }
-                        if (!stopped && !keepTransform && el.isConnected && el.style) {
-                            el.style.transform = '';
-                            el.style.filter = '';
+                        if (!stopped) {
+                            clearInlineVisuals(el, true);
                         }
                     })
                     ?.catch?.(() => {
@@ -354,6 +554,7 @@ export function playMotion(target, keyframes, options = {}) {
                         if (activeElementAnimations.get(el) === ctrl) {
                             activeElementAnimations.delete(el);
                         }
+                        clearInlineVisuals(el, true);
                     });
             }
 
@@ -422,6 +623,8 @@ export function presetMotion(name, target, options = {}) {
     }
 
     const finalOptions = { ...(resolved.options || {}) };
+    const configuredFeel = ease === undefined && ENTRANCE_PRESETS.has(resolvedName) ? getDefaultMotionFeel() : null;
+    if (configuredFeel) finalOptions.ease = configuredFeel;
     if (delay !== undefined) finalOptions.delay = delay;
     if (duration !== undefined) finalOptions.duration = duration;
     if (ease !== undefined) finalOptions.ease = ease;
@@ -877,8 +1080,11 @@ export function destroyVibeMotion() {
     activePageBlocks = new WeakSet();
 }
 
-export function animatePage(root = typeof document !== 'undefined' ? document : null, { force = false } = {}) {
-    if (typeof window === 'undefined' || !root || isReducedMotion()) {
+export function animatePage(
+    root = typeof document !== 'undefined' ? document : null,
+    { force = false, deferFrame = false } = {},
+) {
+    if (typeof window === 'undefined' || !root || !isPageMotionEnabled()) {
         return () => {};
     }
     if (typeof Element === 'undefined' || typeof Element.prototype.animate !== 'function') {
@@ -891,16 +1097,10 @@ export function animatePage(root = typeof document !== 'undefined' ? document : 
         return () => {};
     }
 
-    for (const cleanup of Array.from(activePageCleanups)) {
-        try {
-            cleanup();
-        } catch {}
-    }
-    activePageCleanups.clear();
-
     const mainContainer = scopeEl.matches?.('#docs-content')
         ? scopeEl
         : scopeEl.querySelector?.('#docs-content')
+          || scopeEl.querySelector?.('.auth-container')
           || (scopeEl.matches?.('main') ? scopeEl.querySelector(':scope > .main-container') || scopeEl : null)
           || scopeEl.querySelector?.('main .main-container')
           || scopeEl.querySelector?.('main');
@@ -909,7 +1109,7 @@ export function animatePage(root = typeof document !== 'undefined' ? document : 
         return () => {};
     }
 
-    let candidateBlocks = Array.from(mainContainer.children).filter((el) => {
+    const filterVisible = (nodes) => Array.from(nodes).filter((el) => {
         if (!(el instanceof Element)) return false;
         const tag = el.tagName;
         if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE') return false;
@@ -917,15 +1117,21 @@ export function animatePage(root = typeof document !== 'undefined' ? document : 
         return true;
     });
 
-    if (
+    let candidateBlocks = filterVisible(mainContainer.children);
+
+    let depth = 0;
+    while (
         candidateBlocks.length === 1
-        && !mainContainer.matches('#docs-content')
+        && !mainContainer.matches('#docs-content, .auth-container')
         && candidateBlocks[0].tagName === 'DIV'
-        && candidateBlocks[0].children.length > 1
+        && !candidateBlocks[0].classList.contains('vibe-card')
+        && candidateBlocks[0].children.length > 0
+        && depth < 3
     ) {
-        candidateBlocks = Array.from(candidateBlocks[0].children).filter(
-            (el) => el instanceof Element && !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(el.tagName) && !el.hasAttribute('hidden'),
-        );
+        const inner = filterVisible(candidateBlocks[0].children);
+        if (inner.length === 0) break;
+        candidateBlocks = inner;
+        depth++;
     }
 
     candidateBlocks = candidateBlocks.filter((el) => {
@@ -934,7 +1140,30 @@ export function animatePage(root = typeof document !== 'undefined' ? document : 
         return true;
     });
 
+    const siblingAside = mainContainer.matches?.('#docs-content')
+        ? mainContainer.parentElement?.querySelector?.(':scope > aside')
+        : null;
+    if (
+        siblingAside instanceof Element
+        && !siblingAside.hasAttribute('hidden')
+        && siblingAside.getAttribute('aria-hidden') !== 'true'
+        && !siblingAside.hasAttribute('vibe:motion')
+        && !siblingAside.hasAttribute('data-vibe-motion')
+        && (force || !activePageBlocks.has(siblingAside))
+    ) {
+        candidateBlocks.push(siblingAside);
+    }
+
     if (candidateBlocks.length === 0) return () => {};
+
+    if (force) {
+        for (const cleanup of Array.from(activePageCleanups)) {
+            try {
+                cleanup();
+            } catch {}
+        }
+        activePageCleanups.clear();
+    }
 
     const viewportLimit = (window.innerHeight || 800) * 0.96;
     const immediateBlocks = [];
@@ -942,6 +1171,10 @@ export function animatePage(root = typeof document !== 'undefined' ? document : 
 
     candidateBlocks.forEach((el, idx) => {
         activePageBlocks.add(el);
+        if (el === siblingAside) {
+            immediateBlocks.push(el);
+            return;
+        }
         const rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
         if (idx < 3 || (rect && rect.top < viewportLimit && rect.height >= 0)) {
             immediateBlocks.push(el);
@@ -950,38 +1183,105 @@ export function animatePage(root = typeof document !== 'undefined' ? document : 
         }
     });
 
+    const pagePreset = getDefaultPagePreset();
+    const pageEase = getDefaultMotionFeel() || MOTION_EASE.outExpo;
     const localCleanups = [];
-    if (immediateBlocks.length > 0) {
+    const shouldDefer = deferFrame
+        && immediateBlocks.length > 0
+        && typeof requestAnimationFrame === 'function'
+        && typeof cancelAnimationFrame === 'function'
+        && document.visibilityState !== 'hidden';
+
+    let cancelled = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    let safetyTimer = 0;
+    let savedOpacities = null;
+
+    const clearPreHide = () => {
+        if (!savedOpacities) return;
+        for (const [el, prev] of savedOpacities) {
+            if (el?.style) el.style.opacity = prev;
+        }
+        savedOpacities = null;
+    };
+
+    const startImmediate = () => {
+        clearPreHide();
+        if (cancelled || immediateBlocks.length === 0 || !isPageMotionEnabled()) return;
+        const connectedImmediate = immediateBlocks.filter((el) => el.isConnected);
+        if (connectedImmediate.length === 0) return;
         const ctrl = staggerMotion(
-            immediateBlocks,
-            (el, index, opts) =>
-                playMotion(
-                    el,
-                    { opacity: [0.001, 1], y: [14, 0] },
-                    { duration: 0.44, ease: MOTION_EASE.outExpo, delay: opts.delay },
-                ),
-            { step: 0.055 },
+            connectedImmediate,
+            pagePreset,
+            { ease: pageEase, step: 0.065 },
         );
         localCleanups.push(() => ctrl?.stop?.());
+    };
+
+    if (shouldDefer) {
+        savedOpacities = immediateBlocks.map((el) => {
+            const prev = el.style ? el.style.opacity : '';
+            if (el.style) el.style.opacity = '0.001';
+            return [el, prev];
+        });
+        // Start WAAPI on the first painted compositor frame after Livewire/Alpine/highlight.js hydration finishes
+        raf1 = requestAnimationFrame(() => {
+            raf1 = 0;
+            if (cancelled) {
+                clearPreHide();
+                return;
+            }
+            raf2 = requestAnimationFrame(() => {
+                raf2 = 0;
+                if (safetyTimer) clearTimeout(safetyTimer);
+                safetyTimer = 0;
+                startImmediate();
+            });
+        });
+        safetyTimer = setTimeout(() => {
+            safetyTimer = 0;
+            if (raf1) {
+                cancelAnimationFrame(raf1);
+                raf1 = 0;
+            }
+            if (raf2) {
+                cancelAnimationFrame(raf2);
+                raf2 = 0;
+            }
+            startImmediate();
+        }, 180);
+    } else if (immediateBlocks.length > 0) {
+        startImmediate();
     }
 
     if (scrollBlocks.length > 0) {
         const stopReveal = onRevealMotion(
             scrollBlocks,
             (el) => {
-                const ctrl = playMotion(
-                    el,
-                    { opacity: [0.001, 1], y: [16, 0] },
-                    { duration: 0.42, ease: MOTION_EASE.outExpo },
-                );
+                const ctrl = presetMotion(pagePreset, el, { ease: pageEase });
                 localCleanups.push(() => ctrl?.stop?.());
             },
-            { once: true, threshold: 0.05 },
+            { once: true, threshold: 0.01 },
         );
         localCleanups.push(stopReveal);
     }
 
     const cleanupAll = () => {
+        cancelled = true;
+        if (raf1) {
+            cancelAnimationFrame(raf1);
+            raf1 = 0;
+        }
+        if (raf2) {
+            cancelAnimationFrame(raf2);
+            raf2 = 0;
+        }
+        if (safetyTimer) {
+            clearTimeout(safetyTimer);
+            safetyTimer = 0;
+        }
+        clearPreHide();
         localCleanups.forEach((fn) => {
             try {
                 fn();
@@ -996,6 +1296,8 @@ export function animatePage(root = typeof document !== 'undefined' ? document : 
 export const VibeMotion = {
     EASE: MOTION_EASE,
     SPRING: MOTION_SPRING,
+    configure: configureMotion,
+    getConfig: getMotionConfig,
     isReducedMotion,
     animate: safeAnimate,
     fadeIn: (target, opts) => presetMotion('fade-in', target, opts),
@@ -1032,8 +1334,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     window.VibeMotion = VibeMotion;
 
     const boot = () => {
+        syncMotionHtmlClasses();
         initVibeMotion(document);
-        animatePage(document);
+        animatePage(document, { deferFrame: true });
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot, { once: true });
@@ -1045,8 +1348,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         window.__vibeMotionLifecycleBound = true;
         document.addEventListener('livewire:navigating', () => destroyVibeMotion());
         document.addEventListener('livewire:navigated', () => {
+            syncMotionHtmlClasses();
             initVibeMotion(document);
-            animatePage(document);
+            animatePage(document, { deferFrame: true });
         });
     }
 }

@@ -99,6 +99,7 @@ const ThemeManager = {
         radius: null,
         fontName: null,
         fontValue: null,
+        themeAnimation: 'curtain',
         css: null,
     },
 
@@ -294,6 +295,8 @@ const ThemeManager = {
         delete config.radius;
         delete config.fontName;
         delete config.fontValue;
+        delete config.motionPreset;
+        delete config.themeAnimation;
         delete config.sidebarPreset;
         delete config.customSidebarBg;
         delete config.customSidebarFg;
@@ -365,7 +368,12 @@ const ThemeManager = {
     },
 
     getAnimation() {
-        return this.animation || 'shutter';
+        const valid = ['curtain', 'shutter', 'diagonal', 'wipe'];
+        const configured = this.getConfig()?.themeAnimation;
+        if (valid.includes(configured)) {
+            return configured;
+        }
+        return valid.includes(this.animation) ? this.animation : 'curtain';
     },
 
     toggle(event = null) {
@@ -391,7 +399,8 @@ const ThemeManager = {
         }
 
         const isAppearanceTransition = typeof document.startViewTransition === 'function'
-            && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            && !window.VibeMotion?.isReducedMotion?.();
 
         if (!isAppearanceTransition) {
             document.documentElement.classList.add('theme-switching');
@@ -590,7 +599,7 @@ document.addEventListener('livewire:navigated', () => {
     ThemeManager.init();
 
     const mainEl = document.querySelector('main');
-    if (mainEl) {
+    if (mainEl && !window.VibeMotion) {
         mainEl.classList.remove('page-enter');
         void mainEl.offsetWidth;
         mainEl.classList.add('page-enter');

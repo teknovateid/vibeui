@@ -318,7 +318,7 @@
         },
 
         getAccessibleStepButtons() {
-            return Array.from(this.$el.querySelectorAll('.vibe-stepper-header [role="tab"]:not([disabled])'));
+            return Array.from(this.$el.querySelectorAll('.vibe-stepper-header [role=tab]:not([disabled])'));
         },
 
         focusStepByOffset(event, offset) {
