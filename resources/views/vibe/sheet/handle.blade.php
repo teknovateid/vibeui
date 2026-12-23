@@ -12,8 +12,7 @@
     :aria-valuenow="Math.round(Number(currentSize) || 0)"
     :aria-valuemin="minSize"
     :aria-valuemax="maxSize"
-    @mousedown.prevent="startResize($event)"
-    @touchstart.prevent="startResize($event)"
+    @pointerdown.prevent="startResize($event)"
     @keydown="stepResize($event)"
     :class="isHorizontal ? 'cursor-col-resize' : 'cursor-row-resize'"
     {{ $attributes->twMerge(['class' => 'vibe-sheet-custom-handle group/handle inline-flex w-fit shrink-0 self-center items-center justify-center p-1.5 touch-none select-none [-webkit-user-select:none] rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring']) }}
