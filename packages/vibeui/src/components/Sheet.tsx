@@ -331,37 +331,92 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         return { x: ['0%', '100%'], opacity: [1, 0.4] };
     }, [position]);
 
+    const getSheetEntrySpec = React.useCallback(() => {
+        if (animation === 'slide') {
+            return { keyframes: getSlideEnterKeyframes(), options: VibeMotion.SPRING.sheet, centerOrigin: false };
+        }
+        if (animation === 'fade-up') {
+            return {
+                keyframes: { opacity: [0.001, 1], y: [14, 0] },
+                options: { duration: 0.34, ease: VibeMotion.EASE.outExpo },
+                centerOrigin: false,
+            };
+        }
+        if (animation === 'pop') {
+            return {
+                keyframes: { opacity: [0.001, 1, 1], scale: [0.92, 1.018, 1] },
+                options: { duration: 0.38, times: [0, 0.62, 1], ease: VibeMotion.EASE.outExpo },
+                centerOrigin: false,
+            };
+        }
+        if (animation === 'bounce') {
+            return {
+                keyframes: { opacity: [0.001, 1, 1, 1, 1], scale: [0.88, 1.03, 0.985, 1.008, 1] },
+                options: { duration: 0.52, times: [0, 0.42, 0.68, 0.86, 1], ease: VibeMotion.EASE.outQuart },
+                centerOrigin: false,
+            };
+        }
+        if (animation === 'wobble') {
+            return {
+                keyframes: { opacity: [0.001, 1, 1, 1, 1, 1], rotate: [-2.4, 2, -1.3, 0.8, -0.35, 0] },
+                options: { duration: 0.54, ease: VibeMotion.EASE.outQuart },
+                centerOrigin: true,
+            };
+        }
+        if (animation === 'shake') {
+            return {
+                keyframes: { opacity: [0.001, 1, 1, 1, 1, 1], x: [0, -10, 8, -5, 3, 0] },
+                options: { duration: 0.46, ease: VibeMotion.EASE.outQuart },
+                centerOrigin: false,
+            };
+        }
+        if (animation === 'pulse') {
+            return {
+                keyframes: { opacity: [0.001, 1] },
+                options: { duration: 0.28, ease: VibeMotion.EASE.outExpo },
+                centerOrigin: false,
+            };
+        }
+        return null;
+    }, [animation, getSlideEnterKeyframes]);
+
     const { dialogRef, popping, entranceSettled, requestClose, dialogEventProps } = useDialogController({
         open: isFixed ? effectiveOpen : false,
         onOpenChange,
         dismissible: resolvedDismissible,
         onEnter: (dialog, markSettled) => {
             if (!canAnimateElement(animation)) return;
-            if (animation === 'slide') {
-                playManagedMotion(dialog, getSlideEnterKeyframes(), {
-                    ...VibeMotion.SPRING.sheet,
-                    onSettled: markSettled,
-                });
-            } else if (animation === 'fade-up') {
-                playManagedMotion(
-                    dialog,
-                    { opacity: [0.001, 1], y: [8, 0] },
-                    { ...VibeMotion.SPRING.sheet, onSettled: markSettled },
-                );
-            } else if (animation && animation !== 'pulse') {
-                const presetName = animation === 'pop' ? 'popIn' : animation;
-                presetManagedMotion(presetName, dialog, { onSettled: markSettled });
+            const spec = getSheetEntrySpec();
+            if (!spec) {
+                presetManagedMotion(animation as string, dialog, { onSettled: markSettled });
+                return;
             }
+            VibeMotion.reset?.(dialog);
+            if (spec.centerOrigin) {
+                dialog.style.transformOrigin = 'center';
+            }
+            playManagedMotion(dialog, spec.keyframes, {
+                ...spec.options,
+                onSettled: () => {
+                    dialog.style.transformOrigin = '';
+                    markSettled();
+                },
+            });
         },
         onExit: (dialog, finishClose) => {
             if (!canAnimateElement(animation) || !hasWaapiSupport()) return false;
             const rect = dialog.getBoundingClientRect();
             if (rect.width === 0) return false;
+            dialog.style.transformOrigin = '';
             dialog.classList.add('is-closing');
             playManagedMotion(dialog, getSlideExitKeyframes(), {
-                duration: 0.26,
+                duration: 0.24,
                 ease: 'exit',
-                onSettled: finishClose,
+                keepTransform: true,
+                onSettled: () => {
+                    finishClose();
+                    VibeMotion.reset?.(dialog);
+                },
             });
             return true;
         },
@@ -377,17 +432,26 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     React.useLayoutEffect(() => {
         if (!isAbsolute || !effectiveOpen || !absRef.current || !canAnimateElement(animation)) return;
         const node = absRef.current;
-        if (animation === 'slide') {
-            const ctrl = playManagedMotion(node, getSlideEnterKeyframes(), VibeMotion.SPRING.sheet);
+        const spec = getSheetEntrySpec();
+        if (!spec) {
+            const ctrl = presetManagedMotion(animation as string, node);
             return () => ctrl?.stop?.();
         }
-        if (animation && animation !== 'pulse') {
-            const presetName = animation === 'pop' ? 'popIn' : animation === 'fade-up' ? 'fadeUp' : animation;
-            const ctrl = presetManagedMotion(presetName, node);
-            return () => ctrl?.stop?.();
+        VibeMotion.reset?.(node);
+        if (spec.centerOrigin) {
+            node.style.transformOrigin = 'center';
         }
-        return undefined;
-    }, [animation, effectiveOpen, getSlideEnterKeyframes, isAbsolute]);
+        const ctrl = playManagedMotion(node, spec.keyframes, {
+            ...spec.options,
+            onSettled: () => {
+                node.style.transformOrigin = '';
+            },
+        });
+        return () => {
+            node.style.transformOrigin = '';
+            ctrl?.stop?.();
+        };
+    }, [animation, effectiveOpen, getSheetEntrySpec, isAbsolute]);
 
     React.useEffect(() => {
         if (!isAbsolute || !effectiveOpen) return;

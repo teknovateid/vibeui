@@ -12,6 +12,54 @@ function getSlideAxis(position) {
     return { prop: 'x', from: '100%' };
 }
 
+function getSheetEntryMotion(anim, position) {
+    if (anim === 'slide') {
+        const { prop, from } = getSlideAxis(position);
+        return {
+            keyframes: { [prop]: [from, '0%'], opacity: [0.6, 1] },
+            options: { ...VibeMotion.SPRING.sheet },
+        };
+    }
+    if (anim === 'fade-up') {
+        return {
+            keyframes: { opacity: [0.001, 1], y: [14, 0] },
+            options: { duration: 0.34, ease: VibeMotion.EASE.outExpo },
+        };
+    }
+    if (anim === 'pop') {
+        return {
+            keyframes: { opacity: [0.001, 1, 1], scale: [0.92, 1.018, 1] },
+            options: { duration: 0.38, times: [0, 0.62, 1], ease: VibeMotion.EASE.outExpo },
+        };
+    }
+    if (anim === 'bounce') {
+        return {
+            keyframes: { opacity: [0.001, 1, 1, 1, 1], scale: [0.88, 1.03, 0.985, 1.008, 1] },
+            options: { duration: 0.52, times: [0, 0.42, 0.68, 0.86, 1], ease: VibeMotion.EASE.outQuart },
+        };
+    }
+    if (anim === 'wobble') {
+        return {
+            keyframes: { opacity: [0.001, 1, 1, 1, 1, 1], rotate: [-2.4, 2, -1.3, 0.8, -0.35, 0] },
+            options: { duration: 0.54, ease: VibeMotion.EASE.outQuart },
+            centerOrigin: true,
+        };
+    }
+    if (anim === 'shake') {
+        return {
+            keyframes: { opacity: [0.001, 1, 1, 1, 1, 1], x: [0, -10, 8, -5, 3, 0] },
+            options: { duration: 0.46, ease: VibeMotion.EASE.outQuart },
+        };
+    }
+    if (anim === 'pulse') {
+        return {
+            keyframes: { opacity: [0.001, 1] },
+            options: { duration: 0.28, ease: VibeMotion.EASE.outExpo },
+        };
+    }
+    return null;
+}
+
 export function vibeSheet(config = {}) {
     return {
         id: null,
@@ -104,26 +152,50 @@ export function vibeSheet(config = {}) {
             const isOverlay = this.layout === 'fixed' || this.layout === 'absolute';
             const sheetEl = this.getSheetElement();
 
+            if (sheetEl) {
+                sheetEl.classList.remove('is-closing');
+                if (sheetEl.style) sheetEl.style.transformOrigin = '';
+            }
+
             if (!anim) {
                 this.isEntering = false;
-                if (isOverlay && sheetEl) sheetEl.classList.add('vibe-motion-managed');
+                if (isOverlay && sheetEl) {
+                    sheetEl.classList.remove('vibe-motion-managed');
+                    VibeMotion.reset?.(sheetEl);
+                }
                 return;
             }
 
             if (isOverlay && sheetEl && !VibeMotion.isReducedMotion()) {
-                sheetEl.classList.add('vibe-motion-managed');
-                this.isEntering = false;
-                if (anim === 'slide') {
-                    const { prop, from } = getSlideAxis(this.position);
-                    this._motionCtrl = VibeMotion.play(
-                        sheetEl,
-                        { [prop]: [from, '0%'] },
-                        { ...VibeMotion.SPRING.sheet },
-                    );
-                } else {
-                    this._motionCtrl = VibeMotion.preset(anim, sheetEl);
+                const spec = getSheetEntryMotion(anim, this.position);
+                if (spec) {
+                    sheetEl.classList.add('vibe-motion-managed');
+                    this.isEntering = false;
+                    VibeMotion.reset?.(sheetEl);
+
+                    const runMotion = () => {
+                        if (this.state === 'collapsed') return;
+                        if (spec.centerOrigin && sheetEl.style) {
+                            sheetEl.style.transformOrigin = 'center';
+                        }
+                        const ctrl = VibeMotion.play(sheetEl, spec.keyframes, spec.options);
+                        this._motionCtrl = ctrl;
+                        ctrl?.finished?.finally?.(() => {
+                            if (this._motionCtrl === ctrl) {
+                                this._motionCtrl = null;
+                                if (sheetEl.style) sheetEl.style.transformOrigin = '';
+                                sheetEl.classList.remove('vibe-motion-managed');
+                            }
+                        });
+                    };
+
+                    if (typeof this.$nextTick === 'function') {
+                        this.$nextTick(runMotion);
+                    } else {
+                        runMotion();
+                    }
+                    return;
                 }
-                return;
             }
 
             const hasEntryKeyframe = Boolean(anim && anim !== 'pulse' && (anim !== 'slide' || isOverlay));
@@ -143,9 +215,14 @@ export function vibeSheet(config = {}) {
             const sheetEl = this.getSheetElement();
             this._motionCtrl?.stop?.();
             this._motionCtrl = null;
+            if (sheetEl?.style) {
+                sheetEl.style.transformOrigin = '';
+            }
 
             if (!isOverlay || !sheetEl || !anim || VibeMotion.isReducedMotion()) {
                 this.isClosing = false;
+                sheetEl?.classList?.remove('is-closing', 'vibe-motion-managed');
+                if (sheetEl) VibeMotion.reset?.(sheetEl);
                 return;
             }
 
@@ -154,14 +231,16 @@ export function vibeSheet(config = {}) {
             const { prop, from } = getSlideAxis(this.position);
             const ctrl = VibeMotion.play(
                 sheetEl,
-                { [prop]: ['0%', from] },
-                { duration: 0.26, ease: VibeMotion.EASE.exit },
+                { [prop]: ['0%', from], opacity: [1, 0.4] },
+                { duration: 0.24, ease: VibeMotion.EASE.exit, keepTransform: true },
             );
             this._motionCtrl = ctrl;
             ctrl?.finished?.finally?.(() => {
                 if (this._motionCtrl === ctrl) {
                     this._motionCtrl = null;
                     this.isClosing = false;
+                    sheetEl.classList.remove('is-closing', 'vibe-motion-managed');
+                    VibeMotion.reset?.(sheetEl);
                 }
             });
         },
@@ -461,6 +540,8 @@ export function vibeSheet(config = {}) {
                 document.body.style.cursor = '';
                 document.body.style.userSelect = '';
                 this.saveToStorage();
+                // Ignore the synthetic click immediately dispatched when pointer release occurs outside the sheet.
+                this.lastTriggerTime = Date.now();
             }
         },
 
@@ -553,9 +634,19 @@ export function vibeSheet(config = {}) {
             this.saveToStorage();
         },
 
+        handleBackdropClick() {
+            if (this.state === 'collapsed') return;
+            if (this.isResizing || Date.now() - this.lastTriggerTime <= 150) return;
+            if (this.closeOnOutsideClick) {
+                this.close();
+            } else if (this.behavior !== 'static') {
+                this.triggerPop();
+            }
+        },
+
         handleOutsideClick(event) {
             if (this.state === 'collapsed') return;
-            if (Date.now() - this.lastTriggerTime <= 150) return;
+            if (this.isResizing || Date.now() - this.lastTriggerTime <= 150) return;
             if (event && event.target && event.target.closest('dialog, [role=dialog], [role=alertdialog], [vibe\\:sheet\\:ignore], [vibe\\:portal], .vibe-sheet-ignore, .vibe-modal, .vibe-dropdown-menu, .vibe-select-dropdown, #vibe-alert-container, .flatpickr-calendar')) return;
             if (!this.closeOnOutsideClick) {
                 if (this.behavior !== 'static' && (this.layout === 'fixed' || this.layout === 'absolute')) {

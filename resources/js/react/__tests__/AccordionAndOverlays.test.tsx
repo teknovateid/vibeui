@@ -378,6 +378,59 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
         expect(edgeHandle?.querySelector('[data-testid="edge-svg-grip"]')).not.toBeNull();
     });
 
+    it('keeps fixed resizable Sheet open when drag reaches maxSize and releases pointer outside dialog', () => {
+        vi.useFakeTimers();
+        try {
+            const onOpenChange = vi.fn();
+            render(
+                <Sheet
+                    open
+                    layout="fixed"
+                    position="right"
+                    size={320}
+                    minSize={200}
+                    maxSize={480}
+                    resizable
+                    onOpenChange={onOpenChange}
+                    title="Resizable Overlay"
+                >
+                    Sheet body
+                </Sheet>,
+            );
+
+            const dialog = document.querySelector('dialog.vibe-sheet-fixed') as HTMLDialogElement;
+            dialog.getBoundingClientRect = () =>
+                ({ left: 800, top: 0, right: 1280, bottom: 800, width: 480, height: 800, x: 800, y: 0, toJSON: () => ({}) }) as DOMRect;
+
+            const separator = screen.getByRole('separator', { name: 'Resize panel' });
+
+            // Drag past maxSize (outside dialog bounds) and release via mouse + click
+            fireEvent.pointerDown(separator, { button: 0, clientX: 960, clientY: 200 });
+            fireEvent.mouseDown(separator, { button: 0, clientX: 960, clientY: 200 });
+            fireEvent.mouseMove(window, { clientX: 100, clientY: 200 });
+            expect(dialog).toHaveStyle({ width: '480px' });
+
+            fireEvent.mouseUp(window, { clientX: 100, clientY: 200 });
+            fireEvent.pointerUp(dialog, { clientX: 100, clientY: 200 });
+            fireEvent.click(dialog, { clientX: 100, clientY: 200 });
+            expect(onOpenChange).not.toHaveBeenCalled();
+
+            // Mouse-only sequence without pointerup still suppresses trailing click
+            fireEvent.mouseDown(separator, { button: 0, clientX: 800, clientY: 200 });
+            fireEvent.mouseMove(window, { clientX: 80, clientY: 200 });
+            fireEvent.mouseUp(window, { clientX: 80, clientY: 200 });
+            fireEvent.click(dialog, { clientX: 80, clientY: 200 });
+            expect(onOpenChange).not.toHaveBeenCalled();
+
+            // Genuine backdrop click after release cooldown dismisses normally
+            vi.advanceTimersByTime(200);
+            fireEvent.click(dialog, { clientX: 80, clientY: 200 });
+            expect(onOpenChange).toHaveBeenCalledWith(false);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('renders Alert ambient halo behind an isolated opaque .vibe-alert card with red confirm tone', async () => {
         function AlertConfirmHarness() {
             const { confirm } = useVibeAlert();

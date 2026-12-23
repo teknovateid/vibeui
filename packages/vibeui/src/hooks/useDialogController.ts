@@ -69,6 +69,8 @@ export function useDialogController({
     const canEscapeDismiss = escapeDismissible ?? dismissible;
     const dialogRef = React.useRef<HTMLDialogElement | null>(null);
     const pointerDownOnBackdrop = React.useRef(false);
+    const pointerDownInsideRef = React.useRef(false);
+    const insideReleaseCleanupRef = React.useRef<(() => void) | null>(null);
     const closeTimerRef = React.useRef<number | null>(null);
     const feedbackTimerRef = React.useRef<number | null>(null);
     const feedbackRafRef = React.useRef<number | null>(null);
@@ -210,14 +212,42 @@ export function useDialogController({
         return () => dialog.removeEventListener('keydown', onKeyDown);
     }, [canEscapeDismiss, open, requestClose, triggerPop]);
 
+    const clearInsideReleaseListener = React.useCallback(() => {
+        insideReleaseCleanupRef.current?.();
+        insideReleaseCleanupRef.current = null;
+    }, []);
+
+    const trackInsidePress = React.useCallback(() => {
+        if (pointerDownInsideRef.current) return;
+        pointerDownInsideRef.current = true;
+        clearInsideReleaseListener();
+        if (typeof window === 'undefined') return;
+        const handleRelease = () => {
+            pointerDownInsideRef.current = false;
+            lastPointerActivityAtRef.current = Date.now();
+            clearInsideReleaseListener();
+        };
+        window.addEventListener('pointerup', handleRelease, { capture: true, once: true });
+        window.addEventListener('mouseup', handleRelease, { capture: true, once: true });
+        window.addEventListener('pointercancel', handleRelease, { capture: true, once: true });
+        window.addEventListener('touchend', handleRelease, { capture: true, once: true });
+        insideReleaseCleanupRef.current = () => {
+            window.removeEventListener('pointerup', handleRelease, { capture: true });
+            window.removeEventListener('mouseup', handleRelease, { capture: true });
+            window.removeEventListener('pointercancel', handleRelease, { capture: true });
+            window.removeEventListener('touchend', handleRelease, { capture: true });
+        };
+    }, [clearInsideReleaseListener]);
+
     React.useEffect(() => {
         return () => {
             if (closeTimerRef.current !== null) {
                 window.clearTimeout(closeTimerRef.current);
             }
+            clearInsideReleaseListener();
             clearFeedbackTimers();
         };
-    }, [clearFeedbackTimers]);
+    }, [clearFeedbackTimers, clearInsideReleaseListener]);
 
     const handleCancel = React.useCallback(
         (event: React.SyntheticEvent<HTMLDialogElement>) => {
@@ -251,13 +281,27 @@ export function useDialogController({
         }
     }, [open, requestClose]);
 
-    const handlePointerDown = React.useCallback((event: React.PointerEvent<HTMLDialogElement>) => {
-        lastPointerActivityAtRef.current = Date.now();
-        const dialog = dialogRef.current;
-        pointerDownOnBackdrop.current = Boolean(
-            dialog && dialog.open && !dialog.classList.contains('is-closing') && isPointerOutsideDialog(event, dialog),
-        );
-    }, []);
+    const handlePressStart = React.useCallback(
+        (event: React.MouseEvent<HTMLDialogElement>) => {
+            lastPointerActivityAtRef.current = Date.now();
+            const dialog = dialogRef.current;
+            if (!dialog || !dialog.open || dialog.classList.contains('is-closing')) {
+                pointerDownOnBackdrop.current = false;
+                pointerDownInsideRef.current = false;
+                clearInsideReleaseListener();
+                return;
+            }
+            const outside = isPointerOutsideDialog(event, dialog);
+            pointerDownOnBackdrop.current = outside;
+            if (outside) {
+                pointerDownInsideRef.current = false;
+                clearInsideReleaseListener();
+            } else {
+                trackInsidePress();
+            }
+        },
+        [clearInsideReleaseListener, trackInsidePress],
+    );
 
     const handlePointerUp = React.useCallback(
         (event: React.PointerEvent<HTMLDialogElement>) => {
@@ -267,6 +311,8 @@ export function useDialogController({
                 pointerDownOnBackdrop.current &&
                 Boolean(dialog && dialog.open && !dialog.classList.contains('is-closing') && isPointerOutsideDialog(event, dialog));
             pointerDownOnBackdrop.current = false;
+            pointerDownInsideRef.current = false;
+            clearInsideReleaseListener();
 
             if (!startedAndEndedOnBackdrop) return;
             if (dismissible) {
@@ -275,12 +321,12 @@ export function useDialogController({
                 triggerPop();
             }
         },
-        [dismissible, requestClose, triggerPop],
+        [clearInsideReleaseListener, dismissible, requestClose, triggerPop],
     );
 
     const handleClick = React.useCallback(
         (event: React.MouseEvent<HTMLDialogElement>) => {
-            if (Date.now() - lastPointerActivityAtRef.current <= 80) return;
+            if (pointerDownInsideRef.current || Date.now() - lastPointerActivityAtRef.current <= 150) return;
             const dialog = dialogRef.current;
             if (!dialog || !dialog.open || dialog.classList.contains('is-closing')) return;
             if (!isPointerOutsideDialog(event, dialog)) return;
@@ -314,7 +360,8 @@ export function useDialogController({
         dialogEventProps: {
             onCancel: handleCancel,
             onClose: handleClose,
-            onPointerDown: handlePointerDown,
+            onPointerDown: handlePressStart,
+            onMouseDown: handlePressStart,
             onPointerUp: handlePointerUp,
             onClick: handleClick,
             onAnimationEnd: handleAnimationEnd,

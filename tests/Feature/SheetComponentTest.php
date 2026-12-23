@@ -235,3 +235,202 @@ test('resizable sheet supports customizable in-sheet handle, both handles, and c
         ->not->toContain('top-0 bottom-0');
 });
 
+test('resizable overlay sheet stays open when dragged to maxSize and released outside the sheet', function () {
+    $html = Blade::render(
+        '<vibe:sheet id="test-resize-overlay" layout="fixed" position="right" :backdrop="true" :resizable="true"><vibe:sheet.content>Body</vibe:sheet.content></vibe:sheet>'
+    );
+
+    expect($html)
+        ->toContain('handleBackdropClick()')
+        ->toContain('handleOutsideClick($event)')
+        ->toContain('stopResize()');
+
+    $nvmNode = glob('/home/fahril/.nvm/versions/node/*/bin/node');
+    $nodeBin = $nvmNode ? end($nvmNode) : trim((string) shell_exec('command -v node 2>/dev/null'));
+    if ($nodeBin === '') {
+        $this->markTestSkipped('Node binary is not available for JS execution verification.');
+    }
+
+    $sheetPath = realpath(resource_path('js/vibe/sheet.js'));
+    expect($sheetPath)->not->toBeFalse();
+
+    $script = <<<'JS'
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+
+const sheetEl = {
+    id: 'resize-overlay-sheet',
+    classList: { add() {}, remove() {}, contains: (c) => c === 'vibe-sheet' },
+    offsetWidth: 320,
+    getBoundingClientRect: () => ({ width: 320, height: 800 }),
+    querySelector: () => null,
+};
+
+globalThis.requestAnimationFrame = (fn) => fn();
+globalThis.document = {
+    body: { classList: { add() {}, remove() {}, contains: () => false }, style: {} },
+    getElementById: (id) => (id === 'resize-overlay-sheet' ? sheetEl : null),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {},
+};
+globalThis.window = {
+    innerWidth: 1280,
+    innerHeight: 800,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => {},
+};
+globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
+
+const { vibeSheet } = await import(pathToFileURL(process.argv[2]).href);
+
+const sheet = vibeSheet({
+    id: 'resize-overlay-sheet',
+    position: 'right',
+    layout: 'fixed',
+    size: 320,
+    minSize: 200,
+    maxSize: 500,
+    resizable: true,
+    closeOnOutsideClick: true,
+    state: 'expanded',
+});
+sheet.$el = sheetEl;
+sheet.$nextTick = (cb) => cb();
+sheet.$watch = () => {};
+sheet.init();
+
+// Simulate cooldown expired after opening, then drag past maxSize and release outside
+sheet.lastTriggerTime = 0;
+sheet.startResize({ clientX: 960, clientY: 200 });
+assert.equal(sheet.isResizing, true);
+sheet.doResize({ clientX: 100, clientY: 200 });
+assert.equal(sheet.size, 500);
+sheet.stopResize();
+assert.equal(sheet.isResizing, false);
+
+sheet.handleBackdropClick();
+sheet.handleOutsideClick({ target: { closest: () => null } });
+assert.equal(sheet.state, 'expanded');
+
+// Normal outside/backdrop click after cooldown still dismisses the sheet
+sheet.lastTriggerTime = Date.now() - 200;
+sheet.handleBackdropClick();
+assert.equal(sheet.state, 'collapsed');
+
+console.log('SHEET_RESIZE_DISMISS_OK');
+JS;
+
+    $tmpFile = sys_get_temp_dir() . '/vibe_sheet_resize_test_' . uniqid() . '.mjs';
+    file_put_contents($tmpFile, $script);
+    try {
+        $out = shell_exec(escapeshellarg($nodeBin) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($sheetPath) . ' 2>&1');
+        expect((string) $out)->toContain('SHEET_RESIZE_DISMISS_OK');
+    } finally {
+        @unlink($tmpFile);
+    }
+});
+
+test('sheet presets (slide, pop, bounce, pulse, wobble, shake) animate cleanly without retaining exit translateX(100%)', function () {
+    $nvmNode = glob('/home/fahril/.nvm/versions/node/*/bin/node');
+    $nodeBin = $nvmNode ? end($nvmNode) : trim((string) shell_exec('command -v node 2>/dev/null'));
+    if ($nodeBin === '') {
+        $this->markTestSkipped('Node binary is not available for JS execution verification.');
+    }
+
+    $sheetPath = realpath(resource_path('js/vibe/sheet.js'));
+    expect($sheetPath)->not->toBeFalse();
+
+    $script = <<<'JS'
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const require = createRequire(process.argv[2]);
+const { JSDOM } = require('jsdom');
+
+const dom = new JSDOM('<!doctype html><html><body><aside id="anim-sheet" class="vibe-sheet vibe-sheet-fixed vibe-sheet-right is-collapsed" style="width:340px"></aside></body></html>');
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.HTMLElement = dom.window.HTMLElement;
+globalThis.Element = dom.window.Element;
+globalThis.SVGElement = dom.window.SVGElement;
+globalThis.NodeList = dom.window.NodeList;
+globalThis.Node = dom.window.Node;
+globalThis.CustomEvent = dom.window.CustomEvent;
+globalThis.getComputedStyle = dom.window.getComputedStyle;
+globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(performance.now()), 16);
+globalThis.cancelAnimationFrame = clearTimeout;
+
+const { vibeSheet } = await import(pathToFileURL(process.argv[2]).href);
+const sheetEl = document.getElementById('anim-sheet');
+
+const watchers = [];
+const sheet = vibeSheet({
+    id: 'anim-sheet',
+    position: 'right',
+    layout: 'fixed',
+    animation: 'slide',
+    size: 340,
+    state: 'collapsed',
+});
+sheet.$el = sheetEl;
+sheet.$nextTick = (cb) => Promise.resolve().then(cb);
+sheet.$watch = (prop, cb) => watchers.push({ prop, cb });
+sheet.init();
+sheet.isInitialized = true;
+
+const setState = async (next) => {
+    const prev = sheet.state;
+    sheet.state = next;
+    sheetEl.classList.toggle('is-collapsed', next === 'collapsed');
+    sheetEl.classList.toggle('is-expanded', next === 'expanded');
+    watchers.filter((w) => w.prop === 'state').forEach((w) => w.cb(next, prev));
+    await Promise.resolve();
+};
+
+// 1. Open with slide, then close (triggers exit x: ['0%', '100%'])
+await setState('expanded');
+await sheet._motionCtrl?.finished;
+await setState('collapsed');
+await sheet._motionCtrl?.finished;
+assert.equal(sheet.isClosing, false);
+assert.equal(sheetEl.classList.contains('is-closing'), false);
+assert.equal(sheetEl.style.transform, '');
+
+// 2. Re-open with pop, bounce, pulse, wobble, shake — none may carry translateX(100%)
+for (const preset of ['pop', 'bounce', 'pulse', 'wobble', 'shake']) {
+    sheet.animation = preset;
+    await setState('expanded');
+    await new Promise((r) => setTimeout(r, 30));
+    assert.equal(
+        sheetEl.style.transform.includes('translateX(100%)'),
+        false,
+        `Preset ${preset} leaked translateX(100%): ${sheetEl.style.transform}`,
+    );
+    if (preset === 'wobble') {
+        assert.equal(sheetEl.style.transformOrigin, 'center');
+    }
+    await sheet._motionCtrl?.finished;
+    assert.equal(sheetEl.style.transform, '');
+    assert.equal(sheetEl.style.transformOrigin, '');
+    assert.equal(sheetEl.classList.contains('vibe-motion-managed'), false);
+
+    await setState('collapsed');
+    await sheet._motionCtrl?.finished;
+}
+
+console.log('SHEET_PRESETS_CLEAN_OK');
+JS;
+
+    $tmpFile = sys_get_temp_dir() . '/vibe_sheet_presets_test_' . uniqid() . '.mjs';
+    file_put_contents($tmpFile, $script);
+    try {
+        $out = shell_exec(escapeshellarg($nodeBin) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($sheetPath) . ' 2>&1');
+        expect((string) $out)->toContain('SHEET_PRESETS_CLEAN_OK');
+    } finally {
+        @unlink($tmpFile);
+    }
+});
+

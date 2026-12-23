@@ -22,6 +22,7 @@ export {
     playMotion,
     presetMotion,
     registerMotion,
+    resetMotionElement,
     safeAnimate,
     scrollMotion,
     sequenceMotion,

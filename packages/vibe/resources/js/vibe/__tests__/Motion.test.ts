@@ -279,6 +279,44 @@ describe('VibeMotion engine', () => {
         }
     });
 
+    it('resets cached motion visualElement transforms so pop/scale/rotate after a slide exit never stays translated off-screen', async () => {
+        const originalAnimate = Element.prototype.animate;
+        delete (Element.prototype as unknown as { animate?: unknown }).animate;
+
+        const el = document.createElement('aside');
+        el.style.width = '340px';
+        document.body.appendChild(el);
+
+        try {
+            // Simulate a Sheet exit animation translating 100% off-screen with keepTransform: true
+            const exitCtrl = VibeMotion.play(el, { x: ['0%', '100%'] }, { duration: 0.02, keepTransform: true });
+            await exitCtrl.finished;
+            VibeMotion.reset(el);
+            expect(el.style.transform).toBe('');
+
+            // Now run a scale-only pop animation on the same element
+            const popCtrl = VibeMotion.play(el, { opacity: [0.001, 1, 1], scale: [0.92, 1.018, 1] }, { duration: 0.05 });
+            await new Promise((r) => setTimeout(r, 20));
+            expect(el.style.transform).not.toContain('translateX(100%)');
+            await popCtrl.finished;
+            expect(el.style.transform).toBe('');
+
+            // Also test without explicit reset between non-keepTransform slide exit and preset('pop')
+            const slideOut = VibeMotion.play(el, { x: ['0%', '100%'] }, { duration: 0.02 });
+            await slideOut.finished;
+            const popPreset = VibeMotion.preset('pop', el, { duration: 0.05, ease: 'outExpo' });
+            await new Promise((r) => setTimeout(r, 20));
+            expect(el.style.transform).not.toContain('translateX(100%)');
+            await popPreset.finished;
+            expect(el.style.transform).toBe('');
+        } finally {
+            if (originalAnimate !== undefined) {
+                Element.prototype.animate = originalAnimate;
+            }
+            el.remove();
+        }
+    });
+
     it('defers initial and navigated page entrances to painted frame, includes docs TOC aside, and restores opacity on cancel', async () => {
         document.body.innerHTML = `
             <main id="vibe-main-content">
@@ -362,9 +400,21 @@ describe('VibeMotion engine', () => {
             await vi.advanceTimersByTimeAsync(20);
         } finally {
             vi.useRealTimers();
-            Element.prototype.animate = originalAnimate;
-            (globalThis as Record<string, unknown>).Animation = originalAnimation;
-            (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+            if (originalAnimate === undefined) {
+                delete (Element.prototype as unknown as { animate?: unknown }).animate;
+            } else {
+                Element.prototype.animate = originalAnimate;
+            }
+            if (originalAnimation === undefined) {
+                delete (globalThis as Record<string, unknown>).Animation;
+            } else {
+                (globalThis as Record<string, unknown>).Animation = originalAnimation;
+            }
+            if (originalKeyframeEffect === undefined) {
+                delete (globalThis as Record<string, unknown>).KeyframeEffect;
+            } else {
+                (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+            }
         }
     });
 
@@ -443,9 +493,22 @@ describe('VibeMotion engine', () => {
             expect(dlg.open).toBe(true);
             expect(dlg.classList.contains('vibe-motion-managed')).toBe(false);
         } finally {
-            Element.prototype.animate = originalAnimate;
-            (globalThis as Record<string, unknown>).Animation = originalAnimation;
-            (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+            destroyVibeMotion();
+            if (originalAnimate === undefined) {
+                delete (Element.prototype as unknown as { animate?: unknown }).animate;
+            } else {
+                Element.prototype.animate = originalAnimate;
+            }
+            if (originalAnimation === undefined) {
+                delete (globalThis as Record<string, unknown>).Animation;
+            } else {
+                (globalThis as Record<string, unknown>).Animation = originalAnimation;
+            }
+            if (originalKeyframeEffect === undefined) {
+                delete (globalThis as Record<string, unknown>).KeyframeEffect;
+            } else {
+                (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+            }
         }
     });
 });
