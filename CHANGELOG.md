@@ -2,6 +2,15 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.18.3] - 2026-12-23
+
+### 🚀 Features
+- feat: integrate Laravel Octane for improved performance and add configuration files (684f5c96)
+
+### 🐛 Bug Fixes
+- fix(octane): update PHP command and host configuration in vibeui-octane.conf (8980f071)
+
+
 ## [0.18.2] - 2026-12-23
 
 ### 🚀 Features
