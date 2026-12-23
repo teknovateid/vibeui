@@ -2,6 +2,19 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.18.2] - 2026-12-23
+
+### 🚀 Features
+- feat(sheet): enhance sheet animations and reset behavior (e545fb29)
+- feat(motion): add 'wobble' motion preset and corresponding API methods (32a5ee06)
+
+### 🐛 Bug Fixes
+- fix: update stepper tab role selector and enhance tests for motion settings (afe2314b)
+
+### 🧰 Maintenance & Documentation
+- Add comprehensive tests for documentation navigation and component organization (039ce8c1)
+
+
 ## [0.18.1] - 2026-12-22
 
 
