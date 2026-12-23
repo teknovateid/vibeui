@@ -45,17 +45,22 @@
         transition-duration: 0s !important;
     }
 
-    dialog.vibe-modal::backdrop {
-        background-color: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(4px);
+    dialog.vibe-modal::backdrop,
+    dialog.vibe-sheet::backdrop {
         opacity: 0;
         transition-property: opacity, display, overlay;
-        transition-duration: 0.28s;
+        transition-duration: 0.24s;
         transition-timing-function: ease-out;
         transition-behavior: allow-discrete;
     }
 
-    dialog.vibe-modal[open]:where(:not(.is-closing))::backdrop {
+    dialog.vibe-modal::backdrop {
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        transition-duration: 0.28s;
+    }
+
+    :is(dialog.vibe-modal, dialog.vibe-sheet)[open]:where(:not(.is-closing))::backdrop {
         opacity: 1;
 
         @starting-style {
@@ -63,7 +68,7 @@
         }
     }
 
-    dialog.vibe-modal:is(:not([open]), .is-closing)::backdrop {
+    :is(dialog.vibe-modal, dialog.vibe-sheet):is(:not([open]), .is-closing)::backdrop {
         opacity: 0;
     }
 
@@ -90,6 +95,7 @@
     @media (prefers-reduced-motion: reduce) {
         dialog.vibe-modal,
         dialog.vibe-modal::backdrop,
+        dialog.vibe-sheet::backdrop,
         [popover].vibe-toast-popover {
             transition-duration: 0.1s !important;
         }

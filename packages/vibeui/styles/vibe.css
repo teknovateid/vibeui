@@ -856,26 +856,34 @@ textarea:user-invalid {
         to { translate: 100cqi; }
     }
 
-    dialog.vibe-modal:modal {
+    :is(dialog.vibe-modal, dialog.vibe-sheet):modal {
         overscroll-behavior: contain;
+    }
+
+    dialog.vibe-modal::backdrop,
+    dialog.vibe-sheet::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        opacity: 0;
+        transition-property: opacity, display, overlay;
+        transition-duration: 0.24s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
     }
 
     dialog.vibe-modal::backdrop {
         background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(4px);
-        overflow: hidden;
-        overscroll-behavior: contain;
-        opacity: 0;
-        transition-property: opacity, display, overlay;
         transition-duration: 0.28s;
-        transition-timing-function: ease-out;
-        transition-behavior: allow-discrete;
+    }
+
+    :is(dialog.vibe-modal, dialog.vibe-sheet)[open]:where(:not(.is-closing))::backdrop {
+        opacity: 1;
     }
 
     dialog.vibe-modal[open]:where(:not(.is-closing))::backdrop {
         background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(4px);
-        opacity: 1;
     }
 
     dialog.vibe-modal:where(:not(.vibe-motion-managed)),
@@ -900,7 +908,7 @@ textarea:user-invalid {
         will-change: transform, opacity;
     }
 
-    dialog.vibe-modal:is(:not([open]), .is-closing)::backdrop {
+    :is(dialog.vibe-modal, dialog.vibe-sheet):is(:not([open]), .is-closing)::backdrop {
         opacity: 0;
     }
 
@@ -916,7 +924,7 @@ textarea:user-invalid {
         }
     }
 
-    dialog.vibe-modal[open]:where(:not(.is-closing))::backdrop {
+    :is(dialog.vibe-modal, dialog.vibe-sheet)[open]:where(:not(.is-closing))::backdrop {
         @starting-style {
             opacity: 0;
         }
@@ -941,6 +949,7 @@ textarea:user-invalid {
     @media (prefers-reduced-motion: reduce) {
         dialog.vibe-modal,
         dialog.vibe-modal::backdrop,
+        dialog.vibe-sheet::backdrop,
         [popover].vibe-toast-popover,
         .vibe-toast,
         .vibe-alert,

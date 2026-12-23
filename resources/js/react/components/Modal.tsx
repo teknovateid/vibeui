@@ -304,11 +304,35 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(function Mo
             const rect = dialog.getBoundingClientRect();
             if (rect.width === 0) return false;
             dialog.classList.add('is-closing');
-            playManagedMotion(
+            let backdropAnim: Animation | null = null;
+            if (typeof dialog.animate === 'function') {
+                try {
+                    backdropAnim = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+                        duration: 140,
+                        easing: 'ease-out',
+                        fill: 'forwards',
+                        pseudoElement: '::backdrop',
+                    });
+                } catch {
+                    backdropAnim = null;
+                }
+            }
+            const exitCtrl = playManagedMotion(
                 dialog,
                 { opacity: [1, 0], scale: [1, 0.96], y: [0, 6] },
-                { duration: 0.14, ease: 'exit', keepManagedClass: true, onSettled: finishClose },
+                { duration: 0.14, ease: 'exit', keepManagedClass: true },
             );
+            Promise.race([
+                Promise.allSettled([exitCtrl?.finished, backdropAnim?.finished].filter(Boolean)),
+                new Promise((resolve) => window.setTimeout(resolve, 260)),
+            ]).finally(() => {
+                try {
+                    backdropAnim?.cancel?.();
+                } catch {
+                    // ignore unsupported pseudo-element cancel
+                }
+                finishClose();
+            });
             return true;
         },
         onPop: (dialog) => {

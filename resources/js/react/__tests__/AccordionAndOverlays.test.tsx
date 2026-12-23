@@ -269,25 +269,44 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
         try {
             const onChange = vi.fn();
             const { rerender, unmount } = render(
-                <Modal open variant="elevated" onOpenChange={onChange} title="Opaque Solid Modal">
-                    Body
-                </Modal>,
+                <>
+                    <Modal open variant="elevated" onOpenChange={onChange} title="Opaque Solid Modal">
+                        Body
+                    </Modal>
+                    <Sheet open onOpenChange={onChange} title="Smooth Sheet">
+                        Sheet body
+                    </Sheet>
+                </>,
             );
 
             const modalDialog = document.querySelector('dialog.vibe-modal-container') as HTMLDialogElement;
+            const sheetDialog = document.querySelector('dialog.vibe-sheet-fixed') as HTMLDialogElement;
             expect(managedAtShowModal).toBe(true);
             expect(modalDialog.className).toContain('bg-card');
             expect(modalDialog.className).not.toContain('bg-transparent');
             expect(modalDialog.className).not.toContain('bg-muted/50');
             expect(modalDialog.className).not.toContain('animate-vibe-fade-up');
+            expect(sheetDialog.classList.contains('vibe-motion-managed')).toBe(true);
+            expect(sheetDialog.className).not.toContain('animate-vibe-slide-right');
 
             rerender(
-                <Modal open variant="container" onOpenChange={onChange} title="Container Modal">
-                    Body
-                </Modal>,
+                <>
+                    <Modal open variant="container" onOpenChange={onChange} title="Container Modal">
+                        Body
+                    </Modal>
+                    <Sheet open position="left" onOpenChange={onChange} title="Smooth Sheet">
+                        Sheet body
+                    </Sheet>
+                </>,
             );
             expect(modalDialog.className).toContain('bg-container');
             expect(modalDialog.classList.contains('vibe-motion-managed')).toBe(true);
+            expect(sheetDialog.classList.contains('vibe-motion-managed')).toBe(true);
+            expect(sheetDialog.className).not.toContain('animate-vibe-slide-left');
+            expect(Element.prototype.animate).toHaveBeenCalledWith(
+                [{ opacity: 0 }, { opacity: 1 }],
+                expect.objectContaining({ pseudoElement: '::backdrop' }),
+            );
             await new Promise((resolve) => setTimeout(resolve, 30));
             unmount();
         } finally {

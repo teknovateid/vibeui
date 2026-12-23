@@ -498,23 +498,55 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         return null;
     }, [normalizedAnimation, getSlideEnterKeyframes]);
 
+    const shouldWaapiEntry = Boolean(
+        normalizedAnimation &&
+            normalizedAnimation !== 'pulse' &&
+            canAnimateElement(normalizedAnimation) &&
+            hasWaapiSupport(),
+    );
+    const isManagedMotion = shouldWaapiEntry || !normalizedAnimation;
+    const useCssEntryFallback = Boolean(normalizedAnimation && (!shouldWaapiEntry || normalizedAnimation === 'pulse'));
+
     const { dialogRef, popping, entranceSettled, requestClose, dialogEventProps } = useDialogController({
         open: isFixed ? effectiveOpen : false,
         onOpenChange: setOpen,
         dismissible: resolvedDismissible,
+        shouldUseManagedMotion: isManagedMotion,
         onEnter: (dialog, markSettled) => {
-            if (!canAnimateElement(normalizedAnimation)) return;
+            if (!shouldWaapiEntry) return;
             const spec = getSheetEntrySpec();
             if (!spec) {
-                presetManagedMotion(normalizedAnimation as string, dialog, { onSettled: markSettled });
+                presetManagedMotion(normalizedAnimation as string, dialog, { keepManagedClass: true, onSettled: markSettled });
                 return;
             }
             VibeMotion.reset?.(dialog);
             if (spec.centerOrigin) {
                 dialog.style.transformOrigin = 'center';
             }
+            if (backdrop && typeof dialog.animate === 'function') {
+                try {
+                    const backdropAnim = dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
+                        duration: 240,
+                        easing: 'ease-out',
+                        fill: 'both',
+                        pseudoElement: '::backdrop',
+                    });
+                    Promise.resolve(backdropAnim?.finished)
+                        .catch(() => {})
+                        .finally(() => {
+                            try {
+                                backdropAnim?.cancel?.();
+                            } catch {
+                                // ignore unsupported pseudo-element cancel
+                            }
+                        });
+                } catch {
+                    // ignore environments without ::backdrop WAAPI support
+                }
+            }
             playManagedMotion(dialog, spec.keyframes, {
                 ...spec.options,
+                keepManagedClass: true,
                 onSettled: () => {
                     dialog.style.transformOrigin = '';
                     markSettled();
@@ -527,32 +559,54 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             if (rect.width === 0) return false;
             dialog.style.transformOrigin = '';
             dialog.classList.add('is-closing');
-            playManagedMotion(dialog, getSlideExitKeyframes(), {
+            let backdropAnim: Animation | null = null;
+            if (backdrop && typeof dialog.animate === 'function') {
+                try {
+                    backdropAnim = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+                        duration: 240,
+                        easing: 'ease-out',
+                        fill: 'forwards',
+                        pseudoElement: '::backdrop',
+                    });
+                } catch {
+                    backdropAnim = null;
+                }
+            }
+            const exitCtrl = playManagedMotion(dialog, getSlideExitKeyframes(), {
                 duration: 0.24,
                 ease: 'exit',
                 keepTransform: true,
-                onSettled: () => {
-                    finishClose();
-                    VibeMotion.reset?.(dialog);
-                },
+                keepManagedClass: true,
+            });
+            Promise.race([
+                Promise.allSettled([exitCtrl?.finished, backdropAnim?.finished].filter(Boolean)),
+                new Promise((resolve) => window.setTimeout(resolve, 340)),
+            ]).finally(() => {
+                try {
+                    backdropAnim?.cancel?.();
+                } catch {
+                    // ignore unsupported pseudo-element cancel
+                }
+                finishClose();
+                VibeMotion.reset?.(dialog);
             });
             return true;
         },
         onPop: (dialog) => {
             if (!canAnimateElement(normalizedAnimation)) return;
             const popAxis = position === 'top' || position === 'bottom' ? { y: [0, position === 'top' ? 6 : -6, 0] } : { x: [0, position === 'left' ? 6 : -6, 0] };
-            playManagedMotion(dialog, popAxis, { duration: 0.28, ease: 'outExpo' });
+            playManagedMotion(dialog, popAxis, { duration: 0.28, ease: 'outExpo', keepManagedClass: true });
         },
     });
     const absRef = React.useRef<HTMLDivElement | null>(null);
     const previousFocusRef = React.useRef<HTMLElement | null>(null);
 
     React.useLayoutEffect(() => {
-        if (!isAbsolute || !effectiveOpen || !absRef.current || !canAnimateElement(normalizedAnimation)) return;
+        if (!isAbsolute || !effectiveOpen || !absRef.current || !shouldWaapiEntry) return;
         const node = absRef.current;
         const spec = getSheetEntrySpec();
         if (!spec) {
-            const ctrl = presetManagedMotion(normalizedAnimation as string, node);
+            const ctrl = presetManagedMotion(normalizedAnimation as string, node, { keepManagedClass: true });
             return () => ctrl?.stop?.();
         }
         VibeMotion.reset?.(node);
@@ -561,6 +615,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         }
         const ctrl = playManagedMotion(node, spec.keyframes, {
             ...spec.options,
+            keepManagedClass: true,
             onSettled: () => {
                 node.style.transformOrigin = '';
             },
@@ -569,7 +624,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             node.style.transformOrigin = '';
             ctrl?.stop?.();
         };
-    }, [normalizedAnimation, effectiveOpen, getSheetEntrySpec, isAbsolute]);
+    }, [effectiveOpen, getSheetEntrySpec, isAbsolute, normalizedAnimation, shouldWaapiEntry]);
 
     React.useEffect(() => {
         if (!isAbsolute || !effectiveOpen) return;
@@ -928,7 +983,8 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                         !resizable &&
                             typeof size !== 'number' &&
                             (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                        slideAnimClass,
+                        isManagedMotion && effectiveOpen && 'vibe-motion-managed',
+                        useCssEntryFallback && slideAnimClass,
                         className,
                     )}
                 >
@@ -970,7 +1026,11 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                         !resizable &&
                             typeof size !== 'number' &&
                             (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                        effectiveOpen && (normalizedAnimation === 'pulse' || !entranceSettled) && slideAnimClass,
+                        isManagedMotion && effectiveOpen && 'vibe-motion-managed',
+                        useCssEntryFallback &&
+                            effectiveOpen &&
+                            (normalizedAnimation === 'pulse' || !entranceSettled) &&
+                            slideAnimClass,
                         popping && 'animate-vibe-dismiss-pop',
                         backdropClassName,
                         className,
