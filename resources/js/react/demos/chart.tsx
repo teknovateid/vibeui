@@ -105,7 +105,7 @@ export function ChartOverviewDemo() {
                 </div>
                 <div className="flex items-center gap-2">
                     <Badge variant="success" size="xs">+18.4% YoY</Badge>
-                    <Button size="xs" variant="secondary" onClick={() => setLoading((v) => !v)}>
+                    <Button variant="secondary" onClick={() => setLoading((v) => !v)}>
                         {loading ? 'Show Live Chart' : 'Preview Skeleton'}
                     </Button>
                 </div>
@@ -559,10 +559,10 @@ export function ChartDatasetDemo() {
     return (
         <div className="w-full max-w-xl space-y-4">
             <ButtonGroup>
-                <Button size="xs" variant={dataset === 'revenue' ? 'primary' : 'secondary'} onClick={() => setDataset('revenue')}>
+                <Button variant={dataset === 'revenue' ? 'primary' : 'secondary'} onClick={() => setDataset('revenue')}>
                     Quarterly ARR (Bar)
                 </Button>
-                <Button size="xs" variant={dataset === 'latency' ? 'primary' : 'secondary'} onClick={() => setDataset('latency')}>
+                <Button variant={dataset === 'latency' ? 'primary' : 'secondary'} onClick={() => setDataset('latency')}>
                     API Latency (Line)
                 </Button>
             </ButtonGroup>
@@ -695,24 +695,23 @@ export function ChartZoomPanDemo() {
         <div className="w-full max-w-2xl space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <ButtonGroup>
-                    <Button size="xs" variant="secondary" onClick={() => chartRef.current?.zoom(1.25)} aria-label="Zoom In">
+                    <Button variant="secondary" onClick={() => chartRef.current?.zoom(1.25)} aria-label="Zoom In">
                         Zoom In +
                     </Button>
-                    <Button size="xs" variant="secondary" onClick={() => chartRef.current?.zoom(0.8)} aria-label="Zoom Out">
+                    <Button variant="secondary" onClick={() => chartRef.current?.zoom(0.8)} aria-label="Zoom Out">
                         Zoom Out −
                     </Button>
-                    <Button size="xs" variant="secondary" onClick={() => chartRef.current?.pan({ x: -60 })}>
+                    <Button variant="secondary" onClick={() => chartRef.current?.pan({ x: -60 })}>
                         Pan ←
                     </Button>
-                    <Button size="xs" variant="secondary" onClick={() => chartRef.current?.pan({ x: 60 })}>
+                    <Button variant="secondary" onClick={() => chartRef.current?.pan({ x: 60 })}>
                         Pan →
                     </Button>
-                    <Button size="xs" variant="secondary" onClick={() => chartRef.current?.resetZoom()}>
+                    <Button variant="secondary" onClick={() => chartRef.current?.resetZoom()}>
                         Reset
                     </Button>
                 </ButtonGroup>
                 <Button
-                    size="xs"
                     variant="secondary"
                     onClick={() => {
                         const ok = chartRef.current?.download('traffic-throughput.png');
@@ -734,13 +733,13 @@ export function ChartStatesDemo() {
     return (
         <div className="w-full max-w-2xl space-y-4">
             <ButtonGroup>
-                <Button size="xs" variant={viewState === 'loaded' ? 'primary' : 'secondary'} onClick={() => setViewState('loaded')}>
+                <Button variant={viewState === 'loaded' ? 'primary' : 'secondary'} onClick={() => setViewState('loaded')}>
                     Live Data
                 </Button>
-                <Button size="xs" variant={viewState === 'loading' ? 'primary' : 'secondary'} onClick={() => setViewState('loading')}>
+                <Button variant={viewState === 'loading' ? 'primary' : 'secondary'} onClick={() => setViewState('loading')}>
                     Loading Skeleton
                 </Button>
-                <Button size="xs" variant={viewState === 'empty' ? 'primary' : 'secondary'} onClick={() => setViewState('empty')}>
+                <Button variant={viewState === 'empty' ? 'primary' : 'secondary'} onClick={() => setViewState('empty')}>
                     Empty Query
                 </Button>
             </ButtonGroup>
@@ -751,7 +750,7 @@ export function ChartStatesDemo() {
                     title="No Transaction Metrics Found"
                     description="No sales records match the selected period filter. Expand the date range or reset filters."
                     action={
-                        <Button size="sm" variant="secondary" onClick={() => setViewState('loaded')}>
+                        <Button variant="secondary" onClick={() => setViewState('loaded')}>
                             Restore Sample Data
                         </Button>
                     }
@@ -857,7 +856,7 @@ export function ChartPerformanceDemo() {
         <div className="w-full max-w-2xl space-y-3">
             <div className="flex items-center justify-between">
                 <Badge variant="outline" size="xs" className="font-mono">600 pts → 60 LTTB samples</Badge>
-                <Button size="xs" variant="secondary" onClick={() => setRunKey((k) => k + 1)}>
+                <Button variant="secondary" onClick={() => setRunKey((k) => k + 1)}>
                     Replay Animation
                 </Button>
             </div>

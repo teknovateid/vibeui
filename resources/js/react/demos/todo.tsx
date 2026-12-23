@@ -124,7 +124,7 @@ export function TodoKanbanColumnsDemo() {
                 <span className="text-xs text-muted-foreground">
                     Drag cards or click ← / → arrows to move across columns with WIP limits.
                 </span>
-                <Button size="xs" variant="secondary" onClick={() => setTasks(KANBAN_INITIAL)}>
+                <Button variant="secondary" onClick={() => setTasks(KANBAN_INITIAL)}>
                     Reset Board
                 </Button>
             </div>
@@ -173,7 +173,7 @@ export function TodoPersistDemo() {
                 <span className="text-xs text-muted-foreground">
                     Saved automatically under <code className="font-mono">localStorage[&quot;vibe-todo:docs-todo-persist-demo&quot;]</code>.
                 </span>
-                <Button size="xs" variant="secondary" onClick={handleReset}>
+                <Button variant="secondary" onClick={handleReset}>
                     Clear Storage
                 </Button>
             </div>
@@ -196,7 +196,7 @@ export function TodoLockingDemo() {
                 <Badge variant={boardLocked ? 'warning' : 'secondary'} size="xs">
                     Board Status: {boardLocked ? 'Global Read-Only Lock' : 'Interactive'}
                 </Badge>
-                <Button size="xs" variant="secondary" onClick={() => setBoardLocked((v) => !v)}>
+                <Button variant="secondary" onClick={() => setBoardLocked((v) => !v)}>
                     {boardLocked ? 'Unlock Board' : 'Lock Entire Board'}
                 </Button>
             </div>

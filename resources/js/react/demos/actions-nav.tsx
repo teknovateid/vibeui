@@ -19,6 +19,7 @@ import {
     NavItem,
     NavLabel,
     NavPinned,
+    Sheet,
     Show,
     ShowEach,
     ShowList,
@@ -464,7 +465,7 @@ export function SwipeFormResetDemo() {
                 />
             </form>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <Button size="xs" variant="secondary" onClick={() => setSwipeKey((k) => k + 1)}>
+                <Button variant="secondary" onClick={() => setSwipeKey((k) => k + 1)}>
                     Reset Swipe Manually
                 </Button>
                 <Swipe label="Read-only preview track" readOnly size="xs" className="max-w-52" />
@@ -637,6 +638,31 @@ export function ShowCustomFooterDemo() {
                 }
             />
         </div>
+    );
+}
+
+export function ShowFormattingDemo() {
+    const record = {
+        plan: 'Enterprise Annual',
+        amount: 2499.5,
+        seats: 42,
+        active: true,
+        renewedAt: '2026-12-15T09:30:00Z',
+        docsUrl: 'https://vibeui.id/docs/react/show',
+        notes: null,
+    };
+
+    return (
+        <ShowProvider data={record}>
+            <div className="w-full max-w-lg grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border bg-card p-4 text-sm">
+                <div><span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Currency</span><Show field="amount" format="currency" currency="USD" /></div>
+                <div><span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Number</span><Show field="seats" format="number" /></div>
+                <div><span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">DateTime</span><Show field="renewedAt" format="datetime" /></div>
+                <div><span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Boolean</span><Show field="active" format="boolean" /></div>
+                <div><span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Empty Fallback</span><Show field="notes" empty="No notes yet" className="text-muted-foreground" /></div>
+                <div><span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Safe Attribute Binding</span><Show as="a" field="docsUrl" attr="href" className="text-primary underline underline-offset-4">Open Reference</Show></div>
+            </div>
+        </ShowProvider>
     );
 }
 
@@ -1021,6 +1047,44 @@ export function NavPinnedHistoryDemo() {
                         </NavItem>
                     </NavLabel>
                 </Nav>
+            </div>
+        </div>
+    );
+}
+
+export function NavMinifiedSheetDemo() {
+    const [minified, setMinified] = React.useState(false);
+
+    return (
+        <div className="w-full max-w-lg rounded-xl border border-border overflow-hidden flex h-56 bg-muted/20">
+            <Sheet
+                layout="relative"
+                position="left"
+                variant="sidebar"
+                behavior="minify"
+                size={210}
+                minifiedSize={64}
+                minified={minified}
+                onMinifiedChange={setMinified}
+                showToggle
+                showClose={false}
+            >
+                <div className="p-2.5 flex-1 overflow-y-auto">
+                    <Nav variant="sidebar" density="compact">
+                        <NavItem active href="#overview" onClick={(e) => e.preventDefault()} icon={<PlusIcon />}>
+                            {minified ? '' : 'Overview'}
+                        </NavItem>
+                        <NavItem href="#analytics" onClick={(e) => e.preventDefault()} badge={minified ? undefined : 3} icon={<ArrowUpIcon />}>
+                            {minified ? '' : 'Analytics'}
+                        </NavItem>
+                    </Nav>
+                </div>
+            </Sheet>
+            <div className="flex-1 p-4 flex flex-col items-center justify-center gap-2">
+                <p className="text-xs text-muted-foreground">{minified ? 'Minified icon rail (64px)' : 'Expanded sidebar (210px)'}</p>
+                <Button variant="secondary" onClick={() => setMinified((m) => !m)}>
+                    {minified ? 'Expand Rail' : 'Minify Rail'}
+                </Button>
             </div>
         </div>
     );

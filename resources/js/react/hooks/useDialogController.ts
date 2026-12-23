@@ -47,6 +47,8 @@ export interface UseDialogControllerOptions {
     onOpenChange?: (open: boolean) => void;
     dismissible?: boolean;
     escapeDismissible?: boolean;
+    autoFocusFirstField?: boolean;
+    shouldUseManagedMotion?: boolean;
     onEnter?: (dialog: HTMLDialogElement, markSettled: () => void) => void;
     onExit?: (dialog: HTMLDialogElement, finishClose: () => void) => boolean | void;
     onPop?: (dialog: HTMLDialogElement) => void;
@@ -62,6 +64,8 @@ export function useDialogController({
     onOpenChange,
     dismissible = true,
     escapeDismissible,
+    autoFocusFirstField = false,
+    shouldUseManagedMotion = false,
     onEnter,
     onExit,
     onPop,
@@ -125,7 +129,7 @@ export function useDialogController({
         }
     }, [clearFeedbackTimers]);
 
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
 
@@ -138,6 +142,13 @@ export function useDialogController({
 
         if (open) {
             dialog.classList.remove('is-closing');
+            dialog.style.opacity = '';
+            dialog.style.transform = '';
+            if (shouldUseManagedMotion) {
+                dialog.classList.add('vibe-motion-managed');
+            } else {
+                dialog.classList.remove('vibe-motion-managed');
+            }
             const wasOpen = dialog.open;
             if (!wasOpen) {
                 setEntranceSettled(false);
@@ -146,6 +157,16 @@ export function useDialogController({
                 const autoTarget = dialog.querySelector<HTMLElement>('[autofocus], .vibe-alert[tabindex="-1"]');
                 if (autoTarget) {
                     autoTarget.focus({ preventScroll: true });
+                } else if (autoFocusFirstField) {
+                    const active = typeof document !== 'undefined' ? document.activeElement : null;
+                    const alreadyFocusedInside =
+                        active && active !== dialog && active !== document.body && dialog.contains(active);
+                    if (!alreadyFocusedInside) {
+                        const firstField = dialog.querySelector<HTMLElement>(
+                            'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])',
+                        );
+                        firstField?.focus({ preventScroll: true });
+                    }
                 }
                 onEnterRef.current?.(dialog, () => {
                     if (!cancelled) setEntranceSettled(true);

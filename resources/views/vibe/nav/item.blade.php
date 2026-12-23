@@ -35,7 +35,7 @@
     $indicatorHook = $hasIndicator ? 'vibe-nav-indicator' : '';
     $collapsedHook = $collapsed ? 'is-collapsed' : '';
 
-    $baseClasses = "vibe-nav-item vibe-nav-type-item flex items-center rounded-lg font-medium w-full relative group/nav-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook} {$collapsedHook}";
+    $baseClasses = "vibe-nav-item vibe-nav-type-item flex items-center rounded-lg font-medium w-full relative group/nav-item transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook} {$collapsedHook}";
 
     $indicatorClasses = ($active && $hasIndicator) 
         ? 'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]' 
@@ -87,11 +87,11 @@
         || $attributes->has('wire:navigate.preserve-scroll');
 @endphp
 
-<a @if($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif href="{{ $href }}" @if($active) aria-current="page" @endif @click="if ($event.target.closest('.vibe-nav-pin-btn, [vibe\\:nav\\:pin-btn]')) { $event.preventDefault(); $event.stopPropagation(); return false; }" vibe:nav:pin-id="{{ $itemId }}" vibe:nav:pin-type="item" vibe:nav:pin-title="{{ html_entity_decode(strip_tags($slot), ENT_QUOTES, 'UTF-8') }}" vibe:nav:pin-href="{{ $href }}" :class="{ 'is-collapsed': typeof state !== 'undefined' && state === 'minified', 'transition-[width,height,padding,margin] duration-300': typeof isInitialized === 'undefined' || isInitialized }" {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
+<a @if($shouldNavigate && ! $hasCustomNavigateAttr) wire:navigate @endif href="{{ $href }}" @if($active) aria-current="page" @endif @click="if ($event.target.closest('.vibe-nav-pin-btn, [vibe\\:nav\\:pin-btn]')) { $event.preventDefault(); $event.stopPropagation(); return false; }" vibe:nav:pin-id="{{ $itemId }}" vibe:nav:pin-type="item" vibe:nav:pin-title="{{ html_entity_decode(strip_tags($slot), ENT_QUOTES, 'UTF-8') }}" vibe:nav:pin-href="{{ $href }}" :class="{ 'is-collapsed': typeof state !== 'undefined' && state === 'minified', 'transition-[width,height,padding,margin,color,background-color,border-color,box-shadow,opacity,transform] duration-200 ease-out': typeof isInitialized === 'undefined' || isInitialized }" {{ $attributes->twMerge(['class' => $compiledClasses]) }}>
 
     <!-- Icon -->
     @if (isset($icon))
-        <span vibe:nav:pin-icon aria-hidden="true" class="vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
+        <span vibe:nav:pin-icon aria-hidden="true" class="vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 transition-colors duration-200 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
             {{ $icon }}
         </span>
     @endif
@@ -119,10 +119,10 @@
                 :aria-pressed="(typeof isPinned !== 'undefined' && isPinned('{{ $itemId }}')) ? 'true' : 'false'"
                 :class="{ 'is-pinned': typeof isPinned !== 'undefined' && isPinned('{{ $itemId }}') }"
                 x-show="(! (typeof isGroupChild !== 'undefined' && isGroupChild)) && ((typeof pinnable !== 'undefined' && pinnable) || {{ $pinnable ? 'true' : 'false' }})" 
-                @click.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $itemId }}')" 
-                @keydown.enter.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $itemId }}')" 
-                @keydown.space.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $itemId }}')" 
-                class="vibe-nav-pin-btn inline-flex items-center justify-center size-6 rounded-sm hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:opacity-100 transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
+                @click.stop.prevent
+                @keydown.enter.stop.prevent
+                @keydown.space.stop.prevent 
+                class="vibe-nav-pin-btn inline-flex items-center justify-center size-6 rounded-sm hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:opacity-100 transition-[opacity,color,background-color,transform] duration-200 active:scale-90 cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
                 style="display:none" 
                 :title="typeof isPinned !== 'undefined' && isPinned('{{ $itemId }}') ? '{{ __('vibe/nav.unpin') }}' : '{{ __('vibe/nav.pin') }}'"
                 title="{{ __('vibe/nav.pin') }}"

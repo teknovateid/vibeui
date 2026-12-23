@@ -80,7 +80,7 @@ export function TabsOverviewDemo() {
     return (
         <div className="w-full max-w-xl space-y-3">
             <div className="flex justify-end">
-                <Button size="xs" variant="secondary" onClick={() => setLayout((l) => (l === 'rows' ? 'cols' : 'rows'))}>
+                <Button variant="secondary" onClick={() => setLayout((l) => (l === 'rows' ? 'cols' : 'rows'))}>
                     Layout: {layout}
                 </Button>
             </div>
@@ -220,7 +220,7 @@ export function TabsFittedControlledDemo() {
         <div className="w-full max-w-xl space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span>Active tab: <strong className="font-mono text-foreground">{tab}</strong></span>
-                <Button size="xs" variant="secondary" onClick={() => setTab(tab === 'api' ? 'webhooks' : 'api')}>
+                <Button variant="secondary" onClick={() => setTab(tab === 'api' ? 'webhooks' : 'api')}>
                     Toggle Programmatically
                 </Button>
             </div>
@@ -440,11 +440,11 @@ export function StepperOverviewDemo() {
         <div className="w-full max-w-xl space-y-4">
             <Stepper steps={STEPS} step={step} onStepChange={setStep} clickable />
             <div className="flex items-center justify-between pt-1">
-                <Button size="xs" variant="secondary" disabled={step <= 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+                <Button variant="secondary" disabled={step <= 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
                     Previous
                 </Button>
                 <span className="text-xs font-mono text-muted-foreground">Step {step + 1} of {STEPS.length}</span>
-                <Button size="xs" variant="primary" disabled={step >= STEPS.length - 1} onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}>
+                <Button variant="primary" disabled={step >= STEPS.length - 1} onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}>
                     Continue
                 </Button>
             </div>
@@ -532,10 +532,10 @@ export function StepperLinearDemo() {
                 linear
             />
             <div className="flex gap-2">
-                <Button size="xs" variant="secondary" disabled={step <= 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+                <Button variant="secondary" disabled={step <= 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
                     Previous
                 </Button>
-                <Button size="xs" variant="primary" disabled={step >= LINEAR_STEPS.length - 1} onClick={() => setStep((s) => Math.min(LINEAR_STEPS.length - 1, s + 1))}>
+                <Button variant="primary" disabled={step >= LINEAR_STEPS.length - 1} onClick={() => setStep((s) => Math.min(LINEAR_STEPS.length - 1, s + 1))}>
                     Next Step
                 </Button>
             </div>
@@ -694,7 +694,7 @@ export function ImageGalleryLightboxDemo() {
             </ImageGallery>
 
             <div className="flex items-center gap-3">
-                <Button size="xs" variant="secondary" onClick={() => setStandaloneOpen(true)}>
+                <Button variant="secondary" onClick={() => setStandaloneOpen(true)}>
                     Open Standalone ImageLightbox
                 </Button>
                 <span className="text-xs text-muted-foreground">ArrowLeft / ArrowRight navigates slides; zoom up to 300% + Esc to close.</span>
@@ -764,6 +764,52 @@ export function ImageStylingDemo() {
                 skeleton={false}
                 imgClassName="object-contain bg-zinc-950 p-2"
                 caption="lazy={false} + skeleton={false} + object-contain"
+            />
+        </div>
+    );
+}
+
+export function StepperPersistenceDemo() {
+    const [step, setStep] = React.useState('account');
+    const items: StepperStepItem[] = [
+        { value: 'account', title: 'Account', description: 'Credentials & email', content: <p className="text-xs text-muted-foreground">Active step syncs to sessionStorage and query string (`?step=...`).</p> },
+        { value: 'workspace', title: 'Workspace', description: 'Team details', content: <p className="text-xs text-muted-foreground">Reload the page to resume at this exact step.</p> },
+        { value: 'confirm', title: 'Confirm', description: 'Ready to launch', content: <p className="text-xs text-muted-foreground">All wizard state stays synchronized.</p> },
+    ];
+
+    return (
+        <div className="w-full max-w-xl space-y-3">
+            <Stepper id="docs-stepper-persist" persist syncUrl="docsStep" defaultStep="account" onValueChange={setStep} steps={items}>
+                <StepperActions className="mt-4">
+                    <StepperPrevious />
+                    <StepperNext />
+                    <StepperFinish />
+                </StepperActions>
+            </Stepper>
+            <p className="text-xs text-muted-foreground font-mono">Current step: {step}</p>
+        </div>
+    );
+}
+
+export function ImagePriorityDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+            <VibeImage
+                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80"
+                alt="High priority hero image"
+                aspect="16/9"
+                priority
+                fetchPriority="high"
+                lazy={false}
+                caption="priority + fetchPriority=&quot;high&quot; + lazy={false}"
+            />
+            <VibeImage
+                src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80"
+                alt="Below-the-fold lazy image"
+                aspect="16/9"
+                lazy
+                skeleton
+                caption="Default lazy={true} + skeleton={true}"
             />
         </div>
     );

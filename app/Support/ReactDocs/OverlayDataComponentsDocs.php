@@ -129,7 +129,7 @@ export function AlignedIconDropdown() {
   return (
     <Dropdown>
       <DropdownTrigger asChild>
-        <Button size="sm" variant="secondary">align="end" · width="64" ▾</Button>
+        <Button variant="secondary">align="end" · width="64" ▾</Button>
       </DropdownTrigger>
       <DropdownMenu align="end" width="64">
         <DropdownLabel>Shortcuts &amp; Links</DropdownLabel>
@@ -212,12 +212,12 @@ export function DropdownControlled() {
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Button size="xs" variant="secondary" onClick={() => setOpen((o) => !o)}>
+      <Button variant="secondary" onClick={() => setOpen((o) => !o)}>
         Programmatic Toggle ({open ? 'Open' : 'Closed'})
       </Button>
       <Dropdown open={open} onOpenChange={setOpen}>
         <DropdownTrigger asChild>
-          <Button size="sm" variant="secondary" className="rounded-full">asChild Pill Trigger ▾</Button>
+          <Button variant="secondary" className="rounded-full">asChild Pill Trigger ▾</Button>
         </DropdownTrigger>
         <DropdownMenu align="end" variant="compact">
           <DropdownLabel>Deployment Targets</DropdownLabel>
@@ -232,10 +232,45 @@ export function DropdownControlled() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'programmatic',
+                        'titleKey' => 'components.dropdown.sections.programmatic.title',
+                        'descKey' => 'components.dropdown.sections.programmatic.desc',
+                        'demo' => 'dropdown-programmatic',
+                        'code' => <<<'TSX'
+import {
+  Button, Dropdown, DropdownItem, DropdownLabel, DropdownMenu, DropdownTrigger,
+  closeAllDropdowns, closeDropdown, openDropdown, toggleDropdown,
+} from 'vibeui';
+
+export function DropdownProgrammatic() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="secondary" onClick={() => openDropdown('actions-menu')}>Open</Button>
+      <Button variant="secondary" onClick={() => toggleDropdown('actions-menu')}>Toggle</Button>
+      <Button variant="secondary" onClick={() => closeDropdown('actions-menu')}>Close</Button>
+      <Button variant="secondary" onClick={() => closeAllDropdowns()}>Close All</Button>
+
+      <Dropdown id="actions-menu">
+        <DropdownTrigger>Target Menu</DropdownTrigger>
+        <DropdownMenu align="end">
+          <DropdownLabel>Remote Control</DropdownLabel>
+          <DropdownItem>Rename Item</DropdownItem>
+          <DropdownItem>Duplicate</DropdownItem>
+        </DropdownMenu>
+      </Dropdown>
+    </div>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
+                    ['id', 'string', 'React.useId()', 'components.dropdown.props.id'],
                     ['open', 'boolean', '—', 'components.dropdown.props.open'],
                     ['onOpenChange', '(open: boolean) => void', '—', 'components.dropdown.props.onOpenChange'],
+                    ['keyboard', 'boolean', 'true', 'components.dropdown.props.keyboard'],
+                    ['animation', "boolean | 'auto'", "'auto'", 'components.dropdown.props.animation'],
                     ['children', 'ReactNode', 'required', 'components.dropdown.props.children'],
                     ['className', 'string', '—', 'components.dropdown.props.className'],
                 ],
@@ -246,21 +281,41 @@ TSX,
                         'descKey' => 'components.dropdown.propGroups.subcomponents.desc',
                         'headersKey' => 'components.dropdown.propGroups.subcomponents.headers',
                         'items' => [
-                            ['DropdownTrigger', 'asChild?, ButtonHTMLAttributes', 'false', 'components.dropdown.propGroups.subcomponents.items.trigger'],
+                            ['DropdownTrigger', 'ButtonHTMLAttributes<HTMLButtonElement>', '—', 'components.dropdown.propGroups.subcomponents.items.trigger'],
+                            ['DropdownTrigger.asChild', 'boolean', 'false', 'components.dropdown.propGroups.subcomponents.items.trigger_as_child'],
                             ['DropdownMenu.align', "'start' | 'end' | 'left' | 'right' | 'center' | 'top' | 'top-start' | 'top-end'", "'start'", 'components.dropdown.propGroups.subcomponents.items.menu_align'],
                             ['DropdownMenu.placement', "'auto' | 'top' | 'bottom'", "'auto'", 'components.dropdown.propGroups.subcomponents.items.menu_placement'],
                             ['DropdownMenu.width', "DropdownWidth ('48'..'96' | 'xs'..'2xl' | 'min' | 'full' | 'auto')", '—', 'components.dropdown.propGroups.subcomponents.items.menu_width'],
                             ['DropdownMenu.variant', "'default' | 'compact'", "'default'", 'components.dropdown.propGroups.subcomponents.items.menu_variant'],
+                            ['DropdownMenu.className', 'string', '—', 'components.dropdown.propGroups.subcomponents.items.menu_class_name'],
                             ['DropdownItem.variant', "'default' | 'destructive'", "'default'", 'components.dropdown.propGroups.subcomponents.items.item_variant'],
                             ['DropdownItem.destructive', 'boolean', 'false', 'components.dropdown.propGroups.subcomponents.items.item_destructive'],
+                            ['DropdownItem.disabled', 'boolean', 'false', 'components.dropdown.propGroups.subcomponents.items.item_disabled'],
                             ['DropdownItem.href', 'string', '—', 'components.dropdown.propGroups.subcomponents.items.item_href'],
+                            ['DropdownItem.target', 'string', '—', 'components.dropdown.propGroups.subcomponents.items.item_target'],
+                            ['DropdownItem.rel', 'string', '—', 'components.dropdown.propGroups.subcomponents.items.item_rel'],
                             ['DropdownItem.icon', 'ReactNode', '—', 'components.dropdown.propGroups.subcomponents.items.item_icon'],
                             ['DropdownItem.shortcut', 'string', '—', 'components.dropdown.propGroups.subcomponents.items.item_shortcut'],
-                            ['DropdownSub', "label?, defaultOpen?, position ('absolute' | 'tree'), align?, width?", "'absolute'", 'components.dropdown.propGroups.subcomponents.items.sub'],
+                            ['DropdownSub.defaultOpen', 'boolean', 'false', 'components.dropdown.propGroups.subcomponents.items.sub_default_open'],
+                            ['DropdownSub.position', "'absolute' | 'tree'", "'absolute'", 'components.dropdown.propGroups.subcomponents.items.sub_position'],
+                            ['DropdownSub.align', "'left' | 'right' | 'default'", "'right'", 'components.dropdown.propGroups.subcomponents.items.sub_align'],
+                            ['DropdownSub.width', 'DropdownWidth', "'48'", 'components.dropdown.propGroups.subcomponents.items.sub_width'],
                             ['DropdownSubTrigger', 'ButtonHTMLAttributes<HTMLButtonElement>', '—', 'components.dropdown.propGroups.subcomponents.items.sub_trigger'],
-                            ['DropdownSubItems', 'position?, align?, width?', '—', 'components.dropdown.propGroups.subcomponents.items.sub_items'],
+                            ['DropdownSubItems', 'DropdownSubItemsProps', '—', 'components.dropdown.propGroups.subcomponents.items.sub_items'],
                             ['DropdownLabel', 'HTMLAttributes<HTMLDivElement>', '—', 'components.dropdown.propGroups.subcomponents.items.label'],
                             ['DropdownSeparator', '{ className?: string }', '—', 'components.dropdown.propGroups.subcomponents.items.separator'],
+                        ],
+                    ],
+                    [
+                        'id' => 'dropdown-imperative-helpers',
+                        'titleKey' => 'components.dropdown.propGroups.helpers.title',
+                        'descKey' => 'components.dropdown.propGroups.helpers.desc',
+                        'headersKey' => 'components.dropdown.propGroups.helpers.headers',
+                        'items' => [
+                            ['openDropdown', '(id: string) => void', 'components.dropdown.propGroups.helpers.items.openDropdown'],
+                            ['closeDropdown', '(id?: string) => void', 'components.dropdown.propGroups.helpers.items.closeDropdown'],
+                            ['toggleDropdown', '(id: string) => void', 'components.dropdown.propGroups.helpers.items.toggleDropdown'],
+                            ['closeAllDropdowns', '() => void', 'components.dropdown.propGroups.helpers.items.closeAllDropdowns'],
                         ],
                     ],
                 ],
@@ -312,6 +367,32 @@ export function Example() {
 TSX,
                 ],
                 'sections' => [
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.context.sections.basic_usage.title',
+                        'descKey' => 'components.context.sections.basic_usage.desc',
+                        'demo' => 'context-basic-usage',
+                        'code' => <<<'TSX'
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuTrigger } from 'vibeui';
+
+export function BasicContextMenu() {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger className="rounded-xl border border-dashed p-8 text-center">
+        Right-click anywhere inside this region
+      </ContextMenuTrigger>
+      <ContextMenuContent width="48">
+        <ContextMenuLabel>Workspace</ContextMenuLabel>
+        <ContextMenuItem>Copy Link</ContextMenuItem>
+        <ContextMenuItem>Rename</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive">Delete</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+TSX,
+                    ],
                     [
                         'id' => 'rows',
                         'titleKey' => 'components.context.sections.rows.title',
@@ -441,10 +522,47 @@ export function UsersContextMenuTable({ users }: { users: User[] }) {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'programmatic',
+                        'titleKey' => 'components.context.sections.programmatic.title',
+                        'descKey' => 'components.context.sections.programmatic.desc',
+                        'demo' => 'context-programmatic',
+                        'code' => <<<'TSX'
+import {
+  Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel,
+  bindContextMenu, closeContextMenu, openContextMenu,
+} from 'vibeui';
+
+export function ContextProgrammatic() {
+  return (
+    <>
+      <Button onClick={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        openContextMenu('prog-menu', rect.left, rect.bottom + 6, { label: 'Button' });
+      }}>
+        openContextMenu()
+      </Button>
+      <Button variant="secondary" onContextMenu={bindContextMenu('prog-menu', { label: 'Right-Click' })}>
+        Right-click (bindContextMenu)
+      </Button>
+      <Button variant="secondary" onClick={() => closeContextMenu('prog-menu')}>closeContextMenu()</Button>
+      <ContextMenu id="prog-menu">
+        <ContextMenuContent width="48">
+          <ContextMenuLabel>Programmatic Menu</ContextMenuLabel>
+          <ContextMenuItem>Inspect Record</ContextMenuItem>
+          <ContextMenuItem>Export JSON</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    </>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['id', 'string', '—', 'components.context.props.id'],
                     ['closeOnClick', 'boolean', 'true', 'components.context.props.closeOnClick'],
+                    ['animation', "boolean | 'auto'", "'auto'", 'components.context.props.animation'],
                     ['children', 'ReactNode', 'required', 'components.context.props.children'],
                     ['className', 'string', '—', 'components.context.props.className'],
                 ],
@@ -538,6 +656,43 @@ TSX,
                 ],
                 'sections' => [
                     [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.modal.sections.basic_usage.title',
+                        'descKey' => 'components.modal.sections.basic_usage.desc',
+                        'demo' => 'modal-basic-usage',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button, Modal, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle } from 'vibeui';
+
+export function CompoundModal() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>Open Simple Modal</Button>
+      <Modal open={open} onOpenChange={setOpen} showClose={false}>
+        <ModalHeader>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <ModalTitle>Welcome to Vibe UI</ModalTitle>
+              <ModalDescription>Compound subcomponents keep header, body, and footer isolated.</ModalDescription>
+            </div>
+            <ModalClose>Close</ModalClose>
+          </div>
+        </ModalHeader>
+        <ModalContent>
+          Isolated header, content, and footer slots keep long dialogs structured.
+        </ModalContent>
+        <ModalFooter>
+          <ModalClose>Close</ModalClose>
+          <Button variant="primary" onClick={() => setOpen(false)}>Got It</Button>
+        </ModalFooter>
+      </Modal>
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'variants',
                         'titleKey' => 'components.modal.sections.variants.title',
                         'descKey' => 'components.modal.sections.variants.desc',
@@ -566,7 +721,7 @@ TSX,
                         'code' => <<<'TSX'
 import { Modal } from 'vibeui';
 
-// Supports sizes: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full'
+// Supports 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full' or custom class
 export function ModalSizesExample({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   return <Modal open={open} onOpenChange={onOpenChange} size="3xl" title="Wide Reporting Modal" />;
 }
@@ -578,6 +733,25 @@ TSX,
                         'descKey' => 'components.modal.sections.positions.desc',
                         'demo' => 'modal-positions',
                         'code' => <<<'TSX'
+import { Modal } from 'vibeui';
+
+export function ModalPositionsExample({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  return (
+    <>
+      <Modal open={open} onOpenChange={onOpenChange} position="top" size="md" title="Top" />
+      <Modal open={open} onOpenChange={onOpenChange} position="center" size="md" title="Center" />
+      <Modal open={open} onOpenChange={onOpenChange} position="bottom" size="md" title="Bottom" />
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'non-dismissible',
+                        'titleKey' => 'components.modal.sections.non_dismissible.title',
+                        'descKey' => 'components.modal.sections.non_dismissible.desc',
+                        'demo' => 'modal-non-dismissible',
+                        'code' => <<<'TSX'
 import { useState } from 'react';
 import { Button, Modal } from 'vibeui';
 
@@ -585,17 +759,22 @@ export function StaticConfirmModal() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="primary" onClick={() => setOpen(true)}>Non-Dismissible (Pop)</Button>
+      <Button variant="destructive" onClick={() => setOpen(true)}>Open Static Modal</Button>
       <Modal
         open={open}
         onOpenChange={setOpen}
-        position="top"
         dismissible={false}
         showClose={false}
-        title="Confirm Security Action"
-        footer={<Button variant="primary" onClick={() => setOpen(false)}>Acknowledge</Button>}
+        size="md"
+        title="Confirm Permanent Deletion"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="destructive" onClick={() => setOpen(false)}>Yes, Delete Now</Button>
+          </>
+        }
       >
-        Click outside to trigger subtle pop animation instead of dismissing accidentally.
+        Click outside or press Escape to trigger pop feedback instead of closing.
       </Modal>
     </>
   );
@@ -610,31 +789,88 @@ TSX,
                         'code' => <<<'TSX'
 import { Modal } from 'vibeui';
 
-// Supports: 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false
+// Supports: 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | 'auto' | 'none' | false
 export function AnimatedModal({ open, onOpenChange }) {
   return <Modal animation="pop" size="sm" open={open} onOpenChange={onOpenChange} title="Pop Entrance" />;
 }
 TSX,
                     ],
                     [
-                        'id' => 'persist-form',
-                        'titleKey' => 'components.modal.sections.persist_form.title',
-                        'descKey' => 'components.modal.sections.persist_form.desc',
-                        'demo' => 'modal-persist-form',
+                        'id' => 'form-autofocus',
+                        'titleKey' => 'components.modal.sections.form_autofocus.title',
+                        'descKey' => 'components.modal.sections.form_autofocus.desc',
+                        'demo' => 'modal-form-autofocus',
                         'code' => <<<'TSX'
-import { Button, FormActions, Input, Modal, VibeForm } from 'vibeui';
+import { Button, Input, Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle, Select, SelectOption, VibeForm } from 'vibeui';
 
-export function PersistentFormModal({ open, onOpenChange }) {
+export function InviteMemberModal({ open, onOpenChange }) {
   return (
-    <Modal id="api-key-modal" persist open={open} onOpenChange={onOpenChange} title="Edit API Token">
-      <VibeForm className="space-y-4" onSubmit={(e) => { e.preventDefault(); onOpenChange(false); }}>
-        <Input name="label" label="Token Label" autoFocus required />
-        <FormActions>
+    <Modal open={open} onOpenChange={onOpenChange} size="lg">
+      <VibeForm onSubmit={(e) => { e.preventDefault(); onOpenChange(false); }}>
+        <ModalHeader><ModalTitle>Invite Team Member</ModalTitle></ModalHeader>
+        <ModalContent className="space-y-4">
+          <Input name="full_name" label="Full Name" required />
+          <Input name="email" type="email" label="Email Address" required />
+          <Select name="role" label="Account Role">
+            <SelectOption value="admin">Administrator</SelectOption>
+            <SelectOption value="editor">Content Editor</SelectOption>
+          </Select>
+        </ModalContent>
+        <ModalFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" variant="primary">Save Key</Button>
-        </FormActions>
+          <Button type="submit" variant="primary">Send Invite</Button>
+        </ModalFooter>
       </VibeForm>
     </Modal>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'persistence',
+                        'titleKey' => 'components.modal.sections.persistence.title',
+                        'descKey' => 'components.modal.sections.persistence.desc',
+                        'demo' => 'modal-persistence',
+                        'code' => <<<'TSX'
+import { Button, Modal, closeModal, openModal } from 'vibeui';
+
+export function PersistentAnnouncementModal() {
+  return (
+    <>
+      <Button variant="secondary" onClick={() => openModal('release-v24')}>Open Persisted Modal</Button>
+      <Modal
+        id="release-v24"
+        persist
+        defaultOpen
+        size="md"
+        title="System Release v2.4"
+        footer={<Button variant="primary" onClick={() => closeModal('release-v24')}>Close &amp; Save State</Button>}
+      >
+        Combine defaultOpen and persist for onboarding announcements.
+      </Modal>
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'programmatic-control',
+                        'titleKey' => 'components.modal.sections.programmatic.title',
+                        'descKey' => 'components.modal.sections.programmatic.desc',
+                        'demo' => 'modal-programmatic',
+                        'code' => <<<'TSX'
+import { Button, Modal, closeAllModals, closeModal, openModal, toggleModal } from 'vibeui';
+
+export function ProgrammaticModalExample() {
+  return (
+    <>
+      <Button variant="primary" onClick={() => openModal('demo-modal')}>Open</Button>
+      <Button variant="secondary" onClick={() => toggleModal('demo-modal')}>Toggle</Button>
+      <Button variant="secondary" onClick={() => closeAllModals()}>Close All</Button>
+      <Modal id="demo-modal" size="md" title="Programmatic Modal">
+        Controlled via openModal(), toggleModal(), closeModal(), and closeAllModals().
+      </Modal>
+    </>
   );
 }
 TSX,
@@ -674,16 +910,20 @@ TSX,
                 ],
                 'props' => [
                     ['id', 'string', 'React.useId()', 'components.modal.props.id'],
-                    ['open', 'boolean', 'required', 'components.modal.props.open'],
-                    ['onOpenChange', '(open: boolean) => void', 'required', 'components.modal.props.onOpenChange'],
+                    ['open', 'boolean', 'optional (controlled)', 'components.modal.props.open'],
+                    ['defaultOpen', 'boolean', 'false', 'components.modal.props.defaultOpen'],
+                    ['show', 'boolean', 'false', 'components.modal.props.show'],
+                    ['onOpenChange', '(open: boolean) => void', 'optional', 'components.modal.props.onOpenChange'],
                     ['dismissible', 'boolean', 'true', 'components.modal.props.dismissible'],
                     ['showClose', 'boolean', 'true', 'components.modal.props.showClose'],
+                    ['dismissibleButton', 'boolean', '—', 'components.modal.props.dismissibleButton'],
                     ['persist', 'boolean', 'false', 'components.modal.props.persist'],
-                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full'", "'2xl'", 'components.modal.props.size'],
+                    ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full' | string", "'2xl'", 'components.modal.props.size'],
                     ['position', "'top' | 'center' | 'bottom'", "'center'", 'components.modal.props.position'],
-                    ['variant', "'default' | 'outline' | 'ghost' | 'flat' | 'muted' | 'elevated' | 'container'", "'default'", 'components.modal.props.variant'],
+                    ['variant', "'default' | 'elevated' | 'container'", "'default'", 'components.modal.props.variant'],
                     ['maxWidth', 'ModalSize', "'2xl'", 'components.modal.props.maxWidth'],
-                    ['animation', "'fade-up' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | false", "'fade-up'", 'components.modal.props.animation'],
+                    ['animation', "'fade-up' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | 'auto' | 'none' | boolean", "'fade-up'", 'components.modal.props.animation'],
+                    ['backdropClassName', 'string', '—', 'components.modal.props.backdropClassName'],
                     ['title', 'ReactNode', '—', 'components.modal.props.title'],
                     ['description', 'ReactNode', '—', 'components.modal.props.description'],
                     ['footer', 'ReactNode', '—', 'components.modal.props.footer'],
@@ -703,7 +943,19 @@ TSX,
                             ['ModalDescription', 'HTMLAttributes<HTMLParagraphElement>', 'components.modal.propGroups.subcomponents.items.ModalDescription'],
                             ['ModalContent', 'HTMLAttributes<HTMLDivElement>', 'components.modal.propGroups.subcomponents.items.ModalContent'],
                             ['ModalClose', 'ButtonHTMLAttributes<HTMLButtonElement>', 'components.modal.propGroups.subcomponents.items.ModalClose'],
-                            ['useDialogController', '({ open, onOpenChange, dismissible })', 'components.modal.propGroups.subcomponents.items.useDialogController'],
+                            ['useDialogController', '({ open, onOpenChange, dismissible, autoFocusFirstField })', 'components.modal.propGroups.subcomponents.items.useDialogController'],
+                        ],
+                    ],
+                    [
+                        'id' => 'modal-imperative-helpers',
+                        'titleKey' => 'components.modal.propGroups.helpers.title',
+                        'descKey' => 'components.modal.propGroups.helpers.desc',
+                        'headersKey' => 'components.modal.propGroups.helpers.headers',
+                        'items' => [
+                            ['openModal', '(id: string) => void', 'components.modal.propGroups.helpers.items.openModal'],
+                            ['closeModal', '(id?: string) => void', 'components.modal.propGroups.helpers.items.closeModal'],
+                            ['toggleModal', '(id: string) => void', 'components.modal.propGroups.helpers.items.toggleModal'],
+                            ['closeAllModals', '() => void', 'components.modal.propGroups.helpers.items.closeAllModals'],
                         ],
                     ],
                 ],
@@ -883,29 +1135,112 @@ export function PersistentAnimatedSheet({ open, onOpenChange }) {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'basic-usage',
+                        'titleKey' => 'components.sheet.sections.basic_usage.title',
+                        'descKey' => 'components.sheet.sections.basic_usage.desc',
+                        'demo' => 'sheet-basic-usage',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from 'vibeui';
+
+export function CompoundSheet() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>Open Compound Sheet</Button>
+      <Sheet open={open} onOpenChange={setOpen} showClose={false}>
+        <SheetHeader>
+          <div>
+            <SheetTitle>Inspector Panel</SheetTitle>
+            <SheetDescription>Composed with SheetHeader, SheetContent, and SheetFooter.</SheetDescription>
+          </div>
+          <SheetClose>Close</SheetClose>
+        </SheetHeader>
+        <SheetContent>Slide-over body content.</SheetContent>
+        <SheetFooter>
+          <SheetClose>Cancel</SheetClose>
+          <Button variant="primary" onClick={() => setOpen(false)}>Save</Button>
+        </SheetFooter>
+      </Sheet>
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'show-toggle',
+                        'titleKey' => 'components.sheet.sections.show_toggle.title',
+                        'descKey' => 'components.sheet.sections.show_toggle.desc',
+                        'demo' => 'sheet-show-toggle',
+                        'code' => <<<'TSX'
+import { Sheet } from 'vibeui';
+
+export function ToggleEdgeSheet() {
+  return <Sheet layout="relative" position="left" variant="sidebar" size={210} showToggle title="Navigation">Menu</Sheet>;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'outside-click',
+                        'titleKey' => 'components.sheet.sections.outside_click.title',
+                        'descKey' => 'components.sheet.sections.outside_click.desc',
+                        'demo' => 'sheet-outside-click',
+                        'code' => <<<'TSX'
+import { Sheet } from 'vibeui';
+
+export function NoBackdropSheet({ open, onOpenChange }) {
+  return <Sheet open={open} onOpenChange={onOpenChange} backdrop={false} closeOnOutsideClick title="Backdrop Off" />;
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'programmatic-control',
+                        'titleKey' => 'components.sheet.sections.programmatic.title',
+                        'descKey' => 'components.sheet.sections.programmatic.desc',
+                        'demo' => 'sheet-programmatic',
+                        'code' => <<<'TSX'
+import { Button, Sheet, closeAllSheets, closeSheet, openSheet, toggleSheet } from 'vibeui';
+
+export function ProgrammaticSheet() {
+  return (
+    <>
+      <Button variant="primary" onClick={() => openSheet('inspector')}>Open</Button>
+      <Button variant="secondary" onClick={() => toggleSheet('inspector')}>Toggle</Button>
+      <Button variant="secondary" onClick={() => closeAllSheets()}>Close All</Button>
+      <Sheet id="inspector" defaultOpen={false} title="Programmatic Sheet" />
+    </>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['id', 'string', 'React.useId()', 'components.sheet.props.id'],
                     ['open', 'boolean', '—', 'components.sheet.props.open'],
+                    ['defaultOpen', 'boolean', 'true', 'components.sheet.props.defaultOpen'],
                     ['onOpenChange', '(open: boolean) => void', '—', 'components.sheet.props.onOpenChange'],
                     ['position', "'right' | 'left' | 'top' | 'bottom'", "'right'", 'components.sheet.props.position'],
                     ['size', "'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | number", "'md'", 'components.sheet.props.size'],
                     ['variant', "'default' | 'card' | 'muted' | 'sidebar'", "'default'", 'components.sheet.props.variant'],
                     ['layout', "'fixed' | 'absolute' | 'relative' | 'sticky'", "'fixed'", 'components.sheet.props.layout'],
                     ['behavior', "'collapsible' | 'static' | 'minify'", "'collapsible'", 'components.sheet.props.behavior'],
-                    ['animation', "'slide' | 'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | false", "'slide'", 'components.sheet.props.animation'],
+                    ['animation', "'slide' | 'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | 'auto' | 'none' | boolean", "'slide'", 'components.sheet.props.animation'],
                     ['resizable', 'boolean', 'false', 'components.sheet.props.resizable'],
                     ['resizeHandle', "'auto' | 'edge' | 'both' | 'none' | false | ReactNode", "'auto'", 'components.sheet.props.resizeHandle'],
-                    ['minSize', 'number', '220', 'components.sheet.props.minSize'],
-                    ['maxSize', 'number', '720', 'components.sheet.props.maxSize'],
-                    ['minifiedSize', 'number', '68', 'components.sheet.props.minifiedSize'],
+                    ['showToggle', 'boolean', 'false', 'components.sheet.props.showToggle'],
+                    ['minSize', 'number', '180', 'components.sheet.props.minSize'],
+                    ['maxSize', 'number', '640', 'components.sheet.props.maxSize'],
+                    ['minifiedSize', 'number', '80', 'components.sheet.props.minifiedSize'],
                     ['minified', 'boolean', '—', 'components.sheet.props.minified'],
                     ['onMinifiedChange', '(minified: boolean) => void', '—', 'components.sheet.props.onMinifiedChange'],
                     ['persist', 'boolean', 'false', 'components.sheet.props.persist'],
                     ['backdrop', 'boolean', 'true', 'components.sheet.props.backdrop'],
+                    ['backdropClassName', 'string', '—', 'components.sheet.props.backdropClassName'],
                     ['dismissible', 'boolean', 'true', 'components.sheet.props.dismissible'],
                     ['closeOnOutsideClick', 'boolean', '—', 'components.sheet.props.closeOnOutsideClick'],
                     ['showClose', 'boolean', 'true', 'components.sheet.props.showClose'],
+                    ['dismissibleButton', 'boolean', '—', 'components.sheet.props.dismissibleButton'],
                     ['title', 'ReactNode', '—', 'components.sheet.props.title'],
                     ['description', 'ReactNode', '—', 'components.sheet.props.description'],
                     ['footer', 'ReactNode', '—', 'components.sheet.props.footer'],
@@ -927,6 +1262,18 @@ TSX,
                             ['SheetClose', 'ButtonHTMLAttributes<HTMLButtonElement>', 'components.sheet.propGroups.subcomponents.items.SheetClose'],
                             ['SheetHandle', 'SheetHandleProps', 'components.sheet.propGroups.subcomponents.items.SheetHandle'],
                             ['SheetResizeHandle', 'SheetResizeHandleProps', 'components.sheet.propGroups.subcomponents.items.SheetResizeHandle'],
+                        ],
+                    ],
+                    [
+                        'id' => 'sheet-imperative-helpers',
+                        'titleKey' => 'components.sheet.propGroups.helpers.title',
+                        'descKey' => 'components.sheet.propGroups.helpers.desc',
+                        'headersKey' => 'components.sheet.propGroups.helpers.headers',
+                        'items' => [
+                            ['openSheet', '(id: string) => void', 'components.sheet.propGroups.helpers.items.openSheet'],
+                            ['closeSheet', '(id?: string) => void', 'components.sheet.propGroups.helpers.items.closeSheet'],
+                            ['toggleSheet', '(id: string) => void', 'components.sheet.propGroups.helpers.items.toggleSheet'],
+                            ['closeAllSheets', '() => void', 'components.sheet.propGroups.helpers.items.closeAllSheets'],
                         ],
                     ],
                 ],
@@ -1140,6 +1487,7 @@ TSX,
                     ['syncUrl', 'boolean | string', 'false', 'components.tabs.props.syncUrl'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.tabs.props.size'],
                     ['fitted', 'boolean', 'false', 'components.tabs.props.fitted'],
+                    ['animation', "boolean | 'auto'", "'auto'", 'components.tabs.props.animation'],
                     ['className', 'string', '—', 'components.tabs.props.className'],
                     ['children', 'ReactNode', '—', 'components.tabs.props.children'],
                 ],
@@ -1151,6 +1499,8 @@ TSX,
                         'items' => [
                             ['fitted', 'boolean', 'false', 'components.tabs.propGroups.list.props.fitted'],
                             ['grow', 'boolean', 'false', 'components.tabs.propGroups.list.props.grow'],
+                            ['footer', 'ReactNode', '—', 'components.tabs.propGroups.list.props.footer'],
+                            ['label', 'string', '—', 'components.tabs.propGroups.list.props.label'],
                             ['mobileTitle', 'string', "'Select tab'", 'components.tabs.propGroups.list.props.mobileTitle'],
                             ['className', 'string', '—', 'components.tabs.propGroups.list.props.className'],
                         ],
@@ -1162,8 +1512,15 @@ TSX,
                         'items' => [
                             ['value', 'string', 'required', 'components.tabs.propGroups.trigger.props.value'],
                             ['icon', 'ReactNode', '—', 'components.tabs.propGroups.trigger.props.icon'],
+                            ['right', 'ReactNode', '—', 'components.tabs.propGroups.trigger.props.right'],
                             ['badge', 'string | number', '—', 'components.tabs.propGroups.trigger.props.badge'],
                             ['badgeVariant', "'default' | 'secondary' | 'outline' | 'destructive' | 'success' | 'warning' | 'info'", "'secondary'", 'components.tabs.propGroups.trigger.props.badgeVariant'],
+                            ['href', 'string', '—', 'components.tabs.propGroups.trigger.props.href'],
+                            ['target', 'string', '—', 'components.tabs.propGroups.trigger.props.target'],
+                            ['rel', 'string', '—', 'components.tabs.propGroups.trigger.props.rel'],
+                            ['activeVariant', 'TabsButtonVariant', '—', 'components.tabs.propGroups.trigger.props.activeVariant'],
+                            ['inactiveVariant', 'TabsButtonVariant', '—', 'components.tabs.propGroups.trigger.props.inactiveVariant'],
+                            ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", 'Inherit', 'components.tabs.propGroups.trigger.props.size'],
                             ['disabled', 'boolean', 'false', 'components.tabs.propGroups.trigger.props.disabled'],
                             ['className', 'string', '—', 'components.tabs.propGroups.trigger.props.className'],
                         ],
@@ -1403,13 +1760,16 @@ TSX,
                 'props' => [
                     ['type', "'single' | 'multiple'", "'single'", 'components.accordion.props.type'],
                     ['collapsible', 'boolean', 'true', 'components.accordion.props.collapsible'],
+                    ['disabled', 'boolean', 'false', 'components.accordion.props.disabled'],
                     ['variant', "'default' | 'separated' | 'card' | 'flush' | 'filled' | 'muted'", "'default'", 'components.accordion.props.variant'],
                     ['size', "'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", 'components.accordion.props.size'],
                     ['chevron', 'boolean', 'true', 'components.accordion.props.chevron'],
                     ['chevronPosition', "'left' | 'right'", "'right'", 'components.accordion.props.chevronPosition'],
                     ['value', 'string | string[]', '—', 'components.accordion.props.value'],
+                    ['selected', 'string | string[]', '—', 'components.accordion.props.selected'],
                     ['defaultValue', 'string | string[]', '—', 'components.accordion.props.defaultValue'],
                     ['onValueChange', '(value: string | string[]) => void', '—', 'components.accordion.props.onValueChange'],
+                    ['animation', "boolean | 'auto'", "'auto'", 'components.accordion.props.animation'],
                     ['className', 'string', '—', 'components.accordion.props.className'],
                     ['children', 'ReactNode', '—', 'components.accordion.props.children'],
                 ],
@@ -1426,6 +1786,7 @@ TSX,
                             ['badge', 'ReactNode', '—', 'components.accordion.propGroups.item.props.badge'],
                             ['badgeVariant', "'default' | 'secondary' | 'outline' | 'destructive' | 'success' | 'warning' | 'info'", "'secondary'", 'components.accordion.propGroups.item.props.badgeVariant'],
                             ['defaultOpen', 'boolean', 'false', 'components.accordion.propGroups.item.props.defaultOpen'],
+                            ['open', 'boolean', '—', 'components.accordion.propGroups.item.props.open'],
                             ['disabled', 'boolean', 'false', 'components.accordion.propGroups.item.props.disabled'],
                             ['headingLevel', "'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div'", "'h3'", 'components.accordion.propGroups.item.props.headingLevel'],
                             ['children', 'ReactNode', 'required', 'components.accordion.propGroups.item.props.children'],
@@ -1438,6 +1799,10 @@ TSX,
                         'descKey' => 'components.accordion.propGroups.headingContent.desc',
                         'items' => [
                             ['headingLevel', "'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div'", "'h3'", 'components.accordion.propGroups.headingContent.props.headingLevel'],
+                            ['subtitle', 'ReactNode', '—', 'components.accordion.propGroups.headingContent.props.subtitle'],
+                            ['icon', 'ReactNode', '—', 'components.accordion.propGroups.headingContent.props.icon'],
+                            ['badge', 'ReactNode', '—', 'components.accordion.propGroups.headingContent.props.badge'],
+                            ['badgeVariant', 'BadgeVariant', "'secondary'", 'components.accordion.propGroups.headingContent.props.badgeVariant'],
                             ['chevron', 'boolean', 'Inherit', 'components.accordion.propGroups.headingContent.props.chevron'],
                             ['chevronPosition', "'left' | 'right'", 'Inherit', 'components.accordion.propGroups.headingContent.props.chevronPosition'],
                             ['forceMount', 'boolean', 'false', 'components.accordion.propGroups.headingContent.props.forceMount'],
@@ -1582,8 +1947,8 @@ export function LinearVerticalStepper() {
         steps={[{ title: 'Repo' }, { title: 'Env' }, { title: 'Live' }]}
       />
       <div className="flex gap-2">
-        <Button size="xs" variant="secondary" onClick={() => setStep((s) => Math.max(0, s - 1))}>Previous</Button>
-        <Button size="xs" variant="primary" onClick={() => setStep((s) => Math.min(2, s + 1))}>Next Step</Button>
+        <Button variant="secondary" onClick={() => setStep((s) => Math.max(0, s - 1))}>Previous</Button>
+        <Button variant="primary" onClick={() => setStep((s) => Math.min(2, s + 1))}>Next Step</Button>
       </div>
     </div>
   );
@@ -1616,6 +1981,27 @@ export function StepperIconsAndErrors() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'persistence',
+                        'titleKey' => 'components.stepper.sections.persistence.title',
+                        'descKey' => 'components.stepper.sections.persistence.desc',
+                        'demo' => 'stepper-persistence',
+                        'code' => <<<'TSX'
+import { Stepper, StepperActions, StepperFinish, StepperNext, StepperPrevious } from 'vibeui';
+
+export function PersistedStepper() {
+  return (
+    <Stepper id="onboarding-wizard" persist syncUrl="docsStep" defaultStep="account" steps={items}>
+      <StepperActions>
+        <StepperPrevious />
+        <StepperNext />
+        <StepperFinish />
+      </StepperActions>
+    </Stepper>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['steps', 'StepperStepItem[]', '—', 'components.stepper.props.steps'],
@@ -1623,6 +2009,9 @@ TSX,
                     ['value', 'string | number', '—', 'components.stepper.props.value'],
                     ['defaultStep', 'number', '0', 'components.stepper.props.defaultStep'],
                     ['default', 'string | number', '—', 'components.stepper.props.default'],
+                    ['persist', 'boolean', 'false', 'components.stepper.props.persist'],
+                    ['syncUrl', 'boolean | string', 'false', 'components.stepper.props.syncUrl'],
+                    ['animation', "boolean | 'auto'", "'auto'", 'components.stepper.props.animation'],
                     ['onStepChange', '(step: number) => void', '—', 'components.stepper.props.onStepChange'],
                     ['onValueChange', '(value: string) => void', '—', 'components.stepper.props.onValueChange'],
                     ['onFinish', '() => void', '—', 'components.stepper.props.onFinish'],
@@ -1747,7 +2136,7 @@ export function GalleryWithStandaloneLightbox() {
         <VibeImage src="/thumb-2.jpg" previewSrc="/full-2.jpg" preview caption="Slide 2 (preview alias)" />
         <VibeImage src="/thumb-3.jpg" zoom zoomIcon={false} caption="Slide 3 (zoomIcon hidden)" />
       </ImageGallery>
-      <Button size="xs" variant="secondary" onClick={() => setOpen(true)}>Open Standalone Lightbox</Button>
+      <Button variant="secondary" onClick={() => setOpen(true)}>Open Standalone Lightbox</Button>
       <ImageLightbox open={open} onOpenChange={setOpen} src="/full-1.jpg" alt="Fullscreen Lightbox" />
     </>
   );
@@ -1805,6 +2194,24 @@ export function PriorityAndHoverFilterImage() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'priority',
+                        'titleKey' => 'components.image.sections.priority.title',
+                        'descKey' => 'components.image.sections.priority.desc',
+                        'demo' => 'image-priority',
+                        'code' => <<<'TSX'
+import { VibeImage } from 'vibeui';
+
+export function PriorityImageLoading() {
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <VibeImage src="/hero.jpg" aspect="16/9" priority fetchPriority="high" lazy={false} caption="High priority hero" />
+      <VibeImage src="/thumb.jpg" aspect="16/9" lazy skeleton caption="Lazy + skeleton shimmer" />
+    </div>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['src', 'string', '—', 'components.image.props.src'],
@@ -1816,11 +2223,14 @@ TSX,
                     ['skeleton', 'boolean', 'true', 'components.image.props.skeleton'],
                     ['lazy', 'boolean', 'true', 'components.image.props.lazy'],
                     ['priority', 'boolean', 'false', 'components.image.props.priority'],
+                    ['fetchPriority', "'high' | 'low' | 'auto'", '—', 'components.image.props.fetchPriority'],
                     ['zoom', 'boolean', 'false', 'components.image.props.zoom'],
                     ['preview', 'boolean', 'false', 'components.image.props.preview'],
                     ['previewSrc', 'string', '—', 'components.image.props.previewSrc'],
+                    ['standalone', 'boolean', 'false', 'components.image.props.standalone'],
                     ['zoomIcon', 'boolean', 'true', 'components.image.props.zoomIcon'],
                     ['aspectRatio', "'auto' | 'square' | 'video' | 'portrait'", "'auto'", 'components.image.props.aspectRatio'],
+                    ['aspect', "'auto' | 'square' | 'video' | 'portrait' | '4/3' | '3/2' | '21/9' | '1/1' | '16/9' | string", '—', 'components.image.props.aspect'],
                     ['wrapperClassName', 'string', '—', 'components.image.props.wrapperClassName'],
                     ['imgClassName', 'string', '—', 'components.image.props.imgClassName'],
                     ['initialsClassName', 'string', '—', 'components.image.props.initialsClassName'],
@@ -2797,7 +3207,7 @@ export function EmptyTable() {
       <TableHeader><TableRow><TableHead>Invoice ID</TableHead><TableHead>Customer</TableHead><TableHead align="right">Amount</TableHead></TableRow></TableHeader>
       <TableBody>
         <TableEmpty colSpan={3} title="No invoices match filters" description="Reset filters below.">
-          <Button size="xs" variant="secondary">Clear Filters</Button>
+          <Button variant="secondary">Clear Filters</Button>
         </TableEmpty>
       </TableBody>
     </Table>
@@ -3463,6 +3873,28 @@ export function AuditRecordInspector() {
         </>
       }
     />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'formatting',
+                        'titleKey' => 'components.show.sections.formatting.title',
+                        'descKey' => 'components.show.sections.formatting.desc',
+                        'demo' => 'show-formatting',
+                        'code' => <<<'TSX'
+import { Show, ShowProvider } from 'vibeui';
+
+export function ShowFormattedValues({ record }) {
+  return (
+    <ShowProvider data={record}>
+      <Show field="amount" format="currency" currency="USD" />
+      <Show field="seats" format="number" />
+      <Show field="renewedAt" format="datetime" />
+      <Show field="active" format="boolean" />
+      <Show field="notes" empty="No notes yet" />
+      <Show as="a" field="docsUrl" attr="href">Open Reference</Show>
+    </ShowProvider>
   );
 }
 TSX,

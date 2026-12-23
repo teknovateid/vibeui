@@ -19,7 +19,7 @@
             @class([
                 'w-full h-7.5 justify-center gap-1.5 transition-all duration-150',
                 'is-active bg-secondary text-secondary-foreground shadow-2xs border-border/80 font-semibold' => ! $isReactDocs,
-                'text-muted-foreground hover:text-foreground hover:bg-muted dark:hover:bg-muted/60' => $isReactDocs,
+                'text-foreground/80 hover:text-foreground hover:bg-muted dark:hover:bg-muted/60' => $isReactDocs,
             ])
             :aria-current="! $isReactDocs ? 'page' : null"
         >
@@ -39,7 +39,7 @@
             @class([
                 'w-full h-7.5 justify-center gap-1.5 transition-all duration-150',
                 'is-active bg-secondary text-secondary-foreground shadow-2xs border-border/80 font-semibold' => $isReactDocs,
-                'text-muted-foreground hover:text-foreground hover:bg-muted dark:hover:bg-muted/60' => ! $isReactDocs,
+                'text-foreground/80 hover:text-foreground hover:bg-muted dark:hover:bg-muted/60' => ! $isReactDocs,
             ])
             :aria-current="$isReactDocs ? 'page' : null"
         >

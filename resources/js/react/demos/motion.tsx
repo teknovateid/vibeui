@@ -452,7 +452,7 @@ export function MotionPlaygroundDemo() {
                                     VibeMotion API
                                 </Button>
                             </ButtonGroup>
-                            <Button size="sm" variant="secondary" onClick={handleCopy}>
+                            <Button variant="secondary" onClick={handleCopy}>
                                 {copied ? 'Copied' : 'Copy Snippet'}
                             </Button>
                         </div>

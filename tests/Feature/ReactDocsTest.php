@@ -205,8 +205,28 @@ test('every react component page strictly follows the gold-standard docs structu
 
     expect($components['input']['sections'])->toHaveCount(10);
     expect($components['input']['propGroups'][0]['id'])->toBe('field-primitives');
-    expect($components['modal']['sections'])->toHaveCount(6);
+    expect($components['modal']['sections'])->toHaveCount(10);
+    expect(array_column($components['modal']['sections'], 'id'))->toBe([
+        'basic-usage',
+        'variants',
+        'sizes',
+        'positions',
+        'non-dismissible',
+        'animations',
+        'form-autofocus',
+        'persistence',
+        'programmatic-control',
+        'composition',
+    ]);
     expect($components['modal']['propGroups'][0]['id'])->toBe('modal-subcomponents');
+    expect($components['modal']['propGroups'][1]['id'])->toBe('modal-imperative-helpers');
+    expect(array_column($components['sheet']['sections'], 'id'))->toContain('basic-usage', 'show-toggle', 'outside-click', 'programmatic-control');
+    expect(array_column($components['dropdown']['sections'], 'id'))->toContain('programmatic');
+    expect(array_column($components['context']['sections'], 'id'))->toContain('basic-usage', 'programmatic');
+    expect(array_column($components['stepper']['sections'], 'id'))->toContain('persistence');
+    expect(array_column($components['image']['sections'], 'id'))->toContain('priority');
+    expect(array_column($components['show']['sections'], 'id'))->toContain('formatting');
+    expect(array_column($components['nav']['sections'], 'id'))->toContain('minified-sheet');
     expect($components['table']['sections'])->toHaveCount(5);
     expect($components['chart']['heroPreview']['demo'])->toBe('chart-overview');
     expect($components['chart']['sections'])->toHaveCount(13);
@@ -592,4 +612,27 @@ test('react motion docs page renders playground, presets, sequence, scroll, defa
         ->and(File::exists(base_path('packages/vibeui/src/lib/motion-engine.js')))->toBeTrue()
         ->and(File::exists(base_path('packages/vibeui/src/hooks/useVibeMotion.ts')))->toBeTrue()
         ->and(File::get(base_path('packages/vibeui/bin/cli.mjs')))->toContain('motion');
+});
+
+test('modal supports only solid opaque surface variants across blade and react', function () {
+    $bladeModalExamples = $this->get(route('docs.modal.index'))->assertOk()->getContent();
+    expect($bladeModalExamples)
+        ->toContain('modal-variant-default-live', 'modal-variant-elevated-live', 'modal-variant-container-live')
+        ->not->toContain('modal-variant-outline-live')
+        ->not->toContain('modal-variant-ghost-live')
+        ->not->toContain('modal-variant-flat-live')
+        ->not->toContain('modal-variant-muted-live');
+
+    $modalPayload = extractReactDocsPayload($this->get(route('docs.react.modal.index'))->assertOk()->getContent());
+    $variantsSection = collect($modalPayload['page']['sections'] ?? [])->firstWhere('id', 'variants');
+    expect($variantsSection['description'] ?? '')
+        ->toContain('default', 'elevated', 'container')
+        ->not->toContain('outline')
+        ->not->toContain('ghost')
+        ->not->toContain('flat')
+        ->not->toContain('muted');
+
+    $modalSpec = ReactDocsRegistry::allComponents()['modal'];
+    $modalProps = collect($modalSpec['props'] ?? [])->keyBy(fn ($row) => $row[0] ?? '');
+    expect($modalProps->get('variant')[1] ?? '')->toBe("'default' | 'elevated' | 'container'");
 });

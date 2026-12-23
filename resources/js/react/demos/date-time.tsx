@@ -152,10 +152,10 @@ export function DateTimeLocalizationDemo() {
     return (
         <div className="w-full max-w-md space-y-3">
             <ButtonGroup>
-                <Button size="xs" variant={lang === 'id' ? 'primary' : 'secondary'} onClick={() => setLang('id')}>
+                <Button variant={lang === 'id' ? 'primary' : 'secondary'} onClick={() => setLang('id')}>
                     locale=&quot;id&quot;
                 </Button>
-                <Button size="xs" variant={lang === 'en' ? 'primary' : 'secondary'} onClick={() => setLang('en')}>
+                <Button variant={lang === 'en' ? 'primary' : 'secondary'} onClick={() => setLang('en')}>
                     locale=&quot;en&quot;
                 </Button>
             </ButtonGroup>
@@ -240,7 +240,7 @@ export function DateTimeFormTestDemo() {
                 <pre className="rounded-lg border border-border bg-muted/40 p-3 text-xs font-mono overflow-x-auto">{payload}</pre>
             ) : null}
             <FormActions>
-                <Button type="submit" variant="primary" size="sm">Schedule Window</Button>
+                <Button type="submit" variant="primary">Schedule Window</Button>
             </FormActions>
         </VibeForm>
     );

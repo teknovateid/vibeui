@@ -67,18 +67,18 @@ export function canAnimateElement(animation?: unknown): boolean {
 export function playManagedMotion(
     el: Element | null | undefined,
     keyframes: Record<string, unknown>,
-    options: MotionOptions & { onSettled?: () => void } = {},
+    options: MotionOptions & { onSettled?: () => void; keepManagedClass?: boolean } = {},
 ): MotionControlGroup | null {
     if (!el || !hasWaapiSupport()) {
         return null;
     }
-    const { onSettled, ...motionOpts } = options;
+    const { onSettled, keepManagedClass = false, ...motionOpts } = options;
     el.classList.add('vibe-motion-managed');
     const ctrl = VibeMotion.play(el, keyframes, motionOpts);
     Promise.resolve(ctrl?.finished)
         .catch(() => {})
         .finally(() => {
-            if (el.isConnected) {
+            if (!keepManagedClass && el.isConnected) {
                 el.classList.remove('vibe-motion-managed');
             }
             onSettled?.();
@@ -89,18 +89,18 @@ export function playManagedMotion(
 export function presetManagedMotion(
     name: MotionPresetName | (string & {}),
     el: Element | null | undefined,
-    options: MotionOptions & { onSettled?: () => void } = {},
+    options: MotionOptions & { onSettled?: () => void; keepManagedClass?: boolean } = {},
 ): MotionControlGroup | null {
     if (!el || !hasWaapiSupport()) {
         return null;
     }
-    const { onSettled, ...motionOpts } = options;
+    const { onSettled, keepManagedClass = false, ...motionOpts } = options;
     el.classList.add('vibe-motion-managed');
     const ctrl = VibeMotion.preset(name, el, motionOpts);
     Promise.resolve(ctrl?.finished)
         .catch(() => {})
         .finally(() => {
-            if (el.isConnected) {
+            if (!keepManagedClass && el.isConnected) {
                 el.classList.remove('vibe-motion-managed');
             }
             onSettled?.();

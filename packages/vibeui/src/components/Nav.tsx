@@ -504,7 +504,7 @@ export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function
                     if (isMinified) scheduleCloseFlyout();
                 }}
                 className={cn(
-                    'vibe-nav-group-trigger group/nav-item flex w-full items-center justify-between gap-2 rounded-lg font-medium relative overflow-hidden cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors',
+                    'vibe-nav-group-trigger group/nav-item flex w-full items-center justify-between gap-2 rounded-lg font-medium relative overflow-hidden cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-200',
                     pad,
                     MINIFIED_ITEM_CLASSES,
                     active
@@ -518,7 +518,7 @@ export const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(function
                 )}
             >
                 <span className="flex items-center gap-3 min-w-0 minified:gap-0">
-                    {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon w-5 h-5 flex items-center justify-center shrink-0', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
+                    {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon w-5 h-5 flex items-center justify-center shrink-0 transition-colors duration-200', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
                     <span className={cn('truncate', icon && 'minified:sr-only')}>{title}</span>
                 </span>
                 <NavChevron
@@ -735,7 +735,7 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
 
     const isPinnableRow = Boolean(showPin && resolvedPinId);
     const pillClass = cn(
-        'vibe-nav-item vibe-nav-type-item group/nav-item relative flex items-center rounded-lg transition-colors font-medium w-full',
+        'vibe-nav-item vibe-nav-type-item group/nav-item relative flex items-center rounded-lg transition-colors duration-200 font-medium w-full',
         isPinnableRow
             ? 'gap-2 has-[>a:focus-visible]:outline-none has-[>a:focus-visible]:ring-2 has-[>a:focus-visible]:ring-ring'
             : 'gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -763,7 +763,7 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
 
     const content = (
         <>
-            {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
+            {icon ? <span aria-hidden="true" className={cn('vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 transition-colors duration-200', active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground')}>{icon}</span> : null}
             <span className={cn('flex-1 min-w-0 truncate', !inFlyout && icon && 'minified:sr-only')}>{children}</span>
             {badge ? (
                 <span className={cn('ml-auto flex items-center gap-2 shrink-0', !inFlyout && 'minified:hidden!')}>
@@ -874,7 +874,8 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
                     {linkElement}
                     <button
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                            e.stopPropagation();
                             togglePin({
                                 id: resolvedPinId,
                                 label: labelText || resolvedPinId,
@@ -886,7 +887,7 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
                         aria-label={pinActionText}
                         title={isPinned ? unpinLabel : pinLabel}
                         className={cn(
-                            'vibe-nav-pin-btn group/pin relative z-10 -my-0.5 shrink-0 inline-flex size-6 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all cursor-pointer',
+                            'vibe-nav-pin-btn group/pin relative z-10 -my-0.5 shrink-0 inline-flex size-6 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-[opacity,color,background-color,transform] duration-200 active:scale-90 cursor-pointer',
                             !inFlyout && 'minified:hidden!',
                             active && variant === 'primary'
                                 ? 'text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/15'
@@ -896,51 +897,54 @@ export const NavItem = React.forwardRef<HTMLAnchorElement, NavItemProps>(functio
                                 : 'opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 focus-visible:opacity-100',
                         )}
                     >
-                        {isPinned ? (
-                            <>
-                                {!inPinnedSection ? (
-                                    <svg
-                                        className="size-3 pointer-events-none block group-hover/nav-item:hidden group-focus-visible/pin:hidden"
-                                        viewBox="0 0 24 24"
-                                        fill="currentColor"
-                                        aria-hidden="true"
-                                    >
-                                        <path d="M19.184 7.805l-2.965-2.967C14.192 2.809 13.18 1.795 12.09 2.035c-1.088.24-1.581 1.586-2.568 4.28L8.854 8.138c-.263.718-.395 1.077-.632 1.355a2.5 2.5 0 0 1-.36.331c-.296.213-.664.315-1.4.518-1.661.458-2.492.687-2.804 1.23-.136.235-.206.502-.204.773.004.627.613 1.236 1.83 2.455l1.415 1.416-4.476 4.48a.75.75 0 1 0 1.079 1.08l4.476-4.48 1.466 1.467c1.225 1.227 1.838 1.84 2.469 1.841.266 0 .527-.069.758-.201.548-.312.778-1.149 1.238-2.821.202-.735.304-1.103.516-1.399.093-.13.201-.248.322-.352.275-.239.632-.373 1.345-.641l1.844-.693c2.664-1.001 3.996-1.501 4.23-2.587.235-1.085-.77-2.092-2.783-4.106Z" />
-                                    </svg>
-                                ) : null}
-                                <svg
-                                    className={cn(
-                                        'size-3 pointer-events-none',
-                                        inPinnedSection
-                                            ? 'block'
-                                            : 'hidden group-hover/nav-item:block group-focus-visible/pin:block',
-                                    )}
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth={1.5}
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
-                                    <path d="M4 4l16 16" />
-                                </svg>
-                            </>
-                        ) : (
-                            <svg
-                                className="size-3 pointer-events-none"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth={1.5}
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
-                            </svg>
-                        )}
+                        <svg
+                            className={cn(
+                                'size-3 pointer-events-none absolute inset-0 m-auto transition-[opacity,transform] duration-200 motion-reduce:transition-opacity',
+                                isPinned && !inPinnedSection
+                                    ? 'opacity-100 scale-100 rotate-0 group-hover/nav-item:opacity-0 group-hover/nav-item:scale-75 group-focus-visible/pin:opacity-0 group-focus-visible/pin:scale-75'
+                                    : 'opacity-0 scale-75 -rotate-12',
+                            )}
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+                            <path d="M19.184 7.805l-2.965-2.967C14.192 2.809 13.18 1.795 12.09 2.035c-1.088.24-1.581 1.586-2.568 4.28L8.854 8.138c-.263.718-.395 1.077-.632 1.355a2.5 2.5 0 0 1-.36.331c-.296.213-.664.315-1.4.518-1.661.458-2.492.687-2.804 1.23-.136.235-.206.502-.204.773.004.627.613 1.236 1.83 2.455l1.415 1.416-4.476 4.48a.75.75 0 1 0 1.079 1.08l4.476-4.48 1.466 1.467c1.225 1.227 1.838 1.84 2.469 1.841.266 0 .527-.069.758-.201.548-.312.778-1.149 1.238-2.821.202-.735.304-1.103.516-1.399.093-.13.201-.248.322-.352.275-.239.632-.373 1.345-.641l1.844-.693c2.664-1.001 3.996-1.501 4.23-2.587.235-1.085-.77-2.092-2.783-4.106Z" />
+                        </svg>
+                        <svg
+                            className={cn(
+                                'size-3 pointer-events-none absolute inset-0 m-auto transition-[opacity,transform] duration-200 motion-reduce:transition-opacity',
+                                isPinned
+                                    ? inPinnedSection
+                                        ? 'opacity-100 scale-100 rotate-0'
+                                        : 'opacity-0 scale-75 rotate-12 group-hover/nav-item:opacity-100 group-hover/nav-item:scale-100 group-hover/nav-item:rotate-0 group-focus-visible/pin:opacity-100 group-focus-visible/pin:scale-100 group-focus-visible/pin:rotate-0'
+                                    : 'opacity-0 scale-75 rotate-12',
+                            )}
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={1.5}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
+                            <path d="M4 4l16 16" />
+                        </svg>
+                        <svg
+                            className={cn(
+                                'size-3 pointer-events-none absolute inset-0 m-auto transition-[opacity,transform] duration-200 motion-reduce:transition-opacity',
+                                !isPinned ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-75 -rotate-12',
+                            )}
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={1.5}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M2 22l4.653-4.658M19.072 8.036L15.99 4.95C13.882 2.84 12.829 1.786 11.697 2.036c-1.131.25-1.644 1.65-2.67 4.45L8.332 8.382c-.273.746-.41 1.12-.656 1.408a2.5 2.5 0 0 1-.374.345c-.308.222-.69.327-1.457.538-1.726.476-2.589.714-2.914 1.279a1.5 1.5 0 0 0-.212.803c.004.652.637 1.286 1.903 2.553l4.117 4.12c1.274 1.276 1.911 1.914 2.567 1.915a1.5 1.5 0 0 0 .788-.208c.57-.325.809-1.195 1.288-2.934.21-.764.315-1.147.536-1.455.097-.134.209-.257.334-.366.286-.248.657-.387 1.399-.666l1.917-.72c2.77-1.04 4.154-1.56 4.398-2.69.244-1.128-.802-2.175-2.894-4.269Z" />
+                        </svg>
                     </button>
                 </div>
                 {tooltipPortal}
@@ -1024,13 +1028,13 @@ export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(functi
     if (entries.length === 0 && !children) return null;
 
     return (
-        <div ref={ref} className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col minified:border-none', className)} {...props}>
+        <div ref={ref} className={cn('vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col minified:border-none', ready && 'is-ready', className)} {...props}>
             <button
                 type="button"
                 aria-expanded={open}
                 aria-controls={contentId}
                 onClick={() => setOpen((o) => !o)}
-                className="minified:hidden! flex items-center justify-between gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors group/nav-label cursor-pointer select-none"
+                className="minified:hidden! flex items-center justify-between gap-2 w-full py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors duration-200 group/nav-label cursor-pointer select-none"
             >
                 <span className="flex items-center gap-2 min-w-0">
                     <NavChevron open={open} ready={ready} className="size-3" strokeWidth={1.75} />
@@ -1043,7 +1047,7 @@ export const NavPinned = React.forwardRef<HTMLDivElement, NavPinnedProps>(functi
                 ) : null}
             </button>
             <NavPinnedSectionContext.Provider value={true}>
-                <NavCollapsible id={contentId} open={open} ready={ready} minifiedExpanded className="vibe-nav-pinned-items flex flex-col gap-1 pt-0.5 pb-1">
+                <NavCollapsible id={contentId} open={open} ready={ready} minifiedExpanded className={cn('vibe-nav-pinned-items flex flex-col gap-1 pt-0.5 pb-1', ready && 'is-ready')}>
                     {children ??
                         entries.map((entry) => (
                             <NavItem
@@ -1201,9 +1205,9 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
                         onClick={handleClear}
                         aria-label="Clear history"
                         title="Clear history"
-                        className="inline-flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:text-destructive hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
+                        className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:text-destructive hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
                     >
-                        <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                             <path d="M3 6h18M8 6V4h8v2M6 6v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6" />
                         </svg>
                     </button>
@@ -1233,7 +1237,7 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
                                         <path d="M12 6v6l4 2" />
                                     </svg>
                                 }
-                                className="pe-7"
+                                className="flex-1 min-w-0"
                                 onClick={(e) => {
                                     if (onSelect) {
                                         e.preventDefault();
@@ -1248,9 +1252,9 @@ export const NavHistory = React.forwardRef<HTMLDivElement, NavHistoryProps>(func
                                 onClick={() => handleRemoveItem(item)}
                                 aria-label={`Remove ${item.title} from history`}
                                 title="Remove from history"
-                                className="minified:hidden! vibe-nav-history-delete absolute right-1 inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring opacity-0 pointer-events-none group-hover/hist:opacity-100 group-hover/hist:pointer-events-auto group-focus-within/hist:opacity-100 group-focus-within/hist:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto transition-opacity cursor-pointer"
+                                className="minified:hidden! vibe-nav-history-delete shrink-0 inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring opacity-0 pointer-events-none group-hover/hist:opacity-100 group-hover/hist:pointer-events-auto group-focus-within/hist:opacity-100 group-focus-within/hist:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto transition-opacity cursor-pointer"
                             >
-                                <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                                     <path d="M18 6 6 18M6 6l12 12" />
                                 </svg>
                             </button>

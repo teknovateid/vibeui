@@ -1839,6 +1839,28 @@ export function PinnableSidebar() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'minified-sheet',
+                        'titleKey' => 'components.nav.sections.minified_sheet.title',
+                        'descKey' => 'components.nav.sections.minified_sheet.desc',
+                        'demo' => 'nav-minified-sheet',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Nav, NavItem, Sheet } from 'vibeui';
+
+export function MinifiedSidebarNav() {
+  const [minified, setMinified] = useState(false);
+  return (
+    <Sheet layout="relative" position="left" variant="sidebar" behavior="minify" minified={minified} onMinifiedChange={setMinified} showToggle>
+      <Nav variant="sidebar" density="compact">
+        <NavItem active href="/overview">{minified ? '' : 'Overview'}</NavItem>
+        <NavItem href="/analytics" badge={minified ? undefined : 3}>{minified ? '' : 'Analytics'}</NavItem>
+      </Nav>
+    </Sheet>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['variant', "'sidebar' | 'primary' | 'subtle' | 'line'", "'sidebar'", 'components.nav.props.variant'],
@@ -1862,6 +1884,9 @@ TSX,
                             ['icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_icon'],
                             ['badge', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_badge'],
                             ['badgeColor', "'vibe' | 'secondary' | 'primary' | 'success' | 'info' | 'warning' | 'destructive'", "'vibe'", 'components.nav.propGroups.subcomponents.props.nav_item_badge_color'],
+                            ['variant', "'sidebar' | 'primary' | 'subtle' | 'line'", 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_item_variant'],
+                            ['density', "'compact' | 'default' | 'relaxed'", 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_item_density'],
+                            ['indicator', 'boolean', 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_item_indicator'],
                             ['pinnable', 'boolean', 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_item_pinnable'],
                             ['pinId', 'string', 'Auto href', 'components.nav.propGroups.subcomponents.props.nav_item_pin_id'],
                             ['renderLink', '(props) => ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_item_render_link'],
@@ -1876,6 +1901,11 @@ TSX,
                             ['icon', 'ReactNode', '—', 'components.nav.propGroups.subcomponents.props.nav_group_icon'],
                             ['active', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_group_active'],
                             ['defaultOpen', 'boolean', 'false', 'components.nav.propGroups.subcomponents.props.nav_group_default_open'],
+                            ['open', 'boolean', '—', 'components.nav.propGroups.subcomponents.props.nav_group_open'],
+                            ['onOpenChange', '(open: boolean) => void', '—', 'components.nav.propGroups.subcomponents.props.nav_group_on_open_change'],
+                            ['variant', "'sidebar' | 'primary' | 'subtle' | 'line'", 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_group_variant'],
+                            ['density', "'compact' | 'default' | 'relaxed'", 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_group_density'],
+                            ['indicator', 'boolean', 'Inherit', 'components.nav.propGroups.subcomponents.props.nav_group_indicator'],
                         ],
                     ],
                     [
@@ -2377,7 +2407,7 @@ export function CustomGridList() {
       description="Pre-configured list layout with actions."
       badge="3 active"
       defaultLayout="list"
-      actions={<Button size="xs" variant="secondary">Export CSV</Button>}
+      actions={<Button variant="secondary">Export CSV</Button>}
     >
       <Card>
         <CardHeader>
@@ -2403,7 +2433,7 @@ export function DeploymentsDirectory({ items }: { items: { id: string; title: st
     <GridList id="deployments" persist badge={`${items.length} live`} badgeVariant="success" defaultLayout="grid">
       {items.length === 0 ? (
         <GridListEmpty title="No matching deployments" description="Reset filters or trigger a release.">
-          <Button size="xs" variant="secondary">Reset Filter</Button>
+          <Button variant="secondary">Reset Filter</Button>
         </GridListEmpty>
       ) : (
         items.map((item) => (

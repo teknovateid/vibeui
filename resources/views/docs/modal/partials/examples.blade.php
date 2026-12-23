@@ -48,6 +48,54 @@
     </vibe:preview>
 </x-docs.ui.section>
 
+{{-- Variants --}}
+<x-docs.ui.section
+    id="variants"
+    :title="__('docs/modal.variants.title')"
+    :description="__('docs/modal.variants.desc')"
+    divider
+>
+    <vibe:preview :title="__('docs/modal.variants.preview_title')">
+        <vibe:preview.code>
+<\vibe:button variant="secondary" @click="$vibe.modal('modal-variant-elevated').show()">Elevated</\vibe:button>
+<\vibe:button variant="secondary" @click="$vibe.modal('modal-variant-container').show()">Container</\vibe:button>
+
+<\vibe:modal id="modal-variant-elevated" variant="elevated" maxWidth="md">
+    <\vibe:modal.header>Elevated Variant</\vibe:modal.header>
+    <\vibe:modal.content>{{ __('docs/modal.variants.modal_desc', ['variant' => 'elevated']) }}</\vibe:modal.content>
+    <\vibe:modal.footer>
+        <\vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</\vibe:button>
+    </\vibe:modal.footer>
+</\vibe:modal>
+        </vibe:preview.code>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+            @foreach (['default', 'elevated', 'container'] as $variant)
+                <vibe:button variant="secondary" class="capitalize" @click="$vibe.modal('modal-variant-{{ $variant }}-live').show()">
+                    {{ $variant }}
+                </vibe:button>
+
+                <vibe:modal id="modal-variant-{{ $variant }}-live" variant="{{ $variant }}" maxWidth="md">
+                    <vibe:modal.header>
+                        <div class="flex items-center gap-2">
+                            <span>{{ __('docs/modal.variants.modal_title', ['variant' => $variant]) }}</span>
+                            <vibe:badge variant="outline" class="font-mono">{{ $variant }}</vibe:badge>
+                        </div>
+                    </vibe:modal.header>
+                    <vibe:modal.content>
+                        <p class="text-sm text-muted-foreground leading-relaxed">
+                            {{ __('docs/modal.variants.modal_desc', ['variant' => $variant]) }}
+                        </p>
+                    </vibe:modal.content>
+                    <vibe:modal.footer>
+                        <vibe:button type="button" variant="secondary" @click="close">{{ __('docs/modal.common.btn_close') }}</vibe:button>
+                    </vibe:modal.footer>
+                </vibe:modal>
+            @endforeach
+        </div>
+    </vibe:preview>
+</x-docs.ui.section>
+
 {{-- Sizes --}}
 <x-docs.ui.section
     id="sizes"

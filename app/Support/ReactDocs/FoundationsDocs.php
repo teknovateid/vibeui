@@ -718,7 +718,7 @@ export function TokenPalette() {
   const { isDark, toggle } = useVibeTheme();
   return (
     <div className="space-y-4">
-      <Button size="sm" variant="secondary" onClick={toggle}>
+      <Button variant="secondary" onClick={toggle}>
         Preview {isDark ? 'Light' : 'Dark'} Tokens
       </Button>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -985,7 +985,7 @@ export function TypographyExample() {
           <Badge variant="outline" className="font-mono">Figtree</Badge>
           <Badge variant="secondary" className="font-mono">tabular-nums</Badge>
         </div>
-        <Button size="sm" variant="secondary" onClick={() => setTabular((v) => !v)}>
+        <Button variant="secondary" onClick={() => setTabular((v) => !v)}>
           {tabular ? 'Tabular Metrics: On' : 'Tabular Metrics: Off'}
         </Button>
       </div>

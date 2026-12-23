@@ -129,15 +129,15 @@
             <span class="whitespace-nowrap truncate">{{ $title }}</span>
         </button>
 
-        <div class="inline-grid items-center justify-items-end shrink-0 mr-2 h-5">
+        <div class="inline-grid items-center justify-items-end shrink-0 mr-2 h-6">
             <!-- Trash icon (fades in on hover/focus without changing box dimensions) -->
-            <button type="button" @click.stop="clearAllHistory()" title="{{ __('vibe/nav.clear_history') }}" aria-label="{{ __('vibe/nav.clear_history') }}" class="col-start-1 row-start-1 inline-flex items-center justify-center size-5 hover:text-destructive rounded cursor-pointer opacity-0 pointer-events-none group-hover/nav-label:opacity-100 group-hover/nav-label:pointer-events-auto group-focus-within/nav-label:opacity-100 group-focus-within/nav-label:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-2 focus-visible:outline-ring transition-opacity duration-150">
-                <svg class="size-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" @click.stop="clearAllHistory()" title="{{ __('vibe/nav.clear_history') }}" aria-label="{{ __('vibe/nav.clear_history') }}" class="col-start-1 row-start-1 inline-flex items-center justify-center size-6 hover:text-destructive rounded cursor-pointer opacity-0 pointer-events-none group-hover/nav-label:opacity-100 group-hover/nav-label:pointer-events-auto group-focus-within/nav-label:opacity-100 group-focus-within/nav-label:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto focus-visible:outline-2 focus-visible:outline-ring transition-opacity duration-150">
+                <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
                 </svg>
             </button>
             <!-- Counter (fades out on hover/focus without collapsing layout space) -->
-            <span vibe:nav:history-counter x-show="maxHistory > 0" x-text="itemCount + ' / ' + maxHistory" class="vibe-nav-history-counter col-start-1 row-start-1 inline-flex items-center h-5 font-normal normal-case tracking-normal text-muted-foreground text-[10px] leading-none transition-opacity duration-150 group-hover/nav-label:opacity-0 group-focus-within/nav-label:opacity-0 pointer-events-none"></span>
+            <span vibe:nav:history-counter x-show="maxHistory > 0" x-text="itemCount + ' / ' + maxHistory" class="vibe-nav-history-counter col-start-1 row-start-1 inline-flex items-center h-6 font-normal normal-case tracking-normal text-muted-foreground text-[10px] leading-none transition-opacity duration-150 group-hover/nav-label:opacity-0 group-focus-within/nav-label:opacity-0 pointer-events-none"></span>
         </div>
     </div>
 
@@ -180,19 +180,19 @@
                 items.forEach(function(item) {
                     var safeHref = (!window.VibeCore || window.VibeCore.isSafeUrl(item.url)) ? item.url : '#';
                     var isActive = currentUrl === item.url;
+                    var row = document.createElement('div');
+                    row.className = 'group/nav-item relative flex items-center gap-1 rounded-md w-full ' +
+                        (isActive ? 'bg-muted text-foreground font-semibold'
+                                  : 'text-muted-foreground hover:bg-muted hover:text-foreground');
+
                     var a = document.createElement('a');
                     a.href = safeHref;
                     if (isActive) a.setAttribute('aria-current', 'page');
                     a.setAttribute('vibe:nav:pin-title', item.title || item.url);
                     a.setAttribute('vibe:nav:tooltip', item.title || item.url);
-                    a.className = 'flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium w-full relative group/nav-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ' + minCls + ' ' +
-                        (isActive ? 'bg-muted text-foreground font-semibold'
-                                  : 'text-muted-foreground hover:bg-muted hover:text-foreground');
+                    a.className = 'flex items-center flex-1 min-w-0 px-2.5 py-1.5 min-h-7 rounded-md text-xs font-medium relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ' + minCls;
 
                     a.addEventListener('click', function(e) {
-                        if (e.target.closest('.vibe-nav-history-delete, [vibe\\:nav\\:history-delete]')) {
-                            return;
-                        }
                         e.preventDefault();
                         if (safeHref === '#') return;
                         if (window.Livewire && window.Livewire.navigate) {
@@ -223,14 +223,16 @@
                     labelDiv.appendChild(labelSpan);
                     a.appendChild(labelDiv);
 
-                    // Delete single item button (visible on hover/focus/touch without display toggle)
+                    row.appendChild(a);
+
+                    // Delete single item button (sibling outside <a> with >=24x24px target size)
                     var delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.setAttribute('vibe:nav:history-delete', 'true');
                     delBtn.title = delLabel;
                     delBtn.setAttribute('aria-label', delLabel);
-                    delBtn.className = 'vibe-nav-history-delete inline-flex items-center justify-center size-5 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 ml-1 opacity-0 pointer-events-none group-hover/nav-item:opacity-100 group-hover/nav-item:pointer-events-auto group-focus-within/nav-item:opacity-100 group-focus-within/nav-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity duration-150 group-[.is-minified]/sheet:hidden cursor-pointer [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto';
-                    delBtn.replaceChildren(window.VibeHistoryBuilder.createSvgIcon('size-3 pointer-events-none', [
+                    delBtn.className = 'vibe-nav-history-delete inline-flex items-center justify-center size-6 mr-1 rounded hover:bg-background/60 text-muted-foreground hover:text-foreground shrink-0 opacity-0 pointer-events-none group-hover/nav-item:opacity-100 group-hover/nav-item:pointer-events-auto group-focus-within/nav-item:opacity-100 group-focus-within/nav-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto transition-opacity duration-150 group-[.is-minified]/sheet:hidden cursor-pointer [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto';
+                    delBtn.replaceChildren(window.VibeHistoryBuilder.createSvgIcon('size-3.5 pointer-events-none', [
                         ['path', { d: 'M19 5L5 19M19 19L5 5' }],
                     ]));
                     
@@ -257,9 +259,9 @@
 
                     delBtn.addEventListener('click', handleDelete, true);
                     delBtn.addEventListener('mousedown', function(e) { e.stopPropagation(); }, true);
-                    a.appendChild(delBtn);
+                    row.appendChild(delBtn);
 
-                    wrapper.appendChild(a);
+                    wrapper.appendChild(row);
                 });
             }
         };

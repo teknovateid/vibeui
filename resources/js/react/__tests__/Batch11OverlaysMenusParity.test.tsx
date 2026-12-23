@@ -30,6 +30,18 @@ import {
     SheetContent,
     SheetFooter,
     SheetHeader,
+    closeAllDropdowns,
+    closeAllModals,
+    closeAllSheets,
+    closeDropdown,
+    closeModal,
+    closeSheet,
+    openDropdown,
+    openModal,
+    openSheet,
+    toggleDropdown,
+    toggleModal,
+    toggleSheet,
 } from '..';
 
 describe('Batch 11 Overlays & Menus React Parity', () => {
@@ -248,5 +260,128 @@ describe('Batch 11 Overlays & Menus React Parity', () => {
         fireEvent.keyDown(document, { key: 'Escape' });
         await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Rename' })).toBeNull());
         expect(beforeBtn).toHaveFocus();
+    });
+
+    it('supports Modal uncontrolled defaultOpen, persist hydration, programmatic helpers, Blade events, first-field autoFocus, custom size, animation="none", and backdropClassName', async () => {
+        window.localStorage.setItem('vibe-modal:announce-modal', JSON.stringify({ open: false }));
+
+        render(
+            <>
+                <Modal id="announce-modal" defaultOpen persist title="Announcement">
+                    <p>Should remain closed after reload hydration</p>
+                </Modal>
+                <Modal
+                    id="prog-modal"
+                    size="sm:max-w-[600px]"
+                    animation="none"
+                    dismissibleButton={false}
+                    backdropClassName="backdrop:bg-black/80"
+                    title="Programmatic Form"
+                >
+                    <input type="text" aria-label="First Field" />
+                    <input type="text" aria-label="Second Field" />
+                </Modal>
+            </>,
+        );
+
+        const announceDialog = document.getElementById('announce-modal') as HTMLDialogElement;
+        const progDialog = document.getElementById('prog-modal') as HTMLDialogElement;
+        expect(announceDialog.open).toBe(false);
+        expect(progDialog.open).toBe(false);
+        expect(progDialog.className).toContain('sm:max-w-[600px]');
+        expect(progDialog.className).toContain('backdrop:bg-black/80');
+        expect(progDialog.className).not.toContain('animate-vibe-none');
+        expect(progDialog.querySelector('.vibe-modal-close')).toBeNull();
+
+        openModal('prog-modal');
+        await waitFor(() => expect(progDialog.open).toBe(true));
+        expect(screen.getByRole('textbox', { name: 'First Field' })).toHaveFocus();
+
+        closeModal('prog-modal');
+        await waitFor(() => expect(progDialog.open).toBe(false));
+
+        toggleModal('prog-modal');
+        await waitFor(() => expect(progDialog.open).toBe(true));
+
+        closeAllModals();
+        await waitFor(() => expect(progDialog.open).toBe(false));
+
+        // Blade-compatible event name
+        window.dispatchEvent(new CustomEvent('open-modal', { detail: 'prog-modal' }));
+        await waitFor(() => expect(progDialog.open).toBe(true));
+        window.dispatchEvent(new CustomEvent('close-modal', { detail: 'prog-modal' }));
+        await waitFor(() => expect(progDialog.open).toBe(false));
+        window.localStorage.clear();
+    });
+
+    it('supports Sheet defaultOpen, persist open hydration, programmatic helpers, dismissibleButton, and backdropClassName', async () => {
+        window.localStorage.setItem('vibe-sheet:persisted-sheet', JSON.stringify({ open: false }));
+
+        render(
+            <>
+                <Sheet id="persisted-sheet" defaultOpen persist title="Hydrated Sheet">
+                    Body
+                </Sheet>
+                <Sheet
+                    id="prog-sheet"
+                    defaultOpen={false}
+                    animation="none"
+                    dismissibleButton={false}
+                    backdropClassName="backdrop:bg-black/75"
+                    title="Programmatic Sheet"
+                >
+                    Drawer Content
+                </Sheet>
+            </>,
+        );
+
+        const persistedSheet = document.getElementById('persisted-sheet') as HTMLDialogElement;
+        const progSheet = document.getElementById('prog-sheet') as HTMLDialogElement;
+        expect(persistedSheet.open).toBe(false);
+        expect(progSheet.open).toBe(false);
+        expect(progSheet.className).toContain('backdrop:bg-black/75');
+        expect(progSheet.className).not.toContain('animate-vibe-none');
+        expect(progSheet.querySelector('.vibe-sheet-close')).toBeNull();
+
+        openSheet('prog-sheet');
+        await waitFor(() => expect(progSheet.open).toBe(true));
+
+        closeSheet('prog-sheet');
+        await waitFor(() => expect(progSheet.open).toBe(false));
+
+        toggleSheet('prog-sheet');
+        await waitFor(() => expect(progSheet.open).toBe(true));
+
+        closeAllSheets();
+        await waitFor(() => expect(progSheet.open).toBe(false));
+        window.localStorage.clear();
+    });
+
+    it('supports Dropdown id, keyboard={false}, and programmatic helpers', async () => {
+        render(
+            <Dropdown id="prog-dd" keyboard={false}>
+                <DropdownTrigger>Menu</DropdownTrigger>
+                <DropdownMenu>
+                    <DropdownItem>First</DropdownItem>
+                    <DropdownItem>Second</DropdownItem>
+                </DropdownMenu>
+            </Dropdown>,
+        );
+
+        const trigger = screen.getByRole('button', { name: 'Menu' });
+        fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+        expect(screen.queryByRole('menuitem', { name: 'First' })).toBeNull();
+
+        openDropdown('prog-dd');
+        expect(await screen.findByRole('menuitem', { name: 'First' })).toBeInTheDocument();
+
+        closeDropdown('prog-dd');
+        await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'First' })).toBeNull());
+
+        toggleDropdown('prog-dd');
+        expect(await screen.findByRole('menuitem', { name: 'Second' })).toBeInTheDocument();
+
+        closeAllDropdowns();
+        await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Second' })).toBeNull());
     });
 });

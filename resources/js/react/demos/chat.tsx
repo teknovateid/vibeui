@@ -283,7 +283,7 @@ export function ChatVariantsDemo() {
                         </Button>
                     ))}
                 </div>
-                <Button size="xs" variant="secondary" onClick={() => setTail((prev) => !prev)}>
+                <Button variant="secondary" onClick={() => setTail((prev) => !prev)}>
                     {tail ? 'tail={true} (Disable)' : 'tail={false} (Enable)'}
                 </Button>
             </div>
@@ -616,7 +616,7 @@ export function ChatComposerTextareaDemo() {
                                     {mode}
                                 </Button>
                             ))}
-                            <Button size="xs" variant="secondary" onClick={handleReset}>
+                            <Button variant="secondary" onClick={handleReset}>
                                 Reset
                             </Button>
                         </div>
@@ -868,7 +868,7 @@ export function ChatComposerPromptDemo() {
                                     {mode}
                                 </Button>
                             ))}
-                            <Button size="xs" variant="secondary" onClick={handleReset}>
+                            <Button variant="secondary" onClick={handleReset}>
                                 Reset Thread
                             </Button>
                         </div>

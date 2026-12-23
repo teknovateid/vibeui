@@ -255,8 +255,8 @@ function ExternalHud() {
   const { activeIndex, totalSlides, prev, next } = useSlider();
   return (
     <ButtonGroup>
-      <Button size="xs" variant="secondary" onClick={prev}>Prev ({activeIndex + 1}/{totalSlides})</Button>
-      <Button size="xs" variant="secondary" onClick={next}>Next</Button>
+      <Button variant="secondary" onClick={prev}>Prev ({activeIndex + 1}/{totalSlides})</Button>
+      <Button variant="secondary" onClick={next}>Next</Button>
     </ButtonGroup>
   );
 }

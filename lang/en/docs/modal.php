@@ -46,6 +46,14 @@ return [
         'btn_confirm' => 'Got It',
     ],
 
+    'variants' => [
+        'title' => 'Surface Variants (`variant`)',
+        'desc' => 'Choose solid opaque modal surface styles using `default`, `elevated`, or `container`.',
+        'preview_title' => 'Dialog Surface Variants',
+        'modal_title' => 'Variant: :variant',
+        'modal_desc' => 'Rendered with `variant=":variant"` to match surrounding surface elevation and border tokens.',
+    ],
+
     'sizes' => [
         'title' => 'Widths (`maxWidth` & `size`)',
         'desc' => 'Constrain dialog width from `sm` up to `7xl` or `full` using `maxWidth` (or `size` alias; defaults to `2xl`).',
@@ -166,7 +174,7 @@ return [
             ['maxWidth', "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full'", "'2xl'", 'Maximum width class applied to the modal container.'],
             ['size', "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full' | null", 'null', 'Shorthand alias that overrides `maxWidth` when supplied.'],
             ['position', "'top' | 'center' | 'bottom'", "'center'", 'Vertical alignment of the dialog within the viewport.'],
-            ['variant', "'default' | 'elevated' | 'outline' | 'flat' | 'muted' | 'container' | 'ghost'", "'default'", 'Card surface background, border, and shadow preset (`flat` aliases `muted`).'],
+            ['variant', "'default' | 'elevated' | 'container'", "'default'", 'Opaque card surface background, border, and shadow preset.'],
             ['dismissible', 'bool', 'true', 'Allows closing on backdrop click and `Escape`; pops instead when `false`.'],
             ['dismissibleButton', 'bool', 'true', 'Renders the default top-right close button (`<vibe:modal.close>`).'],
             ['show', 'bool', 'false', 'Opens the modal automatically when initially rendered.'],

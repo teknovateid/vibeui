@@ -212,7 +212,7 @@ export function ShorthandSwitchingChart() {
   const [kind, setKind] = useState<'bar' | 'line'>('bar');
   return (
     <div className="space-y-4">
-      <Button size="xs" variant="secondary" onClick={() => setKind((k) => (k === 'bar' ? 'line' : 'bar'))}>
+      <Button variant="secondary" onClick={() => setKind((k) => (k === 'bar' ? 'line' : 'bar'))}>
         Switch Type ({kind})
       </Button>
       <VibeChart
@@ -304,10 +304,10 @@ export function ZoomableTelemetryChart({ config }) {
   return (
     <div className="space-y-3">
       <ButtonGroup>
-        <Button size="xs" variant="secondary" onClick={() => chartRef.current?.zoom(1.25)}>Zoom In</Button>
-        <Button size="xs" variant="secondary" onClick={() => chartRef.current?.zoom(0.8)}>Zoom Out</Button>
-        <Button size="xs" variant="secondary" onClick={() => chartRef.current?.resetZoom()}>Reset</Button>
-        <Button size="xs" variant="secondary" onClick={() => chartRef.current?.download('telemetry.png')}>Download PNG</Button>
+        <Button variant="secondary" onClick={() => chartRef.current?.zoom(1.25)}>Zoom In</Button>
+        <Button variant="secondary" onClick={() => chartRef.current?.zoom(0.8)}>Zoom Out</Button>
+        <Button variant="secondary" onClick={() => chartRef.current?.resetZoom()}>Reset</Button>
+        <Button variant="secondary" onClick={() => chartRef.current?.download('telemetry.png')}>Download PNG</Button>
       </ButtonGroup>
       <VibeChart ref={chartRef} zoom height={240} config={config} />
     </div>

@@ -50,7 +50,7 @@ export function BadgeOverviewDemo() {
                     Dismissible
                 </Badge>
             ) : (
-                <Button size="xs" variant="secondary" onClick={() => setVisible(true)}>
+                <Button variant="secondary" onClick={() => setVisible(true)}>
                     Restore
                 </Button>
             )}
@@ -893,7 +893,7 @@ export function TableOverviewDemo() {
     return (
         <div className="w-full space-y-3">
             <div className="flex justify-end">
-                <Button size="xs" variant="secondary" onClick={() => setEmpty((v) => !v)}>
+                <Button variant="secondary" onClick={() => setEmpty((v) => !v)}>
                     {empty ? 'Show Rows' : 'Preview Empty State'}
                 </Button>
             </div>
@@ -1040,7 +1040,7 @@ export function BadgeDismissDemo() {
                 ))}
             </div>
             {tags.length < 4 ? (
-                <Button size="xs" variant="secondary" onClick={() => setTags(['React 19', 'TypeScript', 'Tailwind v4', 'Vite'])}>
+                <Button variant="secondary" onClick={() => setTags(['React 19', 'TypeScript', 'Tailwind v4', 'Vite'])}>
                     Restore Badges
                 </Button>
             ) : null}
@@ -1533,7 +1533,7 @@ export function SkeletonInfiniteScrollDemo() {
                 <span>
                     Scroll list (<span className="font-mono">{items.length}/{TOTAL}</span>)
                 </span>
-                <Button variant="secondary" size="xs" onClick={handleReset} disabled={items.length === INITIAL_COUNT && !loading}>
+                <Button variant="secondary" onClick={handleReset} disabled={items.length === INITIAL_COUNT && !loading}>
                     Reset Scroll
                 </Button>
             </div>
@@ -1908,7 +1908,7 @@ export function TableEmptyDemo() {
             </TableHeader>
             <TableBody>
                 <TableEmpty colSpan={3} title="No invoices match filters" description="Reset query filters or generate a manual invoice row.">
-                    <Button size="xs" variant="secondary">Clear Filters</Button>
+                    <Button variant="secondary">Clear Filters</Button>
                 </TableEmpty>
             </TableBody>
         </Table>

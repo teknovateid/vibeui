@@ -46,6 +46,14 @@ return [
         'btn_confirm' => 'Saya Mengerti',
     ],
 
+    'variants' => [
+        'title' => 'Varian Permukaan (`variant`)',
+        'desc' => 'Pilih gaya permukaan modal solid menggunakan `default`, `elevated`, atau `container`.',
+        'preview_title' => 'Varian Permukaan Modal',
+        'modal_title' => 'Varian: :variant',
+        'modal_desc' => 'Dirender dengan `variant=":variant"` agar sesuai dengan elevasi dan border permukaan sekitar.',
+    ],
+
     'sizes' => [
         'title' => 'Pilihan Lebar (`maxWidth` & `size`)',
         'desc' => 'Batasi lebar dialog dari `sm` hingga `7xl` atau `full` menggunakan prop `maxWidth` (atau alias `size`; default `2xl`).',
@@ -166,7 +174,7 @@ return [
             ['maxWidth', "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full'", "'2xl'", 'Kelas lebar maksimum kontainer dialog modal.'],
             ['size', "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full' | null", 'null', 'Alias singkat yang menimpa `maxWidth` jika diisi.'],
             ['position', "'top' | 'center' | 'bottom'", "'center'", 'Perataan vertikal modal di dalam layar.'],
-            ['variant', "'default' | 'elevated' | 'outline' | 'flat' | 'muted' | 'container' | 'ghost'", "'default'", 'Preset latar, border, dan bayangan kartu modal (`flat` alias `muted`).'],
+            ['variant', "'default' | 'elevated' | 'container'", "'default'", 'Preset latar, border, dan bayangan permukaan modal solid.'],
             ['dismissible', 'bool', 'true', 'Mengizinkan penutupan lewat klik backdrop dan `Escape`; memantul (`pop`) jika `false`.'],
             ['dismissibleButton', 'bool', 'true', 'Menampilkan tombol silang penutup (`<vibe:modal.close>`) di pojok kanan atas.'],
             ['show', 'bool', 'false', 'Langsung membuka dialog modal saat pertama dirender.'],

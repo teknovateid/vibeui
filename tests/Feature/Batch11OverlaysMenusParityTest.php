@@ -75,6 +75,17 @@ test('dropdown enables keyboard nav by default, exposes trigger & sub ARIA, alig
         ->toContain('aria-expanded="subOpen ? \'true\' : \'false\'"')
         ->toContain('tabindex="-1"')
         ->toContain('@keydown.escape.prevent.stop="if (subOpen) closeSub(true)"');
+
+    // Trigger with button puts ARIA attributes on the <button>, not the wrapper <div>
+    $buttonTriggerHtml = Blade::render('<vibe:dropdown><x-slot:trigger><button type="button">Menu</button></x-slot:trigger><vibe:dropdown.items /></vibe:dropdown>');
+    expect($buttonTriggerHtml)
+        ->toMatch('/<button[^>]*aria-haspopup="menu"/')
+        ->not->toMatch('/<div[^>]*aria-haspopup="menu"[^>]*class="[^"]*vibe-dropdown-trigger/');
+
+    // Trigger with plain <div> (like sidebar profile card) adds role="button" and tabindex="0"
+    $divTriggerHtml = Blade::render('<vibe:dropdown><x-slot:trigger><div>Profile Card</div></x-slot:trigger><vibe:dropdown.items /></vibe:dropdown>');
+    expect($divTriggerHtml)
+        ->toMatch('/<div[^>]*role="button"[^>]*tabindex="0"[^>]*aria-haspopup="menu"/');
 });
 
 test('context menu supports keyboard nav, aria-label, z-50 stacking, hr divider, and accessible submenu', function () {

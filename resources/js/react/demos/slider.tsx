@@ -273,7 +273,7 @@ export function SliderEffectsDemo() {
         <div className="w-full max-w-2xl space-y-4">
             <ButtonGroup className="flex-wrap">
                 {EFFECTS.map((ef) => (
-                    <Button key={ef} size="xs" variant={effect === ef ? 'primary' : 'secondary'} onClick={() => setEffect(ef)}>
+                    <Button key={ef} variant={effect === ef ? 'primary' : 'secondary'} onClick={() => setEffect(ef)}>
                         {ef}
                     </Button>
                 ))}
@@ -342,7 +342,7 @@ export function SliderAutoplayDemo() {
         <div className="w-full max-w-2xl space-y-3">
             <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">Auto-advances every 2800ms with 600ms transition duration</span>
-                <Button size="xs" variant="secondary" onClick={() => setLoop((v) => !v)}>
+                <Button variant="secondary" onClick={() => setLoop((v) => !v)}>
                     Loop: {loop ? 'On' : 'Off'}
                 </Button>
             </div>
@@ -428,10 +428,10 @@ function SliderHookToolbar() {
                 Active slide: {activeIndex + 1} / {totalSlides}
             </span>
             <ButtonGroup>
-                <Button size="xs" variant="secondary" onClick={prev}>Prev</Button>
-                <Button size="xs" variant="secondary" onClick={() => goTo(0)}>First</Button>
-                <Button size="xs" variant="secondary" onClick={() => goTo(totalSlides - 1)}>Last</Button>
-                <Button size="xs" variant="secondary" onClick={next}>Next</Button>
+                <Button variant="secondary" onClick={prev}>Prev</Button>
+                <Button variant="secondary" onClick={() => goTo(0)}>First</Button>
+                <Button variant="secondary" onClick={() => goTo(totalSlides - 1)}>Last</Button>
+                <Button variant="secondary" onClick={next}>Next</Button>
             </ButtonGroup>
         </div>
     );

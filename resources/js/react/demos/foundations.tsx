@@ -267,7 +267,7 @@ export function DesignSystemTokensDemo() {
                     <Badge variant="outline" className="font-mono">CSS Tokens</Badge>
                     <Badge variant="secondary" className="rounded-full font-mono">@theme inline</Badge>
                 </div>
-                <Button size="sm" variant="secondary" onClick={toggle}>
+                <Button variant="secondary" onClick={toggle}>
                     Preview {isDark ? 'Light' : 'Dark'} Tokens
                 </Button>
             </div>

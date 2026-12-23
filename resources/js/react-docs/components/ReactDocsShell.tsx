@@ -185,7 +185,7 @@ export function ReactDocsShell({
             >
                 <a
                     href={payload.bladeHomeUrl}
-                    className="vibe-button inline-flex items-center justify-center w-full h-7.5 gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted dark:hover:bg-muted/60 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:pointer-events-none [&_svg]:shrink-0"
+                    className="vibe-button inline-flex items-center justify-center w-full h-7.5 gap-1.5 rounded-md px-2.5 text-xs font-medium text-foreground/80 hover:text-foreground hover:bg-muted dark:hover:bg-muted/60 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:pointer-events-none [&_svg]:shrink-0"
                 >
                     <svg className="size-3.5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 3 3 7.5 12 12l9-4.5L12 3Z" />
@@ -294,7 +294,7 @@ export function ReactDocsShell({
             </div>
 
             <div className="pt-2.5 px-3 minified:px-0 flex items-center justify-between minified:justify-center text-[11px] text-muted-foreground border-t border-sidebar-border/40 mt-2">
-                <span className="font-medium text-xs text-muted-foreground/80 minified:hidden">Vibe UI</span>
+                <span className="font-medium text-xs text-foreground/75 minified:hidden">Vibe UI</span>
                 <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-card text-muted-foreground font-semibold border border-border/80 dark:bg-muted dark:border-sidebar-border/50">
                     v{payload.vibeVersion}
                 </span>

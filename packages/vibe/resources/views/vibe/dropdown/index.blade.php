@@ -210,9 +210,9 @@
     @scroll.capture.window="open && $refs.menuContainer?.parentElement?._vibeFixed ? adjustPosition() : null">
 
     @if (isset($trigger))
-        <div @click="toggle()" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id + '-menu'" @if($keyboard) @keydown.arrow-down.prevent="if (!open) { show(); $nextTick(() => focusFirst()); }" @endif class="vibe-dropdown-trigger cursor-pointer inline-block w-full">
+        <vibe:dropdown.trigger class="w-full" :keyboard="$keyboard">
             {{ $trigger }}
-        </div>
+        </vibe:dropdown.trigger>
 
         {{ $slot }}
     @else

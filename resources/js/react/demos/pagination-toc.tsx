@@ -80,7 +80,7 @@ export function PaginationCustomLabelsDemo() {
                 <p className="text-xs text-muted-foreground">
                     Tip: Smooth-scrolls `#pagination-scroll-box` into view whenever you switch pages.
                 </p>
-                <Button size="sm" variant="secondary" onClick={() => setPage(1)}>
+                <Button variant="secondary" onClick={() => setPage(1)}>
                     Reset to Page 1
                 </Button>
             </div>

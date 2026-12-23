@@ -20,10 +20,46 @@ function getOwnMenuItems(container: HTMLElement | null): HTMLElement[] {
     ).filter((el) => el.closest('[role="menu"]') === container && (el.offsetParent !== null || container.contains(el)));
 }
 
+const OPEN_DROPDOWN_EVENT = 'vibe:dropdown:open';
+const CLOSE_DROPDOWN_EVENT = 'vibe:dropdown:close';
+const TOGGLE_DROPDOWN_EVENT = 'vibe:dropdown:toggle';
+
+function extractDropdownEventTarget(detail: unknown): string | undefined {
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) return typeof detail[0] === 'string' ? detail[0] : undefined;
+    if (detail && typeof detail === 'object') {
+        const obj = detail as Record<string, unknown>;
+        if (typeof obj.id === 'string') return obj.id;
+        const first = Object.values(obj)[0];
+        return typeof first === 'string' ? first : undefined;
+    }
+    return undefined;
+}
+
+export function openDropdown(id: string): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent<string>(OPEN_DROPDOWN_EVENT, { detail: id }));
+}
+
+export function closeDropdown(id = '*'): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent<string>(CLOSE_DROPDOWN_EVENT, { detail: id }));
+}
+
+export function toggleDropdown(id: string): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent<string>(TOGGLE_DROPDOWN_EVENT, { detail: id }));
+}
+
+export function closeAllDropdowns(): void {
+    closeDropdown('*');
+}
+
 export interface DropdownContextValue {
     open: boolean;
     setOpen: (next: boolean) => void;
     animation: boolean | 'auto';
+    keyboard: boolean;
     triggerId: string;
     menuId: string;
     popoverRef: React.RefObject<HTMLDivElement | null>;
@@ -40,20 +76,22 @@ function useDropdownContext(): DropdownContextValue {
 }
 
 export interface DropdownProps {
+    id?: string;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    keyboard?: boolean;
     animation?: boolean | 'auto';
     children: React.ReactNode;
     className?: string;
 }
 
 export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(function Dropdown(
-    { open: controlledOpen, onOpenChange, animation = 'auto', children, className },
+    { id, open: controlledOpen, onOpenChange, keyboard = true, animation = 'auto', children, className },
     forwardedRef,
 ) {
     const reactId = React.useId();
-    const triggerId = `vibe-dropdown-trigger-${reactId}`;
-    const menuId = `vibe-dropdown-menu-${reactId}`;
+    const triggerId = id ? `${id}-trigger` : `vibe-dropdown-trigger-${reactId}`;
+    const menuId = id ? `${id}-menu` : `vibe-dropdown-menu-${reactId}`;
     const popoverRef = React.useRef<HTMLDivElement | null>(null);
     const triggerRef = React.useRef<HTMLElement | null>(null);
     const pendingFocusRef = React.useRef<'first' | 'last' | null>(null);
@@ -61,6 +99,8 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(function
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
     const isControlled = controlledOpen !== undefined;
     const open = isControlled ? controlledOpen : uncontrolledOpen;
+    const openRef = React.useRef(open);
+    openRef.current = open;
 
     const setOpen = React.useCallback(
         (next: boolean) => {
@@ -74,6 +114,34 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(function
     );
 
     React.useEffect(() => {
+        if (!id || typeof window === 'undefined') return;
+        const onOpen = (e: Event) => {
+            if (extractDropdownEventTarget((e as CustomEvent).detail) === id) setOpen(true);
+        };
+        const onClose = (e: Event) => {
+            const target = extractDropdownEventTarget((e as CustomEvent).detail);
+            if (!target || target === id || target === '*') setOpen(false);
+        };
+        const onToggle = (e: Event) => {
+            if (extractDropdownEventTarget((e as CustomEvent).detail) === id) setOpen(!openRef.current);
+        };
+        window.addEventListener(OPEN_DROPDOWN_EVENT, onOpen);
+        window.addEventListener(CLOSE_DROPDOWN_EVENT, onClose);
+        window.addEventListener(TOGGLE_DROPDOWN_EVENT, onToggle);
+        window.addEventListener('open-dropdown', onOpen);
+        window.addEventListener('close-dropdown', onClose);
+        window.addEventListener('toggle-dropdown', onToggle);
+        return () => {
+            window.removeEventListener(OPEN_DROPDOWN_EVENT, onOpen);
+            window.removeEventListener(CLOSE_DROPDOWN_EVENT, onClose);
+            window.removeEventListener(TOGGLE_DROPDOWN_EVENT, onToggle);
+            window.removeEventListener('open-dropdown', onOpen);
+            window.removeEventListener('close-dropdown', onClose);
+            window.removeEventListener('toggle-dropdown', onToggle);
+        };
+    }, [id, setOpen]);
+
+    React.useEffect(() => {
         if (!open) return;
         const onDocClick = (e: MouseEvent) => {
             const target = e.target as Node | null;
@@ -85,7 +153,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(function
             }
         };
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
+            if (keyboard && e.key === 'Escape') {
                 if (e.defaultPrevented) return;
                 e.preventDefault();
                 setOpen(false);
@@ -101,15 +169,16 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(function
             document.removeEventListener('mousedown', onDocClick);
             document.removeEventListener('keydown', onKey);
         };
-    }, [open, setOpen, triggerId]);
+    }, [keyboard, open, setOpen, triggerId]);
 
     return (
-        <DropdownContext.Provider value={{ open, setOpen, animation, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef }}>
+        <DropdownContext.Provider value={{ open, setOpen, animation, keyboard, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef }}>
             <div
                 ref={(node) => {
                     rootRef.current = node;
                     assignRef(forwardedRef, node);
                 }}
+                id={id}
                 className={cn('vibe-dropdown relative inline-block text-left', className)}
             >
                 {children}
@@ -127,7 +196,7 @@ export const DropdownTrigger = React.forwardRef<HTMLElement, DropdownTriggerProp
     { children, className, asChild = false, onClick, onKeyDown, ...props },
     forwardedRef,
 ) {
-    const { open, setOpen, triggerId, menuId, triggerRef, pendingFocusRef } = useDropdownContext();
+    const { open, setOpen, keyboard, triggerId, menuId, triggerRef, pendingFocusRef } = useDropdownContext();
 
     const handleTriggerClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);
@@ -139,7 +208,7 @@ export const DropdownTrigger = React.forwardRef<HTMLElement, DropdownTriggerProp
 
     const handleTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
         onKeyDown?.(e);
-        if (e.defaultPrevented) return;
+        if (e.defaultPrevented || !keyboard) return;
         if (e.key === 'ArrowDown') {
             e.preventDefault();
             pendingFocusRef.current = 'first';
@@ -185,7 +254,7 @@ export const DropdownTrigger = React.forwardRef<HTMLElement, DropdownTriggerProp
             },
             onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
                 (childProps.onKeyDown as ((ev: React.KeyboardEvent<HTMLElement>) => void) | undefined)?.(e);
-                if (e.defaultPrevented) return;
+                if (e.defaultPrevented || !keyboard) return;
                 if (e.key === 'ArrowDown') {
                     e.preventDefault();
                     pendingFocusRef.current = 'first';
@@ -314,7 +383,7 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
     { align = 'start', placement, width, variant = 'default', className, children, onKeyDown, ...props },
     forwardedRef,
 ) {
-    const { open, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef, setOpen, animation } = useDropdownContext();
+    const { open, triggerId, menuId, popoverRef, triggerRef, pendingFocusRef, setOpen, animation, keyboard } = useDropdownContext();
     const menuSurfaceRef = React.useRef<HTMLDivElement | null>(null);
 
     const resolvedAlign: 'start' | 'end' | 'center' =
@@ -403,7 +472,7 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
                 tabIndex={-1}
                 onKeyDown={(e) => {
                     onKeyDown?.(e);
-                    if (!e.defaultPrevented) {
+                    if (!e.defaultPrevented && keyboard) {
                         handleMenuKeyDown(e, () => setOpen(false));
                     }
                 }}
@@ -580,6 +649,7 @@ export const DropdownSub = React.forwardRef<HTMLDivElement, DropdownSubProps>(fu
     }, [parentCtx, defaultOpen]);
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (parentCtx && !parentCtx.keyboard) return;
         if (e.key === 'ArrowRight') {
             e.preventDefault();
             e.stopPropagation();

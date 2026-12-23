@@ -231,6 +231,81 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
         expect(animatedCard.className).not.toContain('animate-vibe-shake');
     });
 
+    it('removes transparent/semi-transparent Modal variants and avoids double-animation flicker when WAAPI is available', async () => {
+        const origAnimate = Element.prototype.animate;
+        const origAnimation = (globalThis as Record<string, unknown>).Animation;
+        const origKeyframeEffect = (globalThis as Record<string, unknown>).KeyframeEffect;
+        const origShowModal = HTMLDialogElement.prototype.showModal;
+        let managedAtShowModal = false;
+
+        (globalThis as Record<string, unknown>).KeyframeEffect = function FakeKeyframeEffect() {};
+        (globalThis as Record<string, unknown>).Animation = function FakeAnimation() {
+            return {
+                finished: Promise.resolve(),
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            };
+        };
+        Element.prototype.animate = vi.fn(() => {
+            const anim = {
+                finished: Promise.resolve(),
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            } as unknown as Animation;
+            return anim;
+        });
+
+        HTMLDialogElement.prototype.showModal = function showModalSpy(this: HTMLDialogElement) {
+            managedAtShowModal = this.classList.contains('vibe-motion-managed');
+            this.setAttribute('open', '');
+        };
+
+        try {
+            const onChange = vi.fn();
+            const { rerender, unmount } = render(
+                <Modal open variant="elevated" onOpenChange={onChange} title="Opaque Solid Modal">
+                    Body
+                </Modal>,
+            );
+
+            const modalDialog = document.querySelector('dialog.vibe-modal-container') as HTMLDialogElement;
+            expect(managedAtShowModal).toBe(true);
+            expect(modalDialog.className).toContain('bg-card');
+            expect(modalDialog.className).not.toContain('bg-transparent');
+            expect(modalDialog.className).not.toContain('bg-muted/50');
+            expect(modalDialog.className).not.toContain('animate-vibe-fade-up');
+
+            rerender(
+                <Modal open variant="container" onOpenChange={onChange} title="Container Modal">
+                    Body
+                </Modal>,
+            );
+            expect(modalDialog.className).toContain('bg-container');
+            expect(modalDialog.classList.contains('vibe-motion-managed')).toBe(true);
+            await new Promise((resolve) => setTimeout(resolve, 30));
+            unmount();
+        } finally {
+            Element.prototype.animate = origAnimate;
+            if (origAnimation === undefined) {
+                delete (globalThis as Record<string, unknown>).Animation;
+            } else {
+                (globalThis as Record<string, unknown>).Animation = origAnimation;
+            }
+            if (origKeyframeEffect === undefined) {
+                delete (globalThis as Record<string, unknown>).KeyframeEffect;
+            } else {
+                (globalThis as Record<string, unknown>).KeyframeEffect = origKeyframeEffect;
+            }
+            HTMLDialogElement.prototype.showModal = origShowModal;
+        }
+    });
+
     it('renders Todo board columns symmetrically with non-truncated titles and metadata below title', () => {
         const { container } = render(
             <Todo

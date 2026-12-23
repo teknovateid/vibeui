@@ -187,7 +187,7 @@
                     </div>
 
                     <div class="pt-2.5 px-3 minified:px-0 flex items-center justify-between minified:justify-center text-[11px] text-muted-foreground border-t border-sidebar-border/60 mt-2">
-                        <span class="font-medium text-xs text-muted-foreground/80 minified:hidden">Vibe UI</span>
+                        <span class="font-medium text-xs text-foreground/75 minified:hidden">Vibe UI</span>
                         <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-semibold border border-sidebar-border/60">v{{ \Teknovate\VibeUi\Vibe::version() }}</span>
                     </div>
                 @endisset

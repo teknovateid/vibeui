@@ -16,7 +16,61 @@ export type SheetSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | number;
 export type SheetVariant = 'default' | 'card' | 'muted' | 'sidebar';
 export type SheetLayout = 'fixed' | 'absolute' | 'relative' | 'sticky';
 export type SheetBehavior = 'collapsible' | 'static' | 'minify';
-export type SheetAnimation = 'slide' | 'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | false;
+export type SheetAnimation =
+    | 'slide'
+    | 'fade-up'
+    | 'pop'
+    | 'bounce'
+    | 'shake'
+    | 'pulse'
+    | 'wobble'
+    | 'auto'
+    | 'none'
+    | 'false'
+    | boolean;
+
+const OPEN_SHEET_EVENT = 'vibe:sheet:open';
+const CLOSE_SHEET_EVENT = 'vibe:sheet:close';
+const TOGGLE_SHEET_EVENT = 'vibe:sheet:toggle';
+
+function extractSheetEventTarget(detail: unknown): string | undefined {
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) return typeof detail[0] === 'string' ? detail[0] : undefined;
+    if (detail && typeof detail === 'object') {
+        const obj = detail as Record<string, unknown>;
+        if (typeof obj.id === 'string') return obj.id;
+        const first = Object.values(obj)[0];
+        return typeof first === 'string' ? first : undefined;
+    }
+    return undefined;
+}
+
+function normalizeSheetAnimation(
+    animation: SheetAnimation,
+): 'slide' | 'fade-up' | 'pop' | 'bounce' | 'shake' | 'pulse' | 'wobble' | false {
+    if (!animation || animation === 'false' || animation === 'none') return false;
+    if (animation === true || animation === 'auto') return 'slide';
+    return animation;
+}
+
+export function openSheet(id: string): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent<string>(OPEN_SHEET_EVENT, { detail: id }));
+}
+
+export function closeSheet(id = '*'): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent<string>(CLOSE_SHEET_EVENT, { detail: id }));
+}
+
+export function toggleSheet(id: string): void {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent<string>(TOGGLE_SHEET_EVENT, { detail: id }));
+}
+
+export function closeAllSheets(): void {
+    closeSheet('*');
+}
 
 interface SheetContextValue {
     requestClose: () => void;
@@ -35,6 +89,7 @@ const SheetContext = React.createContext<SheetContextValue | null>(null);
 
 export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogElement>, 'title'> {
     open?: boolean;
+    defaultOpen?: boolean;
     onOpenChange?: (open: boolean) => void;
     position?: SheetPosition;
     size?: SheetSize;
@@ -47,6 +102,7 @@ export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogEl
     showToggle?: boolean;
     persist?: boolean;
     backdrop?: boolean;
+    backdropClassName?: string;
     minSize?: number;
     maxSize?: number;
     minifiedSize?: number;
@@ -55,6 +111,7 @@ export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogEl
     dismissible?: boolean;
     closeOnOutsideClick?: boolean;
     showClose?: boolean;
+    dismissibleButton?: boolean;
     title?: React.ReactNode;
     description?: React.ReactNode;
     footer?: React.ReactNode;
@@ -218,7 +275,8 @@ function hasSheetHandleChild(children: React.ReactNode, depth = 0): boolean {
 export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     {
         id,
-        open = true,
+        open: controlledOpen,
+        defaultOpen,
         onOpenChange,
         position = 'right',
         size = 'md',
@@ -236,9 +294,11 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         onMinifiedChange,
         persist = false,
         backdrop = true,
+        backdropClassName,
         dismissible,
         closeOnOutsideClick,
-        showClose = true,
+        showClose,
+        dismissibleButton,
         title,
         description,
         footer,
@@ -258,8 +318,66 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     const isAbsolute = layout === 'absolute';
     const isOverlay = isFixed || isAbsolute;
     const resolvedDismissible = closeOnOutsideClick ?? dismissible ?? isOverlay;
-    const effectiveOpen = behavior === 'static' ? true : open;
+    const resolvedShowClose = showClose ?? dismissibleButton ?? true;
+    const normalizedAnimation = normalizeSheetAnimation(animation);
     const persistStorageKey = persist && id ? `vibe-sheet:${id}` : null;
+    const isControlled = controlledOpen !== undefined;
+
+    const [uncontrolledOpen, setUncontrolledOpen] = React.useState<boolean>(() => {
+        if (!isControlled && persistStorageKey && typeof window !== 'undefined') {
+            try {
+                const raw = window.localStorage.getItem(persistStorageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw) as { open?: boolean };
+                    if (typeof parsed.open === 'boolean') return parsed.open;
+                }
+            } catch {
+                // ignore storage errors
+            }
+        }
+        return defaultOpen !== undefined ? defaultOpen : true;
+    });
+
+    const resolvedOpen = isControlled ? controlledOpen : uncontrolledOpen;
+    const effectiveOpen = behavior === 'static' ? true : resolvedOpen;
+    const effectiveOpenRef = React.useRef(effectiveOpen);
+    effectiveOpenRef.current = effectiveOpen;
+
+    const setOpen = React.useCallback(
+        (next: boolean) => {
+            if (!isControlled) setUncontrolledOpen(next);
+            onOpenChange?.(next);
+        },
+        [isControlled, onOpenChange],
+    );
+
+    React.useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const onOpen = (e: Event) => {
+            if (extractSheetEventTarget((e as CustomEvent).detail) === sheetId) setOpen(true);
+        };
+        const onClose = (e: Event) => {
+            const target = extractSheetEventTarget((e as CustomEvent).detail);
+            if (!target || target === sheetId || target === '*') setOpen(false);
+        };
+        const onToggle = (e: Event) => {
+            if (extractSheetEventTarget((e as CustomEvent).detail) === sheetId) setOpen(!effectiveOpenRef.current);
+        };
+        window.addEventListener(OPEN_SHEET_EVENT, onOpen);
+        window.addEventListener(CLOSE_SHEET_EVENT, onClose);
+        window.addEventListener(TOGGLE_SHEET_EVENT, onToggle);
+        window.addEventListener('open-sheet', onOpen);
+        window.addEventListener('close-sheet', onClose);
+        window.addEventListener('toggle-sheet', onToggle);
+        return () => {
+            window.removeEventListener(OPEN_SHEET_EVENT, onOpen);
+            window.removeEventListener(CLOSE_SHEET_EVENT, onClose);
+            window.removeEventListener(TOGGLE_SHEET_EVENT, onToggle);
+            window.removeEventListener('open-sheet', onOpen);
+            window.removeEventListener('close-sheet', onClose);
+            window.removeEventListener('toggle-sheet', onToggle);
+        };
+    }, [setOpen, sheetId]);
     const dimensionLimitClasses =
         variant === 'sidebar'
             ? isHorizontal
@@ -332,45 +450,45 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     }, [position]);
 
     const getSheetEntrySpec = React.useCallback(() => {
-        if (animation === 'slide') {
+        if (normalizedAnimation === 'slide') {
             return { keyframes: getSlideEnterKeyframes(), options: VibeMotion.SPRING.sheet, centerOrigin: false };
         }
-        if (animation === 'fade-up') {
+        if (normalizedAnimation === 'fade-up') {
             return {
                 keyframes: { opacity: [0.001, 1], y: [14, 0] },
                 options: { duration: 0.34, ease: VibeMotion.EASE.outExpo },
                 centerOrigin: false,
             };
         }
-        if (animation === 'pop') {
+        if (normalizedAnimation === 'pop') {
             return {
                 keyframes: { opacity: [0.001, 1, 1], scale: [0.92, 1.018, 1] },
                 options: { duration: 0.38, times: [0, 0.62, 1], ease: VibeMotion.EASE.outExpo },
                 centerOrigin: false,
             };
         }
-        if (animation === 'bounce') {
+        if (normalizedAnimation === 'bounce') {
             return {
                 keyframes: { opacity: [0.001, 1, 1, 1, 1], scale: [0.88, 1.03, 0.985, 1.008, 1] },
                 options: { duration: 0.52, times: [0, 0.42, 0.68, 0.86, 1], ease: VibeMotion.EASE.outQuart },
                 centerOrigin: false,
             };
         }
-        if (animation === 'wobble') {
+        if (normalizedAnimation === 'wobble') {
             return {
                 keyframes: { opacity: [0.001, 1, 1, 1, 1, 1], rotate: [-2.4, 2, -1.3, 0.8, -0.35, 0] },
                 options: { duration: 0.54, ease: VibeMotion.EASE.outQuart },
                 centerOrigin: true,
             };
         }
-        if (animation === 'shake') {
+        if (normalizedAnimation === 'shake') {
             return {
                 keyframes: { opacity: [0.001, 1, 1, 1, 1, 1], x: [0, -10, 8, -5, 3, 0] },
                 options: { duration: 0.46, ease: VibeMotion.EASE.outQuart },
                 centerOrigin: false,
             };
         }
-        if (animation === 'pulse') {
+        if (normalizedAnimation === 'pulse') {
             return {
                 keyframes: { opacity: [0.001, 1] },
                 options: { duration: 0.28, ease: VibeMotion.EASE.outExpo },
@@ -378,17 +496,17 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             };
         }
         return null;
-    }, [animation, getSlideEnterKeyframes]);
+    }, [normalizedAnimation, getSlideEnterKeyframes]);
 
     const { dialogRef, popping, entranceSettled, requestClose, dialogEventProps } = useDialogController({
         open: isFixed ? effectiveOpen : false,
-        onOpenChange,
+        onOpenChange: setOpen,
         dismissible: resolvedDismissible,
         onEnter: (dialog, markSettled) => {
-            if (!canAnimateElement(animation)) return;
+            if (!canAnimateElement(normalizedAnimation)) return;
             const spec = getSheetEntrySpec();
             if (!spec) {
-                presetManagedMotion(animation as string, dialog, { onSettled: markSettled });
+                presetManagedMotion(normalizedAnimation as string, dialog, { onSettled: markSettled });
                 return;
             }
             VibeMotion.reset?.(dialog);
@@ -404,7 +522,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             });
         },
         onExit: (dialog, finishClose) => {
-            if (!canAnimateElement(animation) || !hasWaapiSupport()) return false;
+            if (!canAnimateElement(normalizedAnimation) || !hasWaapiSupport()) return false;
             const rect = dialog.getBoundingClientRect();
             if (rect.width === 0) return false;
             dialog.style.transformOrigin = '';
@@ -421,7 +539,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             return true;
         },
         onPop: (dialog) => {
-            if (!canAnimateElement(animation)) return;
+            if (!canAnimateElement(normalizedAnimation)) return;
             const popAxis = position === 'top' || position === 'bottom' ? { y: [0, position === 'top' ? 6 : -6, 0] } : { x: [0, position === 'left' ? 6 : -6, 0] };
             playManagedMotion(dialog, popAxis, { duration: 0.28, ease: 'outExpo' });
         },
@@ -430,11 +548,11 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     const previousFocusRef = React.useRef<HTMLElement | null>(null);
 
     React.useLayoutEffect(() => {
-        if (!isAbsolute || !effectiveOpen || !absRef.current || !canAnimateElement(animation)) return;
+        if (!isAbsolute || !effectiveOpen || !absRef.current || !canAnimateElement(normalizedAnimation)) return;
         const node = absRef.current;
         const spec = getSheetEntrySpec();
         if (!spec) {
-            const ctrl = presetManagedMotion(animation as string, node);
+            const ctrl = presetManagedMotion(normalizedAnimation as string, node);
             return () => ctrl?.stop?.();
         }
         VibeMotion.reset?.(node);
@@ -451,7 +569,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             node.style.transformOrigin = '';
             ctrl?.stop?.();
         };
-    }, [animation, effectiveOpen, getSheetEntrySpec, isAbsolute]);
+    }, [normalizedAnimation, effectiveOpen, getSheetEntrySpec, isAbsolute]);
 
     React.useEffect(() => {
         if (!isAbsolute || !effectiveOpen) return;
@@ -466,13 +584,13 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && resolvedDismissible) {
                 e.preventDefault();
-                onOpenChange?.(false);
+                setOpen(false);
             }
         };
         const onPointerDown = (e: MouseEvent) => {
             if (!resolvedDismissible || !absRef.current) return;
             if (!absRef.current.contains(e.target as Node)) {
-                onOpenChange?.(false);
+                setOpen(false);
             }
         };
         document.addEventListener('keydown', onKeyDown);
@@ -485,7 +603,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             }
             previousFocusRef.current = null;
         };
-    }, [effectiveOpen, isAbsolute, onOpenChange, resolvedDismissible]);
+    }, [effectiveOpen, isAbsolute, setOpen, resolvedDismissible]);
 
     React.useEffect(() => {
         if (!effectiveOpen || !isOverlay) return;
@@ -517,7 +635,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         isMinified,
         isCollapsed: !effectiveOpen,
         onMinifiedChange: handleMinifiedChange,
-        onCollapsedChange: onOpenChange ? (collapsed) => onOpenChange(!collapsed) : undefined,
+        onCollapsedChange: (collapsed) => setOpen(!collapsed),
         desktopOnly: isHorizontal,
     });
 
@@ -562,19 +680,19 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     })();
 
     const slideAnimClass =
-        animation === 'slide'
+        normalizedAnimation === 'slide'
             ? `animate-vibe-slide-${position}`
-            : animation
-              ? `animate-vibe-${animation}`
+            : normalizedAnimation
+              ? `animate-vibe-${normalizedAnimation}`
               : '';
 
     const closeOverlay = React.useCallback(() => {
         if (isAbsolute) {
-            onOpenChange?.(false);
+            setOpen(false);
             return;
         }
         requestClose();
-    }, [isAbsolute, onOpenChange, requestClose]);
+    }, [isAbsolute, setOpen, requestClose]);
 
     const sheetContextValue = React.useMemo<SheetContextValue>(
         () => ({
@@ -595,7 +713,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     const bodyTree = (
         <>
             <div className="vibe-sheet-body flex-1 flex flex-col w-full h-full min-w-0 max-h-full min-h-0 overflow-visible group-[.is-collapsed]/sheet:overflow-hidden">
-                {title || description || showClose ? (
+                {title || description || resolvedShowClose ? (
                     title || description ? (
                         <div className="vibe-sheet-header flex items-center justify-between gap-4 px-4 py-3 border-b border-border group-[.vibe-sheet-variant-sidebar]/sheet:border-sidebar-border shrink-0">
                             <div className="space-y-0.5 min-w-0">
@@ -610,7 +728,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                                     </p>
                                 ) : null}
                             </div>
-                            {showClose ? (
+                            {resolvedShowClose ? (
                                 <Button
                                     type="button"
                                     variant="ghost"
@@ -657,7 +775,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                         if (behavior === 'minify') {
                             handleMinifiedChange(!isMinified);
                         } else {
-                            onOpenChange?.(!effectiveOpen);
+                            setOpen(!effectiveOpen);
                         }
                     }}
                     aria-label="Toggle panel"
@@ -852,8 +970,9 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                         !resizable &&
                             typeof size !== 'number' &&
                             (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                        effectiveOpen && (animation === 'pulse' || !entranceSettled) && slideAnimClass,
+                        effectiveOpen && (normalizedAnimation === 'pulse' || !entranceSettled) && slideAnimClass,
                         popping && 'animate-vibe-dismiss-pop',
+                        backdropClassName,
                         className,
                     )}
                     {...restProps}

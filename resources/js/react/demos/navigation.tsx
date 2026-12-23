@@ -267,7 +267,7 @@ export function GridListCustomDemo() {
             description="Pre-configured to start in list layout with custom action buttons."
             badge="3 active"
             defaultLayout="list"
-            actions={<Button size="xs" variant="secondary">Export CSV</Button>}
+            actions={<Button variant="secondary">Export CSV</Button>}
         >
             <Card>
                 <CardHeader>
@@ -298,7 +298,7 @@ export function GridListRichEmptyDemo() {
             badgeVariant={showEmpty ? 'warning' : 'success'}
             defaultLayout="grid"
             actions={
-                <Button size="xs" variant="secondary" onClick={() => setShowEmpty((v) => !v)}>
+                <Button variant="secondary" onClick={() => setShowEmpty((v) => !v)}>
                     {showEmpty ? 'Restore Items' : 'Preview Empty State'}
                 </Button>
             }
@@ -308,7 +308,7 @@ export function GridListRichEmptyDemo() {
                     title="No matching deployments"
                     description="Reset filters or trigger a new release build."
                 >
-                    <Button size="xs" variant="secondary" onClick={() => setShowEmpty(false)}>
+                    <Button variant="secondary" onClick={() => setShowEmpty(false)}>
                         Reset Filter
                     </Button>
                 </GridListEmpty>
@@ -452,7 +452,7 @@ export function QrCodeInteractivePlaygroundDemo() {
                 />
                 <div className="flex flex-wrap gap-1.5">
                     {(['L', 'M', 'Q', 'H'] as const).map((ecc) => (
-                        <Button key={ecc} size="xs" variant={level === ecc ? 'primary' : 'secondary'} onClick={() => setLevel(ecc)}>
+                        <Button key={ecc} variant={level === ecc ? 'primary' : 'secondary'} onClick={() => setLevel(ecc)}>
                             ECC {ecc}
                         </Button>
                     ))}
