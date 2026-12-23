@@ -2,6 +2,15 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.18.5] - 2026-12-23
+
+### 🚀 Features
+- feat: add BoundedArrayCache implementation for limited in-memory caching (472f1601)
+
+### 🐛 Bug Fixes
+- fix(auth): update icon SVG for passkey and demo button in confirmation page (27dc2ebc)
+
+
 ## [0.18.4] - 2026-12-23
 
 ### 🐛 Bug Fixes
