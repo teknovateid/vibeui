@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.18.4] - 2026-12-23
+
+### 🐛 Bug Fixes
+- fix(octane): update configuration for vibeui-octane with correct paths and user (4f928551)
+
+
 ## [0.18.3] - 2026-12-23
 
 ### 🚀 Features
