@@ -236,11 +236,22 @@ export function openDialog(dialog, options = {}) {
     if (!dialog) return;
 
     dialog.classList.remove('is-closing');
+    if (dialog.style) {
+        dialog.style.opacity = '';
+        dialog.style.transform = '';
+    }
     bindDialogInteractions(dialog, options);
 
     const animOption = options.animation;
     const motionEnabled = animOption !== false && animOption !== 'false' && animOption !== 'none';
-    dialog.classList.add('vibe-motion-managed');
+    const normalizedAnim = animOption === true || animOption === 'auto' || !animOption ? 'fade-up' : animOption;
+    const shouldWaapiEntry = motionEnabled && normalizedAnim !== 'pulse' && !VibeMotion.isReducedMotion() && typeof dialog.animate === 'function';
+
+    if (shouldWaapiEntry || !motionEnabled) {
+        dialog.classList.add('vibe-motion-managed');
+    } else {
+        dialog.classList.remove('vibe-motion-managed');
+    }
 
     const isModalOpen = dialog.open && (typeof dialog.matches !== 'function' || dialog.matches(':modal'));
     if (!isModalOpen) {
@@ -266,24 +277,24 @@ export function openDialog(dialog, options = {}) {
             queueMicrotask(() => guardedDialogs.delete(dialog));
         }
 
-        if (motionEnabled && !VibeMotion.isReducedMotion()) {
+        if (shouldWaapiEntry) {
             activeDialogControls.get(dialog)?.stop?.();
-            const normalizedAnim = animOption === true || animOption === 'auto' || !animOption ? 'fade-up' : animOption;
             const ctrl = normalizedAnim === 'fade-up'
                 ? VibeMotion.play(dialog, { opacity: [0, 1], scale: [0.95, 1], y: [8, 0] }, { ...VibeMotion.SPRING.popover })
                 : VibeMotion.preset(normalizedAnim, dialog);
+            if (!ctrl || ctrl.length === 0) {
+                dialog.classList.remove('vibe-motion-managed');
+            }
             activeDialogControls.set(dialog, ctrl);
 
-            if (typeof dialog.animate === 'function') {
-                try {
-                    dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
-                        duration: 220,
-                        easing: 'ease-out',
-                        fill: 'both',
-                        pseudoElement: '::backdrop',
-                    });
-                } catch {}
-            }
+            try {
+                dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
+                    duration: 220,
+                    easing: 'ease-out',
+                    fill: 'both',
+                    pseudoElement: '::backdrop',
+                });
+            } catch {}
         }
     }
 
@@ -314,6 +325,7 @@ export async function closeDialog(dialog, options = {}) {
     const animOption = options.animation;
     const motionEnabled = animOption !== false && animOption !== 'false' && animOption !== 'none';
     const shouldMotionExit = motionEnabled && !VibeMotion.isReducedMotion() && typeof dialog.animate === 'function';
+    let backdropAnim = null;
 
     if (shouldMotionExit || !supportsTopLayerExit()) {
         if (dialog.classList.contains('is-closing')) return;
@@ -322,6 +334,7 @@ export async function closeDialog(dialog, options = {}) {
         dialog.classList.add('is-closing');
 
         if (shouldMotionExit) {
+            dialog.classList.add('vibe-motion-managed');
             activeDialogControls.get(dialog)?.stop?.();
             const exitCtrl = VibeMotion.play(
                 dialog,
@@ -330,7 +343,6 @@ export async function closeDialog(dialog, options = {}) {
             );
             activeDialogControls.set(dialog, exitCtrl);
 
-            let backdropAnim = null;
             try {
                 backdropAnim = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
                     duration: 140,
@@ -360,6 +372,7 @@ export async function closeDialog(dialog, options = {}) {
 
         // Abort close if the modal was reopened while exiting
         if (!dialog.classList.contains('is-closing')) {
+            try { backdropAnim?.cancel?.(); } catch {}
             if (dialog.style) {
                 dialog.style.opacity = '';
                 dialog.style.transform = '';
@@ -383,6 +396,9 @@ export async function closeDialog(dialog, options = {}) {
             dialog.removeAttribute('open');
         }
     }
+
+    try { backdropAnim?.cancel?.(); } catch {}
+    dialog.classList.remove('vibe-motion-managed');
 
     if ('returnValue' in dialog) {
         dialog.returnValue = '';

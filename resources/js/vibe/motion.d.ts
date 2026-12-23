@@ -23,6 +23,7 @@ export type MotionPresetName =
     | 'pulse'
     | 'shake'
     | 'wiggle'
+    | 'wobble'
     | 'float'
     | (string & {});
 
@@ -151,6 +152,7 @@ export interface VibeMotionApi {
     pulse: (target: MotionTarget, opts?: MotionOptions) => MotionControlGroup;
     shake: (target: MotionTarget, opts?: MotionOptions) => MotionControlGroup;
     wiggle: (target: MotionTarget, opts?: MotionOptions) => MotionControlGroup;
+    wobble: (target: MotionTarget, opts?: MotionOptions) => MotionControlGroup;
     float: (target: MotionTarget, opts?: MotionOptions) => MotionControlGroup;
     preset: (name: MotionPresetName, target: MotionTarget, opts?: MotionOptions) => MotionControlGroup;
     presets: () => string[];
