@@ -33,6 +33,7 @@
         data-nav-chevron-id="{{ $chevronId }}"
     @endif
     {{ $attributes->twMerge(['class' => 'vibe-nav-pinned vibe-nav-pinned-container w-full flex flex-col group-[.is-minified]/sheet:border-none']) }}
+    :class="{ 'is-ready': ready }"
     x-data="(function() {
         var defaultOpen = {{ $open ? 'true' : 'false' }};
         @if ($persist) try {
@@ -138,7 +139,7 @@
         <div class="vibe-nav-collapsible-inner group-[.is-minified]/sheet:overflow-visible">
             {{-- vibe:nav:pinned-items: digunakan oleh index.blade.php anti-FOUC script
                  untuk meng-inject clone pinned item sebelum Alpine aktif --}}
-            <div vibe:nav:pinned-items class="vibe-nav-collapsible-content vibe-nav-pinned-items flex flex-col gap-1 pt-0.5 pb-1"></div>
+            <div vibe:nav:pinned-items class="vibe-nav-collapsible-content vibe-nav-pinned-items flex flex-col gap-1 pt-0.5 pb-1" :class="{ 'is-ready': ready }"></div>
         </div>
     </div>
 </div>

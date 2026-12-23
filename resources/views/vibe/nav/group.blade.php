@@ -35,7 +35,7 @@
     $densityHook = $itemDensity ? "vibe-nav-density-{$itemDensity}" : '';
     $indicatorHook = $hasIndicator ? 'vibe-nav-indicator' : '';
 
-    $baseClasses = "vibe-nav-group-trigger flex items-center rounded-lg font-medium w-full relative overflow-hidden group/nav-item cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook}";
+    $baseClasses = "vibe-nav-group-trigger flex items-center rounded-lg font-medium w-full relative overflow-hidden group/nav-item transition-colors duration-200 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring {$densityClasses} {$minifiedClasses} {$variantHook} {$densityHook} {$indicatorHook}";
 
     $indicatorClasses = ($active && $hasIndicator) 
         ? 'before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-r-sm before:bg-[var(--nav-indicator)]' 
@@ -130,12 +130,12 @@
         type="button" 
         :aria-expanded="open ? 'true' : 'false'"
         aria-controls="{{ $gridId }}"
-        :class="{ 'is-collapsed': typeof state !== 'undefined' && state === 'minified', 'transition-[width,height,padding,margin] duration-300': typeof isInitialized === 'undefined' || isInitialized }" 
+        :class="{ 'is-collapsed': typeof state !== 'undefined' && state === 'minified', 'transition-[width,height,padding,margin,color,background-color,border-color,box-shadow,opacity,transform] duration-200 ease-out': typeof isInitialized === 'undefined' || isInitialized }" 
         {{ $attributes->twMerge(['class' => $compiledClasses]) }}
     >
         <!-- Icon -->
         @if (isset($icon))
-            <span vibe:nav:pin-icon aria-hidden="true" class="vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
+            <span vibe:nav:pin-icon aria-hidden="true" class="vibe-nav-pin-icon shrink-0 flex items-center justify-center w-5 h-5 transition-colors duration-200 {{ $active ? 'text-current' : 'text-muted-foreground group-hover/nav-item:text-foreground' }}">
                 {{ $icon }}
             </span>
         @endif
@@ -155,10 +155,10 @@
                     aria-label="{{ __('vibe/nav.pin') }}"
                     :class="{ 'is-pinned': typeof isPinned !== 'undefined' && isPinned('{{ $groupId }}') }"
                     x-show="(typeof pinnable !== 'undefined' && pinnable) || {{ $pinnable ? 'true' : 'false' }}" 
-                    @click.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $groupId }}')" 
-                    @keydown.enter.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $groupId }}')" 
-                    @keydown.space.stop.prevent="if(typeof togglePin !== 'undefined') togglePin('{{ $groupId }}')" 
-                    class="vibe-nav-pin-btn inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:opacity-100 transition-colors cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
+                    @click.stop.prevent
+                    @keydown.enter.stop.prevent
+                    @keydown.space.stop.prevent 
+                    class="vibe-nav-pin-btn inline-flex items-center justify-center size-6 rounded hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:opacity-100 transition-[opacity,color,background-color,transform] duration-200 active:scale-90 cursor-pointer text-muted-foreground opacity-100 lg:opacity-0 lg:group-hover/nav-item:opacity-100 group-hover/nav-item:text-foreground [&.is-pinned]:text-foreground [&.is-pinned]:opacity-100" 
                     style="display:none" 
                     title="{{ __('vibe/nav.pin') }}"
                 >
