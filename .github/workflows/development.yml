@@ -46,12 +46,18 @@ jobs:
           echo "Connecting to server via Cloudflare Tunnel to run deployment script..."
 
           ssh ${{ secrets.SSH_HOST }} << 'EOF'
+            set -e
             echo "--- Deployment script started on server ---"
 
             cd ${{ secrets.DEV_SERVER_PATH }}
 
+            cleanup() {
+              ${{ secrets.PHP_84 }} artisan up || true
+            }
+
             echo "Entering maintenance mode..."
             ${{ secrets.PHP_84 }} artisan down
+            trap cleanup EXIT
 
             echo "Force pulling latest changes from git..."
             git clean -fd
@@ -66,7 +72,6 @@ jobs:
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             [ -f ".nvmrc" ] && nvm use
 
-            echo "Installing npm dependencies..."
             npm install
 
             echo "Building assets..."
@@ -88,6 +93,11 @@ jobs:
             echo "Running database migrations..."
             ${{ secrets.PHP_84 }} artisan migrate --force
 
+            echo "Ensuring FrankenPHP binary is available for Octane..."
+            if [ ! -x frankenphp ] && ! command -v frankenphp >/dev/null 2>&1; then
+              ${{ secrets.PHP_84 }} artisan octane:install --server=frankenphp --no-interaction
+            fi
+
             echo "Clearing old cache..."
             ${{ secrets.PHP_84 }} artisan optimize:clear
 
@@ -97,13 +107,23 @@ jobs:
             ${{ secrets.PHP_84 }} artisan event:cache
 
             echo "Setting up cron job for scheduler..."
-            CRON_JOB="* * * * * cd ${{ secrets.SERVER_PATH }} && ${{ secrets.PHP_84 }} artisan schedule:run >> ${{ secrets.SERVER_PATH }}/storage/logs/sceduler.log 2>&1"
+            CRON_JOB="* * * * * cd ${{ secrets.DEV_SERVER_PATH }} && ${{ secrets.PHP_84 }} artisan schedule:run >> ${{ secrets.DEV_SERVER_PATH }}/storage/logs/scheduler.log 2>&1"
             (crontab -l 2>/dev/null | grep -Fq "$CRON_JOB") || (crontab -l 2>/dev/null; echo "$CRON_JOB") | crontab -
 
             echo "Restarting queue worker..."
             ${{ secrets.PHP_84 }} artisan queue:restart
 
+            echo "Reloading Octane workers..."
+            if ${{ secrets.PHP_84 }} artisan octane:status --server=frankenphp >/dev/null 2>&1; then
+              ${{ secrets.PHP_84 }} artisan octane:reload --server=frankenphp
+            elif command -v supervisorctl >/dev/null 2>&1; then
+              sudo -n supervisorctl restart dev-vibeui-octane:* || sudo -n supervisorctl start dev-vibeui-octane:* || true
+            else
+              echo "Warning: Octane is not running and supervisorctl is unavailable."
+            fi
+
             echo "Exiting maintenance mode..."
+            trap - EXIT
             ${{ secrets.PHP_84 }} artisan up
 
             echo "--- Deployment successful! ---"
