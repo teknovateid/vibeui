@@ -8,6 +8,14 @@ return [
         'dashboard' => 'Dashboard eCommerce',
     ],
 
+    'component_groups' => [
+        'display' => 'Display',
+        'input' => 'Input',
+        'layout' => 'Layout',
+        'overlay' => 'Overlay',
+        'external' => 'External',
+    ],
+
     'stack' => [
         'label' => 'Stack Dokumentasi',
         'blade' => 'Blade',

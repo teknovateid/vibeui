@@ -8,6 +8,13 @@ return [
         'actions' => 'Actions & Surfaces',
         'data_nav' => 'Overlays, Data & Feedback',
     ],
+    'component_groups' => [
+        'display' => 'Display',
+        'input' => 'Input',
+        'layout' => 'Layout',
+        'overlay' => 'Overlay',
+        'external' => 'External',
+    ],
     'nav' => [
         'overview' => 'Overview',
         'installation' => 'Installation (NPM & CLI)',

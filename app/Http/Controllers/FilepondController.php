@@ -15,7 +15,15 @@ class FilepondController extends Controller
      */
     public function index()
     {
-        $allFiles = Storage::allFiles('public/presigned');
+        try {
+            $allFiles = Storage::allFiles('public/presigned');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Filepond docs failed to list sample files from storage.', [
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
+            $allFiles = [];
+        }
 
         $imageExtensions = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
 
@@ -34,7 +42,7 @@ class FilepondController extends Controller
 
         $existingAvatar = $avatarFile
             ? Storage::url($avatarFile)
-            : 'https://s3.teknovate.co.id/vibe-ui/public/presigned/sample-avatar.png';
+            : asset('vibe/favicon/web-app-manifest-512x512.png');
 
         return view('docs.filepond.index', compact('existingFiles', 'existingAvatar'));
     }

@@ -99,6 +99,68 @@ test('all react catalog routes render 200 in en and id locales as pure React SPA
     }
 });
 
+test('react docs navigation payload and blade react nav menu group all 56 components into the five categories', function () {
+    app()->setLocale('en');
+
+    $indexPayload = ReactDocsPayload::forRoute('docs.react.index');
+    $componentGroups = $indexPayload['navigation'][1]['items'] ?? [];
+
+    expect($indexPayload['navigation'][1]['key'])->toBe('components')
+        ->and(array_column($componentGroups, 'label'))
+        ->toBe(['Display', 'Input', 'Layout', 'Overlay', 'External'])
+        ->and(array_column($componentGroups, 'kind'))
+        ->toBe(['group', 'group', 'group', 'group', 'group'])
+        ->and(array_column($componentGroups, 'icon'))
+        ->toBe(['display_group', 'input_group', 'layout_group', 'overlay_group', 'external_group']);
+
+    foreach ($componentGroups as $group) {
+        expect($group['active'])->toBeFalse();
+    }
+
+    $groupedChildUrls = collect($componentGroups)
+        ->flatMap(fn (array $group): array => array_column($group['items'], 'url'))
+        ->values();
+
+    $catalogComponentUrls = collect(DocsCatalog::react())
+        ->filter(fn (array $entry): bool => in_array($entry['group'], ['forms', 'actions', 'data_nav'], true))
+        ->map(fn (array $entry): string => route($entry['route'], $entry['params'] ?? [], false))
+        ->values();
+
+    expect($groupedChildUrls)->toHaveCount(56)
+        ->and($catalogComponentUrls)->toHaveCount(56)
+        ->and($groupedChildUrls->sort()->values()->all())
+        ->toBe($catalogComponentUrls->sort()->values()->all());
+
+    $buttonPayload = ReactDocsPayload::forRoute('docs.react.button.index');
+    $buttonGroups = $buttonPayload['navigation'][1]['items'];
+    expect(array_column($buttonGroups, 'active', 'label'))->toBe([
+        'Display' => false,
+        'Input' => true,
+        'Layout' => false,
+        'Overlay' => false,
+        'External' => false,
+    ]);
+
+    $renderedReactNav = str_replace(['\\\\/', '\\/'], '/', view('components.docs.partials.react-nav-items')->render());
+
+    foreach ($catalogComponentUrls as $url) {
+        expect($renderedReactNav)->toContain($url);
+    }
+
+    expect($renderedReactNav)
+        ->toContain(route('docs.react.sound', [], false))
+        ->toContain(route('docs.react.motion', [], false));
+
+    $lastPos = -1;
+    foreach (['Display', 'Input', 'Layout', 'Overlay', 'External'] as $groupLabel) {
+        $matched = preg_match('/>\s*' . preg_quote($groupLabel, '/') . '\s*</', $renderedReactNav, $matches, PREG_OFFSET_CAPTURE);
+        expect($matched)->toBe(1, "Missing group label {$groupLabel} in react-nav-items");
+        $pos = $matches[0][1];
+        expect($pos)->toBeGreaterThan($lastPos, "Out-of-order group label {$groupLabel} in react-nav-items");
+        $lastPos = $pos;
+    }
+});
+
 test('every react component page strictly follows the gold-standard docs structure and mounts valid demos', function () {
     $components = ReactDocsRegistry::allComponents();
     $demoIndex = file_get_contents(resource_path('js/react/demos/index.tsx'));

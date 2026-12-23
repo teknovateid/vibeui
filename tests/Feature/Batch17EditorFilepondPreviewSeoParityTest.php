@@ -47,6 +47,16 @@ test('filepond blade adds aria-hidden on svg icons, keyboard button role on fall
         ->toContain('<svg aria-hidden="true" class="size-3.5 shrink-0"')
         ->toContain('var pond = this.pond;')
         ->not->toContain('self.pond.addFile');
+
+    $filepondCss = File::get(resource_path('css/vibe/filepond.css'));
+    $filepondJs = File::get(resource_path('js/vibe/filepond.js'));
+    expect($filepondCss)
+        ->toContain('.vibe-filepond-avatar .filepond--avatar-fallback')
+        ->toContain('.vibe-filepond-avatar .filepond--avatar-fallback-name')
+        ->toContain('text-overflow: ellipsis');
+    expect($filepondJs)
+        ->toContain('showAvatarFallback')
+        ->toContain('avatarImg.onerror');
 });
 
 test('preview blade renders toolbar landmarks, aria-label groups, aria-hidden patterns, fixed code selector, and aria-pressed persist sync', function () {

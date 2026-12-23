@@ -816,6 +816,46 @@ vertSlider.prev();
 vertSlider.prev();
 assert.equal(vertSlider.activeIndex, 0, 'Rapid double Prev from 2 on 3-slide loop must reach 0 cleanly');
 
+// Interior Next -> Prev mid-flight must NOT re-park mid-scroll and must preserve --current = '0'
+vertSlider.pendingTarget = null;
+vertSlider.goTo(0, { instant: true, announce: false });
+assert.equal(vertTrack.style.getPropertyValue('--current'), '0');
+assert.equal(vertTrack.scrollTop, 272);
+vertSlider.next();
+assert.equal(vertSlider.activeIndex, 1);
+assert.equal(vertTrack.style.getPropertyValue('--current'), '0');
+vertSlider.prev();
+assert.equal(vertSlider.activeIndex, 0, 'Prev mid-flight back to 0 must step smoothly inside visual order without re-parking');
+assert.equal(vertTrack.style.getPropertyValue('--current'), '0');
+vertTrack.scrollTop = 272;
+vertSlider.onTrackScrollEnd();
+assert.equal(vertSlider.pendingTarget, null);
+assert.equal(vertSlider.activeIndex, 0);
+
+// Indicator click (fromMarker) during loop: restores DOM order, clears stale pendingNavReplay, uses visible slide anchor mid-flight, and accepts subpixel snap settle
+let lastScrollTarget = null;
+vertTrack.scrollTo = (opts) => {
+    lastScrollTarget = opts.top;
+};
+vertSlider.goTo(0, { instant: true, announce: false });
+assert.equal(vertTrack.scrollTop, 272);
+vertSlider.next(); // starts moving 272 -> 544 toward Slide 1, activeIndex = 1 while viewport still near Slide 0 (scrollTop = 285)
+vertTrack.scrollTop = 285;
+// Queue a wrapped Prev while un-parked via indicator, then switch indicator target -> stale pendingNavReplay must clear
+vertSlider.goTo(0, { fromMarker: true });
+assert.equal(vertTrack.style.getPropertyValue('--current'), 'initial');
+assert.equal(vertTrack.scrollTop, 13, 'Mid-flight marker jump from viewport near Slide 0 must anchor delta on visible Slide 0 (285 - 272 = 13)');
+vertSlider.prev(); // at index 0 in DOM order -> queued in pendingNavReplay
+assert.equal(vertSlider.pendingNavReplay, -1);
+vertSlider.goTo(2, { fromMarker: true });
+assert.equal(vertSlider.pendingNavReplay, 0, 'Explicit marker click must clear stale pendingNavReplay');
+assert.equal(lastScrollTarget, 544);
+vertTrack.scrollTop = 538; // Simulate 6px subpixel snap landing within Slide 2
+vertSlider.onTrackScrollEnd();
+assert.equal(vertSlider.pendingTarget, null, 'Landing cleanly on target slide within subpixel rounding must clear pendingTarget');
+assert.equal(vertSlider.activeIndex, 2);
+assert.equal(vertTrack.style.getPropertyValue('--current'), '2');
+
 globalThis.getComputedStyle = origGetComputedStyle;
 
 // Multi-column align="center" + loop allows centering every slide (maxIndex = totalSlides - 1) & wraps 0 <-> 7

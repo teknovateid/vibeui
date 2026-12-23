@@ -1088,6 +1088,36 @@
     background-color: var(--card) !important;
 }
 
+.vibe-filepond-avatar .filepond--avatar-fallback {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.25rem !important;
+    padding: 0.75rem 1rem 2.25rem !important;
+    border-radius: 9999px !important;
+    background-color: var(--card) !important;
+    color: var(--muted-foreground) !important;
+    pointer-events: none !important;
+    text-align: center !important;
+    min-inline-size: 0 !important;
+}
+
+.vibe-filepond-avatar .filepond--avatar-fallback-name {
+    display: block !important;
+    max-inline-size: 100% !important;
+    min-inline-size: 0 !important;
+    font-size: 0.6875rem !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
 .vibe-filepond-avatar .filepond--image-preview-overlay {
     display: none !important;
 }

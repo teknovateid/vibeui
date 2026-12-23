@@ -8,6 +8,13 @@ return [
         'actions' => 'Aksi & Permukaan',
         'data_nav' => 'Overlay, Data & Umpan Balik',
     ],
+    'component_groups' => [
+        'display' => 'Display',
+        'input' => 'Input',
+        'layout' => 'Layout',
+        'overlay' => 'Overlay',
+        'external' => 'External',
+    ],
     'nav' => [
         'overview' => 'Ringkasan',
         'installation' => 'Instalasi (NPM & CLI)',

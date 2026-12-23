@@ -1080,6 +1080,188 @@ export function destroyVibeMotion() {
     activePageBlocks = new WeakSet();
 }
 
+function buildPageEntranceWaapi(presetName, feelName, el) {
+    const resolvedName = PRESET_ALIASES[presetName] || presetName;
+    const feel = VALID_MOTION_FEELS.has(feelName) ? feelName : 'outExpo';
+    const rect = typeof el?.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+    const skipHeavyBlur = Boolean(rect && rect.height > 1200);
+
+    const visualEasing = feel === 'soft'
+        ? 'cubic-bezier(0.22, 1, 0.36, 1)'
+        : feel === 'snappy'
+            ? 'cubic-bezier(0.2, 0.9, 0.3, 1)'
+            : 'cubic-bezier(0.16, 1, 0.3, 1)';
+    const transformEasing = feel === 'popover'
+        ? 'cubic-bezier(0.22, 1.22, 0.36, 1)'
+        : visualEasing;
+    const baseDuration = feel === 'snappy' ? 360 : feel === 'soft' ? 620 : 480;
+
+    switch (resolvedName) {
+        case 'fade-in':
+            return [{ keyframes: { opacity: [0.001, 1] }, duration: baseDuration, easing: visualEasing }];
+        case 'fade-down':
+            return [{
+                keyframes: { opacity: [0.001, 1], transform: ['translate3d(0, -18px, 0)', 'translate3d(0, 0, 0)'] },
+                duration: baseDuration,
+                easing: visualEasing,
+            }];
+        case 'slide-left':
+            return [{
+                keyframes: { opacity: [0.001, 1], transform: ['translate3d(32px, 0, 0)', 'translate3d(0, 0, 0)'] },
+                duration: baseDuration,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            }];
+        case 'slide-right':
+            return [{
+                keyframes: { opacity: [0.001, 1], transform: ['translate3d(-32px, 0, 0)', 'translate3d(0, 0, 0)'] },
+                duration: baseDuration,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            }];
+        case 'zoom-in':
+            return [{
+                keyframes: { opacity: [0.001, 1], transform: ['scale(0.93)', 'scale(1)'] },
+                duration: baseDuration,
+                easing: transformEasing,
+            }];
+        case 'zoom-out':
+            return [{
+                keyframes: { opacity: [0.001, 1], transform: ['scale(1.06)', 'scale(1)'] },
+                duration: baseDuration,
+                easing: transformEasing,
+            }];
+        case 'blur-in': {
+            const blurDuration = feel === 'snappy' ? 400 : feel === 'soft' ? 640 : 560;
+            const keyframes = skipHeavyBlur
+                ? { opacity: [0.001, 1], transform: ['translate3d(0, 18px, 0)', 'translate3d(0, 0, 0)'] }
+                : {
+                    opacity: [0.001, 1],
+                    transform: ['translate3d(0, 16px, 0)', 'translate3d(0, 0, 0)'],
+                    filter: ['blur(10px)', 'blur(0px)'],
+                };
+            return [{ keyframes, duration: blurDuration, easing: visualEasing }];
+        }
+        case 'flip-up':
+            return [
+                {
+                    keyframes: {
+                        transform: [
+                            'perspective(900px) translate3d(0, 16px, 0) rotateX(12deg)',
+                            'perspective(900px) translate3d(0, 0, 0) rotateX(0deg)',
+                        ],
+                    },
+                    duration: Math.max(baseDuration, 520),
+                    easing: transformEasing,
+                },
+                {
+                    keyframes: { opacity: [0.001, 1] },
+                    duration: Math.max(baseDuration, 440),
+                    easing: visualEasing,
+                },
+            ];
+        case 'pop':
+            return [
+                {
+                    keyframes: { transform: ['scale(0.9)', 'scale(1)'] },
+                    duration: feel === 'snappy' ? 340 : 460,
+                    easing: 'cubic-bezier(0.22, 1.28, 0.36, 1)',
+                },
+                {
+                    keyframes: { opacity: [0.001, 1] },
+                    duration: feel === 'snappy' ? 280 : 360,
+                    easing: visualEasing,
+                },
+            ];
+        case 'fade-up':
+        default:
+            return [{
+                keyframes: { opacity: [0.001, 1], transform: ['translate3d(0, 18px, 0)', 'translate3d(0, 0, 0)'] },
+                duration: baseDuration,
+                easing: visualEasing,
+            }];
+    }
+}
+
+function animatePageBlockNative(el, presetName, feelName, delaySec = 0) {
+    if (!el?.isConnected || typeof el.animate !== 'function' || isReducedMotion()) {
+        return createNoopControl();
+    }
+
+    activeElementAnimations.get(el)?.stop?.();
+    const tracks = buildPageEntranceWaapi(presetName, feelName, el);
+    const delayMs = Math.max(0, Math.round(delaySec * 1000));
+    const animations = [];
+
+    for (const track of tracks) {
+        try {
+            // fill: 'backwards' holds frame 0 during stagger delay and automatically releases on finish or cancel
+            const anim = el.animate(track.keyframes, {
+                duration: track.duration,
+                delay: delayMs,
+                easing: track.easing,
+                fill: 'backwards',
+            });
+            if (anim) animations.push(anim);
+        } catch {
+            // Ignore WAAPI unsupported property fallback
+        }
+    }
+
+    if (animations.length === 0) {
+        return createNoopControl();
+    }
+
+    let cleaned = false;
+    const clearVisuals = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeControls.delete(ctrl);
+        if (activeElementAnimations.get(el) === ctrl) {
+            activeElementAnimations.delete(el);
+        }
+        if (el.style) {
+            el.style.transform = '';
+            el.style.filter = '';
+            el.style.opacity = '';
+        }
+    };
+
+    const finished = Promise.all(
+        animations.map((anim) => anim?.finished?.catch?.(() => undefined) ?? Promise.resolve()),
+    ).then(() => {
+        clearVisuals();
+    });
+
+    const ctrl = {
+        finished,
+        stop() {
+            for (const anim of animations) {
+                try {
+                    anim?.cancel?.();
+                } catch {}
+            }
+            clearVisuals();
+        },
+        pause() {
+            for (const anim of animations) {
+                try {
+                    anim?.pause?.();
+                } catch {}
+            }
+        },
+        play() {
+            for (const anim of animations) {
+                try {
+                    anim?.play?.();
+                } catch {}
+            }
+        },
+    };
+
+    activeElementAnimations.set(el, ctrl);
+    activeControls.add(ctrl);
+    return ctrl;
+}
+
 export function animatePage(
     root = typeof document !== 'undefined' ? document : null,
     { force = false, deferFrame = false } = {},
@@ -1184,7 +1366,7 @@ export function animatePage(
     });
 
     const pagePreset = getDefaultPagePreset();
-    const pageEase = getDefaultMotionFeel() || MOTION_EASE.outExpo;
+    const pageEase = getDefaultMotionFeel() || 'outExpo';
     const localCleanups = [];
     const shouldDefer = deferFrame
         && immediateBlocks.length > 0
@@ -1193,8 +1375,7 @@ export function animatePage(
         && document.visibilityState !== 'hidden';
 
     let cancelled = false;
-    let raf1 = 0;
-    let raf2 = 0;
+    let rafId = 0;
     let safetyTimer = 0;
     let savedOpacities = null;
 
@@ -1207,16 +1388,16 @@ export function animatePage(
     };
 
     const startImmediate = () => {
-        clearPreHide();
-        if (cancelled || immediateBlocks.length === 0 || !isPageMotionEnabled()) return;
-        const connectedImmediate = immediateBlocks.filter((el) => el.isConnected);
-        if (connectedImmediate.length === 0) return;
-        const ctrl = staggerMotion(
-            connectedImmediate,
-            pagePreset,
-            { ease: pageEase, step: 0.065 },
-        );
-        localCleanups.push(() => ctrl?.stop?.());
+        try {
+            if (cancelled || immediateBlocks.length === 0 || !isPageMotionEnabled()) return;
+            const connectedImmediate = immediateBlocks.filter((el) => el.isConnected);
+            connectedImmediate.forEach((el, idx) => {
+                const ctrl = animatePageBlockNative(el, pagePreset, pageEase, idx * 0.065);
+                localCleanups.push(() => ctrl?.stop?.());
+            });
+        } finally {
+            clearPreHide();
+        }
     };
 
     if (shouldDefer) {
@@ -1225,32 +1406,26 @@ export function animatePage(
             if (el.style) el.style.opacity = '0.001';
             return [el, prev];
         });
-        // Start WAAPI on the first painted compositor frame after Livewire/Alpine/highlight.js hydration finishes
-        raf1 = requestAnimationFrame(() => {
-            raf1 = 0;
+        rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            if (safetyTimer) {
+                clearTimeout(safetyTimer);
+                safetyTimer = 0;
+            }
             if (cancelled) {
                 clearPreHide();
                 return;
             }
-            raf2 = requestAnimationFrame(() => {
-                raf2 = 0;
-                if (safetyTimer) clearTimeout(safetyTimer);
-                safetyTimer = 0;
-                startImmediate();
-            });
+            startImmediate();
         });
         safetyTimer = setTimeout(() => {
             safetyTimer = 0;
-            if (raf1) {
-                cancelAnimationFrame(raf1);
-                raf1 = 0;
-            }
-            if (raf2) {
-                cancelAnimationFrame(raf2);
-                raf2 = 0;
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
             }
             startImmediate();
-        }, 180);
+        }, 64);
     } else if (immediateBlocks.length > 0) {
         startImmediate();
     }
@@ -1259,7 +1434,7 @@ export function animatePage(
         const stopReveal = onRevealMotion(
             scrollBlocks,
             (el) => {
-                const ctrl = presetMotion(pagePreset, el, { ease: pageEase });
+                const ctrl = animatePageBlockNative(el, pagePreset, pageEase, 0);
                 localCleanups.push(() => ctrl?.stop?.());
             },
             { once: true, threshold: 0.01 },
@@ -1269,13 +1444,9 @@ export function animatePage(
 
     const cleanupAll = () => {
         cancelled = true;
-        if (raf1) {
-            cancelAnimationFrame(raf1);
-            raf1 = 0;
-        }
-        if (raf2) {
-            cancelAnimationFrame(raf2);
-            raf2 = 0;
+        if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
         }
         if (safetyTimer) {
             clearTimeout(safetyTimer);

@@ -156,6 +156,39 @@ test('all docs navigation menus and search modal include typography and catalog 
     }
 });
 
+test('all blade docs navigation menus organize components into the five grouped categories without missing routes', function () {
+    app()->setLocale('en');
+
+    $componentUrls = collect(DocsCatalog::blade())
+        ->filter(fn (array $entry): bool => in_array($entry['group'], ['forms', 'actions', 'data_nav'], true))
+        ->map(fn (array $entry): string => route($entry['route'], $entry['params'] ?? []))
+        ->values();
+
+    expect($componentUrls)->toHaveCount(58);
+
+    foreach ([
+        'components.docs.partials.sidebar-menu',
+        'components.docs.partials.sidebar-classic-menu',
+        'components.docs.partials.topbar-menu',
+        'components.docs.partials.topbar-sheet-menu',
+    ] as $view) {
+        $normalized = str_replace(['\\\\/', '\\/'], '/', view($view)->render());
+
+        foreach ($componentUrls as $url) {
+            expect($normalized)->toContain($url);
+        }
+
+        $lastPos = -1;
+        foreach (['Display', 'Input', 'Layout', 'Overlay', 'External'] as $groupLabel) {
+            $matched = preg_match('/>\s*' . preg_quote($groupLabel, '/') . '\s*</', $normalized, $matches, PREG_OFFSET_CAPTURE);
+            expect($matched)->toBe(1, "Missing group label {$groupLabel} in {$view}");
+            $pos = $matches[0][1];
+            expect($pos)->toBeGreaterThan($lastPos, "Out-of-order group label {$groupLabel} in {$view}");
+            $lastPos = $pos;
+        }
+    }
+});
+
 test('mcp setup documentation page renders localized guides and client snippets cleanly', function () {
     foreach (['en', 'id'] as $locale) {
         $response = $this->withSession(['locale' => $locale])->get(route('docs.mcp.index'));
@@ -166,6 +199,19 @@ test('mcp setup documentation page renders localized guides and client snippets 
             ->assertSee('validate_blade_snippet', false)
             ->assertSee('vibe://rules', false);
     }
+});
+
+test('filepond docs page degrades gracefully when storage listing fails with access denied', function () {
+    Storage::shouldReceive('allFiles')
+        ->once()
+        ->with('public/presigned')
+        ->andThrow(\League\Flysystem\UnableToListContents::atLocation('public/presigned', true, new \RuntimeException('AccessDenied')));
+
+    $response = $this->get(route('docs.filepond.index'))
+        ->assertStatus(200);
+
+    $normalized = str_replace(['\\u002F', '\\u002f', '\\\\/', '\\/'], '/', $response->getContent());
+    expect($normalized)->toContain('vibe/favicon/web-app-manifest-512x512.png');
 });
 
 test('all catalog docs routes render 200 without translation key leaks across en and id', function () {

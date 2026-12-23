@@ -501,6 +501,11 @@ export function Filepond({
             .join(' ') || undefined;
 
     const latestAvatarPreview = isAvatar ? items[0]?.previewUrl : undefined;
+    const [avatarImgError, setAvatarImgError] = React.useState(false);
+
+    React.useEffect(() => {
+        setAvatarImgError(false);
+    }, [latestAvatarPreview]);
 
     return (
         <div
@@ -594,12 +599,20 @@ export function Filepond({
                         disabled && 'opacity-50 pointer-events-none cursor-not-allowed',
                     )}
                 >
-                    {isAvatar && latestAvatarPreview ? (
+                    {isAvatar && latestAvatarPreview && !avatarImgError ? (
                         <img
                             src={latestAvatarPreview}
                             alt={items[0]?.name || 'Uploaded avatar'}
+                            onError={() => setAvatarImgError(true)}
                             className="absolute inset-0 size-full object-cover"
                         />
+                    ) : isAvatar && latestAvatarPreview ? (
+                        <div className="flex flex-col items-center justify-center gap-1.5 min-w-0 max-w-full px-3 text-muted-foreground">
+                            {renderDropIcon(icon, true, false)}
+                            <span className="block max-w-full min-w-0 truncate text-[11px] font-medium">
+                                {items[0]?.name || 'Avatar'}
+                            </span>
+                        </div>
                     ) : isAvatar ? (
                         <div className="flex flex-col items-center justify-center gap-2">
                             {renderDropIcon(icon, true, false)}

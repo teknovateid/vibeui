@@ -62,7 +62,7 @@ interface SliderContextValue {
     indicatorsPosition: SliderIndicatorPosition;
     indicatorVariant: SliderIndicatorVariant;
     thumbnails: SliderThumbnailItem[];
-    goTo: (index: number, options?: { instant?: boolean; announce?: boolean }) => void;
+    goTo: (index: number, options?: { instant?: boolean; announce?: boolean; fromMarker?: boolean }) => void;
     prev: () => void;
     next: () => void;
     toggleAutoplay: () => void;
@@ -786,7 +786,7 @@ const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
                             <button
                                 key={idx}
                                 type="button"
-                                onClick={() => goTo(idx)}
+                                onClick={() => goTo(idx, { fromMarker: true })}
                                 aria-label={`Go to slide ${idx + 1}`}
                                 aria-current={isActive ? 'true' : undefined}
                                 className={cn(
@@ -811,7 +811,7 @@ const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
                             <button
                                 key={stopIdx}
                                 type="button"
-                                onClick={() => goTo(stopIdx)}
+                                onClick={() => goTo(stopIdx, { fromMarker: true })}
                                 aria-label={`Go to slide ${stopIdx + 1}`}
                                 aria-current={isActive ? 'true' : undefined}
                                 className={cn(
@@ -829,7 +829,7 @@ const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
                             <button
                                 key={stopIdx}
                                 type="button"
-                                onClick={() => goTo(stopIdx)}
+                                onClick={() => goTo(stopIdx, { fromMarker: true })}
                                 aria-label={`Go to slide ${stopIdx + 1}`}
                                 aria-current={isActive ? 'true' : undefined}
                                 className="vibe-slider-indicator-btn group inline-flex items-center justify-center min-w-6 min-h-6 p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -849,7 +849,7 @@ const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
                             <button
                                 key={stopIdx}
                                 type="button"
-                                onClick={() => goTo(stopIdx)}
+                                onClick={() => goTo(stopIdx, { fromMarker: true })}
                                 aria-label={`Go to slide ${stopIdx + 1}`}
                                 aria-current={isActive ? 'true' : undefined}
                                 className="vibe-slider-indicator-btn group inline-flex items-center justify-center min-w-6 min-h-6 p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -868,7 +868,7 @@ const IndicatorsBase = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEl
                         <button
                             key={stopIdx}
                             type="button"
-                            onClick={() => goTo(stopIdx)}
+                            onClick={() => goTo(stopIdx, { fromMarker: true })}
                             aria-label={`Go to slide ${stopIdx + 1}`}
                             aria-current={isActive ? 'true' : undefined}
                             className="vibe-slider-indicator-btn group inline-flex items-center justify-center min-w-6 min-h-6 p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -1014,6 +1014,22 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
     const activeIndex = isControlled
         ? Math.max(0, Math.min(value, Math.max(0, totalSlides - 1)))
         : uncontrolledIndex;
+    const activeIndexRef = useRef(activeIndex);
+    activeIndexRef.current = activeIndex;
+    const settledIndexRef = useRef(activeIndex);
+    const pendingTargetRef = useRef<number | null>(null);
+    const scriptedDeadlineRef = useRef<number>(0);
+    const lastScrollPosRef = useRef<number>(0);
+    const isCompensatingRef = useRef<boolean>(false);
+    const pendingNavReplayRef = useRef<number>(0);
+    const settleTimerRef = useRef<number | null>(null);
+    const scrollRafRef = useRef<number | null>(null);
+    const parkRafRef = useRef<{ r1: number | null; r2: number | null; r3: number | null }>({
+        r1: null,
+        r2: null,
+        r3: null,
+    });
+    const isDraggingRef = useRef(false);
 
     const autoplayMs = typeof autoplay === 'number' ? autoplay : autoplay ? 4000 : 0;
     const resolvedIndicators: SliderIndicatorMode =
@@ -1078,52 +1094,595 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
         return () => window.removeEventListener('resize', update);
     }, [cols]);
 
-    const commitIndex = useCallback(
-        (rawIdx: number, options?: { instant?: boolean; announce?: boolean }) => {
-            if (totalSlides === 0) return;
-            const nextIdx = Math.max(0, Math.min(rawIdx, maxIndex));
-            if (!isControlled) setUncontrolledIndex(nextIdx);
-            onSlideChange?.(nextIdx);
-            if (options?.announce !== false) {
-                setStatusMessage(`Slide ${nextIdx + 1} of ${totalSlides}`);
+    const getSlideElements = useCallback((): HTMLElement[] => {
+        const track = trackRef.current;
+        if (!track) return [];
+        return Array.from(track.children).filter(
+            (el): el is HTMLElement => el.nodeType === 1 && el.getAttribute('aria-roledescription') === 'slide',
+        );
+    }, []);
+
+    const getVisualSlideElements = useCallback((): HTMLElement[] => {
+        const els = getSlideElements();
+        return els.slice().sort((a, b) => {
+            const oa = Number.parseInt(getComputedStyle(a).order || '0', 10) || 0;
+            const ob = Number.parseInt(getComputedStyle(b).order || '0', 10) || 0;
+            if (oa !== ob) return oa - ob;
+            return els.indexOf(a) - els.indexOf(b);
+        });
+    }, [getSlideElements]);
+
+    const isRtlTrack = useCallback((track: HTMLElement): boolean => {
+        if (typeof getComputedStyle !== 'function') return false;
+        return getComputedStyle(track).direction === 'rtl';
+    }, []);
+
+    const getSlideOffset = useCallback(
+        (track: HTMLElement, slideEl: HTMLElement): number => {
+            const trackRect = track.getBoundingClientRect();
+            const slideRect = slideEl.getBoundingClientRect();
+            if (isVertical) {
+                return slideRect.top - trackRect.top + track.scrollTop;
+            }
+            return slideRect.left - trackRect.left + track.scrollLeft;
+        },
+        [isVertical],
+    );
+
+    const getClampedTargetScroll = useCallback(
+        (track: HTMLElement, slideEl: HTMLElement): number => {
+            const trackRect = track.getBoundingClientRect();
+            const slideRect = slideEl.getBoundingClientRect();
+            const elAlign = (
+                (typeof getComputedStyle === 'function'
+                    ? getComputedStyle(slideEl).getPropertyValue('--vibe-slider-align')
+                    : '') ||
+                align ||
+                'start'
+            ).trim();
+
+            if (isVertical) {
+                const base = track.scrollTop + (slideRect.top - trackRect.top);
+                let rawTarget = base;
+                if (elAlign === 'center') rawTarget = base - (track.clientHeight - slideRect.height) / 2;
+                else if (elAlign === 'end') rawTarget = base - (track.clientHeight - slideRect.height);
+                const maxScroll = Math.max(0, track.scrollHeight - track.clientHeight);
+                return Math.max(0, Math.min(maxScroll, rawTarget));
             }
 
+            const base = track.scrollLeft + (slideRect.left - trackRect.left);
+            let rawTarget = base;
+            if (elAlign === 'center') rawTarget = base - (track.clientWidth - slideRect.width) / 2;
+            else if (elAlign === 'end') rawTarget = base - (track.clientWidth - slideRect.width);
+            if (isRtlTrack(track)) return rawTarget;
+            const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+            return Math.max(0, Math.min(maxScroll, rawTarget));
+        },
+        [align, isRtlTrack, isVertical],
+    );
+
+    const computeNearestIndex = useCallback((): number => {
+        const track = trackRef.current;
+        const els = getSlideElements();
+        if (!track || els.length === 0) return activeIndexRef.current;
+
+        const trackRect = track.getBoundingClientRect();
+        const firstRect = els[0].getBoundingClientRect();
+        // Preserve logical activeIndex in headless test environments with zero layout boxes
+        if (trackRect.width === 0 && trackRect.height === 0 && firstRect.width === 0 && firstRect.height === 0) {
+            return activeIndexRef.current;
+        }
+
+        const elAlign = (
+            (typeof getComputedStyle === 'function'
+                ? getComputedStyle(els[0]).getPropertyValue('--vibe-slider-align')
+                : '') ||
+            align ||
+            'start'
+        ).trim();
+        const rtl = isRtlTrack(track);
+
+        let bestIndex = 0;
+        let bestDist = Infinity;
+
+        els.forEach((el, idx) => {
+            const rect = el.getBoundingClientRect();
+            let dist: number;
+            if (isVertical) {
+                if (elAlign === 'center') {
+                    dist = Math.abs(rect.top + rect.height / 2 - (trackRect.top + trackRect.height / 2));
+                } else if (elAlign === 'end') {
+                    dist = Math.abs(rect.bottom - trackRect.bottom);
+                } else {
+                    dist = Math.abs(rect.top - trackRect.top);
+                }
+            } else if (elAlign === 'center') {
+                dist = Math.abs(rect.left + rect.width / 2 - (trackRect.left + trackRect.width / 2));
+            } else if (elAlign === 'end') {
+                dist = rtl ? Math.abs(rect.left - trackRect.left) : Math.abs(rect.right - trackRect.right);
+            } else {
+                dist = rtl ? Math.abs(rect.right - trackRect.right) : Math.abs(rect.left - trackRect.left);
+            }
+
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestIndex = idx;
+            }
+        });
+
+        return bestIndex;
+    }, [align, getSlideElements, isRtlTrack, isVertical]);
+
+    const cancelParkRestore = useCallback(() => {
+        const rafs = parkRafRef.current;
+        if (rafs.r1 !== null) {
+            cancelAnimationFrame(rafs.r1);
+            rafs.r1 = null;
+        }
+        if (rafs.r2 !== null) {
+            cancelAnimationFrame(rafs.r2);
+            rafs.r2 = null;
+        }
+        if (rafs.r3 !== null) {
+            cancelAnimationFrame(rafs.r3);
+            rafs.r3 = null;
+        }
+        const track = trackRef.current;
+        if (track) {
+            track.classList.remove('is-snapping-disabled', 'is-overflow-locked', 'is-instant');
+        }
+        isCompensatingRef.current = false;
+    }, []);
+
+    const updateParkState = useCallback(
+        (index: number, { instant = false, skipLock = false }: { instant?: boolean; skipLock?: boolean } = {}) => {
             const track = trackRef.current;
-            if (!track || isStacked) return;
-            const slideEls = Array.from(track.children) as HTMLElement[];
-            const targetEl = slideEls[nextIdx];
-            if (!targetEl) return;
+            const els = getSlideElements();
+            if (!track) return;
+            if (!isSingleParkingLoop || els.length < 3) {
+                track.classList.remove('is-loop-parked');
+                if (track.style.getPropertyValue('--current') && track.style.getPropertyValue('--current') !== 'initial') {
+                    track.style.setProperty('--current', 'initial');
+                }
+                return;
+            }
+
+            if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && !CSS.supports('order: sibling-count()')) {
+                track.style.setProperty('--children-count', String(els.length));
+            }
+
+            track.classList.add('is-loop-parked');
+            const currentSlide = els[index];
+            if (!currentSlide) return;
+
+            const prevParked = track.style.getPropertyValue('--current');
+            const nextVal = String(index);
+            if (prevParked === nextVal && !instant) return;
+
+            cancelParkRestore();
+            const beforeOffset = getSlideOffset(track, currentSlide);
+
+            isCompensatingRef.current = true;
+            track.classList.add('is-instant', 'is-snapping-disabled');
+            if (!skipLock && !instant) {
+                track.classList.add('is-overflow-locked');
+            }
+
+            track.style.setProperty('--current', nextVal);
+            const afterOffset = getSlideOffset(track, currentSlide);
+            const delta = afterOffset - beforeOffset;
+
+            if (Math.abs(delta) > 0.5) {
+                if (isVertical) {
+                    track.scrollTop += delta;
+                } else {
+                    track.scrollLeft += delta;
+                }
+            }
+
+            const restore = () => {
+                parkRafRef.current.r1 = null;
+                parkRafRef.current.r2 = null;
+                track.classList.remove('is-snapping-disabled', 'is-overflow-locked');
+                isCompensatingRef.current = false;
+                parkRafRef.current.r3 = requestAnimationFrame(() => {
+                    parkRafRef.current.r3 = null;
+                    track.classList.remove('is-instant');
+                });
+            };
+
+            if (skipLock || instant) {
+                restore();
+            } else {
+                parkRafRef.current.r1 = requestAnimationFrame(() => {
+                    parkRafRef.current.r1 = null;
+                    parkRafRef.current.r2 = requestAnimationFrame(restore);
+                });
+            }
+        },
+        [cancelParkRestore, getSlideElements, getSlideOffset, isSingleParkingLoop, isVertical],
+    );
+
+    const applyActiveIndex = useCallback(
+        (nextIdx: number, options?: { announce?: boolean; notify?: boolean }) => {
+            if (!isControlled) setUncontrolledIndex(nextIdx);
+            activeIndexRef.current = nextIdx;
+            if (options?.notify !== false) {
+                onSlideChange?.(nextIdx);
+            }
+            if (options?.announce !== false && totalSlides > 0) {
+                setStatusMessage(`Slide ${nextIdx + 1} of ${totalSlides}`);
+            }
+        },
+        [isControlled, onSlideChange, totalSlides],
+    );
+
+    const scrollToSlideEl = useCallback(
+        (track: HTMLElement, slideEl: HTMLElement, instant = false): boolean => {
+            const target = getClampedTargetScroll(track, slideEl);
+            const current = isVertical ? track.scrollTop : track.scrollLeft;
+            lastScrollPosRef.current = current;
+
+            if (settleTimerRef.current !== null) {
+                window.clearTimeout(settleTimerRef.current);
+                settleTimerRef.current = null;
+            }
+
+            if (Math.abs(target - current) < 1) {
+                scriptedDeadlineRef.current = 0;
+                return false;
+            }
 
             const reduced =
                 typeof window !== 'undefined' &&
                 window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-            const behavior: ScrollBehavior = options?.instant || reduced ? 'auto' : 'smooth';
 
-            if (isVertical) {
-                track.scrollTo?.({
-                    top: targetEl.offsetTop - track.offsetTop,
-                    behavior,
-                });
-            } else {
-                const trackRect = track.getBoundingClientRect();
-                const elRect = targetEl.getBoundingClientRect();
-                let targetLeft = targetEl.offsetLeft - track.offsetLeft;
-                if (align === 'center' && trackRect.width > 0) {
-                    targetLeft -= (trackRect.width - elRect.width) / 2;
-                } else if (align === 'end' && trackRect.width > 0) {
-                    targetLeft -= trackRect.width - elRect.width;
+            if (instant || reduced) {
+                scriptedDeadlineRef.current = 0;
+                track.classList.add('is-instant');
+                if (isVertical) track.scrollTop = target;
+                else track.scrollLeft = target;
+                requestAnimationFrame(() => track.classList.remove('is-instant'));
+                return false;
+            }
+
+            const distance = Math.abs(target - current);
+            scriptedDeadlineRef.current =
+                Date.now() + Math.max(1200, Math.min(2500, Math.round(distance * 1.1) + 500));
+            track.scrollTo?.({
+                top: isVertical ? target : track.scrollTop,
+                left: isVertical ? track.scrollLeft : target,
+                behavior: 'smooth',
+            });
+            return true;
+        },
+        [getClampedTargetScroll, isVertical],
+    );
+
+    const commitIndex = useCallback(
+        (
+            rawIdx: number,
+            options?: { instant?: boolean; announce?: boolean; fromMarker?: boolean; notify?: boolean },
+        ) => {
+            if (totalSlides === 0) return;
+            const nextIdx = isSingleParkingLoop
+                ? ((rawIdx % totalSlides) + totalSlides) % totalSlides
+                : Math.max(0, Math.min(rawIdx, maxIndex));
+
+            if (isStacked) {
+                settledIndexRef.current = nextIdx;
+                pendingTargetRef.current = null;
+                applyActiveIndex(nextIdx, options);
+                return;
+            }
+
+            const track = trackRef.current;
+            const els = getSlideElements();
+            const targetEl = els[nextIdx];
+            if (!track || !targetEl) {
+                applyActiveIndex(nextIdx, options);
+                return;
+            }
+
+            cancelParkRestore();
+            pendingNavReplayRef.current = 0;
+
+            const needsDomRestore =
+                Boolean(options?.fromMarker) &&
+                isSingleParkingLoop &&
+                (nextIdx !== activeIndexRef.current ||
+                    pendingTargetRef.current !== null ||
+                    track.style.getPropertyValue('--current') === 'initial');
+            if (needsDomRestore) {
+                const anchorIdx = pendingTargetRef.current !== null ? computeNearestIndex() : activeIndexRef.current;
+                const currentEl = els[anchorIdx];
+                const before = currentEl ? getSlideOffset(track, currentEl) : 0;
+                isCompensatingRef.current = true;
+                track.classList.add('is-instant', 'is-snapping-disabled');
+                track.style.setProperty('--current', 'initial');
+                if (currentEl) {
+                    const delta = getSlideOffset(track, currentEl) - before;
+                    if (Math.abs(delta) > 0.5) {
+                        if (isVertical) track.scrollTop += delta;
+                        else track.scrollLeft += delta;
+                    }
                 }
-                track.scrollTo?.({
-                    left: Math.max(0, targetLeft),
-                    behavior,
+            }
+
+            pendingTargetRef.current = nextIdx;
+            applyActiveIndex(nextIdx, options);
+            const didAnimate = scrollToSlideEl(track, targetEl, Boolean(options?.instant));
+
+            if (isCompensatingRef.current) {
+                track.classList.remove('is-snapping-disabled');
+                isCompensatingRef.current = false;
+                parkRafRef.current.r3 = requestAnimationFrame(() => {
+                    parkRafRef.current.r3 = null;
+                    track.classList.remove('is-instant');
                 });
             }
+
+            if (!didAnimate) {
+                pendingTargetRef.current = null;
+                scriptedDeadlineRef.current = 0;
+                settledIndexRef.current = nextIdx;
+                if (isSingleParkingLoop) {
+                    updateParkState(nextIdx, { instant: true });
+                }
+            }
         },
-        [align, isControlled, isStacked, isVertical, maxIndex, onSlideChange, totalSlides],
+        [
+            applyActiveIndex,
+            cancelParkRestore,
+            computeNearestIndex,
+            getSlideElements,
+            getSlideOffset,
+            isSingleParkingLoop,
+            isStacked,
+            isVertical,
+            maxIndex,
+            scrollToSlideEl,
+            totalSlides,
+            updateParkState,
+        ],
     );
+
+    const stepVisual = useCallback(
+        (direction: -1 | 1) => {
+            if (totalSlides <= 1) return;
+            const baseIndex = pendingTargetRef.current !== null ? pendingTargetRef.current : activeIndexRef.current;
+
+            if (isStacked) {
+                const nextIdx = loop
+                    ? (baseIndex + direction + totalSlides) % totalSlides
+                    : Math.max(0, Math.min(maxIndex, baseIndex + direction));
+                commitIndex(nextIdx);
+                return;
+            }
+
+            const track = trackRef.current;
+            const els = getSlideElements();
+
+            if (isSingleParkingLoop && track) {
+                cancelParkRestore();
+
+                if (track.style.getPropertyValue('--current') === 'initial') {
+                    const nextDomIdx = baseIndex + direction;
+                    if (nextDomIdx >= 0 && nextDomIdx < totalSlides && els[nextDomIdx]) {
+                        pendingTargetRef.current = nextDomIdx;
+                        applyActiveIndex(nextDomIdx);
+                        const didAnimate = scrollToSlideEl(track, els[nextDomIdx], false);
+                        if (!didAnimate) {
+                            pendingTargetRef.current = null;
+                            scriptedDeadlineRef.current = 0;
+                            settledIndexRef.current = nextDomIdx;
+                            updateParkState(nextDomIdx, { instant: true });
+                        }
+                        return;
+                    }
+                    pendingNavReplayRef.current += direction;
+                    return;
+                }
+
+                let visual = getVisualSlideElements();
+                let currentEl = els[baseIndex];
+                let visualPos = visual.indexOf(currentEl);
+                let nextVisualEl = visual[visualPos + direction];
+
+                if (!nextVisualEl && pendingTargetRef.current !== null) {
+                    updateParkState(baseIndex, { instant: true, skipLock: true });
+                    visual = getVisualSlideElements();
+                    currentEl = els[baseIndex];
+                    visualPos = visual.indexOf(currentEl);
+                    nextVisualEl = visual[visualPos + direction];
+                }
+                if (!nextVisualEl) return;
+
+                const targetDomIdx = els.indexOf(nextVisualEl);
+                pendingTargetRef.current = targetDomIdx;
+                applyActiveIndex(targetDomIdx);
+                const didAnimate = scrollToSlideEl(track, nextVisualEl, false);
+                if (!didAnimate) {
+                    pendingTargetRef.current = null;
+                    scriptedDeadlineRef.current = 0;
+                    settledIndexRef.current = targetDomIdx;
+                    updateParkState(targetDomIdx, { instant: true });
+                }
+                return;
+            }
+
+            const stepDelta = direction * pageSize;
+            let nextIdx = baseIndex + stepDelta;
+            if (loop) {
+                if (direction > 0 && baseIndex >= maxIndex) nextIdx = 0;
+                else if (direction < 0 && baseIndex <= 0) nextIdx = maxIndex;
+                else nextIdx = Math.max(0, Math.min(maxIndex, nextIdx));
+            } else {
+                nextIdx = Math.max(0, Math.min(maxIndex, nextIdx));
+            }
+
+            if (nextIdx === baseIndex && !loop) return;
+            commitIndex(nextIdx);
+        },
+        [
+            applyActiveIndex,
+            cancelParkRestore,
+            commitIndex,
+            getSlideElements,
+            getVisualSlideElements,
+            isSingleParkingLoop,
+            isStacked,
+            loop,
+            maxIndex,
+            pageSize,
+            scrollToSlideEl,
+            totalSlides,
+            updateParkState,
+        ],
+    );
+
+    const stepVisualRef = useRef(stepVisual);
+    stepVisualRef.current = stepVisual;
 
     const canPrev = totalSlides > 1 && (loop || activeIndex > 0);
     const canNext = totalSlides > 1 && (loop || activeIndex < maxIndex);
+
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track || totalSlides === 0 || isStacked) return;
+
+        if (isSingleParkingLoop) {
+            updateParkState(activeIndexRef.current, { instant: true });
+        } else {
+            track.classList.remove('is-loop-parked');
+            if (track.style.getPropertyValue('--current') && track.style.getPropertyValue('--current') !== 'initial') {
+                track.style.setProperty('--current', 'initial');
+            }
+            if (activeIndexRef.current > 0) {
+                const els = getSlideElements();
+                if (els[activeIndexRef.current]) {
+                    scrollToSlideEl(track, els[activeIndexRef.current], true);
+                }
+            }
+        }
+
+        const hasSettleEvent = typeof window !== 'undefined' && 'onscrollend' in window;
+
+        const handleScrollEnd = () => {
+            if (isStacked) return;
+            if (isCompensatingRef.current && pendingTargetRef.current === null) {
+                if (!hasSettleEvent) {
+                    if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+                    settleTimerRef.current = window.setTimeout(handleScrollEnd, 120);
+                }
+                return;
+            }
+
+            const currentScroll = isVertical ? track.scrollTop : track.scrollLeft;
+            if (pendingTargetRef.current !== null && !isDraggingRef.current) {
+                const withinDeadline = Date.now() < scriptedDeadlineRef.current;
+                if (Math.abs(currentScroll - lastScrollPosRef.current) < 1 && withinDeadline) {
+                    if (!hasSettleEvent) {
+                        if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+                        settleTimerRef.current = window.setTimeout(handleScrollEnd, 120);
+                    }
+                    return;
+                }
+
+                const pendingEl = getSlideElements()[pendingTargetRef.current];
+                if (pendingEl && withinDeadline) {
+                    const targetScroll = getClampedTargetScroll(track, pendingEl);
+                    const nearestNow = computeNearestIndex();
+                    if (Math.abs(currentScroll - targetScroll) > 4 && nearestNow !== pendingTargetRef.current) {
+                        if (!hasSettleEvent) {
+                            if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+                            settleTimerRef.current = window.setTimeout(handleScrollEnd, 120);
+                        }
+                        return;
+                    }
+                }
+            }
+
+            const settled = computeNearestIndex();
+            pendingTargetRef.current = null;
+            scriptedDeadlineRef.current = 0;
+
+            if (settled !== activeIndexRef.current) {
+                applyActiveIndex(settled, { announce: settled !== settledIndexRef.current });
+            } else if (settled !== settledIndexRef.current && totalSlides > 0) {
+                setStatusMessage(`Slide ${settled + 1} of ${totalSlides}`);
+            }
+            settledIndexRef.current = settled;
+
+            if (isSingleParkingLoop) {
+                updateParkState(settled, { skipLock: pendingNavReplayRef.current !== 0 });
+            }
+
+            if (pendingNavReplayRef.current !== 0) {
+                const dir: -1 | 1 = pendingNavReplayRef.current > 0 ? 1 : -1;
+                pendingNavReplayRef.current -= dir;
+                requestAnimationFrame(() => stepVisualRef.current(dir));
+            }
+        };
+
+        const handleScroll = () => {
+            if (isCompensatingRef.current || isStacked) return;
+            if (!hasSettleEvent) {
+                if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+                settleTimerRef.current = window.setTimeout(handleScrollEnd, 120);
+            }
+            if (scrollRafRef.current !== null) return;
+            scrollRafRef.current = requestAnimationFrame(() => {
+                scrollRafRef.current = null;
+                if (pendingTargetRef.current !== null) return;
+                const nearest = computeNearestIndex();
+                if (nearest !== activeIndexRef.current) {
+                    applyActiveIndex(nearest, { announce: false });
+                }
+            });
+        };
+
+        track.addEventListener('scroll', handleScroll, { passive: true });
+        if (hasSettleEvent) {
+            track.addEventListener('scrollend', handleScrollEnd, { passive: true });
+        }
+
+        return () => {
+            track.removeEventListener('scroll', handleScroll);
+            if (hasSettleEvent) {
+                track.removeEventListener('scrollend', handleScrollEnd);
+            }
+            if (scrollRafRef.current !== null) {
+                cancelAnimationFrame(scrollRafRef.current);
+                scrollRafRef.current = null;
+            }
+            if (settleTimerRef.current !== null) {
+                window.clearTimeout(settleTimerRef.current);
+                settleTimerRef.current = null;
+            }
+            cancelParkRestore();
+        };
+    }, [
+        applyActiveIndex,
+        cancelParkRestore,
+        computeNearestIndex,
+        getClampedTargetScroll,
+        getSlideElements,
+        isSingleParkingLoop,
+        isStacked,
+        isVertical,
+        scrollToSlideEl,
+        totalSlides,
+        updateParkState,
+    ]);
+
+    useEffect(() => {
+        if (!isControlled) return;
+        const clampedVal = Math.max(0, Math.min(value ?? 0, Math.max(0, totalSlides - 1)));
+        if (clampedVal !== settledIndexRef.current && clampedVal !== pendingTargetRef.current) {
+            commitIndex(clampedVal, { announce: false, notify: false });
+        }
+    }, [commitIndex, isControlled, totalSlides, value]);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -1149,16 +1708,14 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
     const prev = useCallback(() => {
         if (!canPrev) return;
         lastNavRef.current = 'prev';
-        const nextIdx = activeIndex <= 0 ? (loop ? maxIndex : 0) : Math.max(0, activeIndex - pageSize);
-        commitIndex(nextIdx);
-    }, [activeIndex, canPrev, commitIndex, loop, maxIndex, pageSize]);
+        stepVisual(-1);
+    }, [canPrev, stepVisual]);
 
     const next = useCallback(() => {
         if (!canNext) return;
         lastNavRef.current = 'next';
-        const nextIdx = activeIndex >= maxIndex ? (loop ? 0 : maxIndex) : Math.min(maxIndex, activeIndex + pageSize);
-        commitIndex(nextIdx);
-    }, [activeIndex, canNext, commitIndex, loop, maxIndex, pageSize]);
+        stepVisual(1);
+    }, [canNext, stepVisual]);
 
     const toggleAutoplay = useCallback(() => {
         setIsPlaying((p) => !p);
@@ -1173,20 +1730,18 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
         if (reduced) return;
 
         const timer = window.setInterval(() => {
-            commitIndex(activeIndex >= maxIndex ? (loop ? 0 : 0) : activeIndex + pageSize);
+            if (canNext) stepVisualRef.current(1);
+            else commitIndex(0);
         }, autoplayMs);
         return () => window.clearInterval(timer);
     }, [
-        activeIndex,
         autoplayMs,
+        canNext,
         commitIndex,
         isPausedByFocus,
         isPausedByHover,
         isPlaying,
         lightboxOpen,
-        loop,
-        maxIndex,
-        pageSize,
         pauseOnFocus,
         pauseOnHover,
         totalSlides,
@@ -1266,8 +1821,6 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
         ...colConfig.vars,
         '--vibe-slider-gap': GAP_VALUES[gap],
         '--vibe-slider-align': align,
-        '--current': String(activeIndex),
-        '--children-count': String(totalSlides),
         ...(peek ? { '--vibe-slider-peek': peek } : {}),
         ...(duration ? { '--vibe-slider-duration': `${duration}ms` } : {}),
     } as React.CSSProperties;
@@ -1311,6 +1864,11 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
         if (target.closest('button, a, input, select, textarea, [role="button"]')) return;
         const track = trackRef.current;
         if (!track) return;
+        cancelParkRestore();
+        pendingTargetRef.current = null;
+        scriptedDeadlineRef.current = 0;
+        pendingNavReplayRef.current = 0;
+        isDraggingRef.current = true;
         dragState.current = {
             active: true,
             startPos: isVertical ? e.clientY : e.clientX,
@@ -1329,6 +1887,7 @@ export const Slider = React.forwardRef<HTMLElement, SliderProps>(
     const endDrag = () => {
         if (!dragState.current.active) return;
         dragState.current.active = false;
+        isDraggingRef.current = false;
         setIsDragging(false);
     };
 

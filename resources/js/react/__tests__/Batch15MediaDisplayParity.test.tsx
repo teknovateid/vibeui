@@ -293,4 +293,172 @@ describe('Batch 15: Image, Slider, QrCode & Highlight React parity', () => {
         });
         expect(copyBtn).toHaveAttribute('aria-label', 'Copy routes/web.php');
     });
+
+    it('synchronizes React Slider CSS-order loop parking, visual Next/Prev stepping, and indicator jumps without jumping back', () => {
+        const prevCssSupports = globalThis.CSS?.supports;
+        Object.defineProperty(globalThis, 'CSS', {
+            configurable: true,
+            value: { supports: () => false },
+        });
+        const origScrollend = (window as unknown as Record<string, unknown>).onscrollend;
+        (window as unknown as Record<string, unknown>).onscrollend = null;
+        const origMatchMedia = window.matchMedia;
+        window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as typeof window.matchMedia;
+
+        const computeOrder3 = (idx: number, total: number, curStr: string): number => {
+            const cur = Number.parseInt(curStr, 10);
+            if (Number.isNaN(cur)) return 0;
+            if (idx === 0) return Math.max(0, Math.min(1, cur - (total - 2)));
+            if (idx === total - 1) return -Math.max(0, Math.min(1, 1 - cur));
+            return 0;
+        };
+
+        const origGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+        const origScrollTo = HTMLElement.prototype.scrollTo;
+        const origGetComputedStyle = window.getComputedStyle;
+        const origClientHeightDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight');
+        const origScrollHeightDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight');
+
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+            configurable: true,
+            get() {
+                return (this as HTMLElement).classList?.contains('vibe-slider-track') ? 256 : 0;
+            },
+        });
+        Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+            configurable: true,
+            get() {
+                return (this as HTMLElement).classList?.contains('vibe-slider-track') ? 800 : 0;
+            },
+        });
+        HTMLElement.prototype.scrollTo = function (this: HTMLElement, opts?: ScrollToOptions) {
+            if (typeof opts?.top === 'number') {
+                this.scrollTop = opts.top;
+            }
+            if (typeof opts?.left === 'number') {
+                this.scrollLeft = opts.left;
+            }
+        } as typeof HTMLElement.prototype.scrollTo;
+        HTMLElement.prototype.getBoundingClientRect = function () {
+            if (this.classList?.contains('vibe-slider-track')) {
+                return { left: 0, right: 400, top: 0, bottom: 256, width: 400, height: 256 } as DOMRect;
+            }
+            if (this.getAttribute('aria-roledescription') === 'slide' && this.parentElement) {
+                const track = this.parentElement;
+                const siblings = Array.from(track.children) as HTMLElement[];
+                const curStr = track.style.getPropertyValue('--current');
+                const visual = siblings.slice().sort((a, b) => {
+                    const oa = computeOrder3(siblings.indexOf(a), siblings.length, curStr);
+                    const ob = computeOrder3(siblings.indexOf(b), siblings.length, curStr);
+                    return oa !== ob ? oa - ob : siblings.indexOf(a) - siblings.indexOf(b);
+                });
+                const vPos = visual.indexOf(this);
+                const top = vPos * 272 - track.scrollTop;
+                return { left: 0, right: 400, top, bottom: top + 256, width: 400, height: 256 } as DOMRect;
+            }
+            return origGetBoundingClientRect.call(this);
+        };
+        const spyComputedStyle = vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element) => {
+            const htmlEl = el as HTMLElement;
+            if (htmlEl.getAttribute?.('aria-roledescription') === 'slide' && htmlEl.parentElement) {
+                const track = htmlEl.parentElement;
+                const siblings = Array.from(track.children) as HTMLElement[];
+                const idx = siblings.indexOf(htmlEl);
+                const order = String(computeOrder3(idx, siblings.length, track.style.getPropertyValue('--current')));
+                return {
+                    direction: 'ltr',
+                    order,
+                    getPropertyValue: (p: string) => htmlEl.style.getPropertyValue(p),
+                } as CSSStyleDeclaration;
+            }
+            return origGetComputedStyle(el);
+        });
+
+        try {
+            const { container } = render(
+                <Slider orientation="vertical" loop indicators="bars" controlsPosition="top-right" label="Vertical loop">
+                    <SliderItem title="Step 1" />
+                    <SliderItem title="Step 2" />
+                    <SliderItem title="Step 3" />
+                </Slider>,
+            );
+
+            const track = container.querySelector('.vibe-slider-track') as HTMLDivElement;
+            const prevBtn = screen.getByRole('button', { name: 'Previous slide' });
+            const nextBtn = screen.getByRole('button', { name: 'Next slide' });
+            const bar1 = screen.getByRole('button', { name: 'Go to slide 1' });
+            const bar2 = screen.getByRole('button', { name: 'Go to slide 2' });
+            const bar3 = screen.getByRole('button', { name: 'Go to slide 3' });
+
+            // On mount, Slide 2 parks before Slide 0 and track centers on Slide 0 (scrollTop = 272)
+            expect(track.style.getPropertyValue('--current')).toBe('0');
+            expect(track.scrollTop).toBe(272);
+            expect(bar1).toHaveAttribute('aria-current', 'true');
+
+            // Step forward: 0 -> 1 -> 2 -> 0
+            fireEvent.click(nextBtn);
+            expect(bar2).toHaveAttribute('aria-current', 'true');
+            expect(track.scrollTop).toBe(544);
+            fireEvent(track, new Event('scrollend'));
+            expect(track.style.getPropertyValue('--current')).toBe('1');
+            expect(track.scrollTop).toBe(272);
+
+            fireEvent.click(nextBtn);
+            expect(bar3).toHaveAttribute('aria-current', 'true');
+            expect(track.scrollTop).toBe(544);
+            fireEvent(track, new Event('scrollend'));
+            expect(track.style.getPropertyValue('--current')).toBe('2');
+            expect(track.scrollTop).toBe(272);
+
+            fireEvent.click(nextBtn);
+            expect(bar1).toHaveAttribute('aria-current', 'true');
+            expect(track.scrollTop).toBe(544);
+            fireEvent(track, new Event('scrollend'));
+            expect(track.style.getPropertyValue('--current')).toBe('0');
+            expect(track.scrollTop).toBe(272);
+
+            // Indicator jump 0 -> 2 restores DOM order with delta compensation (272 -> 0), then scrolls to 544 & re-parks at 2
+            track.scrollTo = ((opts?: ScrollToOptions) => {
+                // Simulate mid-flight then settle
+                if (typeof opts?.top === 'number') track.scrollTop = opts.top;
+            }) as typeof track.scrollTo;
+            fireEvent.click(bar3);
+            expect(bar3).toHaveAttribute('aria-current', 'true');
+            expect(track.scrollTop).toBe(544);
+            fireEvent(track, new Event('scrollend'));
+            expect(track.style.getPropertyValue('--current')).toBe('2');
+            expect(track.scrollTop).toBe(272);
+            expect(bar3).toHaveAttribute('aria-current', 'true');
+
+            // Prev from 2 -> 1 -> 0 -> wraps to 2
+            fireEvent.click(prevBtn);
+            expect(bar2).toHaveAttribute('aria-current', 'true');
+            fireEvent(track, new Event('scrollend'));
+            expect(track.style.getPropertyValue('--current')).toBe('1');
+
+            fireEvent.click(prevBtn);
+            expect(bar1).toHaveAttribute('aria-current', 'true');
+            fireEvent(track, new Event('scrollend'));
+            expect(track.style.getPropertyValue('--current')).toBe('0');
+
+            fireEvent.click(prevBtn);
+            expect(bar3).toHaveAttribute('aria-current', 'true');
+            fireEvent(track, new Event('scrollend'));
+            expect(track.style.getPropertyValue('--current')).toBe('2');
+        } finally {
+            spyComputedStyle.mockRestore();
+            HTMLElement.prototype.getBoundingClientRect = origGetBoundingClientRect;
+            HTMLElement.prototype.scrollTo = origScrollTo;
+            if (origClientHeightDesc) Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeightDesc);
+            if (origScrollHeightDesc) Object.defineProperty(HTMLElement.prototype, 'scrollHeight', origScrollHeightDesc);
+            window.matchMedia = origMatchMedia;
+            (window as unknown as Record<string, unknown>).onscrollend = origScrollend;
+            if (prevCssSupports) {
+                Object.defineProperty(globalThis, 'CSS', {
+                    configurable: true,
+                    value: { supports: prevCssSupports },
+                });
+            }
+        }
+    });
 });

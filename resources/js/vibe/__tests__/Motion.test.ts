@@ -345,12 +345,12 @@ describe('VibeMotion engine', () => {
             expect(header.style.opacity).toBe('');
             expect(aside.style.opacity).toBe('');
 
-            // Normal completion across 2 animation frames starts WAAPI on #docs-content blocks + <aside>
+            // Normal completion across painted frame starts native WAAPI (fill: 'backwards') on #docs-content blocks + <aside>
             const stop = VibeMotion.animatePage(document, { force: true, deferFrame: true });
             expect(header.style.opacity).toBe('0.001');
             expect(animatedEls.length).toBe(0);
 
-            await vi.advanceTimersByTimeAsync(120);
+            await vi.advanceTimersByTimeAsync(80);
 
             expect(header.style.opacity).toBe('');
             expect(aside.style.opacity).toBe('');

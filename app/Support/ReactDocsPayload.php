@@ -510,105 +510,114 @@ final class ReactDocsPayload
             'active' => $item['route'] === $activeRoute,
         ];
 
-        $inputRoutes = [
-            'docs.react.input.index' => 'input',
-            'docs.react.input.otp' => 'input-otp',
-            'docs.react.input.currency' => 'input-currency',
-            'docs.react.input.number' => 'input-number',
-            'docs.react.input.phone' => 'input-phone',
-            'docs.react.input.quantity' => 'input-quantity',
-            'docs.react.input.generate' => 'input-generate',
-            'docs.react.input.multiple' => 'input-multiple',
-            'docs.react.input.file' => 'input-file',
-        ];
-
-        $inputChildren = [];
-        foreach ($inputRoutes as $routeName => $labelKey) {
-            $inputChildren[] = [
-                'route' => $routeName,
-                'url' => route($routeName, [], false),
-                'label' => __('docs/react.nav.' . $labelKey),
-                'active' => $routeName === $activeRoute,
-            ];
-        }
-
-        $standaloneRoutes = [
-            'docs.react.textarea.index' => 'textarea',
-            'docs.react.select.index' => 'select',
-            'docs.react.checkbox.index' => 'checkbox',
-            'docs.react.radio.index' => 'radio',
-            'docs.react.switch.index' => 'switch',
-            'docs.react.range.index' => 'range',
-            'docs.react.date-time.index' => 'date-time',
-            'docs.react.dynamic-form.index' => 'dynamic-form',
-            'docs.react.editable.index' => 'editable',
-            'docs.react.button.index' => 'button',
-            'docs.react.swipe.index' => 'swipe',
-            'docs.react.show.index' => 'show',
-            'docs.react.dropdown.index' => 'dropdown',
-            'docs.react.context.index' => 'context',
-            'docs.react.badge.index' => 'badge',
-            'docs.react.avatar.index' => 'avatar',
-            'docs.react.image.index' => 'image',
-            'docs.react.slider.index' => 'slider',
-            'docs.react.card.index' => 'card',
-            'docs.react.separator.index' => 'separator',
-            'docs.react.grid-list.index' => 'grid-list',
-            'docs.react.skeleton.index' => 'skeleton',
-            'docs.react.empty.index' => 'empty',
-            'docs.react.header.index' => 'header',
-            'docs.react.nav.index' => 'nav',
-            'docs.react.breadcrumb.index' => 'breadcrumb',
-            'docs.react.table.index' => 'table',
-            'docs.react.datatable.index' => 'datatable',
-            'docs.react.pagination.index' => 'pagination',
-            'docs.react.stat.index' => 'stat',
-            'docs.react.toc.index' => 'toc',
-            'docs.react.grid.index' => 'grid',
-            'docs.react.alert.index' => 'alert',
-            'docs.react.toast.index' => 'toast',
-            'docs.react.modal.index' => 'modal',
-            'docs.react.sheet.index' => 'sheet',
-            'docs.react.tabs.index' => 'tabs',
-            'docs.react.accordion.index' => 'accordion',
-            'docs.react.stepper.index' => 'stepper',
-            'docs.react.todo.index' => 'todo',
-            'docs.react.calendar.index' => 'calendar',
-            'docs.react.chat.index' => 'chat',
-            'docs.react.highlight.index' => 'highlight',
-            'docs.react.clipboard.index' => 'clipboard',
-            'docs.react.chart.index' => 'chart',
-        ];
-
-        $componentItems = [
-            $mapUrl(['route' => 'docs.react.form', 'icon' => 'form', 'label' => __('docs/react.nav.form')]),
-            [
-                'kind' => 'group',
+        $componentGroups = [
+            'display' => [
+                'icon' => 'display_group',
+                'label' => __('docs/react.component_groups.display'),
+                'routes' => [
+                    'docs.react.badge.index' => 'badge',
+                    'docs.react.avatar.index' => 'avatar',
+                    'docs.react.image.index' => 'image',
+                    'docs.react.slider.index' => 'slider',
+                    'docs.react.skeleton.index' => 'skeleton',
+                    'docs.react.empty.index' => 'empty',
+                    'docs.react.table.index' => 'table',
+                    'docs.react.datatable.index' => 'datatable',
+                    'docs.react.pagination.index' => 'pagination',
+                    'docs.react.stat.index' => 'stat',
+                    'docs.react.toc.index' => 'toc',
+                    'docs.react.show.index' => 'show',
+                    'docs.react.todo.index' => 'todo',
+                    'docs.react.calendar.index' => 'calendar',
+                    'docs.react.chat.index' => 'chat',
+                    'docs.react.clipboard.index' => 'clipboard',
+                    'docs.react.display.qrcode' => 'qrcode',
+                ],
+            ],
+            'input' => [
                 'icon' => 'input_group',
-                'label' => __('docs/react.nav.input_group'),
-                'active' => str_starts_with($activeRoute, 'docs.react.input.'),
-                'items' => $inputChildren,
+                'label' => __('docs/react.component_groups.input'),
+                'routes' => [
+                    'docs.react.form' => 'form',
+                    'docs.react.input.index' => 'input',
+                    'docs.react.input.otp' => 'input-otp',
+                    'docs.react.input.currency' => 'input-currency',
+                    'docs.react.input.number' => 'input-number',
+                    'docs.react.input.phone' => 'input-phone',
+                    'docs.react.input.quantity' => 'input-quantity',
+                    'docs.react.input.generate' => 'input-generate',
+                    'docs.react.input.multiple' => 'input-multiple',
+                    'docs.react.input.file' => 'input-file',
+                    'docs.react.textarea.index' => 'textarea',
+                    'docs.react.select.index' => 'select',
+                    'docs.react.checkbox.index' => 'checkbox',
+                    'docs.react.radio.index' => 'radio',
+                    'docs.react.switch.index' => 'switch',
+                    'docs.react.range.index' => 'range',
+                    'docs.react.date-time.index' => 'date-time',
+                    'docs.react.dynamic-form.index' => 'dynamic-form',
+                    'docs.react.editable.index' => 'editable',
+                    'docs.react.button.index' => 'button',
+                    'docs.react.swipe.index' => 'swipe',
+                ],
+            ],
+            'layout' => [
+                'icon' => 'layout_group',
+                'label' => __('docs/react.component_groups.layout'),
+                'routes' => [
+                    'docs.react.card.index' => 'card',
+                    'docs.react.separator.index' => 'separator',
+                    'docs.react.grid.index' => 'grid',
+                    'docs.react.grid-list.index' => 'grid-list',
+                    'docs.react.header.index' => 'header',
+                    'docs.react.nav.index' => 'nav',
+                    'docs.react.breadcrumb.index' => 'breadcrumb',
+                    'docs.react.tabs.index' => 'tabs',
+                    'docs.react.accordion.index' => 'accordion',
+                    'docs.react.stepper.index' => 'stepper',
+                ],
+            ],
+            'overlay' => [
+                'icon' => 'overlay_group',
+                'label' => __('docs/react.component_groups.overlay'),
+                'routes' => [
+                    'docs.react.modal.index' => 'modal',
+                    'docs.react.sheet.index' => 'sheet',
+                    'docs.react.dropdown.index' => 'dropdown',
+                    'docs.react.context.index' => 'context',
+                    'docs.react.alert.index' => 'alert',
+                    'docs.react.toast.index' => 'toast',
+                ],
+            ],
+            'external' => [
+                'icon' => 'external_group',
+                'label' => __('docs/react.component_groups.external'),
+                'routes' => [
+                    'docs.react.highlight.index' => 'highlight',
+                    'docs.react.chart.index' => 'chart',
+                ],
             ],
         ];
 
-        foreach ($standaloneRoutes as $routeName => $labelKey) {
-            if ($routeName === 'docs.react.chart.index') {
-                $componentItems[] = [
-                    'kind' => 'group',
-                    'icon' => 'display',
-                    'label' => __('docs/react.nav.display'),
-                    'active' => str_starts_with($activeRoute, 'docs.react.display.'),
-                    'items' => [
-                        $mapUrl(['route' => 'docs.react.display.qrcode', 'icon' => 'qrcode', 'label' => __('docs/react.nav.qrcode')]),
-                    ],
+        $componentItems = [];
+        foreach ($componentGroups as $group) {
+            $children = [];
+            foreach ($group['routes'] as $routeName => $labelKey) {
+                $children[] = [
+                    'route' => $routeName,
+                    'url' => route($routeName, [], false),
+                    'label' => __('docs/react.nav.' . $labelKey),
+                    'active' => $routeName === $activeRoute,
                 ];
             }
 
-            $componentItems[] = $mapUrl([
-                'route' => $routeName,
-                'icon' => $labelKey,
-                'label' => __('docs/react.nav.' . $labelKey),
-            ]);
+            $componentItems[] = [
+                'kind' => 'group',
+                'icon' => $group['icon'],
+                'label' => $group['label'],
+                'active' => array_key_exists($activeRoute, $group['routes']),
+                'items' => $children,
+            ];
         }
 
         return [

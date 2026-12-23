@@ -156,6 +156,26 @@ describe('Batch 17 — Filepond', () => {
             expect(moveBetaDown).toHaveFocus();
         });
     });
+
+    it('renders single-line truncated fallback instead of clipped broken alt text when avatar preview fails to load', () => {
+        const { container } = render(
+            <Filepond
+                name="avatar"
+                label="Profile photo"
+                avatar
+                existingFiles={['https://invalid.example.test/sample-avatar.png']}
+            />,
+        );
+
+        const img = container.querySelector('img') as HTMLImageElement;
+        expect(img).not.toBeNull();
+        fireEvent.error(img);
+
+        expect(container.querySelector('img')).toBeNull();
+        const fallbackText = container.querySelector('.truncate');
+        expect(fallbackText).not.toBeNull();
+        expect(fallbackText?.textContent).toBe('sample-avatar.png');
+    });
 });
 
 describe('Batch 17 — Preview', () => {
