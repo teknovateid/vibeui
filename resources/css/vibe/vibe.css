@@ -2310,11 +2310,13 @@ table.vibe-table-shift-ready tbody td :is(input:not([type="checkbox"], [type="ra
         background-color: var(--table-row-hover);
     }
 
-    table > tbody > tr:is(.is-selected, [aria-selected="true"], :has(> td.vibe-datatable-bulk-cell input[type="checkbox"]:checked)):not(.vibe-row-drag-deselecting) > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+    table > tbody > tr:is(.is-selected, [aria-selected="true"]):not(.vibe-row-drag-deselecting) > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right),
+    table[vibe\:datatable\:bulk-select]:not(.vibe-table-drag-selecting) > tbody > tr:has(> td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting) > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
         background-color: color-mix(in oklab, var(--card) 89%, var(--primary) 11%);
     }
 
-    table > tbody > tr:is(.is-selected, [aria-selected="true"], :has(> td.vibe-datatable-bulk-cell input[type="checkbox"]:checked)):not(.vibe-row-drag-deselecting):hover > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
+    table > tbody > tr:is(.is-selected, [aria-selected="true"]):not(.vibe-row-drag-deselecting):hover > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right),
+    table[vibe\:datatable\:bulk-select]:not(.vibe-table-drag-selecting) > tbody > tr:has(> td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover > :is(th, td):is(.vibe-table-pin-left, .vibe-table-pin-right) {
         background-color: color-mix(in oklab, var(--card) 85%, var(--primary) 15%);
     }
 
@@ -2469,14 +2471,21 @@ body.vibe-body-table-reordering * {
 body.vibe-body-drag-selecting {
     user-select: none;
     -webkit-user-select: none;
-    cursor: crosshair !important;
+}
+
+.vibe-datatable-drag-active [data-vibe-bulk-toolbar] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
 
 .vibe-table-drag-selecting,
-.vibe-table-drag-selecting tbody,
-.vibe-table-drag-selecting tbody :is(tr, th, td, label, input, a, button) {
+.vibe-table-drag-selecting tbody {
     user-select: none;
     -webkit-user-select: none;
+    cursor: crosshair;
+}
+
+.vibe-table-drag-selecting tbody :is(a, button, label, input) {
     cursor: crosshair !important;
 }
 
@@ -2488,17 +2497,17 @@ table tbody tr.vibe-row-drag-deselecting {
     transition: none !important;
 }
 
-.vibe-table > tbody > tr.is-selected:not(.vibe-row-drag-deselecting),
-table:is(.vibe-datatable-drag-select, .vibe-datatable-bulk-select) > tbody > tr:has(> td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
-table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
-table.vibe-table-selectable:not(.vibe-datatable-bulk-select) > tbody > tr:has(> td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting) {
+:is(.vibe-table, table.vibe-datatable-drag-select, table.vibe-datatable-bulk-select) > tbody > tr.is-selected:not(.vibe-row-drag-deselecting),
+table[vibe\:datatable\:bulk-select]:not(.vibe-table-drag-selecting) > tbody > tr:has(> td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
+table[vibe\:datatable\:drag-select]:not(.vibe-table-drag-selecting) tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting),
+table[vibe\:table\:selectable]:not(.vibe-table-drag-selecting) > tbody > tr:has(> td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting) {
     background-color: color-mix(in oklab, var(--primary) 11%, transparent);
 }
 
-.vibe-table > tbody > tr.is-selected:not(.vibe-row-drag-deselecting):hover,
-table:is(.vibe-datatable-drag-select, .vibe-datatable-bulk-select) > tbody > tr:has(> td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
-table[vibe\:datatable\:drag-select] tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
-table.vibe-table-selectable:not(.vibe-datatable-bulk-select) > tbody > tr:has(> td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting):hover {
+:is(.vibe-table, table.vibe-datatable-drag-select, table.vibe-datatable-bulk-select) > tbody > tr.is-selected:not(.vibe-row-drag-deselecting):hover,
+table[vibe\:datatable\:bulk-select]:not(.vibe-table-drag-selecting) > tbody > tr:has(> td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
+table[vibe\:datatable\:drag-select]:not(.vibe-table-drag-selecting) tbody tr:has(td.vibe-datatable-bulk-cell input[type="checkbox"]:checked):not(.vibe-row-drag-deselecting):hover,
+table[vibe\:table\:selectable]:not(.vibe-table-drag-selecting) > tbody > tr:has(> td input[type="checkbox"]:not([role="switch"]):checked):not(.vibe-row-drag-deselecting):hover {
     background-color: color-mix(in oklab, var(--primary) 15%, transparent);
 }
 

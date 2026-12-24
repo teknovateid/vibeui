@@ -233,11 +233,29 @@ var MemoDataTableRow = React$1.memo(function DataTableRowInner({ row, rowIndex, 
 				className: cn("vibe-datatable-bulk-cell w-14 min-w-14 px-2 py-3.5 text-center align-middle text-foreground select-none", hasLeftPinned && "vibe-table-pin-left"),
 				children: rowSelectable ? /* @__PURE__ */ jsx("div", {
 					className: "flex items-center justify-center",
-					children: /* @__PURE__ */ jsx(Checkbox, {
-						value: rowPk,
-						checked: isChecked,
-						"aria-label": `Select row ${rowPk}`,
-						onChange: (event) => onToggleRowSelection(rowPk, event.currentTarget.checked)
+					children: /* @__PURE__ */ jsx("div", {
+						className: "vibe-checkbox inline-flex items-center justify-center",
+						children: /* @__PURE__ */ jsxs("label", {
+							className: "relative flex items-center justify-center shrink-0 size-4 cursor-pointer select-none",
+							children: [/* @__PURE__ */ jsx("input", {
+								type: "checkbox",
+								value: rowPk,
+								checked: isChecked,
+								"aria-label": `Select row ${rowPk}`,
+								onChange: (event) => onToggleRowSelection(rowPk, event.currentTarget.checked),
+								className: "peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0 appearance-none"
+							}), /* @__PURE__ */ jsx("div", {
+								className: "vibe-checkbox-box relative size-4 rounded-sm border border-input dark:border-foreground/30 hover:border-foreground/50 bg-transparent text-primary-foreground peer-checked:bg-primary peer-checked:border-primary transition-colors duration-150 flex items-center justify-center shadow-2xs pointer-events-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100",
+								children: /* @__PURE__ */ jsx("svg", {
+									className: "check-icon size-3 stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out",
+									viewBox: "0 0 24 24",
+									strokeLinecap: "round",
+									strokeLinejoin: "round",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ jsx("path", { d: "M4 12l5 5L20 7" })
+								})
+							})]
+						})
 					})
 				}) : null
 			}) : null,
@@ -871,13 +889,13 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 		isRowSelectable,
 		resolveRowPk
 	]);
-	const commitSelection = React$1.useCallback((nextKeys, nextSelectAll = activeSelectAllAcrossPages) => {
+	const commitSelection = React$1.useCallback((nextKeys, nextSelectAll) => {
+		const resolvedSelectAll = nextSelectAll ?? activeSelectAllAcrossPagesRef.current;
 		if (controlledSelectedKeys === void 0) setUncontrolledSelected(nextKeys);
 		onSelectionChange?.(nextKeys);
-		if (controlledSelectAllAcrossPages === void 0) setUncontrolledSelectAll(nextSelectAll);
-		onSelectAllAcrossPagesChange?.(nextSelectAll);
+		if (controlledSelectAllAcrossPages === void 0) setUncontrolledSelectAll(resolvedSelectAll);
+		onSelectAllAcrossPagesChange?.(resolvedSelectAll);
 	}, [
-		activeSelectAllAcrossPages,
 		controlledSelectAllAcrossPages,
 		controlledSelectedKeys,
 		onSelectAllAcrossPagesChange,
@@ -1002,16 +1020,19 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 	const hasSecondaryHeader = !reordering && (secondaryHeader || displayedColumns.some((col) => Boolean(col.secondaryHeader) || Boolean(col.columnSearch && (typeof col.columnSearch !== "object" || col.columnSearch.location !== "footer"))));
 	const hasFooterRow = !reordering && (footer || displayedColumns.some((col) => Boolean(col.footer) || Boolean(typeof col.columnSearch === "object" && col.columnSearch.location === "footer")));
 	const totalColSpan = displayedColumns.length + (reordering ? 1 : 0) + (hasBulkActions ? 1 : 0) + (hasCollapsedCols ? 1 : 0);
+	const needsRenderSelectedRows = React$1.useMemo(() => Boolean(renderBulkActions) || bulkActions.some((a) => typeof a.disabled === "function"), [bulkActions, renderBulkActions]);
+	const resolveSelectedRowsObjects = React$1.useCallback((keySet) => queryResult.sortedRows.filter((row, idx) => keySet.has(resolveRowPk(row, idx))), [queryResult.sortedRows, resolveRowPk]);
+	const selectedRowsObjects = React$1.useMemo(() => {
+		if (!needsRenderSelectedRows) return [];
+		return resolveSelectedRowsObjects(activeSelectedSet);
+	}, [
+		activeSelectedSet,
+		needsRenderSelectedRows,
+		resolveSelectedRowsObjects
+	]);
 	const bulkHelpers = {
 		selectedKeys: activeSelectedKeys,
-		selectedRows: React$1.useMemo(() => {
-			const keySet = new Set(activeSelectedKeys);
-			return queryResult.sortedRows.filter((row, idx) => keySet.has(resolveRowPk(row, idx)));
-		}, [
-			activeSelectedKeys,
-			queryResult.sortedRows,
-			resolveRowPk
-		]),
+		selectedRows: selectedRowsObjects,
 		selectAllAcrossPages: activeSelectAllAcrossPages,
 		clearSelected: clearSelection
 	};
@@ -1020,7 +1041,11 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 		if (confirmCfg) {
 			if (!await requestConfirm(confirmCfg)) return;
 		}
-		await action.onClick(activeSelectedKeys, bulkHelpers);
+		const resolvedRows = needsRenderSelectedRows ? selectedRowsObjects : resolveSelectedRowsObjects(activeSelectedSet);
+		await action.onClick(activeSelectedKeys, {
+			...bulkHelpers,
+			selectedRows: resolvedRows
+		});
 	};
 	const draftOrderRowsRef = React$1.useRef(draftOrderRows);
 	draftOrderRowsRef.current = draftOrderRows;

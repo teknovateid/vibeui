@@ -18,7 +18,6 @@ interface TableSortState {
 
 interface TableContextValue {
     selectable: boolean;
-    selectedKeys: string[];
     registerRowKey: (key: string, defaultSelected: boolean) => void;
     sortState: TableSortState | null;
     onTriggerDomSort: (th: HTMLTableCellElement) => void;
@@ -39,8 +38,10 @@ interface TableContextValue {
 }
 
 const TableContext = React.createContext<TableContextValue | null>(null);
+const TableSelectionContext = React.createContext<ReadonlySet<string> | null>(null);
 const TableSectionContext = React.createContext<'header' | 'body' | 'footer' | null>(null);
 const TEXT_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+const tableRowCheckboxCache = new WeakMap<HTMLTableRowElement, HTMLInputElement | null>();
 
 export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
     variant?: TableVariant;
@@ -139,11 +140,20 @@ function getBodyDataRows(table: HTMLTableElement): HTMLTableRowElement[] {
 }
 
 function getRowSelectionCheckbox(row: HTMLTableRowElement): HTMLInputElement | null {
-    const boxes = row.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
-    for (const cb of boxes) {
-        if (!cb.closest('.vibe-editable')) return cb;
+    const cached = tableRowCheckboxCache.get(row);
+    if (cached !== undefined && (cached === null || cached.isConnected !== false)) {
+        return cached;
     }
-    return null;
+    const boxes = row.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    let resolved: HTMLInputElement | null = null;
+    for (const cb of boxes) {
+        if (!cb.closest('.vibe-editable')) {
+            resolved = cb;
+            break;
+        }
+    }
+    tableRowCheckboxCache.set(row, resolved);
+    return resolved;
 }
 
 function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
@@ -712,6 +722,11 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
         syncOrderedAndCheckboxes(activeSelectedKeys);
     }, [activeSelectedKeys, children, controlledSelectedKeys, defaultSelectedKeys.length, selectable, syncOrderedAndCheckboxes]);
 
+    const activeSelectedKeysRef = React.useRef(activeSelectedKeys);
+    const orderedKeysRef = React.useRef(orderedKeys);
+    activeSelectedKeysRef.current = activeSelectedKeys;
+    orderedKeysRef.current = orderedKeys;
+
     const onCheckboxChange = React.useCallback(
         (cb: HTMLInputElement) => {
             const table = tableRef.current;
@@ -719,19 +734,20 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
             const thead = table.querySelector('thead');
             if (thead && thead.contains(cb)) {
                 const nextChecked = Boolean(cb.checked);
-                commitSelection(nextChecked ? [...orderedKeys] : [], true);
+                commitSelection(nextChecked ? [...orderedKeysRef.current] : [], true);
                 return;
             }
             const row = cb.closest<HTMLTableRowElement>('tr[data-row-pk]');
             if (!row) return;
             const pk = row.getAttribute('data-row-pk') ?? '';
             if (!pk) return;
+            const currentKeys = activeSelectedKeysRef.current;
             const next = cb.checked
-                ? Array.from(new Set([...activeSelectedKeys, pk]))
-                : activeSelectedKeys.filter((k) => k !== pk);
+                ? Array.from(new Set([...currentKeys, pk]))
+                : currentKeys.filter((k) => k !== pk);
             commitSelection(next, true);
         },
-        [activeSelectedKeys, commitSelection, orderedKeys, selectable],
+        [commitSelection, selectable],
     );
 
     const handleNativeChange: React.FormEventHandler<HTMLTableElement> = (event) => {
@@ -839,30 +855,54 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
         String(confirmModalState.count),
     );
 
+    const activeSelectedSet = React.useMemo(() => new Set(activeSelectedKeys), [activeSelectedKeys]);
+
+    const tableContextValue = React.useMemo(
+        () => ({
+            selectable,
+            registerRowKey,
+            sortState,
+            onTriggerDomSort,
+            onCheckboxChange,
+            resizable,
+            reorderRows,
+            reorderColumns,
+            columnWidths: activeColumnWidths,
+            activeResizeKey,
+            registerColumnMeta,
+            startResize,
+            resetColumnWidth,
+            handleResizeKeyDown,
+            startColReorderDrag,
+            handleColReorderKeyDown,
+            startRowReorderDrag,
+            handleRowReorderKeyDown,
+        }),
+        [
+            selectable,
+            registerRowKey,
+            sortState,
+            onTriggerDomSort,
+            onCheckboxChange,
+            resizable,
+            reorderRows,
+            reorderColumns,
+            activeColumnWidths,
+            activeResizeKey,
+            registerColumnMeta,
+            startResize,
+            resetColumnWidth,
+            handleResizeKeyDown,
+            startColReorderDrag,
+            handleColReorderKeyDown,
+            startRowReorderDrag,
+            handleRowReorderKeyDown,
+        ],
+    );
+
     return (
-        <TableContext.Provider
-            value={{
-                selectable,
-                selectedKeys: activeSelectedKeys,
-                registerRowKey,
-                sortState,
-                onTriggerDomSort,
-                onCheckboxChange,
-                resizable,
-                reorderRows,
-                reorderColumns,
-                columnWidths: activeColumnWidths,
-                activeResizeKey,
-                registerColumnMeta,
-                startResize,
-                resetColumnWidth,
-                handleResizeKeyDown,
-                startColReorderDrag,
-                handleColReorderKeyDown,
-                startRowReorderDrag,
-                handleRowReorderKeyDown,
-            }}
-        >
+        <TableContext.Provider value={tableContextValue}>
+            <TableSelectionContext.Provider value={activeSelectedSet}>
             {showSizeControl ? (
                 <div className="vibe-table-toolbar mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div
@@ -995,6 +1035,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
                     }
                 />
             ) : null}
+            </TableSelectionContext.Provider>
         </TableContext.Provider>
     );
 });
@@ -1076,9 +1117,10 @@ export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(fun
 ) {
     const rowRef = React.useRef<HTMLTableRowElement | null>(null);
     const tableCtx = React.useContext(TableContext);
+    const selectedSet = React.useContext(TableSelectionContext);
     const sectionCtx = React.useContext(TableSectionContext);
     const rowPk = value !== undefined ? String(value) : undefined;
-    const isSelected = Boolean(selected || (rowPk && tableCtx?.selectable && tableCtx.selectedKeys.includes(rowPk)));
+    const isSelected = Boolean(selected || (rowPk && tableCtx?.selectable && selectedSet?.has(rowPk)));
     const isRowReorderable = sectionCtx === 'body' && (reorderable ?? Boolean(tableCtx?.reorderRows));
 
     const enhancedChildren = React.useMemo(() => {

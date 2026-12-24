@@ -347,12 +347,29 @@ const MemoDataTableRow = React.memo(function DataTableRowInner<T>({
                     >
                         {rowSelectable ? (
                             <div className="flex items-center justify-center">
-                                <Checkbox
-                                    value={rowPk}
-                                    checked={isChecked}
-                                    aria-label={`Select row ${rowPk}`}
-                                    onChange={(event) => onToggleRowSelection(rowPk, event.currentTarget.checked)}
-                                />
+                                <div className="vibe-checkbox inline-flex items-center justify-center">
+                                    <label className="relative flex items-center justify-center shrink-0 size-4 cursor-pointer select-none">
+                                        <input
+                                            type="checkbox"
+                                            value={rowPk}
+                                            checked={isChecked}
+                                            aria-label={`Select row ${rowPk}`}
+                                            onChange={(event) => onToggleRowSelection(rowPk, event.currentTarget.checked)}
+                                            className="peer absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10 m-0 appearance-none"
+                                        />
+                                        <div className="vibe-checkbox-box relative size-4 rounded-sm border border-input dark:border-foreground/30 hover:border-foreground/50 bg-transparent text-primary-foreground peer-checked:bg-primary peer-checked:border-primary transition-colors duration-150 flex items-center justify-center shadow-2xs pointer-events-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-background peer-checked:[&_.check-icon]:opacity-100 peer-checked:[&_.check-icon]:scale-100">
+                                            <svg
+                                                className="check-icon size-3 stroke-2 pointer-events-none fill-none stroke-current shrink-0 absolute inset-0 m-auto opacity-0 scale-75 transition-all duration-100 ease-out"
+                                                viewBox="0 0 24 24"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                aria-hidden="true"
+                                            >
+                                                <path d="M4 12l5 5L20 7" />
+                                            </svg>
+                                        </div>
+                                    </label>
+                                </div>
                             </div>
                         ) : null}
                     </td>
@@ -1148,13 +1165,14 @@ export function DataTable<T = Record<string, unknown>>({
     }, [currentRows, isRowSelectable, resolveRowPk]);
 
     const commitSelection = React.useCallback(
-        (nextKeys: string[], nextSelectAll = activeSelectAllAcrossPages) => {
+        (nextKeys: string[], nextSelectAll?: boolean) => {
+            const resolvedSelectAll = nextSelectAll ?? activeSelectAllAcrossPagesRef.current;
             if (controlledSelectedKeys === undefined) setUncontrolledSelected(nextKeys);
             onSelectionChange?.(nextKeys);
-            if (controlledSelectAllAcrossPages === undefined) setUncontrolledSelectAll(nextSelectAll);
-            onSelectAllAcrossPagesChange?.(nextSelectAll);
+            if (controlledSelectAllAcrossPages === undefined) setUncontrolledSelectAll(resolvedSelectAll);
+            onSelectAllAcrossPagesChange?.(resolvedSelectAll);
         },
-        [activeSelectAllAcrossPages, controlledSelectAllAcrossPages, controlledSelectedKeys, onSelectAllAcrossPagesChange, onSelectionChange],
+        [controlledSelectAllAcrossPages, controlledSelectedKeys, onSelectAllAcrossPagesChange, onSelectionChange],
     );
 
     const clearSelection = React.useCallback(() => {
@@ -1333,10 +1351,20 @@ export function DataTable<T = Record<string, unknown>>({
         (hasBulkActions ? 1 : 0) +
         (hasCollapsedCols ? 1 : 0);
 
+    const needsRenderSelectedRows = React.useMemo(
+        () => Boolean(renderBulkActions) || bulkActions.some((a) => typeof a.disabled === 'function'),
+        [bulkActions, renderBulkActions],
+    );
+
+    const resolveSelectedRowsObjects = React.useCallback(
+        (keySet: Set<string>) => queryResult.sortedRows.filter((row, idx) => keySet.has(resolveRowPk(row, idx))),
+        [queryResult.sortedRows, resolveRowPk],
+    );
+
     const selectedRowsObjects = React.useMemo(() => {
-        const keySet = new Set(activeSelectedKeys);
-        return queryResult.sortedRows.filter((row, idx) => keySet.has(resolveRowPk(row, idx)));
-    }, [activeSelectedKeys, queryResult.sortedRows, resolveRowPk]);
+        if (!needsRenderSelectedRows) return [];
+        return resolveSelectedRowsObjects(activeSelectedSet);
+    }, [activeSelectedSet, needsRenderSelectedRows, resolveSelectedRowsObjects]);
 
     const bulkHelpers: DataTableBulkActionHelpers<T> = {
         selectedKeys: activeSelectedKeys,
@@ -1351,7 +1379,11 @@ export function DataTable<T = Record<string, unknown>>({
             const ok = await requestConfirm(confirmCfg);
             if (!ok) return;
         }
-        await action.onClick(activeSelectedKeys, bulkHelpers);
+        const resolvedRows = needsRenderSelectedRows ? selectedRowsObjects : resolveSelectedRowsObjects(activeSelectedSet);
+        await action.onClick(activeSelectedKeys, {
+            ...bulkHelpers,
+            selectedRows: resolvedRows,
+        });
     };
 
     // Reorder & row interaction handlers (stabilized so MemoDataTableRow skips untouched rows)

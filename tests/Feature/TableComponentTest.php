@@ -568,6 +568,20 @@ assert.equal(rafQueue.size, 0, 'Center-of-table drag away from edges must leave 
 assert.equal(rectReadCount, 0, 'Direct row target lookup in center drag must not read row rects via binary search');
 dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 60, clientY: 260 }));
 
+// 12) Quick Shift+Click (0px movement) must NOT mutate document.body.classList or read any row rects
+rectReadCount = 0;
+let bodyDragLockAdded = false;
+const origBodyAdd = body.classList.add;
+body.classList.add = (...cls) => {
+    if (cls.includes('vibe-body-drag-selecting')) bodyDragLockAdded = true;
+    return origBodyAdd(...cls);
+};
+bigRows[6].td2.dispatchEvent(new FakeEvent('mousedown', { shiftKey: true, button: 0, clientX: 60, clientY: 300, bubbles: true }));
+dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 60, clientY: 300 }));
+body.classList.add = origBodyAdd;
+assert.equal(bodyDragLockAdded, false, 'Quick Shift+Click must NOT toggle body.vibe-body-drag-selecting');
+assert.equal(rectReadCount, 0, 'Quick Shift+Click must read zero row rects');
+
 console.log('table.js Shift+Drag, Shift+Click, Auto-Scroll & Escape unselect tests passed');
 JS;
 

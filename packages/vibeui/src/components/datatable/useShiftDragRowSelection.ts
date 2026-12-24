@@ -245,6 +245,7 @@ interface CachedVerticalScroller {
     el: HTMLElement;
     top: number;
     bottom: number;
+    initScrollTop: number;
 }
 
 interface CachedHorizontalScroller {
@@ -274,7 +275,7 @@ function findScrollContainer(table: HTMLElement): CachedScrollContainers {
                 horizontal = { el: current, left: rect.left, right: rect.right };
             }
             if (canV) {
-                vertical = { el: current, top: rect.top, bottom: rect.bottom };
+                vertical = { el: current, top: rect.top, bottom: rect.bottom, initScrollTop: Number(current.scrollTop) || 0 };
             }
         }
         if (vertical && horizontal) break;
@@ -283,6 +284,17 @@ function findScrollContainer(table: HTMLElement): CachedScrollContainers {
 
     const initWinY = typeof window.scrollY === 'number' ? window.scrollY : 0;
     return { vertical, horizontal, initWinY };
+}
+
+function getVerticalScrollDelta(scrollContainers: CachedScrollContainers | null): number {
+    if (!scrollContainers) return 0;
+    let delta = 0;
+    if (scrollContainers.vertical) {
+        delta += (Number(scrollContainers.vertical.el.scrollTop) || 0) - scrollContainers.vertical.initScrollTop;
+    }
+    const curWinY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    delta += curWinY - scrollContainers.initWinY;
+    return delta;
 }
 
 function isNearScrollEdge(
@@ -325,16 +337,42 @@ interface CachedRowEntry {
     key: string;
     cb: HTMLInputElement | null;
     wasSelected: boolean;
+    normRect?: { top: number; bottom: number; height: number };
 }
 
-function binarySearchCachedRowByY(entries: CachedRowEntry[], clientY: number): CachedRowEntry | null {
+function readCachedRowRect(entry: CachedRowEntry, scrollContainers: CachedScrollContainers | null): { top: number; bottom: number; height: number } {
+    if (entry.normRect && scrollContainers) {
+        const delta = getVerticalScrollDelta(scrollContainers);
+        return {
+            top: entry.normRect.top - delta,
+            bottom: entry.normRect.bottom - delta,
+            height: entry.normRect.height,
+        };
+    }
+    const rect = entry.tr.getBoundingClientRect();
+    if (rect.height > 0 && scrollContainers) {
+        const delta = getVerticalScrollDelta(scrollContainers);
+        entry.normRect = {
+            top: rect.top + delta,
+            bottom: rect.bottom + delta,
+            height: rect.height,
+        };
+    }
+    return rect;
+}
+
+function binarySearchCachedRowByY(
+    entries: CachedRowEntry[],
+    clientY: number,
+    scrollContainers: CachedScrollContainers | null,
+): CachedRowEntry | null {
     if (entries.length === 0) return null;
     let lo = 0;
     let hi = entries.length - 1;
 
     while (lo <= hi) {
         const mid = (lo + hi) >> 1;
-        const rect = entries[mid].tr.getBoundingClientRect();
+        const rect = readCachedRowRect(entries[mid], scrollContainers);
         if (clientY < rect.top) {
             hi = mid - 1;
         } else if (clientY > rect.bottom) {
@@ -344,8 +382,8 @@ function binarySearchCachedRowByY(entries: CachedRowEntry[], clientY: number): C
         }
     }
 
-    const firstRect = entries[0].tr.getBoundingClientRect();
-    const lastRect = entries[entries.length - 1].tr.getBoundingClientRect();
+    const firstRect = readCachedRowRect(entries[0], scrollContainers);
+    const lastRect = readCachedRowRect(entries[entries.length - 1], scrollContainers);
     if (clientY < firstRect.top) return entries[0];
     if (clientY > lastRect.bottom) return entries[entries.length - 1];
     return entries[Math.max(0, Math.min(entries.length - 1, lo))];
@@ -432,15 +470,20 @@ export function useShiftDragRowSelection({
         let dragState: {
             startKey: string;
             targetKey: string;
+            anchorTr: HTMLTableRowElement;
             anchorIdx: number;
             hoverIdx: number;
             prevMinIdx: number | null;
             prevMaxIdx: number | null;
+            dirtyMinIdx: number | null;
+            dirtyMaxIdx: number | null;
             selectMode: boolean;
             baseKeys: Set<string>;
-            rowEntries: CachedRowEntry[];
-            trToIdx: Map<HTMLTableRowElement, number>;
-            scrollContainers: CachedScrollContainers;
+            rowEntries: CachedRowEntry[] | null;
+            trToIdx: Map<HTMLTableRowElement, number> | null;
+            scrollContainers: CachedScrollContainers | null;
+            dragRootEl: Element | null;
+            bodyLocked: boolean;
             startX: number;
             startY: number;
             clientX: number;
@@ -462,7 +505,7 @@ export function useShiftDragRowSelection({
         let dragListenersAttached = false;
 
         const syncShiftReadyCursor = () => {
-            const next = shiftKeyDown && pointerInsideTable && !dragState && !hasOpenBlockingOverlay();
+            const next = shiftKeyDown && pointerInsideTable && !dragState && !isFocusedEditableControl();
             if (next !== lastShiftReadyState) {
                 lastShiftReadyState = next;
                 table.classList.toggle('vibe-table-shift-ready', next);
@@ -526,8 +569,19 @@ export function useShiftDragRowSelection({
             positionPill(x, y);
         };
 
+        const paintRow = (entry: CachedRowEntry | undefined, inRange: boolean, selectMode: boolean) => {
+            if (!entry) return;
+            const previewSelected = inRange ? selectMode : entry.wasSelected;
+            entry.tr.classList.toggle('vibe-row-drag-selecting', inRange && selectMode);
+            entry.tr.classList.toggle('vibe-row-drag-deselecting', inRange && !selectMode);
+            entry.tr.classList.toggle('is-selected', previewSelected);
+            if (entry.cb && entry.cb.checked !== previewSelected) {
+                entry.cb.checked = previewSelected;
+            }
+        };
+
         const applyDeltaDomPreview = (hoverIdx: number) => {
-            if (!dragState || hoverIdx < 0) return;
+            if (!dragState || !dragState.rowEntries || hoverIdx < 0) return;
             dragState.hoverIdx = hoverIdx;
             const entryAtHover = dragState.rowEntries[hoverIdx];
             if (entryAtHover) {
@@ -537,30 +591,46 @@ export function useShiftDragRowSelection({
             const minIdx = Math.min(dragState.anchorIdx, hoverIdx);
             const maxIdx = Math.max(dragState.anchorIdx, hoverIdx);
             const selectMode = dragState.selectMode;
-            const loopStart = dragState.prevMinIdx === null ? minIdx : Math.min(dragState.prevMinIdx, minIdx);
-            const loopEnd = dragState.prevMaxIdx === null ? maxIdx : Math.max(dragState.prevMaxIdx, maxIdx);
+            const prevMin = dragState.prevMinIdx;
+            const prevMax = dragState.prevMaxIdx;
 
-            for (let i = loopStart; i <= loopEnd; i++) {
-                const entry = dragState.rowEntries[i];
-                if (!entry) continue;
-                const inRange = i >= minIdx && i <= maxIdx;
-                const previewSelected = inRange ? selectMode : entry.wasSelected;
-                entry.tr.classList.toggle('vibe-row-drag-selecting', inRange && selectMode);
-                entry.tr.classList.toggle('vibe-row-drag-deselecting', inRange && !selectMode);
-                entry.tr.classList.toggle('is-selected', previewSelected);
-                if (entry.cb && entry.cb.checked !== previewSelected) {
-                    entry.cb.checked = previewSelected;
+            if (prevMin === null || prevMax === null) {
+                for (let i = minIdx; i <= maxIdx; i++) {
+                    paintRow(dragState.rowEntries[i], true, selectMode);
+                }
+            } else {
+                for (let i = prevMin, end = Math.min(prevMax, minIdx - 1); i <= end; i++) {
+                    paintRow(dragState.rowEntries[i], false, selectMode);
+                }
+                for (let i = Math.max(prevMin, maxIdx + 1); i <= prevMax; i++) {
+                    paintRow(dragState.rowEntries[i], false, selectMode);
+                }
+                for (let i = minIdx, end = Math.min(maxIdx, prevMin - 1); i <= end; i++) {
+                    paintRow(dragState.rowEntries[i], true, selectMode);
+                }
+                for (let i = Math.max(minIdx, prevMax + 1); i <= maxIdx; i++) {
+                    paintRow(dragState.rowEntries[i], true, selectMode);
                 }
             }
 
+            dragState.dirtyMinIdx = dragState.dirtyMinIdx === null ? minIdx : Math.min(dragState.dirtyMinIdx, minIdx);
+            dragState.dirtyMaxIdx = dragState.dirtyMaxIdx === null ? maxIdx : Math.max(dragState.dirtyMaxIdx, maxIdx);
             dragState.prevMinIdx = minIdx;
             dragState.prevMaxIdx = maxIdx;
         };
 
-        const clearDomPreview = (entries: CachedRowEntry[], revertSelection: boolean) => {
+        const clearDomPreview = (active: NonNullable<typeof dragState>, revertSelection: boolean) => {
             table.classList.remove('vibe-table-drag-selecting');
-            document.body.classList.remove('vibe-body-drag-selecting');
-            for (const entry of entries) {
+            if (active.bodyLocked) {
+                document.body.classList.remove('vibe-body-drag-selecting');
+            }
+            active.dragRootEl?.classList.remove('vibe-datatable-drag-active');
+            if (!active.rowEntries) return;
+            const cleanStart = active.dirtyMinIdx !== null ? active.dirtyMinIdx : active.anchorIdx;
+            const cleanEnd = active.dirtyMaxIdx !== null ? active.dirtyMaxIdx : active.anchorIdx;
+            for (let i = cleanStart; i <= cleanEnd; i++) {
+                const entry = active.rowEntries[i];
+                if (!entry) continue;
                 entry.tr.classList.remove('vibe-row-drag-selecting', 'vibe-row-drag-deselecting');
                 if (revertSelection) {
                     entry.tr.classList.toggle('is-selected', entry.wasSelected);
@@ -585,6 +655,7 @@ export function useShiftDragRowSelection({
         };
 
         const resolveHoverEntry = (clientY: number, eventTarget: EventTarget | null, activeState: NonNullable<typeof dragState>) => {
+            if (!activeState.rowEntries || !activeState.trToIdx) return null;
             let hitEntry: CachedRowEntry | null = null;
             const directTr = (eventTarget as Element | null)?.closest?.('tr[data-row-pk]') as HTMLTableRowElement | null;
             if (directTr) {
@@ -594,7 +665,7 @@ export function useShiftDragRowSelection({
                 }
             }
             if (!hitEntry) {
-                hitEntry = binarySearchCachedRowByY(activeState.rowEntries, clientY);
+                hitEntry = binarySearchCachedRowByY(activeState.rowEntries, clientY, activeState.scrollContainers);
             }
             return hitEntry;
         };
@@ -613,7 +684,7 @@ export function useShiftDragRowSelection({
         };
 
         const maybeScheduleAutoScroll = (clientX: number, clientY: number) => {
-            if (!dragState || !dragState.started || rafScrollId !== null || typeof requestAnimationFrame !== 'function') {
+            if (!dragState || !dragState.started || !dragState.scrollContainers || rafScrollId !== null || typeof requestAnimationFrame !== 'function') {
                 return;
             }
             const vh = window.innerHeight || 768;
@@ -624,7 +695,7 @@ export function useShiftDragRowSelection({
 
         const tickAutoScroll = (now: number) => {
             rafScrollId = null;
-            if (!dragState || !dragState.started) {
+            if (!dragState || !dragState.started || !dragState.scrollContainers) {
                 lastScrollTickAt = 0;
                 return;
             }
@@ -721,7 +792,7 @@ export function useShiftDragRowSelection({
             if (active) {
                 const isSingleRowClick = commit && !active.started && !active.startedOnCheckbox;
                 const willCommit = Boolean(commit && (active.started || isSingleRowClick));
-                clearDomPreview(active.rowEntries, !willCommit);
+                clearDomPreview(active, !willCommit);
                 syncShiftReadyCursor();
 
                 if (!willCommit) return;
@@ -777,21 +848,8 @@ export function useShiftDragRowSelection({
             syncShiftReadyCursor();
         };
 
-        const onMouseDown = (event: MouseEvent) => {
-            lastInteractedSelectionTable = table;
-            if (event.button !== 0 || !event.shiftKey) return;
-            if (isInteractiveTarget(event.target)) return;
-
-            const tr = (event.target as Element | null)?.closest('tr[data-row-pk]') as HTMLTableRowElement | null;
-            const pk = tr?.getAttribute('data-row-pk');
-            if (!pk || !selectableKeysRef.current.has(pk)) return;
-
-            const startedOnCheckbox = isCheckboxControlTarget(event.target);
-            if (!startedOnCheckbox) {
-                event.preventDefault();
-            }
-
-            const baseKeys = new Set(selectedKeysRef.current);
+        const activateDragSession = (active: NonNullable<typeof dragState>) => {
+            if (active.started) return;
             const domRows = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody > tr[data-row-pk]'));
             const rowEntries: CachedRowEntry[] = [];
             const trToIdx = new Map<HTMLTableRowElement, number>();
@@ -807,27 +865,68 @@ export function useShiftDragRowSelection({
                     idx: entryIdx,
                     key: rowKey,
                     cb: getRowSelectionCheckbox(rowEl),
-                    wasSelected: baseKeys.has(rowKey),
+                    wasSelected: active.baseKeys.has(rowKey),
                 });
             }
 
-            const anchorIdx = tr ? (trToIdx.get(tr) ?? -1) : -1;
-            if (anchorIdx < 0) return;
+            const anchorIdx = trToIdx.get(active.anchorTr) ?? -1;
+            if (anchorIdx < 0) {
+                finishDrag(false);
+                return;
+            }
 
+            active.rowEntries = rowEntries;
+            active.trToIdx = trToIdx;
+            active.anchorIdx = anchorIdx;
+            active.hoverIdx = anchorIdx;
+            active.scrollContainers ||= findScrollContainer(table);
+            active.started = true;
+            active.pillReady = true;
+            table.classList.add('vibe-table-drag-selecting');
+            document.body.classList.add('vibe-body-drag-selecting');
+            active.bodyLocked = true;
+            const root = table.closest('.vibe-datatable-root') || table.parentElement?.parentElement || table.parentElement;
+            if (root) {
+                root.classList.add('vibe-datatable-drag-active');
+                active.dragRootEl = root;
+            }
+            applyDeltaDomPreview(anchorIdx);
+        };
+
+        const onMouseDown = (event: MouseEvent) => {
+            lastInteractedSelectionTable = table;
+            if (event.button !== 0 || !event.shiftKey) return;
+            if (isInteractiveTarget(event.target)) return;
+
+            const tr = (event.target as Element | null)?.closest('tr[data-row-pk]') as HTMLTableRowElement | null;
+            const pk = tr?.getAttribute('data-row-pk');
+            if (!tr || !pk || !selectableKeysRef.current.has(pk)) return;
+
+            const startedOnCheckbox = isCheckboxControlTarget(event.target);
+            if (!startedOnCheckbox) {
+                event.preventDefault();
+            }
+
+            const baseKeys = new Set(selectedKeysRef.current);
             const selectMode = !baseKeys.has(pk);
 
             dragState = {
                 startKey: pk,
                 targetKey: pk,
-                anchorIdx,
-                hoverIdx: anchorIdx,
+                anchorTr: tr,
+                anchorIdx: -1,
+                hoverIdx: -1,
                 prevMinIdx: null,
                 prevMaxIdx: null,
+                dirtyMinIdx: null,
+                dirtyMaxIdx: null,
                 selectMode,
                 baseKeys,
-                rowEntries,
-                trToIdx,
-                scrollContainers: findScrollContainer(table),
+                rowEntries: null,
+                trToIdx: null,
+                scrollContainers: null,
+                dragRootEl: null,
+                bodyLocked: false,
                 startX: event.clientX,
                 startY: event.clientY,
                 clientX: event.clientX,
@@ -842,12 +941,10 @@ export function useShiftDragRowSelection({
 
             if (!startedOnCheckbox) {
                 table.classList.add('vibe-table-drag-selecting');
-                document.body.classList.add('vibe-body-drag-selecting');
                 dragState.pillTimerId = window.setTimeout(() => {
                     if (dragState && !dragState.started) {
-                        dragState.started = true;
-                        dragState.pillReady = true;
-                        applyDeltaDomPreview(dragState.hoverIdx);
+                        activateDragSession(dragState);
+                        if (!dragState || !dragState.started) return;
                         syncPill(dragState.selectMode, 1, dragState.clientX, dragState.clientY);
                         maybeScheduleAutoScroll(dragState.clientX, dragState.clientY);
                     }
@@ -870,6 +967,7 @@ export function useShiftDragRowSelection({
                 pendingMove = null;
                 if (next && dragState && dragState.started) {
                     processPointerMove(next.x, next.y, next.target);
+                    scheduleMoveFlush();
                 }
             });
         };
@@ -889,10 +987,8 @@ export function useShiftDragRowSelection({
                     window.clearTimeout(dragState.pillTimerId);
                     dragState.pillTimerId = null;
                 }
-                dragState.started = true;
-                dragState.pillReady = true;
-                table.classList.add('vibe-table-drag-selecting');
-                document.body.classList.add('vibe-body-drag-selecting');
+                activateDragSession(dragState);
+                if (!dragState || !dragState.started) return;
                 try {
                     window.getSelection?.()?.removeAllRanges();
                 } catch {
@@ -942,9 +1038,12 @@ export function useShiftDragRowSelection({
         };
 
         const onKeyEvent = (event: KeyboardEvent) => {
+            if (event.repeat) return;
             if (shiftKeyDown !== event.shiftKey) {
                 shiftKeyDown = event.shiftKey;
-                syncShiftReadyCursor();
+                if (pointerInsideTable) {
+                    syncShiftReadyCursor();
+                }
             }
             if (event.key === 'Escape' && dragState) {
                 event.preventDefault();

@@ -12,11 +12,13 @@ import * as React$1 from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 //#region src/components/Table.tsx
 var TableContext = React$1.createContext(null);
+var TableSelectionContext = React$1.createContext(null);
 var TableSectionContext = React$1.createContext(null);
 var TEXT_COLLATOR = new Intl.Collator(void 0, {
 	numeric: true,
 	sensitivity: "base"
 });
+var tableRowCheckboxCache = /* @__PURE__ */ new WeakMap();
 function moveDomNodeBefore(container, item, refNode) {
 	const maybeMoveBefore = container.moveBefore;
 	if (typeof maybeMoveBefore === "function") try {
@@ -59,9 +61,16 @@ function getBodyDataRows(table) {
 	return Array.from(tbody.querySelectorAll("tr")).filter((row) => row.closest("table") === table && !row.classList.contains("vibe-table-empty") && !row.closest("tfoot"));
 }
 function getRowSelectionCheckbox(row) {
+	const cached = tableRowCheckboxCache.get(row);
+	if (cached !== void 0 && (cached === null || cached.isConnected !== false)) return cached;
 	const boxes = row.querySelectorAll("input[type=\"checkbox\"]");
-	for (const cb of boxes) if (!cb.closest(".vibe-editable")) return cb;
-	return null;
+	let resolved = null;
+	for (const cb of boxes) if (!cb.closest(".vibe-editable")) {
+		resolved = cb;
+		break;
+	}
+	tableRowCheckboxCache.set(row, resolved);
+	return resolved;
 }
 function mergeRefs(...refs) {
 	return (node) => {
@@ -520,27 +529,27 @@ var Table = React$1.forwardRef(function Table({ variant = "default", dense = fal
 		selectable,
 		syncOrderedAndCheckboxes
 	]);
+	const activeSelectedKeysRef = React$1.useRef(activeSelectedKeys);
+	const orderedKeysRef = React$1.useRef(orderedKeys);
+	activeSelectedKeysRef.current = activeSelectedKeys;
+	orderedKeysRef.current = orderedKeys;
 	const onCheckboxChange = React$1.useCallback((cb) => {
 		const table = tableRef.current;
 		if (!table || !selectable || cb.closest(".vibe-editable")) return;
 		const thead = table.querySelector("thead");
 		if (thead && thead.contains(cb)) {
 			const nextChecked = Boolean(cb.checked);
-			commitSelection(nextChecked ? [...orderedKeys] : [], true);
+			commitSelection(nextChecked ? [...orderedKeysRef.current] : [], true);
 			return;
 		}
 		const row = cb.closest("tr[data-row-pk]");
 		if (!row) return;
 		const pk = row.getAttribute("data-row-pk") ?? "";
 		if (!pk) return;
-		const next = cb.checked ? Array.from(/* @__PURE__ */ new Set([...activeSelectedKeys, pk])) : activeSelectedKeys.filter((k) => k !== pk);
+		const currentKeys = activeSelectedKeysRef.current;
+		const next = cb.checked ? Array.from(/* @__PURE__ */ new Set([...currentKeys, pk])) : currentKeys.filter((k) => k !== pk);
 		commitSelection(next, true);
-	}, [
-		activeSelectedKeys,
-		commitSelection,
-		orderedKeys,
-		selectable
-	]);
+	}, [commitSelection, selectable]);
 	const handleNativeChange = (event) => {
 		const target = event.target;
 		if (target instanceof HTMLInputElement && target.type === "checkbox") onCheckboxChange(target);
@@ -623,126 +632,149 @@ var Table = React$1.forwardRef(function Table({ variant = "default", dense = fal
 		return "";
 	})();
 	const confirmMsg = (confirmUnselectLabels?.message ?? "Are you sure you want to clear :count selected items?").replace(":count", String(confirmModalState.count));
-	return /* @__PURE__ */ jsxs(TableContext.Provider, {
-		value: {
-			selectable,
-			selectedKeys: activeSelectedKeys,
-			registerRowKey,
-			sortState,
-			onTriggerDomSort,
-			onCheckboxChange,
-			resizable,
-			reorderRows,
-			reorderColumns,
-			columnWidths: activeColumnWidths,
-			activeResizeKey,
-			registerColumnMeta,
-			startResize,
-			resetColumnWidth,
-			handleResizeKeyDown,
-			startColReorderDrag,
-			handleColReorderKeyDown,
-			startRowReorderDrag,
-			handleRowReorderKeyDown
-		},
-		children: [
-			showSizeControl ? /* @__PURE__ */ jsxs("div", {
-				className: "vibe-table-toolbar mb-2 flex flex-wrap items-center justify-between gap-2 text-xs",
-				children: [/* @__PURE__ */ jsx("div", {
-					className: "inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5",
-					role: "group",
-					"aria-label": "Table size",
-					children: [
-						["sm", "Compact"],
-						["md", "Default"],
-						["lg", "Relaxed"]
-					].map(([sz, label]) => /* @__PURE__ */ jsx("button", {
+	const activeSelectedSet = React$1.useMemo(() => new Set(activeSelectedKeys), [activeSelectedKeys]);
+	const tableContextValue = React$1.useMemo(() => ({
+		selectable,
+		registerRowKey,
+		sortState,
+		onTriggerDomSort,
+		onCheckboxChange,
+		resizable,
+		reorderRows,
+		reorderColumns,
+		columnWidths: activeColumnWidths,
+		activeResizeKey,
+		registerColumnMeta,
+		startResize,
+		resetColumnWidth,
+		handleResizeKeyDown,
+		startColReorderDrag,
+		handleColReorderKeyDown,
+		startRowReorderDrag,
+		handleRowReorderKeyDown
+	}), [
+		selectable,
+		registerRowKey,
+		sortState,
+		onTriggerDomSort,
+		onCheckboxChange,
+		resizable,
+		reorderRows,
+		reorderColumns,
+		activeColumnWidths,
+		activeResizeKey,
+		registerColumnMeta,
+		startResize,
+		resetColumnWidth,
+		handleResizeKeyDown,
+		startColReorderDrag,
+		handleColReorderKeyDown,
+		startRowReorderDrag,
+		handleRowReorderKeyDown
+	]);
+	return /* @__PURE__ */ jsx(TableContext.Provider, {
+		value: tableContextValue,
+		children: /* @__PURE__ */ jsxs(TableSelectionContext.Provider, {
+			value: activeSelectedSet,
+			children: [
+				showSizeControl ? /* @__PURE__ */ jsxs("div", {
+					className: "vibe-table-toolbar mb-2 flex flex-wrap items-center justify-between gap-2 text-xs",
+					children: [/* @__PURE__ */ jsx("div", {
+						className: "inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5",
+						role: "group",
+						"aria-label": "Table size",
+						children: [
+							["sm", "Compact"],
+							["md", "Default"],
+							["lg", "Relaxed"]
+						].map(([sz, label]) => /* @__PURE__ */ jsx("button", {
+							type: "button",
+							"aria-pressed": activeSize === sz,
+							onClick: () => handleSizeSelect(sz),
+							className: cn("rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", activeSize === sz ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"),
+							children: label
+						}, sz))
+					}), resizable && hasExplicitWidths ? /* @__PURE__ */ jsx(Button, {
 						type: "button",
-						"aria-pressed": activeSize === sz,
-						onClick: () => handleSizeSelect(sz),
-						className: cn("rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", activeSize === sz ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"),
-						children: label
-					}, sz))
-				}), resizable && hasExplicitWidths ? /* @__PURE__ */ jsx(Button, {
-					type: "button",
-					variant: "secondary",
-					size: "xs",
-					onClick: resetAllWidths,
-					children: "Reset widths"
-				}) : null]
-			}) : null,
-			/* @__PURE__ */ jsxs("div", {
-				role: "region",
-				tabIndex: 0,
-				"aria-label": typeof caption === "string" ? caption : "Table",
-				style: normalizedMaxHeight ? { "--vibe-table-max-height": normalizedMaxHeight } : void 0,
-				className: cn("vibe-table-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", containerSurface, containerClass, wrapperClassName),
-				children: [/* @__PURE__ */ jsx("div", {
-					className: "vibe-table-status sr-only",
-					role: "status",
-					"aria-live": "polite",
-					children: statusAnnouncement
-				}), /* @__PURE__ */ jsxs("table", {
-					ref: mergeRefs(tableRef, ref),
-					onChange: handleNativeChange,
-					className: cn("vibe-table w-full text-left caption-bottom select-text", `vibe-table-size-${activeSize}`, selectable && "vibe-table-selectable vibe-datatable-drag-select", resizable && "vibe-table-resizable", reorderColumns && "vibe-table-col-reorder", hasExplicitWidths && "vibe-table-resized", stickyHeader && "vibe-table-sticky-header", stickyFooter && "vibe-table-sticky-footer", variantClasses, hoverable && "[&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-table-row-hover", className),
-					...props,
-					children: [
-						caption ? /* @__PURE__ */ jsx("caption", {
-							className: "mt-4 text-xs text-muted-foreground p-3",
-							children: caption
-						}) : null,
-						(resizable || hasDeclaredWidths) && columnKeysOrder.length > 0 ? /* @__PURE__ */ jsx("colgroup", { children: columnKeysOrder.map((key) => {
-							if (resizable) return /* @__PURE__ */ jsx("col", {}, key);
-							const explicit = activeColumnWidths[key];
-							const declared = columnMetaRef.current[key]?.width;
-							const styleWidth = explicit !== void 0 ? `${explicit}px` : declared !== void 0 ? typeof declared === "number" ? `${declared}px` : declared : void 0;
-							return /* @__PURE__ */ jsx("col", { style: styleWidth ? { width: styleWidth } : void 0 }, key);
-						}) }) : null,
-						children
-					]
-				})]
-			}),
-			!optionalAlert ? /* @__PURE__ */ jsx(Modal, {
-				open: confirmModalState.open,
-				onOpenChange: (nextOpen) => {
-					if (!nextOpen) {
-						confirmModalState.resolver?.(false);
-						setConfirmModalState({
-							open: false,
-							count: 0,
-							resolver: null
-						});
-					}
-				},
-				size: "sm",
-				title: confirmUnselectLabels?.title ?? "Deselect Data?",
-				description: confirmMsg,
-				footer: /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Button, {
-					variant: "secondary",
-					onClick: () => {
-						confirmModalState.resolver?.(false);
-						setConfirmModalState({
-							open: false,
-							count: 0,
-							resolver: null
-						});
+						variant: "secondary",
+						size: "xs",
+						onClick: resetAllWidths,
+						children: "Reset widths"
+					}) : null]
+				}) : null,
+				/* @__PURE__ */ jsxs("div", {
+					role: "region",
+					tabIndex: 0,
+					"aria-label": typeof caption === "string" ? caption : "Table",
+					style: normalizedMaxHeight ? { "--vibe-table-max-height": normalizedMaxHeight } : void 0,
+					className: cn("vibe-table-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", containerSurface, containerClass, wrapperClassName),
+					children: [/* @__PURE__ */ jsx("div", {
+						className: "vibe-table-status sr-only",
+						role: "status",
+						"aria-live": "polite",
+						children: statusAnnouncement
+					}), /* @__PURE__ */ jsxs("table", {
+						ref: mergeRefs(tableRef, ref),
+						onChange: handleNativeChange,
+						className: cn("vibe-table w-full text-left caption-bottom select-text", `vibe-table-size-${activeSize}`, selectable && "vibe-table-selectable vibe-datatable-drag-select", resizable && "vibe-table-resizable", reorderColumns && "vibe-table-col-reorder", hasExplicitWidths && "vibe-table-resized", stickyHeader && "vibe-table-sticky-header", stickyFooter && "vibe-table-sticky-footer", variantClasses, hoverable && "[&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-table-row-hover", className),
+						...props,
+						children: [
+							caption ? /* @__PURE__ */ jsx("caption", {
+								className: "mt-4 text-xs text-muted-foreground p-3",
+								children: caption
+							}) : null,
+							(resizable || hasDeclaredWidths) && columnKeysOrder.length > 0 ? /* @__PURE__ */ jsx("colgroup", { children: columnKeysOrder.map((key) => {
+								if (resizable) return /* @__PURE__ */ jsx("col", {}, key);
+								const explicit = activeColumnWidths[key];
+								const declared = columnMetaRef.current[key]?.width;
+								const styleWidth = explicit !== void 0 ? `${explicit}px` : declared !== void 0 ? typeof declared === "number" ? `${declared}px` : declared : void 0;
+								return /* @__PURE__ */ jsx("col", { style: styleWidth ? { width: styleWidth } : void 0 }, key);
+							}) }) : null,
+							children
+						]
+					})]
+				}),
+				!optionalAlert ? /* @__PURE__ */ jsx(Modal, {
+					open: confirmModalState.open,
+					onOpenChange: (nextOpen) => {
+						if (!nextOpen) {
+							confirmModalState.resolver?.(false);
+							setConfirmModalState({
+								open: false,
+								count: 0,
+								resolver: null
+							});
+						}
 					},
-					children: confirmUnselectLabels?.cancel ?? "Cancel"
-				}), /* @__PURE__ */ jsx(Button, {
-					variant: "destructive",
-					onClick: () => {
-						confirmModalState.resolver?.(true);
-						setConfirmModalState({
-							open: false,
-							count: 0,
-							resolver: null
-						});
-					},
-					children: confirmUnselectLabels?.confirm ?? "Deselect"
-				})] })
-			}) : null
-		]
+					size: "sm",
+					title: confirmUnselectLabels?.title ?? "Deselect Data?",
+					description: confirmMsg,
+					footer: /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Button, {
+						variant: "secondary",
+						onClick: () => {
+							confirmModalState.resolver?.(false);
+							setConfirmModalState({
+								open: false,
+								count: 0,
+								resolver: null
+							});
+						},
+						children: confirmUnselectLabels?.cancel ?? "Cancel"
+					}), /* @__PURE__ */ jsx(Button, {
+						variant: "destructive",
+						onClick: () => {
+							confirmModalState.resolver?.(true);
+							setConfirmModalState({
+								open: false,
+								count: 0,
+								resolver: null
+							});
+						},
+						children: confirmUnselectLabels?.confirm ?? "Deselect"
+					})] })
+				}) : null
+			]
+		})
 	});
 });
 Table.displayName = "Table";
@@ -782,9 +814,10 @@ TableFooter.displayName = "TableFooter";
 var TableRow = React$1.forwardRef(function TableRow({ selected = false, clickable = false, value, reorderable, className, children, ...props }, ref) {
 	const rowRef = React$1.useRef(null);
 	const tableCtx = React$1.useContext(TableContext);
+	const selectedSet = React$1.useContext(TableSelectionContext);
 	const sectionCtx = React$1.useContext(TableSectionContext);
 	const rowPk = value !== void 0 ? String(value) : void 0;
-	const isSelected = Boolean(selected || rowPk && tableCtx?.selectable && tableCtx.selectedKeys.includes(rowPk));
+	const isSelected = Boolean(selected || rowPk && tableCtx?.selectable && selectedSet?.has(rowPk));
 	const isRowReorderable = sectionCtx === "body" && (reorderable ?? Boolean(tableCtx?.reorderRows));
 	const enhancedChildren = React$1.useMemo(() => {
 		if (!isRowReorderable || !tableCtx) return children;

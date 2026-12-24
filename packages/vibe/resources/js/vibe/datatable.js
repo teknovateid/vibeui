@@ -1102,6 +1102,8 @@ export function ensureDatatablesReady(root = document) {
                     return cb;
                 };
 
+                const dragMarkedRows = new Set();
+
                 attachShiftDragRowSelection(dtTable, {
                     allowDrag: dtTable.getAttribute('vibe:datatable:drag-select') !== 'false' && dtTable.hasAttribute('vibe:datatable:drag-select'),
                     isEnabled: () => {
@@ -1143,13 +1145,31 @@ export function ensureDatatablesReady(root = document) {
                             if (cb && cb.checked) cb.checked = false;
                         });
                     },
+                    onDragStart: (rowEntries) => {
+                        for (const entry of rowEntries) {
+                            if (entry.wasSelected) {
+                                entry.tr.classList.add('is-selected');
+                                dragMarkedRows.add(entry.tr);
+                            }
+                        }
+                    },
+                    onDragEnd: () => {
+                        dragMarkedRows.forEach((tr) => tr.classList.remove('is-selected'));
+                        dragMarkedRows.clear();
+                    },
                     applyPreview: (tr, previewSelected) => {
+                        const nextChecked = Boolean(previewSelected);
+                        tr.classList.toggle('is-selected', nextChecked);
+                        if (nextChecked) {
+                            dragMarkedRows.add(tr);
+                        } else {
+                            dragMarkedRows.delete(tr);
+                        }
                         const cb = getRowCheckbox(tr);
                         if (!cb) return;
                         if (!('_vibePreDragChecked' in cb)) {
                             cb._vibePreDragChecked = cb.checked;
                         }
-                        const nextChecked = Boolean(previewSelected);
                         if (cb.checked !== nextChecked) {
                             cb.checked = nextChecked;
                         }
@@ -1168,7 +1188,8 @@ export function ensureDatatablesReady(root = document) {
                     commitSelection: (nextKeys, meta) => {
                         const s = resolveScope();
                         if (!s) return;
-                        meta?.rowEntries?.forEach((entry) => {
+                        const targetEntries = meta?.touchedEntries || meta?.rowEntries || [];
+                        targetEntries.forEach((entry) => {
                             const cb = getRowCheckbox(entry.tr);
                             if (!cb) return;
                             const shouldSelect = nextKeys.has(entry.key);
@@ -1810,12 +1831,27 @@ if (window.Alpine) {
     registerLivewireTableComponents(window.Alpine);
 }
 
+const scheduledEnsureRoots = new WeakMap();
+
 const scheduleEnsureDatatables = (root = document) => {
-    ensureDatatablesReady(root);
-    if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => ensureDatatablesReady(root));
+    const target = root || document;
+    ensureDatatablesReady(target);
+    const existing = scheduledEnsureRoots.get(target);
+    if (existing && (existing.rafId !== null || existing.timerId !== null)) {
+        return;
     }
-    setTimeout(() => ensureDatatablesReady(root), 60);
+    const entry = { rafId: null, timerId: null };
+    scheduledEnsureRoots.set(target, entry);
+    if (typeof requestAnimationFrame === 'function') {
+        entry.rafId = requestAnimationFrame(() => {
+            entry.rafId = null;
+            ensureDatatablesReady(target);
+        });
+    }
+    entry.timerId = setTimeout(() => {
+        entry.timerId = null;
+        ensureDatatablesReady(target);
+    }, 60);
 };
 
 const bindLivewireHooks = () => {
@@ -1823,12 +1859,39 @@ const bindLivewireHooks = () => {
     if (window.__vibeDatatableLivewireHookRegistered) return;
     window.__vibeDatatableLivewireHookRegistered = true;
 
+    const pendingMorphRoots = new Set();
+    let morphFlushScheduled = false;
+    const relevantSelector = '[x-data*="laravellivewiretable"], table[vibe\\:datatable\\:resizable="true"], table[vibe\\:datatable\\:column-reorder="true"], table[vibe\\:datatable\\:pinned="true"]';
+
+    const queueMorphReady = (el, fromNodeUpdate = false) => {
+        const target = el instanceof Element
+            ? (el.closest('[wire\\:id]') || el.closest('.vibe-datatable-root') || el)
+            : document;
+        if (pendingMorphRoots.has(document) || pendingMorphRoots.has(target)) {
+            return;
+        }
+        if (fromNodeUpdate && target instanceof Element) {
+            if (!target.matches('[x-data*="laravellivewiretable"]') && !target.querySelector(relevantSelector)) {
+                return;
+            }
+        }
+        pendingMorphRoots.add(target);
+        if (morphFlushScheduled) return;
+        morphFlushScheduled = true;
+        queueMicrotask(() => {
+            morphFlushScheduled = false;
+            const roots = pendingMorphRoots.has(document) ? [document] : Array.from(pendingMorphRoots);
+            pendingMorphRoots.clear();
+            roots.forEach((r) => ensureDatatablesReady(r));
+        });
+    };
+
     window.Livewire.hook('morph.updated', ({ el }) => {
-        queueMicrotask(() => ensureDatatablesReady(el || document));
+        queueMorphReady(el, true);
     });
 
     window.Livewire.hook('morphed', ({ el }) => {
-        queueMicrotask(() => ensureDatatablesReady(el || document));
+        queueMorphReady(el, false);
     });
 };
 
