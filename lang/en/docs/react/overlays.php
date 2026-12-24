@@ -542,7 +542,7 @@ return [
             'sound_timeout' => [
                 'title' => 'Built-in Sound, Presets, Muted & Auto-Dismiss',
                 'desc' => 'By default `<AlertProvider>` ships Blade-matched per-type MP3 sounds (`DEFAULT_ALERT_SOUNDS`: `/vibe/sounds/alert-*.mp3`) with automatic Web Audio synthesis fallback when assets are missing. Override with presets (`"chime"`, `"pop"`, `"beep"`), custom URLs, `sound: false` to mute, or `timeout`.',
-                'note' => 'To mute all alerts globally across your app, pass `<AlertProvider sound={false} />`. Calling `npx vibeui add alert` also copies the default `.mp3` assets into `public/vibe/sounds/`.',
+                'note' => 'To mute all alerts globally across your app, pass `<AlertProvider sound={false} />`. Calling `npx vibe add alert` also copies the default `.mp3` assets into `public/vibe/sounds/`.',
             ],
             'positions' => ['title' => 'Positions, Alignment & Custom Icon', 'desc' => 'Place alerts at 7 anchors via `position`, adjust body alignment via `align` (`"start"`, `"center"`, `"end"`), and supply a bare colored SVG element via `icon`.'],
             'buttons' => ['title' => 'Button Layout & Dismissal Controls', 'desc' => 'Arrange action buttons horizontally (`buttonLayout: "row"`) or stacked vertically (`buttonLayout: "col"`), and prevent accidental closing with `closeOnOutside: false`.'],

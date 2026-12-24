@@ -1,3 +1,4 @@
+'use client';
 import * as React$1 from "react";
 import { jsx } from "react/jsx-runtime";
 //#region src/components/Seo.tsx

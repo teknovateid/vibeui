@@ -1,3 +1,4 @@
+'use client';
 import "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 //#region src/components/datatable/DataTableSkeleton.tsx

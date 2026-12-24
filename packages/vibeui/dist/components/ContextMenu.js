@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { useOptionalVibeAlert } from "../lib/alert-context.js";
 import { VibeMotion } from "../lib/motion-engine.js";

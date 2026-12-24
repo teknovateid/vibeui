@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { FieldLabel } from "./Field.js";
 import { Button } from "./Button.js";

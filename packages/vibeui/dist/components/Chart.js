@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { applyVibeChartTheme, cloneChartConfig } from "../lib/chart-theme.js";
 import { Empty } from "./Empty.js";

@@ -1,3 +1,4 @@
+'use client';
 import { useCallback, useEffect, useState } from "react";
 //#region src/hooks/useVibeTheme.ts
 var THEME_STORAGE_KEY = "vibe-theme";

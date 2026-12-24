@@ -16,7 +16,8 @@ Use this skill whenever working on a **React + TypeScript** frontend (including 
 
 1. **Zero PHP, Composer, Artisan, Blade, or Livewire** — Never suggest `composer require`, `php artisan vibe:*`, `<vibe:*>` Blade tags, or Livewire `wire:model` in a React/TypeScript codebase. Install cleanly with **npm / npx**:
    - Package install: `npm install @teknovate/vibeui clsx tailwind-merge`
-   - Optional CLI copy mode: `npx vibeui init` and `npx vibeui add <components|all>`
+   - CLI console & generators: `npx vibe` (interactive list), `npx vibe install`, `npx vibe layout`, `npx vibe page`
+   - Optional CLI copy mode: `npx vibe init` and `npx vibe add <components|all>`
 2. **Excluded PHP Auth Scaffolding** — PHP starter `Auth` scaffolding belongs solely to `/docs/blade/*` and is **not** included in `@teknovate/vibeui`. Use `<InputFile>` or `<Filepond>` with Inertia props and `DataTable` / `<Table>` from `@teknovate/vibeui` instead.
 3. **Never pass a `pill` prop** on `<Button>` or `<Input>` — use Tailwind utility `className="rounded-full"`. Use `variant="secondary"` (never `variant="outline"`) for less-important / supporting React buttons.
 4. **Strict TypeScript (`tsc --noEmit`)** — Keep all props strictly typed (no implicit `any`, no suppressed warnings), and preserve SSR safety (`typeof window !== 'undefined'`, DOM/storage inside `useEffect`) so SSR/production builds succeed cleanly.
@@ -105,7 +106,7 @@ Configure global defaults with `configureVibe({ motion: { enabled: false } })` o
 
 ## Full Component Export Catalog (`vibeui`)
 
-All Vibe UI React primitives, hooks, utilities, and 3 layouts export cleanly from `'@teknovate/vibeui'` (and can also be copied individually via `npx vibeui add <slug>`):
+All Vibe UI React primitives, hooks, utilities, and 3 layouts export cleanly from `'@teknovate/vibeui'` (and can also be copied individually via `npx vibe add <slug>`):
 
 - **Forms & Inputs**: `VibeForm`, `FormSection`, `FormActions`, `normalizeInertiaError`, `Input`, `InputOtp`, `InputCurrency`, `InputNumber`, `InputPhone`, `InputQuantity`, `InputGenerate`, `InputMultiple`, `InputFile`, `Textarea`, `TextareaPrompt`, `Select`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch`, `Range`, `DateTime`, `Editable`, `DynamicForm`
 - **Actions, Navigation & Surfaces**: `Button`, `ButtonGroup`, `Badge`, `Avatar`, `AvatarGroup`, `Swipe`, `Clipboard`, `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardAlert`, `Separator`, `Header`, `Nav`, `NavLabel`, `NavGroup`, `NavItem`, `Breadcrumb`, `Grid`, `GridItem`, `GridList`, `Skeleton`, `Empty`

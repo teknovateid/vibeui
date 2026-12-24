@@ -1,19 +1,63 @@
 @php
     $layouts = \App\Support\LayoutDocsCatalog::all();
 
+    $createLayoutCli = <<<'BASH'
+# Interactive style selection (sidebar, sidebar-classic, topbar)
+php artisan vibe:layout admin
+
+# Non-interactive explicit flags
+php artisan vibe:layout admin --style=sidebar
+php artisan vibe:layout portal --style=topbar --with-assets
+BASH;
+
+    $layoutUsageBlade = <<<'BLADE'
+{{-- resources/views/admin/dashboard.blade.php --}}
+<x-admin.layouts.sidebar shell="inset" sidebarBehavior="minify">
+    <vibe:seo title="Dashboard" description="Admin overview metrics." />
+
+    <x-slot:brand>
+        <a href="{{ route('admin.index') }}" wire:navigate class="font-bold text-lg tracking-tight">
+            Acme Admin
+        </a>
+    </x-slot:brand>
+
+    <x-slot:headerStart>
+        <vibe:breadcrumb>
+            <vibe:breadcrumb.item :href="route('admin.index')">Admin</vibe:breadcrumb.item>
+            <vibe:breadcrumb.item active>Dashboard</vibe:breadcrumb.item>
+        </vibe:breadcrumb>
+    </x-slot:headerStart>
+
+    <x-slot:headerActions>
+        <vibe:button variant="primary" href="{{ route('admin.reports.index') }}" wire:navigate>
+            New Report
+        </vibe:button>
+    </x-slot:headerActions>
+
+    <div class="space-y-6">
+        <vibe:card>
+            <vibe:card.header>
+                <vibe:card.title>Workspace Ready</vibe:card.title>
+                <vibe:card.description>Wrapped inside the scoped sidebar layout shell.</vibe:card.description>
+            </vibe:card.header>
+        </vibe:card>
+    </div>
+</x-admin.layouts.sidebar>
+BLADE;
+
     $contributorBladeSnippet = <<<'BLADE'
-{{-- resources/views/components/docs/layouts/{slug}.blade.php (and panel/layouts/{slug}.blade.php) --}}
+{{-- resources/views/components/docs/layouts/{slug}.blade.php (synced to panel/layouts stub) --}}
 @props(['panel' => 'app', 'cssVars' => [], 'styles' => [], 'scripts' => [], 'bodyClass' => null])
 
 @pushOnce('head', 'vibe-layout-{slug}')
     @vite(['resources/css/vibe/layouts/{slug}.css', 'resources/js/vibe/layouts/{slug}.js'])
 @endPushOnce
 
-<x-panel.layouts.base layout="{slug}" :panel="$panel" shell="{slug}" :cssVars="$cssVars" :styles="$styles" :scripts="$scripts" :bodyClass="$bodyClass">
+<x-docs.layouts.base layout="{slug}" :panel="$panel" shell="{slug}" :cssVars="$cssVars" :styles="$styles" :scripts="$scripts" :bodyClass="$bodyClass">
     <main id="vibe-main-content" tabindex="-1" vibe:scroll="main">
         {{ $slot }}
     </main>
-</x-panel.layouts.base>
+</x-docs.layouts.base>
 BLADE;
 
     $contributorCssSnippet = <<<'CSS'
@@ -108,8 +152,11 @@ window.VibeLayoutPreview = {
         :description="__('docs/layouts.description')"
         currentRoute="docs.layouts.index"
     >
-        <div class="flex flex-wrap items-center gap-2">
-            <vibe:button href="#available-layouts" variant="primary">
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+            <vibe:button href="#creating-layout" variant="primary">
+                {{ __('docs/layouts.hero_actions.create') }}
+            </vibe:button>
+            <vibe:button href="#available-layouts" variant="secondary">
                 {{ __('docs/layouts.hero_actions.layouts') }}
             </vibe:button>
             <vibe:button href="#contributing-layout" variant="secondary">
@@ -123,59 +170,64 @@ window.VibeLayoutPreview = {
         </div>
     </x-docs.ui.hero>
 
-    {{-- Top Section: Contributor Guide for Building a New Layout --}}
+    {{-- Section 1: Creating & Using a Layout Panel in Your App (NO divider on first section) --}}
     <x-docs.ui.section
-        :id="__('docs/layouts.contributing.id')"
-        :title="__('docs/layouts.contributing.title')"
-        :description="__('docs/layouts.contributing.desc')"
+        :id="__('docs/layouts.usage.id')"
+        :title="__('docs/layouts.usage.title')"
+        :description="__('docs/layouts.usage.desc')"
     >
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            @foreach (__('docs/layouts.contributing.steps') as $step)
-                <vibe:card class="p-4 space-y-2">
-                    <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary font-mono text-[11px] font-bold">
-                            {{ $step['step'] }}
-                        </span>
-                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ $step['title'] }}</h3>
-                    </div>
+        <div class="space-y-6">
+            <div class="space-y-2">
+                <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">
+                    {{ __('docs/layouts.usage.cli_title') }}
+                </h3>
+                <vibe:highlight language="bash" title="Terminal" :code="$createLayoutCli" />
+            </div>
+
+            <div class="space-y-2.5">
+                <h3 id="layout-generated-files" class="text-base font-semibold text-foreground">
+                    {{ __('docs/layouts.usage.files_title') }}
+                </h3>
+                <x-docs.ui.props-table
+                    :headers="__('docs/layouts.usage.files_headers')"
+                    :items="__('docs/layouts.usage.files_rows')"
+                />
+            </div>
+
+            <div class="space-y-2.5">
+                <p class="text-xs text-muted-foreground leading-relaxed">
+                    {!! \App\Support\DocsText::inline(__('docs/layouts.usage.blade_usage_caption')) !!}
+                </p>
+                <vibe:highlight language="blade" title="resources/views/admin/dashboard.blade.php" :lineNumbers="true" :code="$layoutUsageBlade" />
+            </div>
+
+            <div class="space-y-2.5">
+                <h3 id="layout-cli-options" class="text-base font-semibold text-foreground">
+                    {{ __('docs/layouts.usage.options_title') }}
+                </h3>
+                <x-docs.ui.props-table
+                    :headers="__('docs/layouts.usage.options_headers')"
+                    :items="__('docs/layouts.usage.options_rows')"
+                />
+            </div>
+
+            <x-docs.ui.callout
+                variant="info"
+                :title="__('docs/layouts.usage.callout_title')"
+            >
+                <div class="space-y-3">
                     <p class="text-xs text-muted-foreground leading-relaxed">
-                        {!! \App\Support\DocsText::inline($step['desc']) !!}
+                        {!! \App\Support\DocsText::inline(__('docs/layouts.usage.callout_desc')) !!}
                     </p>
-                </vibe:card>
-            @endforeach
+                    <vibe:button href="{{ route('docs.pages.index') }}" variant="secondary" wire:navigate>
+                        {{ __('docs/layouts.usage.callout_cta') }}
+                    </vibe:button>
+                </div>
+            </x-docs.ui.callout>
         </div>
-
-        <x-docs.ui.callout
-            variant="info"
-            :title="__('docs/layouts.contributing.callout_title')"
-        >
-            <p class="text-xs text-muted-foreground leading-relaxed">
-                {!! \App\Support\DocsText::inline(__('docs/layouts.contributing.callout_desc')) !!}
-            </p>
-        </x-docs.ui.callout>
-
-        <vibe:tabs default="blade" layout="rows" variant="underline">
-            <vibe:tabs.list>
-                <vibe:tabs.tab name="blade">{{ __('docs/layouts.contributing.tabs.blade') }}</vibe:tabs.tab>
-                <vibe:tabs.tab name="css">{{ __('docs/layouts.contributing.tabs.css') }}</vibe:tabs.tab>
-                <vibe:tabs.tab name="js">{{ __('docs/layouts.contributing.tabs.js') }}</vibe:tabs.tab>
-            </vibe:tabs.list>
-
-            <vibe:tabs.panel name="blade" class="pt-2">
-                <vibe:highlight language="blade" title="resources/views/components/docs/layouts/{slug}.blade.php" :code="$contributorBladeSnippet" :lineNumbers="true" />
-            </vibe:tabs.panel>
-
-            <vibe:tabs.panel name="css" class="pt-2">
-                <vibe:highlight language="css" title="resources/css/vibe/layouts/{slug}.css" :code="$contributorCssSnippet" :lineNumbers="true" />
-            </vibe:tabs.panel>
-
-            <vibe:tabs.panel name="js" class="pt-2">
-                <vibe:highlight language="javascript" title="resources/js/vibe/layouts/{slug}.js" :code="$contributorJsSnippet" :lineNumbers="true" />
-            </vibe:tabs.panel>
-        </vibe:tabs>
     </x-docs.ui.section>
 
-    {{-- Main Section: Dynamic List of Currently Available Layouts --}}
+    {{-- Section 2: Dynamic Catalog of Currently Available Layouts --}}
     <x-docs.ui.section
         :id="__('docs/layouts.catalog_section.id')"
         divider
@@ -296,5 +348,58 @@ window.VibeLayoutPreview = {
                 @endforeach
             </div>
         @endif
+    </x-docs.ui.section>
+
+    {{-- Section 3: Contributor Guide for Building a New Shell Style --}}
+    <x-docs.ui.section
+        :id="__('docs/layouts.contributing.id')"
+        :title="__('docs/layouts.contributing.title')"
+        :description="__('docs/layouts.contributing.desc')"
+        divider
+    >
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach (__('docs/layouts.contributing.steps') as $step)
+                <vibe:card class="p-4 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary font-mono text-[11px] font-bold">
+                            {{ $step['step'] }}
+                        </span>
+                        <h3 vibe:toc:ignore class="text-sm font-semibold text-foreground">{{ $step['title'] }}</h3>
+                    </div>
+                    <p class="text-xs text-muted-foreground leading-relaxed">
+                        {!! \App\Support\DocsText::inline($step['desc']) !!}
+                    </p>
+                </vibe:card>
+            @endforeach
+        </div>
+
+        <x-docs.ui.callout
+            variant="info"
+            :title="__('docs/layouts.contributing.callout_title')"
+        >
+            <p class="text-xs text-muted-foreground leading-relaxed">
+                {!! \App\Support\DocsText::inline(__('docs/layouts.contributing.callout_desc')) !!}
+            </p>
+        </x-docs.ui.callout>
+
+        <vibe:tabs default="blade" layout="rows" variant="underline">
+            <vibe:tabs.list>
+                <vibe:tabs.tab name="blade">{{ __('docs/layouts.contributing.tabs.blade') }}</vibe:tabs.tab>
+                <vibe:tabs.tab name="css">{{ __('docs/layouts.contributing.tabs.css') }}</vibe:tabs.tab>
+                <vibe:tabs.tab name="js">{{ __('docs/layouts.contributing.tabs.js') }}</vibe:tabs.tab>
+            </vibe:tabs.list>
+
+            <vibe:tabs.panel name="blade" class="pt-2">
+                <vibe:highlight language="blade" title="resources/views/components/docs/layouts/{slug}.blade.php" :code="$contributorBladeSnippet" :lineNumbers="true" />
+            </vibe:tabs.panel>
+
+            <vibe:tabs.panel name="css" class="pt-2">
+                <vibe:highlight language="css" title="resources/css/vibe/layouts/{slug}.css" :code="$contributorCssSnippet" :lineNumbers="true" />
+            </vibe:tabs.panel>
+
+            <vibe:tabs.panel name="js" class="pt-2">
+                <vibe:highlight language="javascript" title="resources/js/vibe/layouts/{slug}.js" :code="$contributorJsSnippet" :lineNumbers="true" />
+            </vibe:tabs.panel>
+        </vibe:tabs>
     </x-docs.ui.section>
 </x-docs.ui.page>

@@ -43,6 +43,12 @@ const PATH_MAP: Record<string, React.ReactNode> = {
             <path d="M3 9h18M9 21V9" />
         </>
     ),
+    pages: (
+        <>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+            <path d="M14 2v6h6M8 13h8M8 17h5" />
+        </>
+    ),
     ai: (
         <>
             <path d="M12 3v3" />

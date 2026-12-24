@@ -137,7 +137,7 @@ export function ClipboardOverviewDemo() {
                 variant="code"
                 prefix="$"
                 label="Install CLI Component"
-                value="npx vibeui add clipboard"
+                value="npx vibe add clipboard"
                 bubble="top"
             />
         </div>
@@ -1103,7 +1103,7 @@ export function AvatarGroupDemo() {
 export function ClipboardBasicUsageDemo() {
     return (
         <div className="flex flex-wrap items-center justify-center gap-3">
-            <Clipboard mode="inline" variant="secondary" value="npx vibeui init" buttonText="Copy CLI Command" />
+            <Clipboard mode="inline" variant="secondary" value="npx vibe init" buttonText="Copy CLI Command" />
             <Clipboard mode="inline" variant="primary" value="https://vibeui.dev" buttonText="Copy Link" />
         </div>
     );
@@ -1137,7 +1137,7 @@ export function ClipboardModesDemo() {
                 variant="code"
                 label="Publish Command"
                 prefix="$"
-                value="npx vibeui add modal table toast"
+                value="npx vibe add modal table toast"
                 onCopy={(v) => toast.success(`Copied: ${v}`)}
             />
             <Clipboard

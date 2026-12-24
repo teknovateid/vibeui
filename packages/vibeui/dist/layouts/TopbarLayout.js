@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { useVibeTheme } from "../hooks/useVibeTheme.js";
 import { Button } from "../components/Button.js";

@@ -27,6 +27,7 @@ return [
         'instalation' => 'Instalation',
         'directories' => 'Directories',
         'layouts' => 'Layouts',
+        'pages' => 'Creating Pages',
         'design_system' => 'Color Design System',
         'typography' => 'Typography',
         'appearance' => 'Appearance',

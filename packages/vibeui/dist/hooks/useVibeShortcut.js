@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useRef } from "react";
 //#region src/hooks/useVibeShortcut.ts
 var SHIFTED_SYMBOLS = /* @__PURE__ */ new Set([

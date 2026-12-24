@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { FieldLabel, FieldMessage } from "./Field.js";
 import { useOptionalVibeAlert } from "../lib/alert-context.js";

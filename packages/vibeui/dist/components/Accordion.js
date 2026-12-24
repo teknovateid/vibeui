@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { Badge } from "./Badge.js";
 import { canAnimateElement, playManagedMotion } from "../lib/motion.js";

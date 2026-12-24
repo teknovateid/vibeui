@@ -97,7 +97,7 @@ export function HighlightBasicDemo() {
         <div className="w-full max-w-xl">
             <Highlight
                 language="bash"
-                code="npx vibeui init && npx vibeui add button input modal table"
+                code="npx vibe init && npx vibe add button input modal table"
             />
         </div>
     );
@@ -377,7 +377,7 @@ export function HighlightCompositionDemo() {
                 icon="terminal"
                 badge="SHELL"
                 copyMode="icon"
-                code="npx vibeui init && npx vibeui add button table highlight"
+                code="npx vibe init && npx vibe add button table highlight"
             />
             <Highlight
                 language="ts"

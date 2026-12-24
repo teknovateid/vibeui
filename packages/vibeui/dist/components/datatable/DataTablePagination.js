@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../../lib/cn.js";
 import { useVibeShortcut } from "../../hooks/useVibeShortcut.js";
 import "react";

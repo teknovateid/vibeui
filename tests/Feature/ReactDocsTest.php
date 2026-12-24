@@ -46,7 +46,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
 test('all react catalog routes render 200 in en and id locales as pure React SPA payloads without translation leaks or Livewire bloat', function () {
     $catalog = DocsCatalog::react();
 
-    expect(count($catalog))->toBe(67);
+    expect(count($catalog))->toBe(68);
 
     foreach (['en', 'id'] as $locale) {
         foreach ($catalog as $entry) {
@@ -289,13 +289,21 @@ test('every react component page strictly follows the gold-standard docs structu
 
     $layoutsPayload = extractReactDocsPayload($this->get(route('docs.react.layouts'))->assertOk()->getContent());
     $liveLayoutDemos = $layoutsPayload['page']['sections'][0]['liveLayoutDemos'] ?? [];
-    expect(array_column($liveLayoutDemos, 'slug'))->toBe(['sidebar', 'sidebar-classic', 'topbar'])
+    $layoutSectionIds = array_column($layoutsPayload['page']['sections'], 'id');
+    expect($layoutSectionIds)->toContain('shells', 'create-layout', 'inertia-router', 'custom-composition', 'guidelines', 'api-reference')
+        ->and(array_column($liveLayoutDemos, 'slug'))->toBe(['sidebar', 'sidebar-classic', 'topbar'])
         ->and($liveLayoutDemos[0]['iframeUrl'])->toBe('/docs/react/layouts/demo/sidebar?embed=1')
         ->and($liveLayoutDemos[1]['iframeUrl'])->toBe('/docs/react/layouts/demo/sidebar-classic?embed=1')
         ->and($liveLayoutDemos[2]['iframeUrl'])->toBe('/docs/react/layouts/demo/topbar?embed=1')
         ->and($liveLayoutDemos[0]['codeTabs'][1]['code'])->toContain('export function SidebarLayout')
         ->and($liveLayoutDemos[1]['codeTabs'][1]['code'])->toContain('export function SidebarClassicLayout')
         ->and($liveLayoutDemos[2]['codeTabs'][1]['code'])->toContain('export function TopbarLayout');
+
+    $pagesPayload = extractReactDocsPayload($this->get(route('docs.react.pages'))->assertOk()->getContent());
+    $pagesSectionIds = array_column($pagesPayload['page']['sections'], 'id');
+    expect($pagesPayload['page']['callout'] ?? null)->toBeNull()
+        ->and($pagesPayload['page']['sections'][0]['divider'] ?? false)->toBeFalse()
+        ->and($pagesSectionIds)->toContain('standard-page', 'list-page', 'form-page', 'routing', 'checklist');
 
     $designPayload = extractReactDocsPayload($this->get(route('docs.react.design_system'))->assertOk()->getContent());
     $designJson = json_encode($designPayload['page'], JSON_THROW_ON_ERROR);
@@ -314,8 +322,13 @@ test('react docs installation page covers npm/npx and Tera setup without PHP/Com
 
     expect($encoded)
         ->toContain('npm install @teknovate/vibeui')
-        ->toContain('npx vibeui init')
+        ->toContain('npx vibe install')
+        ->toContain('npx vibe init')
+        ->toContain('npx vibe layout')
+        ->toContain('npx vibe page')
         ->toContain('color-scheme')
+        ->toContain('ToastProvider')
+        ->toContain('AlertProvider')
         ->not->toContain('composer require teknovate/vibeui')
         ->not->toContain('php artisan vibe:install');
 
@@ -476,7 +489,7 @@ test('highlight decodes html newline entities in code attributes and renders cle
     $reactIndexPayload = extractReactDocsPayload($this->get(route('docs.react.index'))->assertOk()->getContent());
     $cliCode = $reactIndexPayload['page']['sections'][0]['highlights'][1]['code'] ?? '';
     expect($cliCode)
-        ->toBe("npx vibeui init\nnpx vibeui add button input modal table toast")
+        ->toBe("npx vibe init\nnpx vibe add button input modal table toast")
         ->not->toContain('&#10;');
 
     $renderedAttrHighlight = Blade::render(
@@ -644,6 +657,8 @@ test('vibeui package builds self-contained dist entrypoints and CLI copies compl
 
     expect($pkg['main'] ?? null)->toBe('./dist/index.js')
         ->and($pkg['types'] ?? null)->toBe('./dist/index.d.ts')
+        ->and($pkg['bin']['vibe'] ?? null)->toBe('bin/cli.mjs')
+        ->and(array_key_exists('vibeui', $pkg['bin'] ?? []))->toBeFalse()
         ->and($pkg['exports']['.']['default'] ?? null)->toBe('./dist/index.js')
         ->and($pkg['exports']['.']['types'] ?? null)->toBe('./dist/index.d.ts')
         ->and($pkg['files'] ?? [])->toContain('dist')
@@ -657,7 +672,56 @@ test('vibeui package builds self-contained dist entrypoints and CLI copies compl
     $tempRoot = sys_get_temp_dir().'/vibeui-cli-check-'.uniqid('', true);
 
     try {
-        File::ensureDirectoryExists($tempRoot);
+        File::ensureDirectoryExists($tempRoot.'/src');
+        File::put($tempRoot.'/src/index.css', "@import \"tailwindcss\";\n");
+
+        $bareMenu = Process::path($tempRoot)->input('')->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+        ]);
+        expect($bareMenu->successful())->toBeTrue($bareMenu->errorOutput()."\n".$bareMenu->output())
+            ->and($bareMenu->output())->toContain('Available commands:')
+            ->and($bareMenu->output())->toContain('[1] install')
+            ->and($bareMenu->output())->toContain('[2] layout')
+            ->and($bareMenu->output())->toContain('[3] page')
+            ->and($bareMenu->output())->toContain('[4] add')
+            ->and($bareMenu->output())->toContain('[5] init')
+            ->and($bareMenu->output())->toContain('[6] list');
+
+        $installRes = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'install',
+        ]);
+        expect($installRes->successful())->toBeTrue($installRes->errorOutput()."\n".$installRes->output())
+            ->and(File::get($tempRoot.'/src/index.css'))->toContain('@import "@teknovate/vibeui/styles.css";');
+
+        $layoutRes = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'layout',
+            'admin',
+            '--style',
+            'sidebar',
+            '--router',
+            'react-router',
+        ]);
+        expect($layoutRes->successful())->toBeTrue($layoutRes->errorOutput()."\n".$layoutRes->output())
+            ->and(File::exists($tempRoot.'/src/layouts/AdminLayout.tsx'))->toBeTrue()
+            ->and(File::exists($tempRoot.'/src/pages/admin/Index.tsx'))->toBeTrue();
+
+        $pageRes = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'page',
+            'admin',
+            'invoices',
+            '--type',
+            'list',
+        ]);
+        expect($pageRes->successful())->toBeTrue($pageRes->errorOutput()."\n".$pageRes->output())
+            ->and(File::exists($tempRoot.'/src/pages/admin/InvoicesPage.tsx'))->toBeTrue()
+            ->and(File::get($tempRoot.'/src/layouts/AdminLayout.tsx'))->toContain("href: '/admin/invoices'");
 
         $addAll = Process::path($tempRoot)->run([
             'node',

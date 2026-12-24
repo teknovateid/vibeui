@@ -99,6 +99,10 @@ return [
             'title' => 'Layouts',
             'subtitle' => 'Per-layout CSS/JS assets, sidebar, topbar, props, and named slots',
         ],
+        'pages' => [
+            'title' => 'Creating Pages',
+            'subtitle' => 'Generate pages with vibe:page / vibe:crud or write manual Blade & Livewire 3 pages',
+        ],
         'design_system' => [
             'title' => 'Color Design System',
             'subtitle' => 'Semantic color variant rules, UI guidelines, and palette',

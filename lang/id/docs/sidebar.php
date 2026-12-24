@@ -27,6 +27,7 @@ return [
         'instalation' => 'Instalasi',
         'directories' => 'Direktori',
         'layouts' => 'Layouts',
+        'pages' => 'Membuat Halaman',
         'design_system' => 'Desain Sistem Warna',
         'typography' => 'Tipografi',
         'appearance' => 'Tampilan & Tema',

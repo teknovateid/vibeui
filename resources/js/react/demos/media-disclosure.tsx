@@ -288,7 +288,7 @@ export function AccordionOverviewDemo() {
         <div className="w-full max-w-xl">
             <Accordion type="single" collapsible variant="card">
                 <AccordionItem title="Does Vibe UI React require Composer or Livewire?" defaultOpen>
-                    No — install <code className="font-mono">vibeui</code> via npm or scaffold TSX components directly with <code className="font-mono">npx vibeui add</code>.
+                    No — install <code className="font-mono">@teknovate/vibeui</code> via npm or scaffold TSX components directly with <code className="font-mono">npx vibe add</code>.
                 </AccordionItem>
                 <AccordionItem title="How does Inertia v3 validation integrate?">
                     Wrap your form with <code className="font-mono">&lt;VibeForm errors=&#123;errors&#125; processing=&#123;processing&#125;&gt;</code> and pass errors to inputs via <code className="font-mono">normalizeInertiaError</code>.

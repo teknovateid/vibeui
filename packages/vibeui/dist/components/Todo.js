@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { Empty } from "./Empty.js";
 import React, { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";

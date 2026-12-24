@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { useSidebarMinified } from "../lib/sidebar-context.js";
 import * as React$1 from "react";

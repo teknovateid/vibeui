@@ -99,6 +99,10 @@ return [
             'title' => 'Layouts',
             'subtitle' => 'Aset CSS/JS per layout, sidebar, topbar, props, dan named slots',
         ],
+        'pages' => [
+            'title' => 'Membuat Halaman',
+            'subtitle' => 'Buat halaman lewat vibe:page / vibe:crud atau template Blade & Livewire 3 manual',
+        ],
         'design_system' => [
             'title' => 'Desain Sistem Warna',
             'subtitle' => 'Aturan semantik varian warna, pedoman UI, dan palet',

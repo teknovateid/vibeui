@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "./lib/cn.js";
 import { applyVibeChartTheme, getDefaultChartPalette, isVibeDarkActive, resolveVibeColor } from "./lib/chart-theme.js";
 import { formatNumericDisplay, parseInitialNumeric, parseNumericString } from "./lib/number-format.js";

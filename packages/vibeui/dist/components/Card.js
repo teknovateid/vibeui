@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { Empty } from "./Empty.js";
 import { useState } from "react";

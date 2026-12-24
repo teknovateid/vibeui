@@ -24,7 +24,7 @@
         "./layouts/topbar.css": "./styles/layouts/topbar.css"
     },
     "bin": {
-        "vibeui": "bin/cli.mjs"
+        "vibe": "bin/cli.mjs"
     },
     "files": [
         "bin",

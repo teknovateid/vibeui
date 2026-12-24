@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { FieldMessage, buildDescribedBy } from "./Field.js";
 import { useFieldError } from "./Form.js";

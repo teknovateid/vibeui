@@ -95,6 +95,16 @@ class DocsSearchCatalog
                     'keywords' => 'layout layouts sidebar sidebar-classic topbar auth card simple split css js assets scoped custom',
                 ],
                 [
+                    'id' => 'menu-pages',
+                    'title' => __('docs/sidebar.nav.pages') ?: __('docs/search.menu_items.pages.title'),
+                    'subtitle' => __('docs/search.menu_items.pages.subtitle'),
+                    'category' => $catMenu,
+                    'section' => $navSections['start'],
+                    'url' => route('docs.pages.index'),
+                    'icon' => 'book',
+                    'keywords' => 'page pages halaman vibe:page vibe:crud livewire blade view route sidebar menu',
+                ],
+                [
                     'id' => 'menu-design-system',
                     'title' => __('docs/sidebar.nav.design_system') ?: __('docs/search.menu_items.design_system.title'),
                     'subtitle' => __('docs/search.menu_items.design_system.subtitle'),

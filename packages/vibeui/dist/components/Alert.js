@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { useDialogController } from "../hooks/useDialogController.js";
 import { AlertContext, useOptionalVibeAlert, useVibeAlert } from "../lib/alert-context.js";

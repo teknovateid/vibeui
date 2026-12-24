@@ -22,6 +22,7 @@ class FoundationsDocs
         'docs.react.typography' => 'typography',
         'docs.react.theming' => 'theming',
         'docs.react.layouts' => 'layouts',
+        'docs.react.pages' => 'pages',
         'docs.react.ai' => 'ai',
         'docs.react.shortcut' => 'shortcut',
         'docs.react.sound' => 'sound',
@@ -133,6 +134,7 @@ class FoundationsDocs
             'typography' => self::typography(),
             'theming' => self::theming(),
             'layouts' => self::layouts(),
+            'pages' => self::pages(),
             'ai' => self::ai(),
             'shortcut' => self::shortcut(),
             'sound' => self::sound(),
@@ -233,7 +235,7 @@ class FoundationsDocs
                         [
                             'language' => 'bash',
                             'title' => __('docs/react.pages.overview.install_tab_cli'),
-                            'code' => "npx vibeui init\nnpx vibeui add button input modal table toast",
+                            'code' => "npx vibe init\nnpx vibe add button input modal table toast",
                         ],
                     ],
                 ],
@@ -269,7 +271,13 @@ class FoundationsDocs
      */
     private static function installation(): array
     {
-        $installCmd = 'npm install @teknovate/vibeui clsx tailwind-merge';
+        $installCmd = <<<'BASH'
+npm install @teknovate/vibeui clsx tailwind-merge
+
+# Auto-inject @import "@teknovate/vibeui/styles.css" & open interactive console
+npx vibe install
+npx vibe
+BASH;
 
         $optionalPeers = <<<'BASH'
 # Optional integrations
@@ -278,22 +286,30 @@ npm install highlight.js      # Optional client syntax highlighter for <Highligh
 BASH;
 
         $cliCommands = <<<'BASH'
-# 1. Initialize shared CSS tokens & utils in your project
-npx vibeui init
+# Open interactive Vibe CLI menu (list & run all generators)
+npx vibe
 
-# 2. Check available component slugs
-npx vibeui list
+# 1. Initialize local Vibe CSS stylesheets & cn helper
+npx vibe init
 
-# 3. Copy only specific components (or copy every component)
-npx vibeui add button input modal table toast
-npx vibeui add all --dir resources/js/components/vibe --force
+# 2. Scaffold a reusable Layout shell + starter page
+npx vibe layout admin --style=sidebar
+
+# 3. Scaffold a page inside an existing layout & append nav link
+npx vibe page admin invoices --type=list
+
+# 4. Inspect or copy editable TSX components locally
+npx vibe list
+npx vibe add button input modal table toast
+npx vibe add layouts --dir resources/js/components/vibe
+npx vibe add all --dir resources/js/components/vibe --force
 BASH;
 
         $cssCode = <<<'CSS'
 @import "tailwindcss";
 @import "@teknovate/vibeui/styles.css";
 
-/* Or, if you ran `npx vibeui init`: */
+/* Or, if you chose CLI Mode B (npx vibe init): */
 /* @import "./vibe/index.css"; */
 
 /* Optional brand token overrides */
@@ -329,34 +345,6 @@ CSS;
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
-HTML;
-
-        $inertiaRootHtml = <<<'HTML'
-<!-- Laravel + Inertia (resources/views/app.blade.php or app.html): -->
-<!-- Keep your existing @vite / @inertia (or {{ vite(...) }} / {{ inertia }}) directives intact! -->
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <script>
-    (() => {
-      let mode = 'system';
-      try {
-        const raw = localStorage.getItem('vibe-theme');
-        if (raw) mode = raw.startsWith('{') ? (JSON.parse(raw).mode || 'system') : raw;
-        else mode = localStorage.getItem('color-scheme') || 'system';
-      } catch {}
-      const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.classList.toggle('dark', dark);
-      document.documentElement.classList.toggle('light', !dark);
-    })();
-  </script>
-  <!-- Laravel PHP: @viteReactRefresh @vite(['resources/js/app.tsx']) @inertiaHead -->
-  <!-- Laravel Rust: {{ vite_react_refresh() }} {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }} {{ inertia_head }} -->
-</head>
-<body class="bg-background text-foreground antialiased">
-  <!-- Laravel PHP: @inertia | Laravel Rust: {{ inertia }} -->
-</body>
 HTML;
 
         $appEntryCode = <<<'TSX'
@@ -415,7 +403,7 @@ export default function FirstVibePage() {
           onValueChange={(v) => setMode(String(v))}
           options={[
             { value: 'npm', label: 'NPM Package (import from @teknovate/vibeui)' },
-            { value: 'cli', label: 'CLI Copy-Paste (npx vibeui add)' },
+            { value: 'cli', label: 'CLI Copy-Paste (npx vibe add)' },
           ]}
         />
       </CardContent>
@@ -431,8 +419,11 @@ export default function FirstVibePage() {
 TSX;
 
         $verifyCmd = <<<'BASH'
-# Typecheck + production / SSR bundle check
+# 1. Verify TypeScript types
 npx tsc --noEmit
+
+# 2. Start dev server or build bundle
+npm run dev
 npm run build
 BASH;
 
@@ -460,13 +451,27 @@ BASH;
                     'title' => __('docs/react.pages.installation.step1_title'),
                     'description' => __('docs/react.pages.installation.step1_desc'),
                     'divider' => true,
+                    'calloutGrid' => [
+                        [
+                            'variant' => 'info',
+                            'title' => __('docs/react.pages.installation.mode_npm_title'),
+                            'body' => __('docs/react.pages.installation.mode_npm_body'),
+                        ],
+                        [
+                            'variant' => 'default',
+                            'title' => __('docs/react.pages.installation.mode_cli_title'),
+                            'body' => __('docs/react.pages.installation.mode_cli_body'),
+                        ],
+                    ],
                     'highlights' => [
                         [
+                            'caption' => __('docs/react.pages.installation.step1_pkg_caption'),
                             'language' => 'bash',
                             'title' => 'Terminal',
                             'code' => $installCmd,
                         ],
                         [
+                            'caption' => __('docs/react.pages.installation.step1_opt_caption'),
                             'language' => 'bash',
                             'title' => __('docs/react.pages.installation.step1_optional_title'),
                             'code' => $optionalPeers,
@@ -480,9 +485,11 @@ BASH;
                     'divider' => true,
                     'highlights' => [
                         [
-                            'language' => 'bash',
-                            'title' => __('docs/react.pages.installation.step2_cli_title'),
-                            'code' => $cliCommands,
+                            'caption' => __('docs/react.pages.installation.step2_css_caption'),
+                            'language' => 'css',
+                            'title' => 'src/index.css (or resources/css/app.css)',
+                            'lineNumbers' => true,
+                            'code' => $cssCode,
                         ],
                     ],
                 ],
@@ -493,22 +500,25 @@ BASH;
                     'divider' => true,
                     'highlights' => [
                         [
-                            'language' => 'css',
-                            'title' => 'resources/css/app.css (or src/index.css)',
-                            'lineNumbers' => true,
-                            'code' => $cssCode,
-                        ],
-                        [
+                            'caption' => __('docs/react.pages.installation.step3_html_caption'),
                             'language' => 'html',
-                            'title' => 'index.html (Standalone Vite)',
+                            'title' => 'index.html (or root HTML document)',
                             'lineNumbers' => true,
                             'code' => $rootHtml,
                         ],
                         [
-                            'language' => 'html',
-                            'title' => 'resources/views/app.blade.php / app.html (Laravel + Inertia)',
+                            'caption' => __('docs/react.pages.installation.step3_vite_caption'),
+                            'language' => 'tsx',
+                            'title' => 'src/main.tsx (Standalone Vite / React Router)',
                             'lineNumbers' => true,
-                            'code' => $inertiaRootHtml,
+                            'code' => $standaloneEntryCode,
+                        ],
+                        [
+                            'caption' => __('docs/react.pages.installation.step3_inertia_caption'),
+                            'language' => 'tsx',
+                            'title' => 'resources/js/app.tsx (Inertia v3)',
+                            'lineNumbers' => true,
+                            'code' => $appEntryCode,
                         ],
                     ],
                 ],
@@ -517,19 +527,15 @@ BASH;
                     'title' => __('docs/react.pages.installation.step4_title'),
                     'description' => __('docs/react.pages.installation.step4_desc'),
                     'divider' => true,
-                    'highlightColumns' => 2,
+                    'demo' => 'installation-preview',
+                    'previewTitle' => __('docs/react.pages.installation.preview_title'),
+                    'code' => $firstPageCode,
                     'highlights' => [
                         [
-                            'language' => 'tsx',
-                            'title' => 'resources/js/app.tsx (Inertia v3)',
-                            'lineNumbers' => true,
-                            'code' => $appEntryCode,
-                        ],
-                        [
-                            'language' => 'tsx',
-                            'title' => 'src/main.tsx (Standalone Vite)',
-                            'lineNumbers' => true,
-                            'code' => $standaloneEntryCode,
+                            'caption' => __('docs/react.pages.installation.step4_verify_caption'),
+                            'language' => 'bash',
+                            'title' => __('docs/react.pages.installation.step4_verify_title'),
+                            'code' => $verifyCmd,
                         ],
                     ],
                 ],
@@ -538,14 +544,12 @@ BASH;
                     'title' => __('docs/react.pages.installation.step5_title'),
                     'description' => __('docs/react.pages.installation.step5_desc'),
                     'divider' => true,
-                    'demo' => 'installation-preview',
-                    'previewTitle' => __('docs/react.pages.installation.preview_title'),
-                    'code' => $firstPageCode,
                     'highlights' => [
                         [
+                            'caption' => __('docs/react.pages.installation.step5_cli_caption'),
                             'language' => 'bash',
-                            'title' => __('docs/react.pages.installation.step5_verify_title'),
-                            'code' => $verifyCmd,
+                            'title' => __('docs/react.pages.installation.step5_cli_title'),
+                            'code' => $cliCommands,
                         ],
                     ],
                 ],
@@ -556,8 +560,16 @@ BASH;
                     'divider' => true,
                     'tables' => [
                         [
+                            'id' => 'cli-commands-table',
+                            'title' => __('docs/react.pages.installation.cli_table_title'),
                             'headers' => __('docs/react.pages.installation.cli_headers'),
                             'items' => __('docs/react.pages.installation.cli_rows'),
+                        ],
+                        [
+                            'id' => 'troubleshooting-table',
+                            'title' => __('docs/react.pages.installation.troubleshooting_title'),
+                            'headers' => __('docs/react.pages.installation.troubleshooting_headers'),
+                            'items' => __('docs/react.pages.installation.troubleshooting_rows'),
                         ],
                     ],
                 ],
@@ -576,9 +588,9 @@ project-root/
 ├── src/
 │   ├── styles/
 │   │   ├── app.css             # Tailwind v4 + @import "@teknovate/vibeui/styles.css"
-│   │   └── vibe/               # Optional copied stylesheets (via npx vibeui init)
+│   │   └── vibe/               # Optional copied stylesheets (via npx vibe init)
 │   ├── components/
-│   │   └── vibe/               # Editable TSX components (when copied via npx vibeui add)
+│   │   └── vibe/               # Editable TSX components (when copied via npx vibe add)
 │   ├── layouts/                # Custom AppShell wrappers using SidebarLayout / TopbarLayout
 │   ├── pages/                  # App routes or views
 │   └── main.tsx                # ToastProvider + AlertProvider wrapping root <App />
@@ -1409,6 +1421,71 @@ export function StudioShell() {
 }
 TSX;
 
+        $appLayoutCode = <<<'TSX'
+import * as React from 'react';
+import { Badge, Button, SidebarLayout, type VibeNavGroup } from '@teknovate/vibeui';
+
+export function AppLayout({
+  currentPath,
+  title = 'Dashboard',
+  actions,
+  children,
+}: {
+  currentPath: string;
+  title?: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const groups: VibeNavGroup[] = [
+    {
+      label: 'Workspace',
+      items: [
+        { label: 'Overview', href: '/app', active: currentPath === '/app' },
+        { label: 'Invoices', href: '/app/invoices', badge: '4', active: currentPath.startsWith('/app/invoices') },
+      ],
+    },
+    {
+      label: 'System',
+      collapsible: true,
+      defaultOpen: true,
+      items: [
+        { label: 'Settings', href: '/app/settings', active: currentPath === '/app/settings' },
+      ],
+    },
+  ];
+
+  return (
+    <SidebarLayout
+      shell="inset"
+      collapsible
+      behavior="minify"
+      persist
+      sidebarId="main-app-sidebar"
+      brand={<span className="font-bold text-base tracking-tight">Acme Studio</span>}
+      groups={groups}
+      headerStart={<h1 className="text-sm font-semibold text-foreground truncate">{title}</h1>}
+      headerActions={actions ?? <Button variant="secondary" size="sm" href="/docs">Help</Button>}
+      sidebarFooter={
+        <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+          <span>Workspace</span>
+          <Badge variant="secondary" className="rounded-full font-mono">Pro</Badge>
+        </div>
+      }
+    >
+      {children}
+    </SidebarLayout>
+  );
+}
+TSX;
+
+        $copyLayoutsCli = <<<'BASH'
+# 1. Generate a ready-to-use AdminLayout.tsx + starter Index page (auto-detects Inertia / React Router / Next.js)
+npx vibe layout admin --style=sidebar
+
+# 2. Optional: copy SidebarLayout, SidebarClassicLayout, and TopbarLayout TSX into your repo for custom edits
+npx vibe add layouts --dir src/components/vibe
+BASH;
+
         return [
             'kind' => 'foundation',
             'key' => 'layouts',
@@ -1429,6 +1506,27 @@ TSX;
                     'description' => __('docs/react.pages.layouts.demo_desc'),
                     'divider' => false,
                     'liveLayoutDemos' => self::layoutDemos(),
+                ],
+                [
+                    'id' => 'create-layout',
+                    'title' => __('docs/react.pages.layouts.create_title'),
+                    'description' => __('docs/react.pages.layouts.create_desc'),
+                    'divider' => true,
+                    'highlights' => [
+                        [
+                            'caption' => __('docs/react.pages.layouts.create_cli_caption'),
+                            'language' => 'bash',
+                            'title' => 'Terminal (npx vibe layout & CLI Source Ownership)',
+                            'code' => $copyLayoutsCli,
+                        ],
+                        [
+                            'caption' => __('docs/react.pages.layouts.create_code_caption'),
+                            'language' => 'tsx',
+                            'title' => 'src/layouts/AppLayout.tsx',
+                            'lineNumbers' => true,
+                            'code' => $appLayoutCode,
+                        ],
+                    ],
                 ],
                 [
                     'id' => 'inertia-router',
@@ -1505,6 +1603,416 @@ TSX;
     /**
      * @return array<string, mixed>
      */
+    private static function pages(): array
+    {
+        $dashboardPageCode = <<<'TSX'
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Stat,
+} from '@teknovate/vibeui';
+import { AppLayout } from '../layouts/AppLayout';
+
+export default function DashboardPage() {
+  return (
+    <AppLayout
+      currentPath="/app"
+      title="Overview"
+      actions={
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" href="/app/reports">Export CSV</Button>
+          <Button variant="primary" href="/app/invoices">New Invoice</Button>
+        </div>
+      }
+    >
+      <div className="space-y-6">
+        <Breadcrumb
+          items={[
+            { label: 'Workspace', href: '/app' },
+            { label: 'Overview', current: true },
+          ]}
+          title="Workspace Overview"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Stat label="Monthly Revenue" value="$24,800" change="+12.4%" trend="up" />
+          <Stat label="Active Subscriptions" value="1,284" change="+38" trend="up" />
+          <Stat label="Open Invoices" value="9" change="-2" trend="down" />
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Getting Started</CardTitle>
+            <CardDescription>Every page wraps inside AppLayout for shared chrome, navigation, and theme sync.</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Keep spacing consistent with top-level sections (`space-y-6`) and primary/secondary button pairs.
+          </CardContent>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}
+TSX;
+
+        $listPageCode = <<<'TSX'
+import * as React from 'react';
+import {
+  Badge,
+  Button,
+  Input,
+  Modal,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TablePagination,
+  TableRow,
+  useVibeToast,
+} from '@teknovate/vibeui';
+import { AppLayout } from '../layouts/AppLayout';
+
+export default function InvoicesPage() {
+  const toast = useVibeToast();
+  const [page, setPage] = React.useState(1);
+  const [openCreate, setOpenCreate] = React.useState(false);
+  const [customer, setCustomer] = React.useState('');
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast.success(`Draft invoice created for ${customer || 'Customer'}`);
+    setCustomer('');
+    setOpenCreate(false);
+  };
+
+  return (
+    <AppLayout
+      currentPath="/app/invoices"
+      title="Invoices"
+      actions={
+        <Button variant="primary" onClick={() => setOpenCreate(true)}>
+          Create Invoice
+        </Button>
+      }
+    >
+      <div className="space-y-5">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Invoice</TableHead>
+              <TableHead>Customer</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead align="right">Total</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell variant="strong">INV-1042</TableCell>
+              <TableCell>Acme Corp</TableCell>
+              <TableCell><Badge variant="success">Paid</Badge></TableCell>
+              <TableCell align="right">$1,250.00</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+
+        <TablePagination page={page} totalPages={5} onPageChange={setPage} totalItems={48} />
+
+        <Modal
+          open={openCreate}
+          onOpenChange={setOpenCreate}
+          title="New Invoice"
+          description="Create a draft invoice in Top-Layer dialog."
+        >
+          <form onSubmit={handleCreate} className="space-y-4">
+            <Input
+              label="Customer Name"
+              value={customer}
+              onChange={(e) => setCustomer(e.currentTarget.value)}
+              placeholder="Acme Corp"
+              required
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setOpenCreate(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary">Save Draft</Button>
+            </div>
+          </form>
+        </Modal>
+      </div>
+    </AppLayout>
+  );
+}
+TSX;
+
+        $formPageCode = <<<'TSX'
+import * as React from 'react';
+import {
+  Button,
+  FormActions,
+  FormSection,
+  Input,
+  Select,
+  VibeForm,
+  normalizeInertiaError,
+  useVibeToast,
+} from '@teknovate/vibeui';
+import { AppLayout } from '../layouts/AppLayout';
+
+export default function SettingsPage() {
+  const toast = useVibeToast();
+  const [name, setName] = React.useState('Acme Studio');
+  const [currency, setCurrency] = React.useState('USD');
+  const [errors, setErrors] = React.useState<Record<string, string | string[]>>({});
+  const [processing, setProcessing] = React.useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setErrors({ name: 'Workspace name is required.' });
+      return;
+    }
+    setErrors({});
+    setProcessing(true);
+    setTimeout(() => {
+      setProcessing(false);
+      toast.success('Workspace settings saved.');
+    }, 300);
+  };
+
+  return (
+    <AppLayout currentPath="/app/settings" title="Settings">
+      <VibeForm errors={errors} processing={processing} onSubmit={handleSubmit} className="space-y-6">
+        <FormSection
+          title="Workspace Identity"
+          description="General details shown on exported invoices and member invites."
+        >
+          <Input
+            name="name"
+            label="Workspace Name"
+            value={name}
+            onChange={(e) => setName(e.currentTarget.value)}
+            error={normalizeInertiaError(errors, 'name')}
+            required
+          />
+          <Select
+            label="Default Currency"
+            value={currency}
+            onValueChange={(v) => setCurrency(String(v))}
+            options={[
+              { value: 'USD', label: 'US Dollar ($)' },
+              { value: 'IDR', label: 'Indonesian Rupiah (Rp)' },
+            ]}
+          />
+        </FormSection>
+
+        <FormActions>
+          <Button type="button" variant="secondary" onClick={() => setName('Acme Studio')}>
+            Reset
+          </Button>
+          <Button type="submit" variant="primary" loading={processing}>
+            Save Settings
+          </Button>
+        </FormActions>
+      </VibeForm>
+    </AppLayout>
+  );
+}
+TSX;
+
+        $reactRouterCode = <<<'TSX'
+// src/App.tsx (React Router v7 nested layout route)
+import { BrowserRouter, Navigate, Outlet, Route, Routes, Link, useLocation } from 'react-router-dom';
+import { SidebarLayout } from '@teknovate/vibeui';
+
+function ShellRoute() {
+  const { pathname } = useLocation();
+  return (
+    <SidebarLayout
+      brand={<span className="font-bold">Acme</span>}
+      groups={[{ items: [{ label: 'Overview', href: '/app', active: pathname === '/app' }] }]}
+      renderLink={(item, className) => <Link to={item.href} className={className}>{item.label}</Link>}
+    >
+      <Outlet />
+    </SidebarLayout>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/app" element={<ShellRoute />}>
+          <Route index element={<div>Overview</div>} />
+          <Route path="invoices" element={<div>Invoices</div>} />
+        </Route>
+        <Route path="*" element={<Navigate to="/app" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+TSX;
+
+        $inertiaPageLayoutCode = <<<'TSX'
+// resources/js/pages/Invoices.tsx (Persistent Inertia Layout)
+import type { ReactNode } from 'react';
+import { AppLayout } from '../layouts/AppLayout';
+
+function InvoicesPage() {
+  return <div>Invoices content</div>;
+}
+
+InvoicesPage.layout = (page: ReactNode) => (
+  <AppLayout currentPath="/app/invoices" title="Invoices">
+    {page}
+  </AppLayout>
+);
+
+export default InvoicesPage;
+TSX;
+
+        $nextjsCode = <<<'TSX'
+// app/(dashboard)/layout.tsx (Client Shell) + page.tsx
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { SidebarLayout } from '@teknovate/vibeui';
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <SidebarLayout
+      brand={<span className="font-bold">Acme</span>}
+      groups={[{ items: [{ label: 'Overview', href: '/dashboard', active: pathname === '/dashboard' }] }]}
+      renderLink={(item, className) => <Link href={item.href} className={className}>{item.label}</Link>}
+    >
+      {children}
+    </SidebarLayout>
+  );
+}
+TSX;
+
+        return [
+            'kind' => 'foundation',
+            'key' => 'pages',
+            'title' => __('docs/react.pages.pages.title'),
+            'description' => __('docs/react.pages.pages.description'),
+            'hero' => [
+                'badge' => __('docs/react.pages.badge'),
+                'badgeVariant' => 'primary',
+                'secondaryBadge' => 'AppLayout + Pages',
+                'group' => __('docs/react.groups.get_started'),
+                'title' => __('docs/react.pages.pages.title'),
+                'description' => __('docs/react.pages.pages.description'),
+            ],
+            'sections' => [
+                [
+                    'id' => 'standard-page',
+                    'title' => __('docs/react.pages.pages.standard_title'),
+                    'description' => __('docs/react.pages.pages.standard_desc'),
+                    'divider' => false,
+                    'highlights' => [
+                        [
+                            'caption' => __('docs/react.pages.pages.cli_caption'),
+                            'language' => 'bash',
+                            'title' => 'Terminal (npx vibe page)',
+                            'code' => "npx vibe page admin analytics --type=standard\nnpx vibe page admin invoices --type=list\nnpx vibe page admin settings --type=form",
+                        ],
+                        [
+                            'language' => 'tsx',
+                            'title' => 'src/pages/DashboardPage.tsx',
+                            'lineNumbers' => true,
+                            'code' => $dashboardPageCode,
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'list-page',
+                    'title' => __('docs/react.pages.pages.list_title'),
+                    'description' => __('docs/react.pages.pages.list_desc'),
+                    'divider' => true,
+                    'highlights' => [
+                        [
+                            'language' => 'tsx',
+                            'title' => 'src/pages/InvoicesPage.tsx',
+                            'lineNumbers' => true,
+                            'code' => $listPageCode,
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'form-page',
+                    'title' => __('docs/react.pages.pages.form_title'),
+                    'description' => __('docs/react.pages.pages.form_desc'),
+                    'divider' => true,
+                    'highlights' => [
+                        [
+                            'language' => 'tsx',
+                            'title' => 'src/pages/SettingsPage.tsx',
+                            'lineNumbers' => true,
+                            'code' => $formPageCode,
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'routing',
+                    'title' => __('docs/react.pages.pages.routing_title'),
+                    'description' => __('docs/react.pages.pages.routing_desc'),
+                    'divider' => true,
+                    'highlights' => [
+                        [
+                            'caption' => __('docs/react.pages.pages.routing_rr_caption'),
+                            'language' => 'tsx',
+                            'title' => 'React Router (src/App.tsx)',
+                            'lineNumbers' => true,
+                            'code' => $reactRouterCode,
+                        ],
+                        [
+                            'caption' => __('docs/react.pages.pages.routing_inertia_caption'),
+                            'language' => 'tsx',
+                            'title' => 'Inertia Persistent Page Layout',
+                            'lineNumbers' => true,
+                            'code' => $inertiaPageLayoutCode,
+                        ],
+                        [
+                            'caption' => __('docs/react.pages.pages.routing_next_caption'),
+                            'language' => 'tsx',
+                            'title' => 'Next.js App Router (app/(dashboard)/layout.tsx)',
+                            'lineNumbers' => true,
+                            'code' => $nextjsCode,
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 'checklist',
+                    'title' => __('docs/react.pages.pages.checklist_title'),
+                    'divider' => true,
+                    'calloutGrid' => [
+                        [
+                            'variant' => 'success',
+                            'title' => __('docs/react.pages.pages.dos_title'),
+                            'body' => __('docs/react.pages.pages.dos_body'),
+                        ],
+                        [
+                            'variant' => 'destructive',
+                            'title' => __('docs/react.pages.pages.donts_title'),
+                            'body' => __('docs/react.pages.pages.donts_body'),
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     private static function ai(): array
     {
         $agentsRulesSnippet = <<<'MARKDOWN'
@@ -1519,11 +2027,12 @@ TSX;
 MARKDOWN;
 
         $cliInspect = <<<'BASH'
-# Inspect all CLI-installable React component slugs
-npx vibeui list
+# Open interactive Vibe CLI console or list available component slugs
+npx vibe
+npx vibe list
 
 # Copy local source files into resources/js/components/vibe for direct AI inspection & customization
-npx vibeui add modal table input vibe-form
+npx vibe add modal table input vibe-form
 BASH;
 
         return [

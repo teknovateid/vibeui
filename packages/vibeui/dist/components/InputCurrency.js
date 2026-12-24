@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { formatNumericDisplay, parseInitialNumeric, parseNumericString } from "../lib/number-format.js";
 import { Input } from "./Input.js";

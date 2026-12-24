@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { playAudioFeedback, preloadAudioFeedback, resolveAudioFeedback } from "../lib/sound-engine.js";
 import { getVibeConfig } from "../config.js";

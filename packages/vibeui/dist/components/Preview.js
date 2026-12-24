@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { Button, ButtonGroup } from "./Button.js";
 import { Highlight } from "./Highlight.js";

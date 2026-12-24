@@ -40,6 +40,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/typography', $renderReactDocs)->name('typography');
     Route::get('/theming', $renderReactDocs)->name('theming');
     Route::get('/layouts', $renderReactDocs)->name('layouts');
+    Route::get('/pages', $renderReactDocs)->name('pages');
     Route::get('/ai', $renderReactDocs)->name('ai');
     Route::get('/shortcut', $renderReactDocs)->name('shortcut');
     Route::get('/sound', $renderReactDocs)->name('sound');

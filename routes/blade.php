@@ -40,6 +40,7 @@ Route::prefix('docs/blade')->name('docs.')->group(function () {
     Route::view('/typography', 'docs.typography.index')->name('typography.index');
     Route::view('/directories', 'docs.directories.index')->name('directories.index');
     Route::view('/layouts', 'docs.layouts.index')->name('layouts.index');
+    Route::view('/pages', 'docs.pages.index')->name('pages.index');
     Route::view('/mcp', 'docs.mcp.index')->name('mcp.index');
     Route::view('/shortcut', 'docs.shortcut.index')->name('shortcut.index');
     Route::view('/sound', 'docs.sound.index')->name('sound.index');

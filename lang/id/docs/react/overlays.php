@@ -542,7 +542,7 @@ return [
             'sound_timeout' => [
                 'title' => 'Suara Bawaan, Preset, Tanpa Suara & Auto-Dismiss',
                 'desc' => 'Secara bawaan `<AlertProvider>` memakai aset suara MP3 per tipe selaras Blade (`DEFAULT_ALERT_SOUNDS`: `/vibe/sounds/alert-*.mp3`) dengan fallback Web Audio otomatis bila file aset belum tersedia. Timpa dengan preset (`"chime"`, `"pop"`, `"beep"`), URL kustom, `sound: false`, atau `timeout`.',
-                'note' => 'Untuk menonaktifkan suara alert di seluruh aplikasi, pasang `<AlertProvider sound={false} />`. Menjalankan `npx vibeui add alert` turut menyalin file `.mp3` bawaan ke folder `public/vibe/sounds/`.',
+                'note' => 'Untuk menonaktifkan suara alert di seluruh aplikasi, pasang `<AlertProvider sound={false} />`. Menjalankan `npx vibe add alert` turut menyalin file `.mp3` bawaan ke folder `public/vibe/sounds/`.',
             ],
             'positions' => ['title' => 'Posisi Layar, Perataan & Ikon Kustom', 'desc' => 'Tempatkan alert di 7 posisi jangkar via `position`, atur perataan konten via `align` (`"start"`, `"center"`, `"end"`), serta sisipkan elemen SVG berwarna kustom lewat prop `icon`.'],
             'buttons' => ['title' => 'Tata Letak Tombol & Penguncian Backdrop', 'desc' => 'Susun tombol aksi secara horizontal (`buttonLayout: "row"`) atau bertumpuk vertikal (`buttonLayout: "col"`), dan cegah penutupan tidak sengaja lewat `closeOnOutside: false`.'],

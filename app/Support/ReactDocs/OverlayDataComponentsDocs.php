@@ -1603,7 +1603,7 @@ export function AccordionOverview() {
   return (
     <Accordion type="single" collapsible variant="card">
       <AccordionItem title="Does Vibe UI React require PHP?" defaultOpen>No — ships pure TypeScript components.</AccordionItem>
-      <AccordionItem title="Can I copy editable TSX files?">Yes — run npx vibeui add.</AccordionItem>
+      <AccordionItem title="Can I copy editable TSX files?">Yes — run npx vibe add.</AccordionItem>
       <AccordionItem title="Disabled section" disabled>Locked content.</AccordionItem>
     </Accordion>
   );
@@ -3474,7 +3474,7 @@ TSX,
 import { Highlight } from '@teknovate/vibeui';
 
 export function HighlightBasic() {
-  return <Highlight language="bash" code="npx vibeui init && npx vibeui add button input modal table" />;
+  return <Highlight language="bash" code="npx vibe init && npx vibe add button input modal table" />;
 }
 TSX,
                     ],
@@ -3546,7 +3546,7 @@ import { Highlight } from '@teknovate/vibeui';
 export function TerminalAndCustomHighlighter() {
   return (
     <div className="space-y-4">
-      <Highlight lang="bash" filename="Deploy CLI" icon="terminal" badge="SHELL" copyMode="icon" code="npx vibeui init" />
+      <Highlight lang="bash" filename="Deploy CLI" icon="terminal" badge="SHELL" copyMode="icon" code="npx vibe init" />
       <Highlight header={false} language="json" code='{ "status": "ok" }' />
     </div>
   );

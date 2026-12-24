@@ -336,7 +336,7 @@ test('vibeui react datatable docs page renders 200 in en and id with full sectio
 
         expect($encoded)
             ->toContain('DataTable')
-            ->toContain('npx vibeui add datatable')
+            ->toContain('npx vibe add datatable')
             ->toContain('vibeui')
             ->not->toContain('docs/react.')
             ->not->toContain('/docs/blade/datatable')

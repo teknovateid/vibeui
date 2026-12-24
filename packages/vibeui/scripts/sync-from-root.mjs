@@ -136,6 +136,30 @@ await viteBuild({
     },
 });
 
+function prependUseClientToFile(filePath) {
+    if (!fs.existsSync(filePath)) return;
+    const content = fs.readFileSync(filePath, 'utf-8');
+    if (content.startsWith("'use client'") || content.startsWith('"use client"')) return;
+    fs.writeFileSync(filePath, `'use client';\n${content}`, 'utf-8');
+}
+
+function prependUseClientInDir(dirPath) {
+    if (!fs.existsSync(dirPath)) return;
+    for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+        const fullPath = path.join(dirPath, entry.name);
+        if (entry.isDirectory()) {
+            prependUseClientInDir(fullPath);
+        } else if (entry.isFile() && entry.name.endsWith('.js')) {
+            prependUseClientToFile(fullPath);
+        }
+    }
+}
+
+prependUseClientToFile(path.join(distTarget, 'index.js'));
+for (const clientDir of ['components', 'layouts', 'hooks']) {
+    prependUseClientInDir(path.join(distTarget, clientDir));
+}
+
 const tscBin = path.join(repoRoot, 'node_modules', 'typescript', 'bin', 'tsc');
 execFileSync(
     process.execPath,

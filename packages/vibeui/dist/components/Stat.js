@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { VibeMotion } from "../lib/motion-engine.js";
 import { canAnimateElement, hasWaapiSupport, playManagedMotion } from "../lib/motion.js";

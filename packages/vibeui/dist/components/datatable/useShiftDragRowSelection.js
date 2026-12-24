@@ -1,3 +1,4 @@
+'use client';
 import * as React$1 from "react";
 //#region src/components/datatable/useShiftDragRowSelection.ts
 /**

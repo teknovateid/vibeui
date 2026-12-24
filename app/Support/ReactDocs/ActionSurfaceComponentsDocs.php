@@ -986,7 +986,7 @@ TSX,
 import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardHeroPreview() {
-  return <Clipboard mode="box" variant="code" prefix="$" label="Install CLI Component" value="npx vibeui add clipboard" />;
+  return <Clipboard mode="box" variant="code" prefix="$" label="Install CLI Component" value="npx vibe add clipboard" />;
 }
 TSX,
                 ],
@@ -997,7 +997,7 @@ TSX,
 import { Clipboard } from '@teknovate/vibeui';
 
 export function BasicClipboard() {
-  return <Clipboard mode="inline" variant="secondary" buttonText="Copy Command" value="npx vibeui add button" />;
+  return <Clipboard mode="inline" variant="secondary" buttonText="Copy Command" value="npx vibe add button" />;
 }
 TSX,
                 ],
@@ -1011,7 +1011,7 @@ TSX,
 import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardBasicUsage() {
-  return <Clipboard mode="inline" variant="secondary" value="npx vibeui init" buttonText="Copy CLI Command" />;
+  return <Clipboard mode="inline" variant="secondary" value="npx vibe init" buttonText="Copy CLI Command" />;
 }
 TSX,
                     ],
@@ -1082,7 +1082,7 @@ import { Clipboard } from '@teknovate/vibeui';
 export function ClipboardModes() {
   return (
     <div className="space-y-4">
-      <Clipboard mode="box" variant="code" prefix="$" value="npx vibeui add modal table toast" />
+      <Clipboard mode="box" variant="code" prefix="$" value="npx vibe add modal table toast" />
       <Clipboard mode="box" masked label="Webhook Secret" value="whsec_live_9f8a7c6b5e4d" />
       <Clipboard mode="inline" variant="secondary" buttonText="Copy Key" copiedText="Copied!" value="VIBE-2026-PRO" />
     </div>

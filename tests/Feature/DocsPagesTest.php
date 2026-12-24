@@ -444,6 +444,7 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
         'docs.appearance.index',
         'docs.typography.index',
         'docs.layouts.index',
+        'docs.pages.index',
         'docs.mcp.index',
         'docs.shortcut.index',
         'docs.sound.index',
@@ -461,6 +462,7 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
     foreach ([
         'docs.react.directories',
         'docs.react.layouts',
+        'docs.react.pages',
         'docs.react.theming',
         'docs.react.typography',
     ] as $reactRoute) {
@@ -512,5 +514,38 @@ test('docs index quick start renders uncarded steps and no docs page renders dou
         expect($motionResp->getContent())
             ->toContain('window.vibeMotionPlayground = function')
             ->not->toContain('class="vibe-card text-card-foreground p-4 bg-card border border-border shadow-2xs">' . "\n" . '    Vibe UI Motion Card');
+    }
+
+    foreach (['instalation', 'layouts', 'pages'] as $guideSlug) {
+        $enGuide = require lang_path("en/docs/{$guideSlug}.php");
+        $idGuide = require lang_path("id/docs/{$guideSlug}.php");
+        $enKeys = array_keys(\Illuminate\Support\Arr::dot($enGuide));
+        $idKeys = array_keys(\Illuminate\Support\Arr::dot($idGuide));
+        sort($enKeys);
+        sort($idKeys);
+        expect($enKeys)->toBe($idKeys);
+    }
+
+    foreach (['en', 'id'] as $locale) {
+        $this->withSession(['locale' => $locale])->get(route('docs.instalation.index'))
+            ->assertStatus(200)
+            ->assertSee('id="prerequisites"', false)
+            ->assertSee('php artisan vibe:install', false)
+            ->assertSee('id="troubleshooting"', false);
+
+        $this->withSession(['locale' => $locale])->get(route('docs.layouts.index'))
+            ->assertStatus(200)
+            ->assertSee('id="creating-layout"', false)
+            ->assertSee('id="available-layouts"', false)
+            ->assertSee('id="contributing-layout"', false)
+            ->assertSee('php artisan vibe:layout', false);
+
+        $this->withSession(['locale' => $locale])->get(route('docs.pages.index'))
+            ->assertStatus(200)
+            ->assertSee('id="cli-page"', false)
+            ->assertSee('id="manual-blade-page"', false)
+            ->assertSee('id="livewire-page"', false)
+            ->assertSee('id="crud-generator"', false)
+            ->assertSee('php artisan vibe:page', false);
     }
 });

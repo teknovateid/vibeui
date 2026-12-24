@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";

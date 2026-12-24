@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { Button } from "./Button.js";
 import { VibeMotion } from "../lib/motion-engine.js";

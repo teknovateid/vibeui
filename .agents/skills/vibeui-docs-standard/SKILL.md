@@ -75,7 +75,7 @@ Place one concise `<vibe:preview>` (Blade) or `<x-docs.ui.react-preview>` (React
   ```
   Never place `php artisan vibe:install` on individual component pages; always pass the real `resources/views/vibe/<dir>` component name to `php artisan vibe:component <dir>` (e.g., `input` for `<vibe:input.otp>` / `currency` / `phone` / etc., `button` for `<vibe:button.swipe>`, and `display` for `<vibe:display.qrcode>`).
 - **React**:
-  Show `npx vibeui add <slug>` (matching `packages/vibeui/bin/cli.mjs`, or `npm install vibeui`) inside `<vibe:highlight language="bash">`. Never include PHP, Composer, Artisan, Blade, or Livewire commands in React docs.
+  Show `npx vibe add <slug>` (matching `packages/vibeui/bin/cli.mjs`, or `npm install @teknovate/vibeui`) inside `<vibe:highlight language="bash">`. Never include PHP, Composer, Artisan, Blade, or Livewire commands in React docs.
 
 ### Step D — Usage (`id="usage"`)
 One minimal copy-paste `<vibe:highlight>` snippet showing the shortest working call and stating key defaults in the section description.
@@ -170,7 +170,7 @@ When updating React documentation (`/docs/react/*`) to align with a standardized
 1. **Structural Parity**: Match Blade's section sequence, concept depth, interactive scenarios, and subcomponent API Reference tables (excluding Livewire-only features: `DataTable`, `Editor`, `FilePond`, and PHP `Auth`).
 2. **React Component Page Schema (`resources/views/docs/react/component.blade.php` + `app/Support/ReactDocs/*.php`)**:
    - Replace cluttered hero `$spec['badges']` lists with clean `secondaryBadge` (`<ComponentName>`).
-   - Include Hero Preview, Installation (`npx vibeui add <slug>`), Usage (minimal TSX), focused one-concept Examples (`<x-docs.ui.react-preview>` centered with registered demos in `resources/js/react/demos/index.tsx`), and a unified `#api-reference` section with 1-row-per-prop `<x-docs.ui.props-table>` tables.
+   - Include Hero Preview, Installation (`npx vibe add <slug>`), Usage (minimal TSX), focused one-concept Examples (`<x-docs.ui.react-preview>` centered with registered demos in `resources/js/react/demos/index.tsx`), and a unified `#api-reference` section with 1-row-per-prop `<x-docs.ui.props-table>` tables.
    - Move hardcoded English prop descriptions out of `app/Support/ReactDocs/*.php` into `lang/en/docs/react.php` and `lang/id/docs/react.php`.
 3. **Stack Isolation**: React pages use React 19 + TypeScript + Inertia v3 (`renderAnchor`, `useForm`, `className="rounded-full"`) with zero PHP/Blade/Artisan references.
 

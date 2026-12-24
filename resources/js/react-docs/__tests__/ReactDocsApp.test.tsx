@@ -221,8 +221,8 @@ function makeButtonPayload(): DocsPayload {
             installation: {
                 id: 'installation',
                 title: 'Installation',
-                description: 'Install via `npx vibeui add button`.',
-                command: 'npx vibeui add button',
+                description: 'Install via `npx vibe add button`.',
+                command: 'npx vibe add button',
             },
             usage: {
                 id: 'usage',

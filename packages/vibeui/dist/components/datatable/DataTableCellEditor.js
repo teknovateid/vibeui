@@ -1,3 +1,4 @@
+'use client';
 import { useOptionalVibeToast } from "../Toast.js";
 import { Editable } from "../Editable.js";
 import { resolveColumnRawValue } from "./query-engine.js";

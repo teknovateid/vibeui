@@ -2,25 +2,55 @@
 
 return [
     'badge' => 'Arsitektur Layout',
-    'subtitle' => 'Shell Terisolasi, Preview Otomatis & Panduan Kontributor',
+    'subtitle' => 'Generator Panel, Shell Terisolasi & Panduan Kontributor',
     'title' => 'Layouts',
-    'description' => 'Daftar layout panel yang tersedia saat ini (`sidebar`, `sidebar-classic`, `topbar`) lengkap dengan preview interaktif, serta panduan singkat bagi developer yang ingin berkontribusi membuat layout baru di Vibe UI.',
+    'description' => 'Buat panel aplikasi lengkap (`sidebar`, `sidebar-classic`, `topbar`) lewat `php artisan vibe:layout`, kustomisasi slot & props di template Blade, coba preview interaktif, atau ikuti kontrak kontributor untuk mendaftarkan shell baru.',
 
     'hero_actions' => [
-        'layouts' => 'Daftar Layout',
-        'contribute' => 'Panduan Kontribusi Layout',
+        'create' => 'Buat & Pakai Layout',
+        'layouts' => 'Daftar Layout Tersedia',
+        'contribute' => 'Panduan Kontributor',
         'demo' => 'Demo Switcher Live',
+    ],
+
+    'usage' => [
+        'id' => 'creating-layout',
+        'title' => '1. Membuat & Menggunakan Layout Panel di Aplikasi',
+        'desc' => 'Jalankan `php artisan vibe:layout` untuk membuat shell panel lengkap beserta route, partial menu navigasi, serta halaman pengaturan bawaan (`profile`, `appearance`).',
+        'cli_title' => 'Generate Panel Layout (`vibe:layout`)',
+        'files_title' => 'File yang Dihasilkan & Integrasi Otomatis',
+        'files_headers' => ['File / Folder Hasil', 'Kegunaan', 'Catatan'],
+        'files_rows' => [
+            ['`resources/views/components/{path}/layouts/`', 'Template shell panel (`sidebar.blade.php`, `base.blade.php`)', 'Membungkus setiap halaman panel menggunakan `<x-{path}.layouts.{style}>`.'],
+            ['`resources/views/components/{path}/partials/`', 'Partial menu navigasi (`sidebar-menu.blade.php`, dll.)', 'Edit tautan menu di sini; perintah `vibe:page` otomatis menambahkan item baru.'],
+            ['`resources/views/{path}/index.blade.php` & `settings/*`', 'Halaman beranda panel & halaman pengaturan bawaan', 'Sudah mencakup halaman profil dan kustomisasi tema tampilan secara langsung.'],
+            ['`routes/{path}.php` & `bootstrap/app.php`', 'Grup route panel yang langsung terdaftar', 'Dapat diakses di `/{path}` dengan prefix nama route `{path}.*`.'],
+            ['`resources/{css,js}/vibe/layouts/{style}.*`', 'Aset CSS/JS khusus layout + entri `vite.config.js`', 'Diterbitkan dan didaftarkan otomatis di Vite (kecuali opsi `--skip-vite` dipakai).'],
+        ],
+        'blade_usage_caption' => 'Bungkus halaman Blade Anda dengan `<x-admin.layouts.sidebar>` (atau `<x-admin.layouts.sidebar-classic>` / `<x-admin.layouts.topbar>`). Kustomisasi logo, aksi header, dan footer lewat `<x-slot:*>`:',
+        'options_title' => 'Opsi CLI `vibe:layout` & Props Shell',
+        'options_headers' => ['Opsi / Prop', 'Nilai / Tipe', 'Default', 'Deskripsi'],
+        'options_rows' => [
+            ['--style', "'sidebar' | 'sidebar-classic' | 'topbar'", 'pilihan interaktif', 'Memilih gaya template layout yang disalin ke `components/{path}/layouts/`.'],
+            ['--with-assets', 'boolean flag', 'false', 'Membuat file CSS & JS override terpisah khusus untuk kustomisasi lanjutan panel `{path}`.'],
+            ['--no-route', 'boolean flag', 'false', 'Melewati pembuatan `routes/{path}.php` dan pendaftaran ke `bootstrap/app.php`.'],
+            ['shell (prop)', "'inset' | 'floating' | 'flush'", "'inset'", 'Mengatur bentuk bingkai kanvas utama pada `<x-{path}.layouts.sidebar>` di layar `md+`.'],
+            ['sidebarBehavior (prop)', "'minify' | 'collapsible' | 'static'", "'minify'", 'Menentukan perilaku toggle sidebar: mengecil menjadi rail ikon (`minify`), tersembunyi penuh (`collapsible`), atau tetap (`static`).'],
+        ],
+        'callout_title' => 'Langkah Selanjutnya: Membuat Halaman di Dalam Layout',
+        'callout_desc' => 'Setelah panel layout siap (mis. `admin`), jalankan `php artisan vibe:page admin products` atau buat halaman Blade/Livewire manual. Lihat panduan **Halaman (Pages)** untuk contoh lengkapnya.',
+        'callout_cta' => 'Buka Panduan Halaman Blade',
     ],
 
     'contributing' => [
         'id' => 'contributing-layout',
-        'title' => '1. Panduan Membuat Layout Baru untuk Kontributor Vibe UI',
-        'desc' => 'Ingin mendukung Vibe UI dengan menambahkan layout panel baru? Setiap layout cukup membawa shell Blade terpisah, CSS terisolasi, dan hook `core.js`. Begitu file `resources/views/components/docs/layouts/{slug}.blade.php` ditambahkan, dokumentasi dan route demo akan mendaftarkannya secara otomatis.',
+        'title' => '3. Panduan Kontributor: Membuat Style Shell Baru',
+        'desc' => 'Ingin berkontribusi menambahkan gaya layout baru ke repo inti Vibe UI? Setiap layout membawa shell Blade terpisah, CSS terisolasi, dan hook `core.js`. Menambahkan `resources/views/components/docs/layouts/{slug}.blade.php` akan mendaftarkannya otomatis.',
         'steps' => [
             'blade' => [
                 'step' => '01',
                 'title' => 'Buat Shell Blade Layout',
-                'desc' => 'Tambahkan `{slug}.blade.php` di `resources/views/components/panel/layouts/` dan `resources/views/components/docs/layouts/` yang membungkus `<x-panel.layouts.base layout="{slug}" ...>`. File di docs otomatis mendaftarkan layout ke daftar di bawah.',
+                'desc' => 'Tambahkan `{slug}.blade.php` di `resources/views/components/docs/layouts/` yang membungkus `<x-docs.layouts.base layout="{slug}" ...>`. Perintah `php artisan vibe:sync` menyinkronkannya otomatis ke stub paket (`packages/vibe/stubs/...`).',
             ],
             'css' => [
                 'step' => '02',
@@ -49,8 +79,8 @@ return [
 
     'catalog_section' => [
         'id' => 'available-layouts',
-        'title' => '2. Daftar Layout Tersedia',
-        'desc' => 'Daftar ini dimuat secara dinamis dari `resources/views/components/docs/layouts/*.blade.php` (saat ini tersedia :count layout). Layout baru yang Anda tambahkan akan otomatis tampil beserta `<vibe:preview>`.',
+        'title' => '2. Daftar Layout Bawaan Tersedia',
+        'desc' => 'Jelajahi seluruh :count shell bawaan Vibe UI (`resources/views/components/docs/layouts/*.blade.php`) lengkap dengan preview responsif terang/gelap serta source code Blade/CSS/JS.',
         'preview_demo' => 'Buka Demo Live',
         'empty_title' => 'Belum ada layout terdaftar',
         'auto_preview_hint' => 'Preview live otomatis untuk layout baru `.layout-:slug`.',

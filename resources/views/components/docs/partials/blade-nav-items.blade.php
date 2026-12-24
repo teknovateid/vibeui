@@ -45,6 +45,17 @@
             {{ __('docs/sidebar.nav.layouts') }}
         </vibe:nav.item>
 
+        <!-- Creating Pages -->
+        <vibe:nav.item wire:navigate.hover href="{{ route('docs.pages.index') }}" :active="request()->routeIs('docs.pages.*')">
+            <x-slot:icon>
+                <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                    <path d="M14 2v6h6M8 13h8M8 17h5" />
+                </svg>
+            </x-slot:icon>
+            {{ __('docs/sidebar.nav.pages') }}
+        </vibe:nav.item>
+
         <!-- Design System (Color Rules) -->
         <vibe:nav.item wire:navigate.hover href="{{ route('docs.design-system.index') }}" :active="request()->routeIs('docs.design-system.*')">
             <x-slot:icon>

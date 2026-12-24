@@ -1,3 +1,4 @@
+'use client';
 import { VibeMotion } from "../lib/motion-engine.js";
 import "../lib/motion.js";
 import * as React$1 from "react";

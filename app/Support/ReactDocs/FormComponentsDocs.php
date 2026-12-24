@@ -2621,7 +2621,7 @@ TSX,
                                 'titleKey' => 'components.select.sections.remote.cli_title',
                                 'language' => 'bash',
                                 'maxHeight' => '380px',
-                                'code' => 'npx vibeui add select-remote',
+                                'code' => 'npx vibe add select-remote',
                             ],
                             [
                                 'id' => 'remote-backend-api',

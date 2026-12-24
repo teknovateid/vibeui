@@ -1,3 +1,4 @@
+'use client';
 import { cn } from "../lib/cn.js";
 import { generateQrMatrix } from "../lib/qrcode-engine.js";
 import { Button } from "./Button.js";
