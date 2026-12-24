@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { syncRootAttributes } from '../layouts/core.js';
 import { VibeModalCore } from '../modal.js';
 import {
     MOTION_EASE,
@@ -28,6 +29,7 @@ describe('VibeMotion engine', () => {
     afterEach(() => {
         destroyVibeMotion();
         unregisterMotion('custom-test-pop');
+        document.documentElement.className = '';
         vi.restoreAllMocks();
     });
 
@@ -560,6 +562,70 @@ describe('VibeMotion engine', () => {
             } else {
                 Element.prototype.animate = originalAnimate;
             }
+        }
+    });
+
+    it('clears html.vibe-page-pending synchronously when animatePage runs or page motion is disabled', () => {
+        document.body.innerHTML = `
+            <main>
+                <div id="docs-content">
+                    <header>Hero</header>
+                </div>
+            </main>
+        `;
+
+        const originalAnimate = Element.prototype.animate;
+        Element.prototype.animate = vi.fn().mockImplementation(() => ({
+            finished: Promise.resolve(),
+            cancel: vi.fn(),
+            pause: vi.fn(),
+            play: vi.fn(),
+        })) as unknown as typeof Element.prototype.animate;
+
+        try {
+            document.documentElement.classList.add('vibe-page-pending');
+            VibeMotion.animatePage(document, { deferFrame: false });
+            expect(document.documentElement.classList.contains('vibe-page-pending')).toBe(false);
+
+            document.documentElement.classList.add('vibe-page-pending');
+            VibeMotion.configure({ page: false });
+            VibeMotion.animatePage(document, { force: true, deferFrame: false });
+            expect(document.documentElement.classList.contains('vibe-page-pending')).toBe(false);
+        } finally {
+            VibeMotion.configure({ enabled: null, page: null, feel: null, preset: null });
+            destroyVibeMotion();
+            if (originalAnimate === undefined) {
+                delete (Element.prototype as unknown as { animate?: unknown }).animate;
+            } else {
+                Element.prototype.animate = originalAnimate;
+            }
+        }
+    });
+
+    it('keeps layout classes on html across repeated syncRootAttributes calls without flipping layout-changed to null', () => {
+        document.body.innerHTML = `
+            <div class="layout-root layout-sidebar layout-group-panel shell-inset sidebar-state-expanded">
+                <main>Content</main>
+            </div>
+        `;
+
+        const events: Array<{ previous: string | null; current: string | null }> = [];
+        const handler = (e: Event) => {
+            events.push((e as CustomEvent).detail);
+        };
+        window.addEventListener('vibe:layout-changed', handler);
+
+        try {
+            syncRootAttributes();
+            syncRootAttributes();
+            syncRootAttributes();
+
+            expect(document.documentElement.classList.contains('layout-sidebar')).toBe(true);
+            expect(document.documentElement.classList.contains('shell-inset')).toBe(true);
+            expect(document.documentElement.classList.contains('sidebar-state-expanded')).toBe(true);
+            expect(events).toEqual([{ previous: null, current: 'layout-sidebar' }]);
+        } finally {
+            window.removeEventListener('vibe:layout-changed', handler);
         }
     });
 });

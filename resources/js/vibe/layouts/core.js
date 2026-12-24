@@ -6,7 +6,7 @@
 
 const ROOT_STATE_CLASS_PREFIXES = ['layout-', 'layout-group-', 'panel-', 'shell-', 'sidebar-state-'];
 
-const getRootShell = () => document.querySelector('.layout-root, .layout-sidebar, .layout-sidebar-classic, .layout-topbar, .layout-auth-card, .layout-auth-simple, .layout-auth-split');
+const getRootShell = () => document.body?.querySelector('.layout-root, .layout-sidebar, .layout-sidebar-classic, .layout-topbar, .layout-auth-card, .layout-auth-simple, .layout-auth-split') ?? null;
 
 const extractLayoutClass = (el) => Array.from(el?.classList || []).find((cls) => cls.startsWith('layout-') && !cls.startsWith('layout-group-') && cls !== 'layout-root' && cls !== 'layout-header') || '';
 
@@ -257,7 +257,7 @@ export function vibeLayoutShell(config = {}) {
 }
 
 export function syncSidebarLayoutState(layoutSelector) {
-    const shell = document.querySelector(layoutSelector);
+    const shell = document.body?.querySelector(layoutSelector) ?? null;
     if (!shell) return;
 
     const sidebarId = shell.getAttribute('vibe:sidebar:id') || 'sidebar-menu';

@@ -1117,6 +1117,7 @@ export function destroyVibeMotion() {
     initializedElements = new WeakSet();
     initializedStaggerElements = new WeakSet();
     activePageBlocks = new WeakSet();
+    clearPagePending();
 }
 
 function buildPageEntranceWaapi(presetName, feelName, el) {
@@ -1301,20 +1302,32 @@ function animatePageBlockNative(el, presetName, feelName, delaySec = 0) {
     return ctrl;
 }
 
+const clearPagePending = () => {
+    if (typeof document !== 'undefined') {
+        document.documentElement?.classList?.remove('vibe-page-pending');
+    }
+};
+
 export function animatePage(
     root = typeof document !== 'undefined' ? document : null,
     { force = false, deferFrame = false } = {},
 ) {
     if (typeof window === 'undefined' || !root || !isPageMotionEnabled()) {
+        clearPagePending();
         return () => {};
     }
     if (typeof Element === 'undefined' || typeof Element.prototype.animate !== 'function') {
+        clearPagePending();
         return () => {};
     }
 
     const scopeEl = root.nodeType === 9 ? root.body : root;
-    if (!scopeEl) return () => {};
+    if (!scopeEl) {
+        clearPagePending();
+        return () => {};
+    }
     if (scopeEl.closest?.('[vibe\\:motion\\:page="false"], [data-vibe-no-page-motion]')) {
+        clearPagePending();
         return () => {};
     }
 
@@ -1327,6 +1340,7 @@ export function animatePage(
           || scopeEl.querySelector?.('main');
 
     if (!mainContainer || mainContainer.closest?.('[vibe\\:motion\\:page="false"], [data-vibe-no-page-motion]')) {
+        clearPagePending();
         return () => {};
     }
 
@@ -1375,7 +1389,10 @@ export function animatePage(
         candidateBlocks.push(siblingAside);
     }
 
-    if (candidateBlocks.length === 0) return () => {};
+    if (candidateBlocks.length === 0) {
+        clearPagePending();
+        return () => {};
+    }
 
     if (force) {
         for (const cleanup of Array.from(activePageCleanups)) {
@@ -1436,6 +1453,7 @@ export function animatePage(
             });
         } finally {
             clearPreHide();
+            clearPagePending();
         }
     };
 
@@ -1548,6 +1566,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const boot = () => {
         syncMotionHtmlClasses();
         initVibeMotion(document);
+        animatePage(document, { deferFrame: false });
+        clearPagePending();
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot, { once: true });
