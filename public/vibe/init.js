@@ -242,6 +242,31 @@
             root.classList.toggle('vibe-no-page-motion', activeMotionTokens.motionPage === false);
         }
 
+        if ('onpagereveal' in window && !window.__vibePageRevealBound) {
+            window.__vibePageRevealBound = true;
+            window.addEventListener('pagereveal', function (event) {
+                if (!event || !event.viewTransition) return;
+                var navType = window.navigation && window.navigation.activation
+                    ? window.navigation.activation.navigationType
+                    : null;
+                if (!navType && typeof performance !== 'undefined' && performance.getEntriesByType) {
+                    var navEntries = performance.getEntriesByType('navigation');
+                    navType = navEntries && navEntries[0] ? navEntries[0].type : null;
+                }
+                if (navType === 'reload') {
+                    event.viewTransition.skipTransition();
+                }
+            });
+        }
+
+        var prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (!prefersReducedMotion && !root.classList.contains('vibe-reduce-motion') && !root.classList.contains('vibe-no-page-motion')) {
+            root.classList.add('vibe-page-pending');
+            setTimeout(function () {
+                root.classList.remove('vibe-page-pending');
+            }, 900);
+        }
+
         // Prevent Alpine / Livewire wire:navigate from stripping the active theme class
         if (!window.__vibe_remove_attr_patched__) {
             window.__vibe_remove_attr_patched__ = true;

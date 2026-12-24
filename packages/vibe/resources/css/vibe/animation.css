@@ -392,6 +392,10 @@
     .vibe-motion-managed {
         animation-name: none !important;
     }
+
+    html.vibe-page-pending:not(.vibe-reduce-motion):not(.vibe-no-page-motion) body:not(:has(#vibe-react-docs-root)) :is(#docs-content, .auth-container, main > .main-container) {
+        opacity: 0.001;
+    }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────

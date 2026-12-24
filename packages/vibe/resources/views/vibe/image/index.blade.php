@@ -192,16 +192,16 @@
 @endif
 
 <figure {{ $figureAttributes->twMerge(['class' => $figureBaseClasses]) }} x-data="{
-    loaded: false,
+    loaded: Boolean($el.querySelector('img:not(.vibe-image-fallback)')?.dataset?.vibeLoaded === '1' || ($el.querySelector('img:not(.vibe-image-fallback)')?.complete && $el.querySelector('img:not(.vibe-image-fallback)')?.naturalWidth > 0)),
     error: {{ $hasSrc ? 'false' : 'true' }},
     init() {
-        if (this.$refs.img) {
-            if (this.$refs.img.complete) {
-                if (this.$refs.img.naturalWidth > 0) {
-                    this.loaded = true;
-                } else {
-                    this.error = true;
-                }
+        const img = this.$refs.img;
+        if (img) {
+            if (img.dataset.vibeLoaded === '1' || (img.complete && img.naturalWidth > 0)) {
+                this.loaded = true;
+                img.classList.remove('opacity-0');
+            } else if (img.complete && img.getAttribute('loading') !== 'lazy') {
+                this.error = true;
             }
         }
     }
@@ -287,12 +287,12 @@
                 loading="{{ $loadingMode }}"
                 decoding="{{ $decoding }}"
                 @if ($fetchPriority) fetchpriority="{{ $fetchPriority }}" @endif
-                x-on:load="loaded = true"
+                x-on:load="loaded = true; $el.classList.remove('opacity-0')"
                 x-on:error="error = true"
-                onload="const sk=this.parentElement.querySelector('.vibe-image-skeleton');if(sk)sk.style.display='none';"
-                onerror="this.style.display='none';const fb=this.parentElement.querySelector('.vibe-image-fallback');if(fb)fb.style.display='';"
+                onload="this.dataset.vibeLoaded='1';this.classList.remove('opacity-0');const sk=this.parentElement.querySelector('.vibe-image-skeleton');if(sk)sk.style.display='none';"
+                onerror="this.style.display='none';const sk=this.parentElement.querySelector('.vibe-image-skeleton');if(sk)sk.style.display='none';const fb=this.parentElement.querySelector('.vibe-image-fallback');if(fb)fb.style.display='';"
                 :class="loaded ? 'opacity-100' : 'opacity-0'"
-                class="{{ $hasAspect ? 'absolute inset-0 ' : '' }}{{ $imgClass }} transition-opacity duration-300"
+                class="{{ $hasAspect ? 'absolute inset-0 ' : '' }}{{ ($skeleton && $hasSrc) ? 'opacity-0 ' : '' }}{{ $imgClass }} transition-opacity duration-300"
             />
         @endif
     </div>

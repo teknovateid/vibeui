@@ -8,7 +8,7 @@ import { registerLayoutHook, syncSidebarLayoutState } from './core';
 function syncMainScrollbarOffset() {
     if (typeof document === 'undefined') return;
 
-    document.querySelectorAll('.layout-sidebar').forEach((root) => {
+    (document.body?.querySelectorAll('.layout-sidebar') || []).forEach((root) => {
         if (root._vibeScrollbarSyncCleanup) {
             root._vibeScrollbarSyncCleanup();
         }
@@ -51,7 +51,7 @@ function syncMainScrollbarOffset() {
 if (typeof document !== 'undefined' && !window.__vibeSidebarScrollbarCleanup) {
     window.__vibeSidebarScrollbarCleanup = true;
     document.addEventListener('livewire:navigating', () => {
-        document.querySelectorAll('.layout-sidebar').forEach((root) => {
+        (document.body?.querySelectorAll('.layout-sidebar') || []).forEach((root) => {
             root._vibeScrollbarSyncCleanup?.();
         });
     });

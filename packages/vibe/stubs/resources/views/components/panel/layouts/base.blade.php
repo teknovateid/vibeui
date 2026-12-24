@@ -75,7 +75,6 @@
         @if ($sidebarId) vibe:sidebar:id="{{ $sidebarId }}" @endif
         @if ($cssVarsStyle !== '') style="{{ $cssVarsStyle }}" @endif
         x-data="{!! $shellXDataExpr !!}"
-        x-init="init()"
         @open-sheet.window="handleSheetEvent('open', $event.detail)"
         @close-sheet.window="handleSheetEvent('close', $event.detail)"
         @toggle-sheet.window="handleSheetEvent('toggle', $event.detail)"
