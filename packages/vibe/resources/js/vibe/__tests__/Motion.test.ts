@@ -511,4 +511,55 @@ describe('VibeMotion engine', () => {
             }
         }
     });
+
+    it('runs auto animatePage only after livewire:navigating precedes livewire:navigated', async () => {
+        document.body.innerHTML = `
+            <main>
+                <div id="docs-content">
+                    <header>Hero</header>
+                    <section>Section 1</section>
+                </div>
+            </main>
+        `;
+
+        const animatedEls: Element[] = [];
+        const originalAnimate = Element.prototype.animate;
+        Element.prototype.animate = vi.fn().mockImplementation(function (this: Element) {
+            animatedEls.push(this);
+            return {
+                finished: Promise.resolve(),
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+            };
+        }) as unknown as typeof Element.prototype.animate;
+
+        vi.useFakeTimers();
+
+        try {
+            const header = document.querySelector('header') as HTMLElement;
+
+            // Initial livewire:navigated (or refresh) without livewire:navigating must not hide or animate blocks
+            document.dispatchEvent(new Event('livewire:navigated'));
+            expect(header.style.opacity).toBe('');
+            await vi.advanceTimersByTimeAsync(80);
+            expect(animatedEls.length).toBe(0);
+
+            // Real SPA navigation (livewire:navigating -> livewire:navigated) triggers animatePage
+            document.dispatchEvent(new Event('livewire:navigating'));
+            document.dispatchEvent(new Event('livewire:navigated'));
+            expect(header.style.opacity).toBe('0.001');
+            await vi.advanceTimersByTimeAsync(80);
+            expect(header.style.opacity).toBe('');
+            expect(animatedEls).toContain(header);
+        } finally {
+            destroyVibeMotion();
+            vi.useRealTimers();
+            if (originalAnimate === undefined) {
+                delete (Element.prototype as unknown as { animate?: unknown }).animate;
+            } else {
+                Element.prototype.animate = originalAnimate;
+            }
+        }
+    });
 });

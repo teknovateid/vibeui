@@ -1548,7 +1548,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const boot = () => {
         syncMotionHtmlClasses();
         initVibeMotion(document);
-        animatePage(document, { deferFrame: true });
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot, { once: true });
@@ -1558,11 +1557,19 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     if (!window.__vibeMotionLifecycleBound) {
         window.__vibeMotionLifecycleBound = true;
-        document.addEventListener('livewire:navigating', () => destroyVibeMotion());
+        let pendingSpaNavigation = false;
+
+        document.addEventListener('livewire:navigating', () => {
+            pendingSpaNavigation = true;
+            destroyVibeMotion();
+        });
         document.addEventListener('livewire:navigated', () => {
             syncMotionHtmlClasses();
             initVibeMotion(document);
-            animatePage(document, { deferFrame: true });
+            if (pendingSpaNavigation) {
+                pendingSpaNavigation = false;
+                animatePage(document, { deferFrame: true });
+            }
         });
     }
 }
