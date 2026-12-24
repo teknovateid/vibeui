@@ -111,6 +111,11 @@ fs.writeFileSync(
     ].join('\n'),
 );
 
+fs.writeFileSync(
+    path.join(pkgRoot, 'styles.css'),
+    '@import "./styles/index.css";\n',
+);
+
 fs.rmSync(distTarget, { recursive: true, force: true });
 
 await viteBuild({

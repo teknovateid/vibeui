@@ -241,24 +241,82 @@ function getRowSelectionCheckbox(tr: Element): HTMLInputElement | null {
     return tr.querySelector<HTMLInputElement>('td input[type="checkbox"]');
 }
 
-function findScrollContainer(table: HTMLElement): { vertical: HTMLElement | null; horizontal: HTMLElement | null } {
-    let vertical: HTMLElement | null = null;
-    let horizontal: HTMLElement | null = null;
+interface CachedVerticalScroller {
+    el: HTMLElement;
+    top: number;
+    bottom: number;
+}
+
+interface CachedHorizontalScroller {
+    el: HTMLElement;
+    left: number;
+    right: number;
+}
+
+interface CachedScrollContainers {
+    vertical: CachedVerticalScroller | null;
+    horizontal: CachedHorizontalScroller | null;
+    initWinY: number;
+}
+
+function findScrollContainer(table: HTMLElement): CachedScrollContainers {
+    let vertical: CachedVerticalScroller | null = null;
+    let horizontal: CachedHorizontalScroller | null = null;
     let current = table.parentElement;
 
     while (current && current !== document.body && current !== document.documentElement) {
         const style = window.getComputedStyle(current);
-        if (!horizontal && /(auto|scroll)/.test(style.overflowX) && current.scrollWidth > current.clientWidth + 1) {
-            horizontal = current;
-        }
-        if (!vertical && /(auto|scroll)/.test(style.overflowY) && current.scrollHeight > current.clientHeight + 1) {
-            vertical = current;
+        const canH = !horizontal && /(auto|scroll)/.test(style.overflowX) && current.scrollWidth > current.clientWidth + 1;
+        const canV = !vertical && /(auto|scroll)/.test(style.overflowY) && current.scrollHeight > current.clientHeight + 1;
+        if (canH || canV) {
+            const rect = current.getBoundingClientRect();
+            if (canH) {
+                horizontal = { el: current, left: rect.left, right: rect.right };
+            }
+            if (canV) {
+                vertical = { el: current, top: rect.top, bottom: rect.bottom };
+            }
         }
         if (vertical && horizontal) break;
         current = current.parentElement;
     }
 
-    return { vertical, horizontal };
+    const initWinY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    return { vertical, horizontal, initWinY };
+}
+
+function isNearScrollEdge(
+    clientX: number,
+    clientY: number,
+    scrollContainers: CachedScrollContainers,
+    vh: number,
+): boolean {
+    const curWinY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    const winOffsetY = curWinY - scrollContainers.initWinY;
+    const { vertical, horizontal } = scrollContainers;
+
+    if (vertical) {
+        const vTop = vertical.top - winOffsetY;
+        const vBot = vertical.bottom - winOffsetY;
+        const span = vBot - vTop;
+        if (span > 0) {
+            const edgeY = Math.min(64, Math.max(24, span * 0.16));
+            if (clientY < vTop + edgeY || clientY > vBot - edgeY) return true;
+        }
+    } else if (vh > 0) {
+        const edgeY = 72;
+        if (clientY < edgeY || clientY > vh - edgeY) return true;
+    }
+
+    if (horizontal) {
+        const span = horizontal.right - horizontal.left;
+        if (span > 0) {
+            const edgeX = Math.min(56, Math.max(20, span * 0.12));
+            if (clientX < horizontal.left + edgeX || clientX > horizontal.right - edgeX) return true;
+        }
+    }
+
+    return false;
 }
 
 interface CachedRowEntry {
@@ -382,7 +440,7 @@ export function useShiftDragRowSelection({
             baseKeys: Set<string>;
             rowEntries: CachedRowEntry[];
             trToIdx: Map<HTMLTableRowElement, number>;
-            scrollContainers: { vertical: HTMLElement | null; horizontal: HTMLElement | null };
+            scrollContainers: CachedScrollContainers;
             startX: number;
             startY: number;
             clientX: number;
@@ -396,8 +454,12 @@ export function useShiftDragRowSelection({
         let pillSize = { w: 156, h: 30 };
         let lastPillText = '';
         let rafScrollId: number | null = null;
+        let rafMoveId: number | null = null;
+        let rafPillMeasureId: number | null = null;
+        let pendingMove: { x: number; y: number; target: EventTarget | null } | null = null;
         let lastScrollTickAt = 0;
         let suppressNextClick = false;
+        let dragListenersAttached = false;
 
         const syncShiftReadyCursor = () => {
             const next = shiftKeyDown && pointerInsideTable && !dragState && !hasOpenBlockingOverlay();
@@ -408,6 +470,10 @@ export function useShiftDragRowSelection({
         };
 
         const removePill = () => {
+            if (rafPillMeasureId !== null) {
+                cancelAnimationFrame(rafPillMeasureId);
+                rafPillMeasureId = null;
+            }
             lastPillText = '';
             if (pillEl) {
                 pillEl.remove();
@@ -441,11 +507,20 @@ export function useShiftDragRowSelection({
                 pillEl!.textContent = labelText;
                 lastPillText = labelText;
                 if (created) {
-                    const rect = pillEl!.getBoundingClientRect();
-                    pillSize = {
-                        w: rect.width || 156,
-                        h: rect.height || 30,
-                    };
+                    pillSize = { w: 156, h: 30 };
+                    if (typeof requestAnimationFrame === 'function' && rafPillMeasureId === null) {
+                        const elRef = pillEl!;
+                        rafPillMeasureId = requestAnimationFrame(() => {
+                            rafPillMeasureId = null;
+                            if (!pillEl || pillEl !== elRef || !dragState) return;
+                            const rect = elRef.getBoundingClientRect();
+                            pillSize = {
+                                w: rect.width || 156,
+                                h: rect.height || 30,
+                            };
+                            positionPill(dragState.clientX, dragState.clientY);
+                        });
+                    }
                 }
             }
             positionPill(x, y);
@@ -473,7 +548,7 @@ export function useShiftDragRowSelection({
                 entry.tr.classList.toggle('vibe-row-drag-selecting', inRange && selectMode);
                 entry.tr.classList.toggle('vibe-row-drag-deselecting', inRange && !selectMode);
                 entry.tr.classList.toggle('is-selected', previewSelected);
-                if (entry.cb) {
+                if (entry.cb && entry.cb.checked !== previewSelected) {
                     entry.cb.checked = previewSelected;
                 }
             }
@@ -489,7 +564,7 @@ export function useShiftDragRowSelection({
                 entry.tr.classList.remove('vibe-row-drag-selecting', 'vibe-row-drag-deselecting');
                 if (revertSelection) {
                     entry.tr.classList.toggle('is-selected', entry.wasSelected);
-                    if (entry.cb) {
+                    if (entry.cb && entry.cb.checked !== entry.wasSelected) {
                         entry.cb.checked = entry.wasSelected;
                     }
                 }
@@ -501,23 +576,32 @@ export function useShiftDragRowSelection({
                 cancelAnimationFrame(rafScrollId);
                 rafScrollId = null;
             }
+            if (rafMoveId !== null) {
+                cancelAnimationFrame(rafMoveId);
+                rafMoveId = null;
+            }
+            pendingMove = null;
             lastScrollTickAt = 0;
+        };
+
+        const resolveHoverEntry = (clientY: number, eventTarget: EventTarget | null, activeState: NonNullable<typeof dragState>) => {
+            let hitEntry: CachedRowEntry | null = null;
+            const directTr = (eventTarget as Element | null)?.closest?.('tr[data-row-pk]') as HTMLTableRowElement | null;
+            if (directTr) {
+                const idx = activeState.trToIdx.get(directTr);
+                if (idx !== undefined) {
+                    hitEntry = activeState.rowEntries[idx] ?? null;
+                }
+            }
+            if (!hitEntry) {
+                hitEntry = binarySearchCachedRowByY(activeState.rowEntries, clientY);
+            }
+            return hitEntry;
         };
 
         const updateFromCoordinates = (clientX: number, clientY: number, eventTarget: EventTarget | null = null) => {
             if (!dragState) return;
-            let hitEntry: CachedRowEntry | null = null;
-            const directTr = (eventTarget as Element | null)?.closest?.('tr[data-row-pk]') as HTMLTableRowElement | null;
-            if (directTr) {
-                const idx = dragState.trToIdx.get(directTr);
-                if (idx !== undefined) {
-                    hitEntry = dragState.rowEntries[idx] ?? null;
-                }
-            }
-            if (!hitEntry) {
-                hitEntry = binarySearchCachedRowByY(dragState.rowEntries, clientY);
-            }
-
+            const hitEntry = resolveHoverEntry(clientY, eventTarget, dragState);
             const hoverIdx = hitEntry ? hitEntry.idx : dragState.hoverIdx;
             if (dragState.started) {
                 if (hoverIdx !== dragState.hoverIdx || dragState.prevMinIdx === null) {
@@ -528,32 +612,45 @@ export function useShiftDragRowSelection({
             }
         };
 
+        const maybeScheduleAutoScroll = (clientX: number, clientY: number) => {
+            if (!dragState || !dragState.started || rafScrollId !== null || typeof requestAnimationFrame !== 'function') {
+                return;
+            }
+            const vh = window.innerHeight || 768;
+            if (isNearScrollEdge(clientX, clientY, dragState.scrollContainers, vh)) {
+                rafScrollId = requestAnimationFrame(tickAutoScroll);
+            }
+        };
+
         const tickAutoScroll = (now: number) => {
+            rafScrollId = null;
             if (!dragState || !dragState.started) {
-                stopAutoScroll();
+                lastScrollTickAt = 0;
                 return;
             }
             const dt = lastScrollTickAt ? Math.min(0.05, (now - lastScrollTickAt) / 1000) : 0.016;
             lastScrollTickAt = now;
-            const vw = window.innerWidth || 1024;
             const vh = window.innerHeight || 768;
+            const curWinY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+            const winOffsetY = curWinY - dragState.scrollContainers.initWinY;
             const { vertical, horizontal } = dragState.scrollContainers;
 
             let scrolled = false;
 
             if (vertical) {
-                const vRect = vertical.getBoundingClientRect();
-                const edgeY = Math.min(64, Math.max(24, vRect.height * 0.16));
-                if (dragState.clientY < vRect.top + edgeY) {
-                    const ratio = Math.min(1, (vRect.top + edgeY - dragState.clientY) / edgeY);
-                    const prev = vertical.scrollTop;
-                    vertical.scrollTop -= ratio * 850 * dt;
-                    if (vertical.scrollTop !== prev) scrolled = true;
-                } else if (dragState.clientY > vRect.bottom - edgeY) {
-                    const ratio = Math.min(1, (dragState.clientY - (vRect.bottom - edgeY)) / edgeY);
-                    const prev = vertical.scrollTop;
-                    vertical.scrollTop += ratio * 850 * dt;
-                    if (vertical.scrollTop !== prev) scrolled = true;
+                const vTop = vertical.top - winOffsetY;
+                const vBot = vertical.bottom - winOffsetY;
+                const edgeY = Math.min(64, Math.max(24, (vBot - vTop) * 0.16));
+                if (dragState.clientY < vTop + edgeY) {
+                    const ratio = Math.min(1, (vTop + edgeY - dragState.clientY) / edgeY);
+                    const prev = vertical.el.scrollTop;
+                    vertical.el.scrollTop -= ratio * 850 * dt;
+                    if (vertical.el.scrollTop !== prev) scrolled = true;
+                } else if (dragState.clientY > vBot - edgeY) {
+                    const ratio = Math.min(1, (dragState.clientY - (vBot - edgeY)) / edgeY);
+                    const prev = vertical.el.scrollTop;
+                    vertical.el.scrollTop += ratio * 850 * dt;
+                    if (vertical.el.scrollTop !== prev) scrolled = true;
                 }
             } else {
                 const edgeY = 72;
@@ -567,30 +664,55 @@ export function useShiftDragRowSelection({
             }
 
             if (horizontal) {
-                const hRect = horizontal.getBoundingClientRect();
-                const edgeX = Math.min(56, Math.max(20, hRect.width * 0.12));
-                if (dragState.clientX < hRect.left + edgeX) {
-                    const ratio = Math.min(1, (hRect.left + edgeX - dragState.clientX) / edgeX);
-                    const prev = horizontal.scrollLeft;
-                    horizontal.scrollLeft -= ratio * 650 * dt;
-                    if (horizontal.scrollLeft !== prev) scrolled = true;
-                } else if (dragState.clientX > hRect.right - edgeX) {
-                    const ratio = Math.min(1, (dragState.clientX - (hRect.right - edgeX)) / edgeX);
-                    const prev = horizontal.scrollLeft;
-                    horizontal.scrollLeft += ratio * 650 * dt;
-                    if (horizontal.scrollLeft !== prev) scrolled = true;
+                const edgeX = Math.min(56, Math.max(20, (horizontal.right - horizontal.left) * 0.12));
+                if (dragState.clientX < horizontal.left + edgeX) {
+                    const ratio = Math.min(1, (horizontal.left + edgeX - dragState.clientX) / edgeX);
+                    const prev = horizontal.el.scrollLeft;
+                    horizontal.el.scrollLeft -= ratio * 650 * dt;
+                    if (horizontal.el.scrollLeft !== prev) scrolled = true;
+                } else if (dragState.clientX > horizontal.right - edgeX) {
+                    const ratio = Math.min(1, (dragState.clientX - (horizontal.right - edgeX)) / edgeX);
+                    const prev = horizontal.el.scrollLeft;
+                    horizontal.el.scrollLeft += ratio * 650 * dt;
+                    if (horizontal.el.scrollLeft !== prev) scrolled = true;
                 }
             }
 
             if (scrolled) {
                 updateFromCoordinates(dragState.clientX, dragState.clientY, null);
+                rafScrollId = requestAnimationFrame(tickAutoScroll);
+            } else {
+                lastScrollTickAt = 0;
             }
-            rafScrollId = requestAnimationFrame(tickAutoScroll);
+        };
+
+        const detachDragListeners = () => {
+            if (!dragListenersAttached) return;
+            dragListenersAttached = false;
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('wheel', onWheelCapture, { capture: true });
+            document.removeEventListener('mouseup', onMouseUp);
+        };
+
+        const attachDragListeners = () => {
+            if (dragListenersAttached) return;
+            dragListenersAttached = true;
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('wheel', onWheelCapture, { capture: true, passive: true });
+            document.addEventListener('mouseup', onMouseUp);
         };
 
         const finishDrag = (commit: boolean) => {
-            stopAutoScroll();
+            detachDragListeners();
             const active = dragState;
+            if (commit && active && active.started && pendingMove) {
+                const hitEntry = resolveHoverEntry(pendingMove.y, pendingMove.target, active);
+                if (hitEntry) {
+                    active.hoverIdx = hitEntry.idx;
+                    active.targetKey = hitEntry.key;
+                }
+            }
+            stopAutoScroll();
             dragState = null;
             if (active?.pillTimerId) {
                 window.clearTimeout(active.pillTimerId);
@@ -716,6 +838,8 @@ export function useShiftDragRowSelection({
                 pillTimerId: null,
             };
 
+            attachDragListeners();
+
             if (!startedOnCheckbox) {
                 table.classList.add('vibe-table-drag-selecting');
                 document.body.classList.add('vibe-body-drag-selecting');
@@ -725,21 +849,33 @@ export function useShiftDragRowSelection({
                         dragState.pillReady = true;
                         applyDeltaDomPreview(dragState.hoverIdx);
                         syncPill(dragState.selectMode, 1, dragState.clientX, dragState.clientY);
-                        rafScrollId = requestAnimationFrame(tickAutoScroll);
+                        maybeScheduleAutoScroll(dragState.clientX, dragState.clientY);
                     }
                 }, PILL_SHOW_DELAY_MS);
             }
             syncShiftReadyCursor();
         };
 
-        const onMouseMove = (event: MouseEvent) => {
-            if (!dragState) {
-                if (shiftKeyDown !== event.shiftKey) {
-                    shiftKeyDown = event.shiftKey;
-                    syncShiftReadyCursor();
+        const processPointerMove = (clientX: number, clientY: number, target: EventTarget | null) => {
+            if (!dragState || !dragState.started) return;
+            updateFromCoordinates(clientX, clientY, target);
+            maybeScheduleAutoScroll(clientX, clientY);
+        };
+
+        const scheduleMoveFlush = () => {
+            if (rafMoveId !== null || typeof requestAnimationFrame !== 'function') return;
+            rafMoveId = requestAnimationFrame(() => {
+                rafMoveId = null;
+                const next = pendingMove;
+                pendingMove = null;
+                if (next && dragState && dragState.started) {
+                    processPointerMove(next.x, next.y, next.target);
                 }
-                return;
-            }
+            });
+        };
+
+        const onMouseMove = (event: MouseEvent) => {
+            if (!dragState) return;
             if ((event.buttons & 1) === 0 && dragState.started) {
                 finishDrag(true);
                 return;
@@ -762,15 +898,27 @@ export function useShiftDragRowSelection({
                 } catch {
                     // ignore
                 }
-                rafScrollId = requestAnimationFrame(tickAutoScroll);
+                processPointerMove(event.clientX, event.clientY, event.target);
+                scheduleMoveFlush();
+                return;
             }
-            if (dragState.started) {
-                updateFromCoordinates(event.clientX, event.clientY, event.target);
+            if (!dragState.started) return;
+
+            if (typeof requestAnimationFrame !== 'function') {
+                processPointerMove(event.clientX, event.clientY, event.target);
+                return;
+            }
+
+            if (rafMoveId === null) {
+                processPointerMove(event.clientX, event.clientY, event.target);
+                scheduleMoveFlush();
+            } else {
+                pendingMove = { x: event.clientX, y: event.clientY, target: event.target };
             }
         };
 
         const onWheelCapture = () => {
-            if (!dragState || !dragState.started) return;
+            if (!dragState || !dragState.started || rafScrollId !== null) return;
             requestAnimationFrame(() => {
                 if (dragState?.started) {
                     updateFromCoordinates(dragState.clientX, dragState.clientY, null);
@@ -808,9 +956,6 @@ export function useShiftDragRowSelection({
         table.addEventListener('mouseenter', onMouseEnter);
         table.addEventListener('mouseleave', onMouseLeave);
         table.addEventListener('mousedown', onMouseDown);
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('wheel', onWheelCapture, { capture: true, passive: true });
-        document.addEventListener('mouseup', onMouseUp);
         table.addEventListener('click', onClickCapture, true);
         window.addEventListener('keydown', onKeyEvent);
         window.addEventListener('keyup', onKeyEvent);
@@ -824,9 +969,6 @@ export function useShiftDragRowSelection({
             table.removeEventListener('mouseenter', onMouseEnter);
             table.removeEventListener('mouseleave', onMouseLeave);
             table.removeEventListener('mousedown', onMouseDown);
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('wheel', onWheelCapture, { capture: true });
-            document.removeEventListener('mouseup', onMouseUp);
             table.removeEventListener('click', onClickCapture, true);
             window.removeEventListener('keydown', onKeyEvent);
             window.removeEventListener('keyup', onKeyEvent);

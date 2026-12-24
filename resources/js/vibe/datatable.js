@@ -1129,10 +1129,6 @@ export function ensureDatatablesReady(root = document) {
                         }
                         return Array.isArray(s.selectedItems) ? s.selectedItems.length : 0;
                     },
-                    isSelected: (_tr, key) => {
-                        const s = resolveScope();
-                        return Array.isArray(s?.selectedItems) && s.selectedItems.map(String).includes(String(key));
-                    },
                     clearAllSelection: () => {
                         const s = resolveScope();
                         if (!s) return;
@@ -1144,7 +1140,7 @@ export function ensureDatatablesReady(root = document) {
                         }
                         dtTable.querySelectorAll('tbody > tr[rowpk]').forEach((tr) => {
                             const cb = getRowCheckbox(tr);
-                            if (cb) cb.checked = false;
+                            if (cb && cb.checked) cb.checked = false;
                         });
                     },
                     applyPreview: (tr, previewSelected) => {
@@ -1153,13 +1149,19 @@ export function ensureDatatablesReady(root = document) {
                         if (!('_vibePreDragChecked' in cb)) {
                             cb._vibePreDragChecked = cb.checked;
                         }
-                        cb.checked = Boolean(previewSelected);
+                        const nextChecked = Boolean(previewSelected);
+                        if (cb.checked !== nextChecked) {
+                            cb.checked = nextChecked;
+                        }
                     },
                     clearPreview: (tr, { commit = false } = {}) => {
                         const cb = getRowCheckbox(tr);
                         if (!cb || !('_vibePreDragChecked' in cb)) return;
                         if (!commit) {
-                            cb.checked = Boolean(cb._vibePreDragChecked);
+                            const prevChecked = Boolean(cb._vibePreDragChecked);
+                            if (cb.checked !== prevChecked) {
+                                cb.checked = prevChecked;
+                            }
                         }
                         delete cb._vibePreDragChecked;
                     },
@@ -1168,7 +1170,11 @@ export function ensureDatatablesReady(root = document) {
                         if (!s) return;
                         meta?.rowEntries?.forEach((entry) => {
                             const cb = getRowCheckbox(entry.tr);
-                            if (cb) cb.checked = nextKeys.has(entry.key);
+                            if (!cb) return;
+                            const shouldSelect = nextKeys.has(entry.key);
+                            if (cb.checked !== shouldSelect) {
+                                cb.checked = shouldSelect;
+                            }
                         });
                         s.selectedItems = Array.from(nextKeys);
                         if (meta?.deselectedAny) {

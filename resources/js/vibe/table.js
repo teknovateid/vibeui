@@ -15,6 +15,7 @@ const SELECTED_ROW_CLASSES = [
 ];
 
 const boundSelectableChangeTables = new WeakSet();
+const tableRowCheckboxCache = new WeakMap();
 const boundResizableTables = new WeakSet();
 const boundRowReorderTables = new WeakSet();
 const boundColReorderTables = new WeakSet();
@@ -1085,11 +1086,21 @@ function getSelectableTableRows(tableEl) {
 }
 
 function getRowSelectionCheckbox(row) {
-    const checkboxes = row?.querySelectorAll?.('input[type="checkbox"]') || [];
-    for (const cb of checkboxes) {
-        if (!cb.closest('[vibe\\:editable]')) return cb;
+    if (!row) return null;
+    const cached = tableRowCheckboxCache.get(row);
+    if (cached !== undefined && (cached === null || cached.isConnected !== false)) {
+        return cached;
     }
-    return null;
+    const checkboxes = row.querySelectorAll?.('input[type="checkbox"]') || [];
+    let resolved = null;
+    for (const cb of checkboxes) {
+        if (!cb.closest('[vibe\\:editable]')) {
+            resolved = cb;
+            break;
+        }
+    }
+    tableRowCheckboxCache.set(row, resolved);
+    return resolved;
 }
 
 function getRowSelectionKey(row, index) {
@@ -1117,25 +1128,11 @@ function applyRowSelectedVisual(row, selected, { syncCheckbox = true } = {}) {
     }
 }
 
-function syncSelectableTableState(tableEl, { announce = true, emit = true } = {}) {
-    const rows = getSelectableTableRows(tableEl);
-    const selectedRows = [];
-    const values = [];
-
-    rows.forEach((row, idx) => {
-        const selected = isRowCurrentlySelected(row);
-        SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, selected));
-        row.setAttribute('aria-selected', selected ? 'true' : 'false');
-        if (selected) {
-            selectedRows.push(row);
-            values.push(getRowSelectionKey(row, idx));
-        }
-    });
-
+function finalizeSelectableTableMetadata(tableEl, selectedRows, values, totalCount, { announce = true, emit = true } = {}) {
     const selectAllBox = tableEl.querySelector('thead input[type="checkbox"][vibe\\:table\\:select-all], thead input[type="checkbox"]');
-    if (selectAllBox && selectAllBox.closest('table') === tableEl && rows.length > 0) {
-        selectAllBox.checked = selectedRows.length > 0 && selectedRows.length === rows.length;
-        selectAllBox.indeterminate = selectedRows.length > 0 && selectedRows.length < rows.length;
+    if (selectAllBox && selectAllBox.closest('table') === tableEl && totalCount > 0) {
+        selectAllBox.checked = selectedRows.length > 0 && selectedRows.length === totalCount;
+        selectAllBox.indeterminate = selectedRows.length > 0 && selectedRows.length < totalCount;
     }
 
     if (announce) {
@@ -1159,6 +1156,29 @@ function syncSelectableTableState(tableEl, { announce = true, emit = true } = {}
             },
         }));
     }
+}
+
+function syncSelectableTableState(tableEl, { announce = true, emit = true } = {}) {
+    const rows = getSelectableTableRows(tableEl);
+    const selectedRows = [];
+    const values = [];
+
+    rows.forEach((row, idx) => {
+        const selected = isRowCurrentlySelected(row);
+        if (row.classList.contains('is-selected') !== selected) {
+            SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, selected));
+        }
+        const nextAria = selected ? 'true' : 'false';
+        if (row.getAttribute('aria-selected') !== nextAria) {
+            row.setAttribute('aria-selected', nextAria);
+        }
+        if (selected) {
+            selectedRows.push(row);
+            values.push(getRowSelectionKey(row, idx));
+        }
+    });
+
+    finalizeSelectableTableMetadata(tableEl, selectedRows, values, rows.length, { announce, emit });
 }
 
 export function initSelectableTables(root = document) {
@@ -1227,21 +1247,31 @@ export function initSelectableTables(root = document) {
                     }
                 },
                 applyPreview: (row, previewSelected) => {
-                    SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, Boolean(previewSelected)));
+                    const next = Boolean(previewSelected);
+                    if (row.classList.contains('is-selected') !== next) {
+                        SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, next));
+                    }
                     const cb = getRowSelectionCheckbox(row);
                     if (cb) {
                         if (!('_vibePreDragChecked' in cb)) {
                             cb._vibePreDragChecked = cb.checked;
                         }
-                        cb.checked = Boolean(previewSelected);
+                        if (cb.checked !== next) {
+                            cb.checked = next;
+                        }
                     }
                 },
                 clearPreview: (row, { commit = false } = {}) => {
                     const cb = getRowSelectionCheckbox(row);
                     if (cb && '_vibePreDragChecked' in cb) {
                         if (!commit) {
-                            cb.checked = Boolean(cb._vibePreDragChecked);
-                            SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, Boolean(cb._vibePreDragChecked)));
+                            const prev = Boolean(cb._vibePreDragChecked);
+                            if (cb.checked !== prev) {
+                                cb.checked = prev;
+                            }
+                            if (row.classList.contains('is-selected') !== prev) {
+                                SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, prev));
+                            }
                         }
                         delete cb._vibePreDragChecked;
                     }
@@ -1249,10 +1279,29 @@ export function initSelectableTables(root = document) {
                 commitSelection: (nextKeys, meta) => {
                     syncing = true;
                     try {
+                        const selectedRows = [];
+                        const values = [];
                         meta.rowEntries.forEach((entry) => {
-                            applyRowSelectedVisual(entry.tr, nextKeys.has(entry.key), { syncCheckbox: true });
+                            const row = entry.tr;
+                            const selected = nextKeys.has(entry.key);
+                            if (row.classList.contains('is-selected') !== selected) {
+                                SELECTED_ROW_CLASSES.forEach((cls) => row.classList.toggle(cls, selected));
+                            }
+                            const nextAria = selected ? 'true' : 'false';
+                            if (row.getAttribute('aria-selected') !== nextAria) {
+                                row.setAttribute('aria-selected', nextAria);
+                            }
+                            const cb = getRowSelectionCheckbox(row);
+                            if (cb && cb.checked !== selected) {
+                                cb.checked = selected;
+                                cb.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                            if (selected) {
+                                selectedRows.push(row);
+                                values.push(entry.key);
+                            }
                         });
-                        syncSelectableTableState(tableEl, { announce: true, emit: true });
+                        finalizeSelectableTableMetadata(tableEl, selectedRows, values, meta.rowEntries.length, { announce: true, emit: true });
                     } finally {
                         syncing = false;
                     }

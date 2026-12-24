@@ -556,6 +556,18 @@ flushRaf(50);
 dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 60, clientY: 410 }));
 assert.ok(scrollToCalls >= 1 && lockedTop > 200, `Auto-scroll must succeed via el.scrollTo even when scrollTop setter drops writes (got lockedTop=${lockedTop})`);
 
+// 11) Center-of-table drag (away from scroll edges) must NOT schedule continuous auto-scroll rAF work
+scroller.clientHeight = 320;
+scroller.scrollHeight = 8000;
+scrollerTop = 0;
+rectReadCount = 0;
+bigRows[4].td2.dispatchEvent(new FakeEvent('mousedown', { shiftKey: true, button: 0, clientX: 60, clientY: 200, bubbles: true }));
+dispatchWin(new FakeEvent('mousemove', { shiftKey: true, buttons: 1, clientX: 60, clientY: 260, target: bigRows[5].td2 }));
+flushRaf(16);
+assert.equal(rafQueue.size, 0, 'Center-of-table drag away from edges must leave zero pending auto-scroll rAF frames');
+assert.equal(rectReadCount, 0, 'Direct row target lookup in center drag must not read row rects via binary search');
+dispatchWin(new FakeEvent('mouseup', { shiftKey: true, button: 0, clientX: 60, clientY: 260 }));
+
 console.log('table.js Shift+Drag, Shift+Click, Auto-Scroll & Escape unselect tests passed');
 JS;
 

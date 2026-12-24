@@ -1780,6 +1780,9 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
     let state = null;
     let rafScrollId = null;
     let rafHoverSyncId = null;
+    let rafMoveId = null;
+    let rafPillMeasureId = null;
+    let pendingMove = null;
     let lastScrollTickAt = 0;
     let scrollRemainderY = 0;
     let scrollRemainderX = 0;
@@ -1815,6 +1818,10 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
 
     const removeDragIndicator = () => {
         clearHoldIndicatorTimer();
+        if (rafPillMeasureId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(rafPillMeasureId);
+            rafPillMeasureId = null;
+        }
         lastIndicatorText = '';
         if (!dragIndicatorEl) return;
         dragIndicatorEl.remove?.();
@@ -1847,12 +1854,21 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         if (created || labelText !== lastIndicatorText) {
             dragIndicatorEl.textContent = labelText;
             lastIndicatorText = labelText;
-            // Measure once upon creation so scrolling/sweeping rows never triggers per-row synchronous reflow
+            // Measure lazily on next animation frame so drag activation never triggers synchronous layout reflow
             if (created) {
-                dragIndicatorSize = {
-                    w: dragIndicatorEl.offsetWidth || 168,
-                    h: dragIndicatorEl.offsetHeight || 28,
-                };
+                dragIndicatorSize = { w: 168, h: 28 };
+                if (typeof requestAnimationFrame === 'function' && rafPillMeasureId === null) {
+                    const elRef = dragIndicatorEl;
+                    rafPillMeasureId = requestAnimationFrame(() => {
+                        rafPillMeasureId = null;
+                        if (!dragIndicatorEl || dragIndicatorEl !== elRef || !state) return;
+                        dragIndicatorSize = {
+                            w: elRef.offsetWidth || 168,
+                            h: elRef.offsetHeight || 28,
+                        };
+                        positionDragIndicator(state.lastX, state.lastY);
+                    });
+                }
             }
         }
         positionDragIndicator(clientX, clientY);
@@ -2008,6 +2024,11 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             cancelAnimationFrame(rafHoverSyncId);
             rafHoverSyncId = null;
         }
+        if (rafMoveId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(rafMoveId);
+            rafMoveId = null;
+        }
+        pendingMove = null;
         lastScrollTickAt = 0;
         scrollRemainderY = 0;
         scrollRemainderX = 0;
@@ -2026,12 +2047,33 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             const overflowX = cs?.overflowX || '';
             const hasVScroll = typeof el.scrollHeight === 'number' && typeof el.clientHeight === 'number' && el.scrollHeight > el.clientHeight + 1;
             const hasHScroll = typeof el.scrollWidth === 'number' && typeof el.clientWidth === 'number' && el.scrollWidth > el.clientWidth + 1;
+            const rect = (hasVScroll || hasHScroll) && typeof el.getBoundingClientRect === 'function'
+                ? el.getBoundingClientRect()
+                : null;
 
             if (hasVScroll && (cs ? /auto|scroll|overlay/.test(overflowY) : true)) {
-                vertical.push(el);
+                const isMainScroller = el.classList?.contains('scroll-main') || el.hasAttribute?.('vibe:scroll');
+                const stickyHeaderEl = isMainScroller
+                    ? el.querySelector?.('header.sticky, header.vibe-header-variant-sticky, .has-sticky-header > header')
+                    : null;
+                const stickyTop = stickyHeaderEl
+                    ? (stickyHeaderEl.offsetHeight || stickyHeaderEl.getBoundingClientRect?.().height || 0)
+                    : 0;
+                vertical.push({
+                    el,
+                    top: rect ? rect.top : 0,
+                    bottom: rect ? rect.bottom : 0,
+                    hasRect: Boolean(rect && rect.height > 0),
+                    stickyTop,
+                });
             }
             if (hasHScroll && (cs ? /auto|scroll|overlay/.test(overflowX) : true)) {
-                horizontal.push(el);
+                horizontal.push({
+                    el,
+                    left: rect ? rect.left : 0,
+                    right: rect ? rect.right : 0,
+                    hasRect: Boolean(rect && rect.width > 0),
+                });
             }
         };
 
@@ -2044,7 +2086,54 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             cur = cur.parentElement || cur.parentNode;
         }
 
-        return { vertical, horizontal };
+        const docEl = document.scrollingElement || document.documentElement;
+        const docScrollBehaviorSmooth = typeof window.getComputedStyle === 'function' && docEl
+            ? window.getComputedStyle(docEl)?.scrollBehavior === 'smooth'
+            : false;
+        const initWinY = typeof window.scrollY === 'number' ? window.scrollY : (docEl?.scrollTop || 0);
+
+        return { vertical, horizontal, docScrollBehaviorSmooth, initWinY };
+    };
+
+    const getVerticalEntryBounds = (entry, vh, winOffsetY) => {
+        const top = entry.top - winOffsetY;
+        const bottom = entry.bottom - winOffsetY;
+        const vBot = vh > 0 ? Math.min(vh, bottom) : bottom;
+        const vTop = Math.min(Math.max(0, vBot - 60), Math.max(0, top + entry.stickyTop));
+        return { vTop, vBot };
+    };
+
+    const isNearScrollEdge = (x, y, scrollers, vw, vh) => {
+        const curWinY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+        const winOffsetY = curWinY - (scrollers.initWinY || 0);
+
+        for (const entry of scrollers.vertical) {
+            if (!entry.hasRect) continue;
+            const { vTop, vBot } = getVerticalEntryBounds(entry, vh, winOffsetY);
+            const span = vBot - vTop;
+            if (span > 0) {
+                const activeEdge = Math.min(CONTAINER_EDGE_PX, Math.max(24, span * 0.25));
+                if (y < vTop + activeEdge || y > vBot - activeEdge) return true;
+            }
+        }
+
+        if (vh > 0) {
+            const activeEdge = Math.min(VIEWPORT_EDGE_PX, Math.max(24, vh * 0.25));
+            if (y < activeEdge || y > vh - activeEdge) return true;
+        }
+
+        for (const entry of scrollers.horizontal) {
+            if (!entry.hasRect) continue;
+            const hLeft = Math.max(0, entry.left);
+            const hRight = vw > 0 ? Math.min(vw, entry.right) : entry.right;
+            const span = hRight - hLeft;
+            if (span > 0) {
+                const activeEdge = Math.min(HORIZONTAL_EDGE_PX, Math.max(24, span * 0.25));
+                if (x < hLeft + activeEdge || x > hRight - activeEdge) return true;
+            }
+        }
+
+        return false;
     };
 
     const computeEdgeDelta = (pos, rangeStart, rangeEnd, edgePx, dtSec) => {
@@ -2110,25 +2199,19 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         let scrolled = false;
 
         const scrollers = state.scrollContainers || collectScrollContainers();
+        const docEl = document.scrollingElement || document.documentElement;
+        const curWinY = typeof window.scrollY === 'number' ? window.scrollY : (docEl?.scrollTop || 0);
+        const winOffsetY = curWinY - (scrollers.initWinY || 0);
 
         // 1. Vertical scroll: try innermost scrollable ancestor first, cascading outward cleanly
-        for (const el of scrollers.vertical) {
-            if (typeof el.getBoundingClientRect !== 'function') continue;
-            const rect = el.getBoundingClientRect();
-            const isMainScroller = el.classList?.contains('scroll-main') || el.hasAttribute?.('vibe:scroll');
-            const stickyHeaderEl = isMainScroller
-                ? el.querySelector?.('header.sticky, header.vibe-header-variant-sticky, .has-sticky-header > header')
-                : null;
-            const stickyTop = stickyHeaderEl
-                ? (stickyHeaderEl.offsetHeight || stickyHeaderEl.getBoundingClientRect?.().height || 0)
-                : 0;
-            const vBot = vh > 0 ? Math.min(vh, rect.bottom) : rect.bottom;
-            const vTop = Math.min(Math.max(0, vBot - 60), Math.max(0, rect.top + stickyTop));
+        for (const entry of scrollers.vertical) {
+            if (!entry.hasRect) continue;
+            const { vTop, vBot } = getVerticalEntryBounds(entry, vh, winOffsetY);
             const deltaY = computeEdgeDelta(y, vTop, vBot, CONTAINER_EDGE_PX, dtSec);
             if (deltaY !== 0) {
                 const wholeY = Math.trunc(scrollRemainderY + deltaY);
                 if (wholeY !== 0) {
-                    if (scrollElementAxis(el, 'y', wholeY)) {
+                    if (scrollElementAxis(entry.el, 'y', wholeY)) {
                         scrollRemainderY = (scrollRemainderY + deltaY) - wholeY;
                         scrolled = true;
                         break;
@@ -2147,16 +2230,12 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             if (deltaY !== 0) {
                 const wholeY = Math.trunc(scrollRemainderY + deltaY);
                 if (wholeY !== 0) {
-                    const docEl = document.scrollingElement || document.documentElement;
-                    const prevY = typeof window.scrollY === 'number' ? window.scrollY : (docEl?.scrollTop || 0);
+                    const prevY = curWinY;
                     const hasDocBounds = docEl && typeof docEl.scrollHeight === 'number';
                     const maxWinY = hasDocBounds ? Math.max(0, docEl.scrollHeight - vh) : Infinity;
                     const canScrollWin = (wholeY < 0 && prevY > 0) || (wholeY > 0 && prevY < maxWinY - 0.5);
                     if (canScrollWin) {
-                        const isCssSmooth = typeof window.getComputedStyle === 'function'
-                            && docEl
-                            && window.getComputedStyle(docEl)?.scrollBehavior === 'smooth';
-                        if (isCssSmooth) {
+                        if (scrollers.docScrollBehaviorSmooth) {
                             window.scrollBy({ top: wholeY, left: 0, behavior: 'instant' });
                         } else {
                             window.scrollBy(0, wholeY);
@@ -2175,15 +2254,14 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         }
 
         // 3. Optional horizontal edge auto-scroll for wide horizontal-scrolling tables
-        for (const el of scrollers.horizontal) {
-            if (typeof el.getBoundingClientRect !== 'function') continue;
-            const rect = el.getBoundingClientRect();
-            const hLeft = Math.max(0, rect.left);
-            const hRight = vw > 0 ? Math.min(vw, rect.right) : rect.right;
+        for (const entry of scrollers.horizontal) {
+            if (!entry.hasRect) continue;
+            const hLeft = Math.max(0, entry.left);
+            const hRight = vw > 0 ? Math.min(vw, entry.right) : entry.right;
             const deltaX = computeEdgeDelta(x, hLeft, hRight, HORIZONTAL_EDGE_PX, dtSec);
             if (deltaX !== 0) {
                 const wholeX = Math.trunc(scrollRemainderX + deltaX);
-                if (wholeX !== 0 && scrollElementAxis(el, 'x', wholeX)) {
+                if (wholeX !== 0 && scrollElementAxis(entry.el, 'x', wholeX)) {
                     scrollRemainderX = (scrollRemainderX + deltaX) - wholeX;
                     scrolled = true;
                     break;
@@ -2222,11 +2300,18 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
 
     const onActiveScroll = () => {
         // Keep drag-selection range synced if user wheels/trackpad-scrolls while holding Shift+Drag
+        if (rafScrollId !== null) return;
         scheduleHoverSync();
     };
 
     const cleanupDrag = ({ commit = false } = {}) => {
         if (!state) return;
+        if (commit && state.dragActivated && pendingMove) {
+            const pendingIdx = resolveHoverIndex(pendingMove.y, pendingMove.target, state.rowEntries);
+            if (pendingIdx >= 0) {
+                state.hoverIdx = pendingIdx;
+            }
+        }
         const current = state;
         state = null;
         stopScrollLoop();
@@ -2296,6 +2381,40 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
         });
     };
 
+    const maybeScheduleAutoScroll = (clientX, clientY) => {
+        if (!state || !state.dragActivated || rafScrollId !== null || typeof requestAnimationFrame !== 'function') {
+            return;
+        }
+        const vw = window.innerWidth || document.documentElement?.clientWidth || 0;
+        const vh = window.innerHeight || document.documentElement?.clientHeight || 0;
+        if (state.scrollContainers && isNearScrollEdge(clientX, clientY, state.scrollContainers, vw, vh)) {
+            rafScrollId = requestAnimationFrame(tickAutoScroll);
+        }
+    };
+
+    const processPointerMove = (clientX, clientY, target) => {
+        if (!state || !state.dragActivated) return;
+        const hoverIdx = resolveHoverIndex(clientY, target, state.rowEntries);
+        if (hoverIdx >= 0 && (hoverIdx !== state.hoverIdx || state.prevMinIdx === null)) {
+            updatePreview(hoverIdx);
+        } else {
+            positionDragIndicator(clientX, clientY);
+        }
+        maybeScheduleAutoScroll(clientX, clientY);
+    };
+
+    const scheduleMoveFlush = () => {
+        if (rafMoveId !== null || typeof requestAnimationFrame !== 'function') return;
+        rafMoveId = requestAnimationFrame(() => {
+            rafMoveId = null;
+            const next = pendingMove;
+            pendingMove = null;
+            if (next && state && state.dragActivated) {
+                processPointerMove(next.x, next.y, next.target);
+            }
+        });
+    };
+
     const onMouseMove = (e) => {
         if (!state) return;
         if ((typeof e.buttons === 'number' && (e.buttons & 1) === 0)) {
@@ -2319,17 +2438,21 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
             document.body?.classList?.add('vibe-body-drag-selecting');
             try { window.getSelection?.()?.removeAllRanges(); } catch {}
             updateDragIndicator(state.anchorWillSelect, state.rangeCount || 1, state.lastX, state.lastY);
+            processPointerMove(e.clientX, e.clientY, e.target);
+            scheduleMoveFlush();
+            return;
         }
 
-        const hoverIdx = resolveHoverIndex(e.clientY, e.target, state.rowEntries);
-        if (hoverIdx >= 0 && (hoverIdx !== state.hoverIdx || state.prevMinIdx === null)) {
-            updatePreview(hoverIdx);
-        } else if (state.dragActivated) {
-            positionDragIndicator(state.lastX, state.lastY);
+        if (typeof requestAnimationFrame !== 'function') {
+            processPointerMove(e.clientX, e.clientY, e.target);
+            return;
         }
 
-        if (rafScrollId === null && typeof requestAnimationFrame === 'function') {
-            rafScrollId = requestAnimationFrame(tickAutoScroll);
+        if (rafMoveId === null) {
+            processPointerMove(e.clientX, e.clientY, e.target);
+            scheduleMoveFlush();
+        } else {
+            pendingMove = { x: e.clientX, y: e.clientY, target: e.target };
         }
     };
 
@@ -2415,9 +2538,7 @@ export function attachShiftDragRowSelection(tableEl, adapter = {}) {
                 if (!state || state.dragActivated) return;
                 state.dragActivated = true;
                 updateDragIndicator(state.anchorWillSelect, state.rangeCount || 1, state.lastX, state.lastY);
-                if (rafScrollId === null && typeof requestAnimationFrame === 'function') {
-                    rafScrollId = requestAnimationFrame(tickAutoScroll);
-                }
+                maybeScheduleAutoScroll(state.lastX, state.lastY);
             }, HOLD_INDICATOR_MS);
         }
 

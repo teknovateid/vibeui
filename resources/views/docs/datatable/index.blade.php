@@ -13,7 +13,7 @@
         $c = fn(string $key) => __('docs/datatable.code.' . $key);
 
         $datatableHeroCode = <<<'HTML'
-<vibe:datatable :component="\App\Livewire\DemoBasicTable::class" striped lazy />
+<vibe:datatable :component="\App\Livewire\DemoBasicTable::class" striped />
 HTML;
 
         $datatableUsageCode = <<<'HTML'
@@ -34,7 +34,7 @@ HTML;
     {{-- Hero Preview --}}
     <vibe:preview :title="__('docs/datatable.hero_preview.title')" :center="false" :code="$datatableHeroCode">
         <div class="w-full">
-            <vibe:datatable :component="\App\Livewire\DemoBasicTable::class" striped lazy />
+            <vibe:datatable :component="\App\Livewire\DemoBasicTable::class" striped />
         </div>
     </vibe:preview>
 
@@ -182,7 +182,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.basic_usage.preview_title')" :center="false" :code="$basicBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$basicComponent" lazy />
+                            <vibe:datatable :component="$basicComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -271,7 +271,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.bordered.preview_title')" :center="false" :code="$borderedBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$borderedComponent" lazy />
+                            <vibe:datatable :component="$borderedComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -367,7 +367,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.striped.preview_title')" :center="false" :code="$stripedBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$stripedComponent" lazy />
+                            <vibe:datatable :component="$stripedComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -451,7 +451,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.columns.preview_title')" :center="false" :code="$columnsBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$columnsComponent" lazy />
+                            <vibe:datatable :component="$columnsComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -686,7 +686,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.collapse_always.preview_title')" :center="false" :code="$collapseAlwaysBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$collapseAlwaysComponent" lazy />
+                            <vibe:datatable :component="$collapseAlwaysComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -723,7 +723,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.context_menu.preview_title')" :center="false" :code="$contextBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$contextComponent" lazy />
+                            <vibe:datatable :component="$contextComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -760,7 +760,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.bulk_actions.preview_title')" :center="false" :code="$bulkBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$bulkComponent" lazy />
+                            <vibe:datatable :component="$bulkComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -953,7 +953,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.column_search.preview_title')" :center="false" :code="$colSearchBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$colSearchComponent" lazy />
+                            <vibe:datatable :component="$colSearchComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -1051,7 +1051,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.footer_column_search.preview_title')" :center="false" :code="$footerSearchBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$footerSearchComponent" lazy />
+                            <vibe:datatable :component="$footerSearchComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -1149,7 +1149,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.filters.preview_title')" :center="false" :code="$filterBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$filterComponent" lazy />
+                            <vibe:datatable :component="$filterComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -1242,7 +1242,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.footer_calc.preview_title')" :center="false" :code="$footerBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$footerComponent" lazy />
+                            <vibe:datatable :component="$footerComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -1328,7 +1328,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.header_as_footer.preview_title')" :center="false" :code="$headerFooterBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$headerFooterComponent" lazy />
+                            <vibe:datatable :component="$headerFooterComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -1415,7 +1415,7 @@ HTML;
                     @endphp
                     <vibe:preview :title="__('docs/datatable.performance.preview_title')" :center="false" :code="$perfBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$perfComponent" lazy />
+                            <vibe:datatable :component="$perfComponent" />
                         </div>
                     </vibe:preview>
                 </div>
@@ -1620,14 +1620,14 @@ HTML;
         @php
             $layoutComponent = \App\Livewire\DemoLayoutTable::class;
             $layoutBladeCode = <<<HTML
-            <vibe:datatable :component="\\App\\Livewire\\DemoLayoutTable::class" lazy />
+            <vibe:datatable :component="\\App\\Livewire\\DemoLayoutTable::class" />
             HTML;
             $layoutPhpCode = trim((string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(app_path('Livewire/DemoLayoutTable.php'))));
         @endphp
 
         <vibe:preview :title="__('docs/datatable.reorder_resize.preview_title')" :center="false" :code="$layoutBladeCode">
             <div class="w-full">
-                <vibe:datatable :component="$layoutComponent" lazy />
+                <vibe:datatable :component="$layoutComponent" />
             </div>
         </vibe:preview>
 
@@ -1650,14 +1650,14 @@ HTML;
         @php
             $stickyPinnedComponent = \App\Livewire\DemoStickyPinnedTable::class;
             $stickyPinnedBladeCode = <<<HTML
-            <vibe:datatable :component="\\App\\Livewire\\DemoStickyPinnedTable::class" lazy />
+            <vibe:datatable :component="\\App\\Livewire\\DemoStickyPinnedTable::class" />
             HTML;
             $stickyPinnedPhpCode = trim((string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(app_path('Livewire/DemoStickyPinnedTable.php'))));
         @endphp
 
         <vibe:preview :title="__('docs/datatable.sticky_pinned.preview_title')" :center="false" :code="$stickyPinnedBladeCode">
             <div class="w-full">
-                <vibe:datatable :component="$stickyPinnedComponent" lazy />
+                <vibe:datatable :component="$stickyPinnedComponent" />
             </div>
         </vibe:preview>
 
@@ -1690,14 +1690,14 @@ HTML;
                     @php
                         $fullSpecComponent = \App\Livewire\DemoFullSpecTable::class;
                         $fullSpecBladeCode = <<<HTML
-                        <vibe:datatable :component="\\App\\Livewire\\DemoFullSpecTable::class" lazy />
+                        <vibe:datatable :component="\\App\\Livewire\\DemoFullSpecTable::class" />
                         HTML;
                         $fullSpecPhpCode = trim((string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(app_path('Livewire/DemoFullSpecTable.php'))));
                         $fullSpecModalCode = trim((string) file_get_contents(resource_path('views/docs/datatable/partials/full-spec-modals.blade.php')));
                     @endphp
                     <vibe:preview :title="__('docs/datatable.full_spec.preview_title')" :center="false" :code="$fullSpecBladeCode">
                         <div class="w-full">
-                            <vibe:datatable :component="$fullSpecComponent" lazy />
+                            <vibe:datatable :component="$fullSpecComponent" />
                         </div>
                     </vibe:preview>
                 </div>
