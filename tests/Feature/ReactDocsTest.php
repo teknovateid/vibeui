@@ -751,3 +751,84 @@ test('vibeui package builds self-contained dist entrypoints and CLI copies compl
         File::deleteDirectory($tempRoot);
     }
 });
+
+test('vibe CLI scaffolds non-Laravel Next.js App Router projects cleanly without Laravel paths', function () {
+    $tempRoot = sys_get_temp_dir().'/vibeui-nextjs-check-'.uniqid('', true);
+
+    try {
+        File::ensureDirectoryExists($tempRoot.'/app');
+        File::ensureDirectoryExists($tempRoot.'/public');
+        File::put($tempRoot.'/package.json', json_encode([
+            'name' => 'next-app',
+            'dependencies' => ['next' => '^15.0.0', 'react' => '^19.0.0'],
+        ], JSON_PRETTY_PRINT));
+        File::put($tempRoot.'/app/globals.css', "@import \"tailwindcss\";\n");
+
+        $installRes = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'install',
+        ]);
+        expect($installRes->successful())->toBeTrue($installRes->errorOutput()."\n".$installRes->output())
+            ->and(File::get($tempRoot.'/app/globals.css'))->toContain('@import "@teknovate/vibeui/styles.css";');
+
+        $addRes = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'add',
+            'button',
+        ]);
+        expect($addRes->successful())->toBeTrue($addRes->errorOutput()."\n".$addRes->output())
+            ->and(File::exists($tempRoot.'/components/vibe/components/Button.tsx'))->toBeTrue()
+            ->and(File::isDirectory($tempRoot.'/resources'))->toBeFalse();
+
+        $initRes = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'init',
+        ]);
+        expect($initRes->successful())->toBeTrue($initRes->errorOutput()."\n".$initRes->output())
+            ->and(File::exists($tempRoot.'/app/vibe/index.css'))->toBeTrue()
+            ->and(File::isDirectory($tempRoot.'/resources'))->toBeFalse();
+
+        $layoutRes = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'layout',
+            'admin',
+            '--style',
+            'sidebar',
+        ]);
+        expect($layoutRes->successful())->toBeTrue($layoutRes->errorOutput()."\n".$layoutRes->output())
+            ->and(File::exists($tempRoot.'/app/admin/layout.tsx'))->toBeTrue()
+            ->and(File::exists($tempRoot.'/app/admin/page.tsx'))->toBeTrue();
+
+        $layoutCode = File::get($tempRoot.'/app/admin/layout.tsx');
+        expect($layoutCode)
+            ->toContain("'use client';")
+            ->toContain("from 'next/navigation'")
+            ->toContain('usePathname')
+            ->toContain("from 'next/link'")
+            ->toContain('SidebarLayout');
+
+        $pageRes = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'page',
+            'admin',
+            'invoices',
+            '--type',
+            'list',
+        ]);
+        expect($pageRes->successful())->toBeTrue($pageRes->errorOutput()."\n".$pageRes->output())
+            ->and(File::exists($tempRoot.'/app/admin/invoices/page.tsx'))->toBeTrue()
+            ->and(File::get($tempRoot.'/app/admin/layout.tsx'))->toContain("href: '/admin/invoices'");
+
+        $invoiceCode = File::get($tempRoot.'/app/admin/invoices/page.tsx');
+        expect($invoiceCode)
+            ->toContain("'use client';")
+            ->not->toContain('AdminLayout');
+    } finally {
+        File::deleteDirectory($tempRoot);
+    }
+});

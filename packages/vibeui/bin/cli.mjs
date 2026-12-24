@@ -227,6 +227,7 @@ function parseArgs(argv) {
     let dir = 'resources/js/components/vibe';
     let dirProvided = false;
     let stylesDir = 'resources/css/vibe';
+    let stylesDirProvided = false;
     let publicDir = 'public';
     let css = null;
     let style = null;
@@ -242,6 +243,7 @@ function parseArgs(argv) {
             dirProvided = true;
         } else if (arg === '--styles-dir' && argv[i + 1]) {
             stylesDir = argv[++i];
+            stylesDirProvided = true;
         } else if (arg === '--public-dir' && argv[i + 1]) {
             publicDir = argv[++i];
         } else if (arg === '--css' && argv[i + 1]) {
@@ -267,6 +269,7 @@ function parseArgs(argv) {
         dir,
         dirProvided,
         stylesDir,
+        stylesDirProvided,
         publicDir,
         css,
         style,
@@ -315,6 +318,51 @@ function detectBaseSrcDir(cwd, opts) {
         return path.join(cwd, 'app');
     }
     return path.join(cwd, 'src');
+}
+
+function detectDefaultComponentsDir(cwd, opts) {
+    if (opts.dirProvided) {
+        return path.resolve(cwd, opts.dir);
+    }
+    if (fs.existsSync(path.join(cwd, 'resources/js'))) {
+        return path.join(cwd, 'resources/js/components/vibe');
+    }
+    if (fs.existsSync(path.join(cwd, 'src'))) {
+        return path.join(cwd, 'src/components/vibe');
+    }
+    if (fs.existsSync(path.join(cwd, 'app'))) {
+        return path.join(cwd, 'components/vibe');
+    }
+    return path.join(cwd, 'src/components/vibe');
+}
+
+function detectDefaultStylesDir(cwd, opts) {
+    if (opts.stylesDirProvided) {
+        return path.resolve(cwd, opts.stylesDir);
+    }
+    if (fs.existsSync(path.join(cwd, 'resources/css'))) {
+        return path.join(cwd, 'resources/css/vibe');
+    }
+    if (fs.existsSync(path.join(cwd, 'src/app'))) {
+        return path.join(cwd, 'src/app/vibe');
+    }
+    if (fs.existsSync(path.join(cwd, 'src'))) {
+        return path.join(cwd, 'src/styles/vibe');
+    }
+    if (fs.existsSync(path.join(cwd, 'app'))) {
+        return path.join(cwd, 'app/vibe');
+    }
+    return path.join(cwd, 'src/styles/vibe');
+}
+
+function detectNextAppDir(cwd, opts) {
+    if (opts.dirProvided) {
+        return path.resolve(cwd, opts.dir);
+    }
+    if (fs.existsSync(path.join(cwd, 'src/app'))) {
+        return path.join(cwd, 'src/app');
+    }
+    return path.join(cwd, 'app');
 }
 
 function detectRouterDefault(cwd) {
@@ -529,18 +577,56 @@ function buildLayoutTemplate(layoutName, style, router) {
               ? 'SidebarClassicLayout'
               : 'SidebarLayout';
 
-    const useClientHeader = router === 'nextjs' ? "'use client';\n\n" : '';
+    if (router === 'nextjs') {
+        const nextLayoutProps =
+            style === 'topbar'
+                ? `sticky\n      brand={<span className="font-bold text-base tracking-tight">${title}</span>}\n      groups={groups}`
+                : `${style === 'sidebar-classic' ? 'shell="flush"\n      navVariant="line"' : 'shell="inset"'}\n      collapsible\n      behavior="minify"\n      persist\n      sidebarId="${slug}-sidebar"\n      brand={<span className="font-bold text-base tracking-tight">${title}</span>}\n      groups={groups}\n      headerStart={<span className="text-sm font-semibold text-foreground truncate">${title}</span>}`;
+
+        return `'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ${componentName}, type VibeNavGroup } from '@teknovate/vibeui';
+
+export default function ${layoutCompName}({ children }: { children: React.ReactNode }) {
+  const currentPath = usePathname() || '/${slug}';
+  const groups: VibeNavGroup[] = [
+    {
+      label: '${title}',
+      items: [
+        { label: 'Overview', href: '/${slug}', active: currentPath === '/${slug}' },
+        // vibe:nav-items
+      ],
+    },
+  ];
+
+  return (
+    <${componentName}
+      ${nextLayoutProps}
+      renderLink={(item, className) => (
+        <Link href={item.href} aria-current={item.active ? 'page' : undefined} className={className}>
+          {item.label}
+        </Link>
+      )}
+    >
+      {children}
+    </${componentName}>
+  );
+}
+`;
+    }
+
     const routerImport =
         router === 'inertia'
             ? "import { Link } from '@inertiajs/react';\n"
             : router === 'react-router'
               ? "import { Link } from 'react-router-dom';\n"
-              : router === 'nextjs'
-                ? "import Link from 'next/link';\n"
-                : '';
+              : '';
 
     const renderLinkProp =
-        router === 'inertia' || router === 'nextjs'
+        router === 'inertia'
             ? `\n      renderLink={(item, className) => (\n        <Link href={item.href} aria-current={item.active ? 'page' : undefined} className={className}>\n          {item.label}\n        </Link>\n      )}`
             : router === 'react-router'
               ? `\n      renderLink={(item, className) => (\n        <Link to={item.href} aria-current={item.active ? 'page' : undefined} className={className}>\n          {item.label}\n        </Link>\n      )}`
@@ -551,7 +637,7 @@ function buildLayoutTemplate(layoutName, style, router) {
             ? `sticky\n      brand={<span className="font-bold text-base tracking-tight">${title}</span>}\n      groups={groups}\n      headerStart={headerStart}\n      actions={headerActions}`
             : `${style === 'sidebar-classic' ? 'shell="flush"\n      navVariant="line"' : 'shell="inset"'}\n      collapsible\n      behavior="minify"\n      persist\n      sidebarId="${slug}-sidebar"\n      brand={<span className="font-bold text-base tracking-tight">${title}</span>}\n      groups={groups}\n      headerStart={headerStart ?? <span className="text-sm font-semibold text-foreground truncate">{title}</span>}\n      headerActions={headerActions}`;
 
-    return `${useClientHeader}import * as React from 'react';
+    return `import * as React from 'react';
 import { ${componentName}, type VibeNavGroup } from '@teknovate/vibeui';
 ${routerImport}
 export interface ${layoutCompName}Props {
@@ -598,8 +684,72 @@ function buildPageTemplate(layoutSlug, pageSlug, type, isNextJs) {
     const pageCompName = isIndex ? `${layoutPascal}IndexPage` : `${toPascal(pageSlug)}Page`;
     const routePath = isIndex ? `/${layoutSlug}` : `/${layoutSlug}/${pageSlug}`;
     const useClient = isNextJs ? "'use client';\n\n" : '';
+    const layoutImport = isNextJs ? '' : `\nimport { ${layoutCompName} } from '../../layouts/${layoutCompName}';`;
+    const wrapPage = (inner, headerActionsExpr = null) => {
+        if (isNextJs) {
+            return inner;
+        }
+        const actionsAttr = headerActionsExpr
+            ? `\n      headerActions={\n        ${headerActionsExpr}\n      }\n    `
+            : ' ';
+        const openTag = headerActionsExpr
+            ? `<${layoutCompName}\n      currentPath="${routePath}"\n      title="${pageTitle}"${actionsAttr}>`
+            : `<${layoutCompName} currentPath="${routePath}" title="${pageTitle}">`;
+        const indented = inner
+            .split('\n')
+            .map((line) => (line ? `  ${line}` : line))
+            .join('\n');
+        return `${openTag}\n${indented}\n    </${layoutCompName}>`;
+    };
 
     if (type === 'list') {
+        const headerBtn = `<Button variant="primary" onClick={() => setOpenCreate(true)}>\n          New ${toTitle(pageSlug)}\n        </Button>`;
+        const nextHeaderBar = isNextJs
+            ? `\n        <div className="flex items-center justify-between gap-3">\n          <h1 className="text-xl font-semibold tracking-tight">${pageTitle}</h1>\n          <Button variant="primary" onClick={() => setOpenCreate(true)}>\n            New ${toTitle(pageSlug)}\n          </Button>\n        </div>\n`
+            : '';
+        const listBody = `    <div className="space-y-5">${nextHeaderBar}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>ID</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell variant="strong">#001</TableCell>
+            <TableCell>Sample ${pageTitle}</TableCell>
+            <TableCell><Badge variant="success">Active</Badge></TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+
+      <TablePagination page={page} totalPages={1} onPageChange={setPage} totalItems={1} />
+
+      <Modal
+        open={openCreate}
+        onOpenChange={setOpenCreate}
+        title="New ${pageTitle}"
+        description="Create a new entry."
+      >
+        <form onSubmit={handleCreate} className="space-y-4">
+          <Input
+            label="Name"
+            value={itemName}
+            onChange={(e) => setItemName(e.currentTarget.value)}
+            required
+          />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setOpenCreate(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary">Save</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>`;
+
         return `${useClient}import * as React from 'react';
 import {
   Badge,
@@ -614,8 +764,7 @@ import {
   TablePagination,
   TableRow,
   useVibeToast,
-} from '@teknovate/vibeui';
-import { ${layoutCompName} } from '../../layouts/${layoutCompName}';
+} from '@teknovate/vibeui';${layoutImport}
 
 export default function ${pageCompName}() {
   const toast = useVibeToast();
@@ -631,64 +780,44 @@ export default function ${pageCompName}() {
   };
 
   return (
-    <${layoutCompName}
-      currentPath="${routePath}"
-      title="${pageTitle}"
-      headerActions={
-        <Button variant="primary" onClick={() => setOpenCreate(true)}>
-          New ${toTitle(pageSlug)}
-        </Button>
-      }
-    >
-      <div className="space-y-5">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow>
-              <TableCell variant="strong">#001</TableCell>
-              <TableCell>Sample ${pageTitle}</TableCell>
-              <TableCell><Badge variant="success">Active</Badge></TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-
-        <TablePagination page={page} totalPages={1} onPageChange={setPage} totalItems={1} />
-
-        <Modal
-          open={openCreate}
-          onOpenChange={setOpenCreate}
-          title="New ${pageTitle}"
-          description="Create a new entry."
-        >
-          <form onSubmit={handleCreate} className="space-y-4">
-            <Input
-              label="Name"
-              value={itemName}
-              onChange={(e) => setItemName(e.currentTarget.value)}
-              required
-            />
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={() => setOpenCreate(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" variant="primary">Save</Button>
-            </div>
-          </form>
-        </Modal>
-      </div>
-    </${layoutCompName}>
+    ${wrapPage(listBody, headerBtn).trimStart()}
   );
 }
 `;
     }
 
     if (type === 'form') {
+        const formBody = `    <VibeForm errors={errors} processing={processing} onSubmit={handleSubmit} className="space-y-6">
+      <FormSection title="${pageTitle}" description="Update configuration fields below.">
+        <Input
+          name="name"
+          label="Title"
+          value={name}
+          onChange={(e) => setName(e.currentTarget.value)}
+          error={normalizeInertiaError(errors, 'name')}
+          required
+        />
+        <Select
+          label="Status"
+          value={status}
+          onValueChange={(v) => setStatus(String(v))}
+          options={[
+            { value: 'active', label: 'Active' },
+            { value: 'draft', label: 'Draft' },
+          ]}
+        />
+      </FormSection>
+
+      <FormActions>
+        <Button type="button" variant="secondary" onClick={() => setName('')}>
+          Reset
+        </Button>
+        <Button type="submit" variant="primary" loading={processing}>
+          Save Changes
+        </Button>
+      </FormActions>
+    </VibeForm>`;
+
         return `${useClient}import * as React from 'react';
 import {
   Button,
@@ -699,8 +828,7 @@ import {
   VibeForm,
   normalizeInertiaError,
   useVibeToast,
-} from '@teknovate/vibeui';
-import { ${layoutCompName} } from '../../layouts/${layoutCompName}';
+} from '@teknovate/vibeui';${layoutImport}
 
 export default function ${pageCompName}() {
   const toast = useVibeToast();
@@ -724,114 +852,73 @@ export default function ${pageCompName}() {
   };
 
   return (
-    <${layoutCompName} currentPath="${routePath}" title="${pageTitle}">
-      <VibeForm errors={errors} processing={processing} onSubmit={handleSubmit} className="space-y-6">
-        <FormSection title="${pageTitle}" description="Update configuration fields below.">
-          <Input
-            name="name"
-            label="Title"
-            value={name}
-            onChange={(e) => setName(e.currentTarget.value)}
-            error={normalizeInertiaError(errors, 'name')}
-            required
-          />
-          <Select
-            label="Status"
-            value={status}
-            onValueChange={(v) => setStatus(String(v))}
-            options={[
-              { value: 'active', label: 'Active' },
-              { value: 'draft', label: 'Draft' },
-            ]}
-          />
-        </FormSection>
-
-        <FormActions>
-          <Button type="button" variant="secondary" onClick={() => setName('')}>
-            Reset
-          </Button>
-          <Button type="submit" variant="primary" loading={processing}>
-            Save Changes
-          </Button>
-        </FormActions>
-      </VibeForm>
-    </${layoutCompName}>
+    ${wrapPage(formBody).trimStart()}
   );
 }
 `;
     }
 
     if (type === 'blank') {
-        return `${useClient}import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@teknovate/vibeui';
-import { ${layoutCompName} } from '../../layouts/${layoutCompName}';
+        const blankBody = `    <Card>
+      <CardHeader>
+        <CardTitle>${pageTitle}</CardTitle>
+        <CardDescription>Blank starter view inside ${layoutCompName}.</CardDescription>
+      </CardHeader>
+      <CardContent className="text-sm text-muted-foreground">
+        Start composing your page content here.
+      </CardContent>
+    </Card>`;
+
+        return `${useClient}import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@teknovate/vibeui';${layoutImport}
 
 export default function ${pageCompName}() {
   return (
-    <${layoutCompName} currentPath="${routePath}" title="${pageTitle}">
-      <Card>
-        <CardHeader>
-          <CardTitle>${pageTitle}</CardTitle>
-          <CardDescription>Blank starter view inside ${layoutCompName}.</CardDescription>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          Start composing your page content here.
-        </CardContent>
-      </Card>
-    </${layoutCompName}>
+    ${wrapPage(blankBody).trimStart()}
   );
 }
 `;
     }
 
+    const standardBtn = `<Button variant="primary" href="${routePath}">\n          Refresh\n        </Button>`;
+    const standardBody = `    <div className="space-y-6">
+      <Breadcrumb
+        items={[
+          { label: '${toTitle(layoutSlug)}', href: '/${layoutSlug}' },
+          { label: '${pageTitle}', current: true },
+        ]}
+        title="${pageTitle}"
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Stat label="Monthly Revenue" value="$24,800" change="+12.4%" trend="up" />
+        <Stat label="Active Items" value="1,284" change="+38" trend="up" />
+        <Stat label="Pending Tasks" value="9" change="-2" trend="down" />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>${pageTitle}</CardTitle>
+          <CardDescription>Ready inside ${layoutCompName}.</CardDescription>
+        </CardHeader>
+        <CardContent className="text-sm text-muted-foreground">
+          Run <code>npx vibe page ${layoutSlug} &lt;name&gt;</code> anytime to scaffold additional routes and nav items.
+        </CardContent>
+      </Card>
+    </div>`;
+
     return `${useClient}import {
-  Breadcrumb,
-  Button,
+  Breadcrumb,${isNextJs ? '' : '\n  Button,'}
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
   Stat,
-} from '@teknovate/vibeui';
-import { ${layoutCompName} } from '../../layouts/${layoutCompName}';
+} from '@teknovate/vibeui';${layoutImport}
 
 export default function ${pageCompName}() {
   return (
-    <${layoutCompName}
-      currentPath="${routePath}"
-      title="${pageTitle}"
-      headerActions={
-        <Button variant="primary" href="${routePath}">
-          Refresh
-        </Button>
-      }
-    >
-      <div className="space-y-6">
-        <Breadcrumb
-          items={[
-            { label: '${toTitle(layoutSlug)}', href: '/${layoutSlug}' },
-            { label: '${pageTitle}', current: true },
-          ]}
-          title="${pageTitle}"
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Stat label="Monthly Revenue" value="$24,800" change="+12.4%" trend="up" />
-          <Stat label="Active Items" value="1,284" change="+38" trend="up" />
-          <Stat label="Pending Tasks" value="9" change="-2" trend="down" />
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>${pageTitle}</CardTitle>
-            <CardDescription>Ready inside ${layoutCompName}.</CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Run <code>npx vibe page ${layoutSlug} &lt;name&gt;</code> anytime to scaffold additional routes and nav items.
-          </CardContent>
-        </Card>
-      </div>
-    </${layoutCompName}>
+    ${wrapPage(standardBody, standardBtn).trimStart()}
   );
 }
 `;
@@ -1036,11 +1123,20 @@ async function runLayout(cwd, opts, isInteractive = false) {
     }
 
     const pascal = toPascal(slug);
-    const layoutFile = path.join(baseDir, 'layouts', `${pascal}Layout.tsx`);
-    const indexPageFile = path.join(baseDir, 'pages', slug, 'Index.tsx');
+    if (router === 'nextjs') {
+        const appDir = detectNextAppDir(cwd, opts);
+        const layoutFile = path.join(appDir, slug, 'layout.tsx');
+        const indexPageFile = path.join(appDir, slug, 'page.tsx');
 
-    writeTargetFile(cwd, layoutFile, buildLayoutTemplate(slug, style, router), opts.force);
-    writeTargetFile(cwd, indexPageFile, buildPageTemplate(slug, 'index', 'standard', router === 'nextjs'), opts.force);
+        writeTargetFile(cwd, layoutFile, buildLayoutTemplate(slug, style, router), opts.force);
+        writeTargetFile(cwd, indexPageFile, buildPageTemplate(slug, 'index', 'standard', true), opts.force);
+    } else {
+        const layoutFile = path.join(baseDir, 'layouts', `${pascal}Layout.tsx`);
+        const indexPageFile = path.join(baseDir, 'pages', slug, 'Index.tsx');
+
+        writeTargetFile(cwd, layoutFile, buildLayoutTemplate(slug, style, router), opts.force);
+        writeTargetFile(cwd, indexPageFile, buildPageTemplate(slug, 'index', 'standard', false), opts.force);
+    }
 
     console.log(`\nNext: scaffold pages inside this layout:\n  npx vibe page ${slug} invoices --type=list`);
 }
@@ -1062,19 +1158,44 @@ function appendNavItemToLayout(cwd, layoutFile, layoutSlug, pageSlug) {
     return true;
 }
 
+function discoverLayouts(cwd, opts) {
+    const baseDir = detectBaseSrcDir(cwd, opts);
+    const nextAppDir = detectNextAppDir(cwd, opts);
+    const found = new Set();
+
+    if (fs.existsSync(nextAppDir)) {
+        for (const entry of fs.readdirSync(nextAppDir, { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            const candidate = path.join(nextAppDir, entry.name, 'layout.tsx');
+            if (!fs.existsSync(candidate)) continue;
+            const content = fs.readFileSync(candidate, 'utf8');
+            if (content.includes('// vibe:nav-items') || content.includes('@teknovate/vibeui')) {
+                found.add(toSlug(entry.name));
+            }
+        }
+    }
+
+    const layoutsDir = path.join(baseDir, 'layouts');
+    if (fs.existsSync(layoutsDir)) {
+        for (const file of fs.readdirSync(layoutsDir)) {
+            if (file.endsWith('Layout.tsx')) {
+                found.add(toSlug(file.replace(/Layout\.tsx$/, '')));
+            }
+        }
+    }
+
+    return [...found].filter(Boolean);
+}
+
 async function runPage(cwd, opts, isInteractive = false) {
     const baseDir = detectBaseSrcDir(cwd, opts);
+    const nextAppDir = detectNextAppDir(cwd, opts);
     let rawLayout = opts.targets[0] ?? '';
     let rawName = opts.targets[1] ?? '';
     let type = opts.type;
 
     if (!rawLayout && isInteractive) {
-        const layoutsDir = path.join(baseDir, 'layouts');
-        const discovered = fs.existsSync(layoutsDir)
-            ? fs.readdirSync(layoutsDir)
-                  .filter((f) => f.endsWith('Layout.tsx'))
-                  .map((f) => f.replace(/Layout\.tsx$/, '').toLowerCase())
-            : [];
+        const discovered = discoverLayouts(cwd, opts);
         if (discovered.length > 0) {
             const picked = await promptBoxSelect(
                 'Select target layout',
@@ -1103,9 +1224,13 @@ async function runPage(cwd, opts, isInteractive = false) {
         process.exit(1);
     }
 
-    const layoutFile = path.join(baseDir, 'layouts', `${toPascal(layoutSlug)}Layout.tsx`);
+    const nextLayoutFile = path.join(nextAppDir, layoutSlug, 'layout.tsx');
+    const spaLayoutFile = path.join(baseDir, 'layouts', `${toPascal(layoutSlug)}Layout.tsx`);
+    const isNextJs = fs.existsSync(nextLayoutFile);
+    const layoutFile = isNextJs ? nextLayoutFile : spaLayoutFile;
+
     if (!fs.existsSync(layoutFile)) {
-        console.error(`Layout "${toPascal(layoutSlug)}Layout" not found at ${path.relative(cwd, layoutFile)}. Create one first with:\n  npx vibe layout ${layoutSlug}`);
+        console.error(`Layout "${toPascal(layoutSlug)}Layout" not found (checked ${path.relative(cwd, nextLayoutFile)} and ${path.relative(cwd, spaLayoutFile)}). Create one first with:\n  npx vibe layout ${layoutSlug}`);
         process.exit(1);
     }
 
@@ -1131,8 +1256,9 @@ async function runPage(cwd, opts, isInteractive = false) {
         process.exit(1);
     }
 
-    const isNextJs = fs.readFileSync(layoutFile, 'utf8').startsWith("'use client'");
-    const pageFile = path.join(baseDir, 'pages', layoutSlug, `${toPascal(pageSlug)}Page.tsx`);
+    const pageFile = isNextJs
+        ? path.join(nextAppDir, layoutSlug, pageSlug, 'page.tsx')
+        : path.join(baseDir, 'pages', layoutSlug, `${toPascal(pageSlug)}Page.tsx`);
     writeTargetFile(cwd, pageFile, buildPageTemplate(layoutSlug, pageSlug, type, isNextJs), opts.force);
     appendNavItemToLayout(cwd, layoutFile, layoutSlug, pageSlug);
 }
@@ -1172,8 +1298,8 @@ function printBannerAndMenu() {
 async function main() {
     const opts = parseArgs(process.argv.slice(2));
     const cwd = process.cwd();
-    const destDir = path.resolve(cwd, opts.dir);
-    const stylesDir = path.resolve(cwd, opts.stylesDir);
+    const destDir = detectDefaultComponentsDir(cwd, opts);
+    const stylesDir = detectDefaultStylesDir(cwd, opts);
     const publicDir = path.resolve(cwd, opts.publicDir);
     const isInteractiveTty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
 
