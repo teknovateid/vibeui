@@ -2,6 +2,18 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.19.0] - 2026-12-24
+
+### 🚀 Features
+- feat: enhance vibe CLI to support non-Laravel Next.js App Router projects with proper scaffolding (432effd2)
+- feat: enhance SPA navigation with conditional animations and improved page transition handling (5a4dc1db)
+- feat: implement conditional animation triggering for SPA navigation events (8d0a75f7)
+- feat: add sidebar context and sound engine functionality (6edb5eca)
+
+### 🧰 Maintenance & Documentation
+- Add pages documentation and routes for Blade and React (9479b065)
+
+
 ## [0.18.6] - 2026-12-23
 
 ### 🚀 Features
