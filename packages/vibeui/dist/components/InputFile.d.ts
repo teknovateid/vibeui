@@ -1,0 +1,37 @@
+import * as React from 'react';
+import { type InputAnimation, type InputSize } from './Input';
+export type InputFileVariant = 'default' | 'dropzone' | 'avatar' | 'logo';
+export type InputFileAspect = 'auto' | 'horizontal' | 'square' | 'video';
+export interface InputFileProps {
+    id?: string;
+    name?: string;
+    label?: React.ReactNode;
+    description?: React.ReactNode;
+    info?: React.ReactNode;
+    error?: string | boolean | null;
+    errorName?: string;
+    variant?: InputFileVariant;
+    size?: InputSize;
+    aspectRatio?: InputFileAspect;
+    accept?: string;
+    multiple?: boolean;
+    maxFiles?: number;
+    maxSize?: number | string;
+    preview?: boolean;
+    browseText?: string;
+    dropText?: string;
+    removeText?: string;
+    hint?: string;
+    placeholder?: string;
+    icon?: React.ReactNode;
+    animation?: InputAnimation;
+    existingUrl?: string;
+    onFilesChange?: (files: File[]) => void;
+    onRemoveExisting?: () => void;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    wrapperClassName?: string;
+    className?: string;
+}
+export declare const InputFile: React.ForwardRefExoticComponent<InputFileProps & React.RefAttributes<HTMLInputElement>>;

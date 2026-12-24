@@ -17,7 +17,7 @@ class ActionSurfaceComponentsDocs
                 'heroPreview' => [
                     'demo' => 'button-overview',
                     'code' => <<<'TSX'
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function ButtonHeroPreview() {
   return (
@@ -36,7 +36,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.button.usage.desc',
                     'code' => <<<'TSX'
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function BasicButton() {
   return <Button>Save Changes</Button>;
@@ -50,7 +50,7 @@ TSX,
                         'descKey' => 'components.button.sections.sizes.desc',
                         'demo' => 'button-sizes',
                         'code' => <<<'TSX'
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function ButtonSizes() {
   return (
@@ -78,7 +78,7 @@ TSX,
                         'descKey' => 'components.button.sections.variants.desc',
                         'demo' => 'button-variants',
                         'code' => <<<'TSX'
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function ButtonVariants() {
   return (
@@ -113,7 +113,7 @@ TSX,
                         'descKey' => 'components.button.sections.icon.desc',
                         'demo' => 'button-icons',
                         'code' => <<<'TSX'
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function ButtonWithIcons() {
   return (
@@ -136,7 +136,7 @@ TSX,
                         'descKey' => 'components.button.sections.pill.desc',
                         'demo' => 'button-pill',
                         'code' => <<<'TSX'
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function PillButtons() {
   return (
@@ -161,7 +161,7 @@ TSX,
                         ],
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function LoadingButtons() {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -192,7 +192,7 @@ TSX,
                         'demo' => 'button-animations',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function ButtonAnimationsAndStates() {
   const [anim, setAnim] = useState<'pop' | 'shake' | 'wobble' | null>(null);
@@ -222,7 +222,7 @@ TSX,
                         'demo' => 'button-links',
                         'code' => <<<'TSX'
 import { Link } from '@inertiajs/react';
-import { Button } from 'vibeui';
+import { Button } from '@teknovate/vibeui';
 
 export function ButtonLinks() {
   return (
@@ -247,7 +247,7 @@ TSX,
                         'descKey' => 'components.button.sections.group.desc',
                         'demo' => 'button-group',
                         'code' => <<<'TSX'
-import { Button, ButtonGroup } from 'vibeui';
+import { Button, ButtonGroup } from '@teknovate/vibeui';
 
 export function ButtonGroups() {
   return (
@@ -314,7 +314,7 @@ TSX,
                         'descKey' => 'components.button.sections.resource_actions.desc',
                         'demo' => 'button-resource-actions',
                         'code' => <<<'TSX'
-import { ButtonDelete, ButtonEdit, ButtonShow } from 'vibeui';
+import { ButtonDelete, ButtonEdit, ButtonShow } from '@teknovate/vibeui';
 
 export function TokenRowActions() {
   return (
@@ -405,7 +405,7 @@ TSX,
                     'demo' => 'badge-overview',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BadgeHeroPreview() {
   const [visible, setVisible] = useState(true);
@@ -423,7 +423,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.badge.usage.desc',
                     'code' => <<<'TSX'
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BasicBadge() {
   return <Badge variant="secondary">In Review</Badge>;
@@ -437,7 +437,7 @@ TSX,
                         'descKey' => 'components.badge.sections.variants.desc',
                         'demo' => 'badge-variants',
                         'code' => <<<'TSX'
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BadgeVariants() {
   return (
@@ -463,7 +463,7 @@ TSX,
                         'descKey' => 'components.badge.sections.sizes.desc',
                         'demo' => 'badge-sizes',
                         'code' => <<<'TSX'
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BadgeSizes() {
   return (
@@ -484,7 +484,7 @@ TSX,
                         'descKey' => 'components.badge.sections.pill.desc',
                         'demo' => 'badge-pill',
                         'code' => <<<'TSX'
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BadgePillShape() {
   return (
@@ -503,7 +503,7 @@ TSX,
                         'descKey' => 'components.badge.sections.indicators.desc',
                         'demo' => 'badge-indicators',
                         'code' => <<<'TSX'
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BadgeStatusDots() {
   return (
@@ -523,7 +523,7 @@ TSX,
                         'descKey' => 'components.badge.sections.animations.desc',
                         'demo' => 'badge-animations',
                         'code' => <<<'TSX'
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BadgeAnimations() {
   return (
@@ -543,7 +543,7 @@ TSX,
                         'descKey' => 'components.badge.sections.affixes.desc',
                         'demo' => 'badge-affixes',
                         'code' => <<<'TSX'
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BadgeIconsAddons() {
   return (
@@ -563,7 +563,7 @@ TSX,
                         'demo' => 'badge-dismiss',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function DismissibleBadges() {
   const [tags, setTags] = useState(['React 19', 'TypeScript', 'Tailwind v4']);
@@ -585,7 +585,7 @@ TSX,
                         'descKey' => 'components.badge.sections.as_link.desc',
                         'demo' => 'badge-links',
                         'code' => <<<'TSX'
-import { Badge } from 'vibeui';
+import { Badge } from '@teknovate/vibeui';
 
 export function BadgeLinks() {
   return (
@@ -625,7 +625,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'avatar-overview',
                     'code' => <<<'TSX'
-import { Avatar, AvatarGroup } from 'vibeui';
+import { Avatar, AvatarGroup } from '@teknovate/vibeui';
 
 export function AvatarHeroPreview() {
   return (
@@ -646,7 +646,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.avatar.usage.desc',
                     'code' => <<<'TSX'
-import { Avatar } from 'vibeui';
+import { Avatar } from '@teknovate/vibeui';
 
 export function BasicAvatar() {
   return <Avatar name="Fahril Pratama" indicator="online" />;
@@ -660,7 +660,7 @@ TSX,
                         'descKey' => 'components.avatar.sections.fallbacks.desc',
                         'demo' => 'avatar-fallbacks',
                         'code' => <<<'TSX'
-import { Avatar } from 'vibeui';
+import { Avatar } from '@teknovate/vibeui';
 
 export function AvatarFallbacks() {
   return (
@@ -680,7 +680,7 @@ TSX,
                         'descKey' => 'components.avatar.sections.sizes.desc',
                         'demo' => 'avatar-sizes',
                         'code' => <<<'TSX'
-import { Avatar } from 'vibeui';
+import { Avatar } from '@teknovate/vibeui';
 
 export function AvatarSizes() {
   return (
@@ -702,7 +702,7 @@ TSX,
                         'descKey' => 'components.avatar.sections.shapes.desc',
                         'demo' => 'avatar-shapes',
                         'code' => <<<'TSX'
-import { Avatar } from 'vibeui';
+import { Avatar } from '@teknovate/vibeui';
 
 export function AvatarShapes() {
   return (
@@ -722,7 +722,7 @@ TSX,
                         'descKey' => 'components.avatar.sections.indicators.desc',
                         'demo' => 'avatar-indicators',
                         'code' => <<<'TSX'
-import { Avatar } from 'vibeui';
+import { Avatar } from '@teknovate/vibeui';
 
 export function AvatarIndicators() {
   return (
@@ -742,7 +742,7 @@ TSX,
                         'descKey' => 'components.avatar.sections.variants.desc',
                         'demo' => 'avatar-variants',
                         'code' => <<<'TSX'
-import { Avatar } from 'vibeui';
+import { Avatar } from '@teknovate/vibeui';
 
 export function AvatarColors() {
   return (
@@ -764,7 +764,7 @@ TSX,
                         'descKey' => 'components.avatar.sections.group.desc',
                         'demo' => 'avatar-group',
                         'code' => <<<'TSX'
-import { Avatar, AvatarGroup } from 'vibeui';
+import { Avatar, AvatarGroup } from '@teknovate/vibeui';
 
 export function AvatarStack() {
   return (
@@ -812,7 +812,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'swipe-overview',
                     'code' => <<<'TSX'
-import { Swipe } from 'vibeui';
+import { Swipe } from '@teknovate/vibeui';
 
 export function SwipeHeroPreview() {
   return <Swipe label="Slide to authorize deploy" confirmedLabel="Deployed" onConfirm={() => console.log('Confirmed')} />;
@@ -823,7 +823,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.swipe.usage.desc',
                     'code' => <<<'TSX'
-import { Swipe } from 'vibeui';
+import { Swipe } from '@teknovate/vibeui';
 
 export function BasicSwipe() {
   return <Swipe label="Slide to confirm" onConfirm={() => console.log('Done')} />;
@@ -837,7 +837,7 @@ TSX,
                         'descKey' => 'components.swipe.sections.basic_usage.desc',
                         'demo' => 'swipe-basic',
                         'code' => <<<'TSX'
-import { Swipe } from 'vibeui';
+import { Swipe } from '@teknovate/vibeui';
 
 export function SwipeBasicUsage() {
   return <Swipe label="Slide to confirm action" confirmedLabel="Confirmed" onConfirm={() => console.log('Confirmed')} />;
@@ -850,7 +850,7 @@ TSX,
                         'descKey' => 'components.swipe.sections.variants.desc',
                         'demo' => 'swipe-variants',
                         'code' => <<<'TSX'
-import { Swipe } from 'vibeui';
+import { Swipe } from '@teknovate/vibeui';
 
 export function SwipeVariants() {
   return (
@@ -869,7 +869,7 @@ TSX,
                         'descKey' => 'components.swipe.sections.sizes.desc',
                         'demo' => 'swipe-sizes',
                         'code' => <<<'TSX'
-import { Swipe } from 'vibeui';
+import { Swipe } from '@teknovate/vibeui';
 
 export function SwipeSizes() {
   return (
@@ -888,7 +888,7 @@ TSX,
                         'descKey' => 'components.swipe.sections.corner_shape.desc',
                         'demo' => 'swipe-corner-shape',
                         'code' => <<<'TSX'
-import { Swipe } from 'vibeui';
+import { Swipe } from '@teknovate/vibeui';
 
 export function SwipePillCorner() {
   return (
@@ -906,7 +906,7 @@ TSX,
                         'descKey' => 'components.swipe.sections.async.desc',
                         'demo' => 'swipe-async',
                         'code' => <<<'TSX'
-import { Swipe } from 'vibeui';
+import { Swipe } from '@teknovate/vibeui';
 
 export function AsyncSwipe() {
   return (
@@ -929,7 +929,7 @@ TSX,
                         'descKey' => 'components.swipe.sections.form_reset.desc',
                         'demo' => 'swipe-form-reset',
                         'code' => <<<'TSX'
-import { Swipe } from 'vibeui';
+import { Swipe } from '@teknovate/vibeui';
 
 export function FormSubmitAndResetSwipe() {
   return (
@@ -983,7 +983,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'clipboard-overview',
                     'code' => <<<'TSX'
-import { Clipboard } from 'vibeui';
+import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardHeroPreview() {
   return <Clipboard mode="box" variant="code" prefix="$" label="Install CLI Component" value="npx vibeui add clipboard" />;
@@ -994,7 +994,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.clipboard.usage.desc',
                     'code' => <<<'TSX'
-import { Clipboard } from 'vibeui';
+import { Clipboard } from '@teknovate/vibeui';
 
 export function BasicClipboard() {
   return <Clipboard mode="inline" variant="secondary" buttonText="Copy Command" value="npx vibeui add button" />;
@@ -1008,7 +1008,7 @@ TSX,
                         'descKey' => 'components.clipboard.sections.basic_usage.desc',
                         'demo' => 'clipboard-basic',
                         'code' => <<<'TSX'
-import { Clipboard } from 'vibeui';
+import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardBasicUsage() {
   return <Clipboard mode="inline" variant="secondary" value="npx vibeui init" buttonText="Copy CLI Command" />;
@@ -1021,7 +1021,7 @@ TSX,
                         'descKey' => 'components.clipboard.sections.target_element.desc',
                         'demo' => 'clipboard-target',
                         'code' => <<<'TSX'
-import { Clipboard } from 'vibeui';
+import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardDomTarget() {
   return (
@@ -1039,7 +1039,7 @@ TSX,
                         'descKey' => 'components.clipboard.sections.variants.desc',
                         'demo' => 'clipboard-variants',
                         'code' => <<<'TSX'
-import { Clipboard } from 'vibeui';
+import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardVariants() {
   return (
@@ -1058,7 +1058,7 @@ TSX,
                         'descKey' => 'components.clipboard.sections.sizes.desc',
                         'demo' => 'clipboard-sizes',
                         'code' => <<<'TSX'
-import { Clipboard } from 'vibeui';
+import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardSizes() {
   return (
@@ -1077,7 +1077,7 @@ TSX,
                         'descKey' => 'components.clipboard.sections.modes.desc',
                         'demo' => 'clipboard-modes',
                         'code' => <<<'TSX'
-import { Clipboard } from 'vibeui';
+import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardModes() {
   return (
@@ -1096,7 +1096,7 @@ TSX,
                         'descKey' => 'components.clipboard.sections.bubbles.desc',
                         'demo' => 'clipboard-bubbles',
                         'code' => <<<'TSX'
-import { Clipboard } from 'vibeui';
+import { Clipboard } from '@teknovate/vibeui';
 
 export function ClipboardBubbles() {
   return (
@@ -1115,7 +1115,7 @@ TSX,
                         'descKey' => 'components.clipboard.sections.bank_account.desc',
                         'demo' => 'clipboard-bank-account',
                         'code' => <<<'TSX'
-import { Badge, Card, Clipboard, useVibeToast } from 'vibeui';
+import { Badge, Card, Clipboard, useVibeToast } from '@teknovate/vibeui';
 
 export function ClipboardBankAccount() {
   const toast = useVibeToast();
@@ -1185,7 +1185,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'card-overview',
                     'code' => <<<'TSX'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button } from 'vibeui';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button } from '@teknovate/vibeui';
 
 export function CardHeroPreview() {
   return (
@@ -1207,7 +1207,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.card.usage.desc',
                     'code' => <<<'TSX'
-import { Card, CardContent, CardHeader, CardTitle } from 'vibeui';
+import { Card, CardContent, CardHeader, CardTitle } from '@teknovate/vibeui';
 
 export function BasicCard() {
   return (
@@ -1242,7 +1242,7 @@ TSX,
                         'descKey' => 'components.card.sections.sizes.desc',
                         'demo' => 'card-sizes',
                         'code' => <<<'TSX'
-import { Card } from 'vibeui';
+import { Card } from '@teknovate/vibeui';
 
 export function CardPaddingSizes() {
   return (
@@ -1260,7 +1260,7 @@ TSX,
                         'descKey' => 'components.card.sections.alerts.desc',
                         'demo' => 'card-alerts',
                         'code' => <<<'TSX'
-import { CardAlert } from 'vibeui';
+import { CardAlert } from '@teknovate/vibeui';
 
 export function CardAlerts() {
   return (
@@ -1280,7 +1280,7 @@ TSX,
                         'descKey' => 'components.card.sections.composition.desc',
                         'demo' => 'card-composition',
                         'code' => <<<'TSX'
-import { Badge, Button, Card, CardAlert, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from 'vibeui';
+import { Badge, Button, Card, CardAlert, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@teknovate/vibeui';
 
 export function ClusterStatusCard() {
   return (
@@ -1310,7 +1310,7 @@ TSX,
                         'descKey' => 'components.card.sections.empty.desc',
                         'demo' => 'card-empty',
                         'code' => <<<'TSX'
-import { Button, Card, CardContent, CardDescription, CardEmpty, CardHeader, CardTitle } from 'vibeui';
+import { Button, Card, CardContent, CardDescription, CardEmpty, CardHeader, CardTitle } from '@teknovate/vibeui';
 
 export function EmptyCard() {
   return (
@@ -1394,7 +1394,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'separator-overview',
                     'code' => <<<'TSX'
-import { Separator } from 'vibeui';
+import { Separator } from '@teknovate/vibeui';
 
 export function SeparatorHeroPreview() {
   return (
@@ -1415,7 +1415,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.separator.usage.desc',
                     'code' => <<<'TSX'
-import { Separator } from 'vibeui';
+import { Separator } from '@teknovate/vibeui';
 
 export function BasicSeparator() {
   return <Separator />;
@@ -1429,7 +1429,7 @@ TSX,
                         'descKey' => 'components.separator.sections.orientations.desc',
                         'demo' => 'separator-orientations',
                         'code' => <<<'TSX'
-import { Separator } from 'vibeui';
+import { Separator } from '@teknovate/vibeui';
 
 export function SeparatorOrientations() {
   return (
@@ -1453,7 +1453,7 @@ TSX,
                         'descKey' => 'components.separator.sections.context.desc',
                         'demo' => 'separator-context',
                         'code' => <<<'TSX'
-import { Button, Separator } from 'vibeui';
+import { Button, Separator } from '@teknovate/vibeui';
 
 export function AuthDividerCard() {
   return (
@@ -1482,7 +1482,7 @@ TSX,
                     'center' => false,
                     'demo' => 'header-overview',
                     'code' => <<<'TSX'
-import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from '@teknovate/vibeui';
 
 export function HeaderHeroPreview() {
   return (
@@ -1504,7 +1504,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.header.usage.desc',
                     'code' => <<<'TSX'
-import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from '@teknovate/vibeui';
 
 export function BasicHeader() {
   return (
@@ -1530,7 +1530,7 @@ TSX,
                         'center' => false,
                         'demo' => 'header-basic',
                         'code' => <<<'TSX'
-import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from '@teknovate/vibeui';
 
 export function StandardHeader() {
   return (
@@ -1556,7 +1556,7 @@ TSX,
                         'center' => false,
                         'demo' => 'header-sizes',
                         'code' => <<<'TSX'
-import { Header, HeaderHeading, HeaderSubheading } from 'vibeui';
+import { Header, HeaderHeading, HeaderSubheading } from '@teknovate/vibeui';
 
 export function HeaderSizes() {
   return (
@@ -1607,7 +1607,7 @@ TSX,
                         'center' => false,
                         'demo' => 'header-sticky',
                         'code' => <<<'TSX'
-import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
+import { Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from '@teknovate/vibeui';
 
 export function StickyGlassHeader() {
   return (
@@ -1632,7 +1632,7 @@ TSX,
                         'center' => false,
                         'demo' => 'header-composition',
                         'code' => <<<'TSX'
-import { Avatar, Badge, Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from 'vibeui';
+import { Avatar, Badge, Button, Header, HeaderActions, HeaderHeading, HeaderSubheading } from '@teknovate/vibeui';
 
 export function RichPageHeader() {
   return (
@@ -1692,7 +1692,7 @@ TSX,
                     'titleKey' => 'components.nav.hero_preview_title',
                     'demo' => 'nav-overview',
                     'code' => <<<'TSX'
-import { Nav, NavGroup, NavItem } from 'vibeui';
+import { Nav, NavGroup, NavItem } from '@teknovate/vibeui';
 
 export function NavHeroPreview() {
   return (
@@ -1712,7 +1712,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.nav.usage.desc',
                     'code' => <<<'TSX'
-import { Nav, NavItem } from 'vibeui';
+import { Nav, NavItem } from '@teknovate/vibeui';
 
 export function BasicNav() {
   return (
@@ -1732,7 +1732,7 @@ TSX,
                         'previewTitleKey' => 'components.nav.sections.basic_usage.preview_title',
                         'demo' => 'nav-basic',
                         'code' => <<<'TSX'
-import { Nav, NavItem } from 'vibeui';
+import { Nav, NavItem } from '@teknovate/vibeui';
 
 export function BasicMenu() {
   return (
@@ -1754,7 +1754,7 @@ TSX,
                         'demo' => 'nav-groups',
                         'code' => <<<'TSX'
 import { Link } from '@inertiajs/react';
-import { Nav, NavGroup, NavItem } from 'vibeui';
+import { Nav, NavGroup, NavItem } from '@teknovate/vibeui';
 
 export function NavGroups() {
   return (
@@ -1780,7 +1780,7 @@ TSX,
                         'previewTitleKey' => 'components.nav.sections.labels.preview_title',
                         'demo' => 'nav-labels',
                         'code' => <<<'TSX'
-import { Nav, NavItem, NavLabel } from 'vibeui';
+import { Nav, NavItem, NavLabel } from '@teknovate/vibeui';
 
 export function TieredNavLabels() {
   return (
@@ -1823,7 +1823,7 @@ TSX,
                         'previewTitleKey' => 'components.nav.sections.pinning_history.preview_title',
                         'demo' => 'nav-pinned-history',
                         'code' => <<<'TSX'
-import { Nav, NavHistory, NavItem, NavLabel, NavPinned } from 'vibeui';
+import { Nav, NavHistory, NavItem, NavLabel, NavPinned } from '@teknovate/vibeui';
 
 export function PinnableSidebar() {
   return (
@@ -1846,7 +1846,7 @@ TSX,
                         'demo' => 'nav-minified-sheet',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Nav, NavItem, Sheet } from 'vibeui';
+import { Nav, NavItem, Sheet } from '@teknovate/vibeui';
 
 export function MinifiedSidebarNav() {
   const [minified, setMinified] = useState(false);
@@ -1949,7 +1949,7 @@ TSX,
                     'center' => false,
                     'demo' => 'breadcrumb-overview',
                     'code' => <<<'TSX'
-import { Breadcrumb, BreadcrumbItem, Button } from 'vibeui';
+import { Breadcrumb, BreadcrumbItem, Button } from '@teknovate/vibeui';
 
 export function BreadcrumbHeroPreview() {
   return (
@@ -1966,7 +1966,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.breadcrumb.usage.desc',
                     'code' => <<<'TSX'
-import { Breadcrumb, BreadcrumbItem } from 'vibeui';
+import { Breadcrumb, BreadcrumbItem } from '@teknovate/vibeui';
 
 export function BasicBreadcrumb() {
   return (
@@ -2044,7 +2044,7 @@ TSX,
                         'center' => false,
                         'demo' => 'breadcrumb-collapse',
                         'code' => <<<'TSX'
-import { Breadcrumb } from 'vibeui';
+import { Breadcrumb } from '@teknovate/vibeui';
 
 export function CollapsedBreadcrumb() {
   return (
@@ -2082,7 +2082,7 @@ TSX,
                         'center' => false,
                         'demo' => 'breadcrumb-auto-title',
                         'code' => <<<'TSX'
-import { Breadcrumb, BreadcrumbItem, Button } from 'vibeui';
+import { Breadcrumb, BreadcrumbItem, Button } from '@teknovate/vibeui';
 
 export function AutoPathBreadcrumbHeader() {
   return (
@@ -2153,7 +2153,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'grid-overview',
                     'code' => <<<'TSX'
-import { Grid, GridCard, GridToolbar } from 'vibeui';
+import { Grid, GridCard, GridToolbar } from '@teknovate/vibeui';
 
 export function GridHeroPreview() {
   return (
@@ -2171,7 +2171,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.grid.usage.desc',
                     'code' => <<<'TSX'
-import { Grid, GridItem } from 'vibeui';
+import { Grid, GridItem } from '@teknovate/vibeui';
 
 export function BasicGrid() {
   return (
@@ -2191,7 +2191,7 @@ TSX,
                         'descKey' => 'components.grid.sections.columns.desc',
                         'demo' => 'grid-columns',
                         'code' => <<<'TSX'
-import { Grid, GridItem } from 'vibeui';
+import { Grid, GridItem } from '@teknovate/vibeui';
 
 export function GridFourColumns() {
   return (
@@ -2211,7 +2211,7 @@ TSX,
                         'descKey' => 'components.grid.sections.bento.desc',
                         'demo' => 'grid-bento',
                         'code' => <<<'TSX'
-import { Grid, GridItem } from 'vibeui';
+import { Grid, GridItem } from '@teknovate/vibeui';
 
 export function BentoGrid() {
   return (
@@ -2229,7 +2229,7 @@ TSX,
                         'descKey' => 'components.grid.sections.interactive_board.desc',
                         'demo' => 'grid-interactive-board',
                         'code' => <<<'TSX'
-import { Grid, GridCard, GridToolbar } from 'vibeui';
+import { Grid, GridCard, GridToolbar } from '@teknovate/vibeui';
 
 export function DashboardBoard() {
   return (
@@ -2255,7 +2255,7 @@ TSX,
                         'descKey' => 'components.grid.sections.empty.desc',
                         'demo' => 'grid-empty',
                         'code' => <<<'TSX'
-import { Button, Grid, GridEmpty, GridToolbar } from 'vibeui';
+import { Button, Grid, GridEmpty, GridToolbar } from '@teknovate/vibeui';
 
 export function EmptyGridBoard() {
   return (
@@ -2345,7 +2345,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'grid-list-overview',
                     'code' => <<<'TSX'
-import { Card, CardHeader, CardTitle, GridList } from 'vibeui';
+import { Card, CardHeader, CardTitle, GridList } from '@teknovate/vibeui';
 
 export function GridListHeroPreview() {
   return (
@@ -2361,7 +2361,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.grid-list.usage.desc',
                     'code' => <<<'TSX'
-import { Card, CardContent, GridList } from 'vibeui';
+import { Card, CardContent, GridList } from '@teknovate/vibeui';
 
 export function BasicGridList() {
   return (
@@ -2380,7 +2380,7 @@ TSX,
                         'descKey' => 'components.grid-list.sections.basic_usage.desc',
                         'demo' => 'grid-list-basic',
                         'code' => <<<'TSX'
-import { Card, CardHeader, CardTitle, GridList } from 'vibeui';
+import { Card, CardHeader, CardTitle, GridList } from '@teknovate/vibeui';
 
 export function BasicGridListShowcase() {
   return (
@@ -2398,7 +2398,7 @@ TSX,
                         'descKey' => 'components.grid-list.sections.custom.desc',
                         'demo' => 'grid-list-custom',
                         'code' => <<<'TSX'
-import { Button, Card, CardDescription, CardHeader, CardTitle, GridList } from 'vibeui';
+import { Button, Card, CardDescription, CardHeader, CardTitle, GridList } from '@teknovate/vibeui';
 
 export function CustomGridList() {
   return (
@@ -2426,7 +2426,7 @@ TSX,
                         'descKey' => 'components.grid-list.sections.rich_empty.desc',
                         'demo' => 'grid-list-rich-empty',
                         'code' => <<<'TSX'
-import { Badge, Button, GridList, GridListCard, GridListEmpty } from 'vibeui';
+import { Badge, Button, GridList, GridListCard, GridListEmpty } from '@teknovate/vibeui';
 
 export function DeploymentsDirectory({ items }: { items: { id: string; title: string }[] }) {
   return (
@@ -2505,7 +2505,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'skeleton-overview',
                     'code' => <<<'TSX'
-import { Skeleton } from 'vibeui';
+import { Skeleton } from '@teknovate/vibeui';
 
 export function SkeletonHeroPreview() {
   return <Skeleton variant="card" />;
@@ -2516,7 +2516,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.skeleton.usage.desc',
                     'code' => <<<'TSX'
-import { Skeleton } from 'vibeui';
+import { Skeleton } from '@teknovate/vibeui';
 
 export function BasicSkeleton() {
   return <Skeleton variant="text" lines={3} />;
@@ -2530,7 +2530,7 @@ TSX,
                         'descKey' => 'components.skeleton.sections.variants.desc',
                         'demo' => 'skeleton-variants',
                         'code' => <<<'TSX'
-import { Skeleton } from 'vibeui';
+import { Skeleton } from '@teknovate/vibeui';
 
 export function SkeletonShapes() {
   return (
@@ -2551,7 +2551,7 @@ TSX,
                         'demo' => 'skeleton-toggle',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Avatar, Badge, Button, Card, CardDescription, CardHeader, CardTitle, Skeleton } from 'vibeui';
+import { Avatar, Badge, Button, Card, CardDescription, CardHeader, CardTitle, Skeleton } from '@teknovate/vibeui';
 
 export function InPlaceSkeletonCard() {
   const [ready, setReady] = useState(false);
@@ -2591,7 +2591,7 @@ TSX,
                         'demo' => 'skeleton-load-more',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Avatar, Badge, Button, Skeleton } from 'vibeui';
+import { Avatar, Badge, Button, Skeleton } from '@teknovate/vibeui';
 
 interface FeedItem { id: number; title: string; meta: string; status: string }
 const PLACEHOLDER: FeedItem = { id: 0, title: 'Deployment #1042 — edge-cluster-1', meta: '2m ago · 18ms p95', status: 'Healthy' };
@@ -2655,7 +2655,7 @@ TSX,
                         'demo' => 'skeleton-infinite-scroll',
                         'code' => <<<'TSX'
 import { useEffect, useRef, useState } from 'react';
-import { Avatar, Skeleton } from 'vibeui';
+import { Avatar, Skeleton } from '@teknovate/vibeui';
 
 export function InfiniteScrollFeed({ fetchMore }: { fetchMore: () => Promise<string[]> }) {
   const [items, setItems] = useState(['Event #1', 'Event #2', 'Event #3']);
@@ -2707,7 +2707,7 @@ TSX,
                         'demo' => 'skeleton-modal',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Avatar, Badge, Button, Modal, Skeleton } from 'vibeui';
+import { Avatar, Badge, Button, Modal, Skeleton } from '@teknovate/vibeui';
 
 export function AsyncModalSkeleton({ loadProfile }: { loadProfile: () => Promise<{ name: string; role: string; bio: string }> }) {
   const [open, setOpen] = useState(false);
@@ -2772,7 +2772,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'empty-overview',
                     'code' => <<<'TSX'
-import { Button, Empty } from 'vibeui';
+import { Button, Empty } from '@teknovate/vibeui';
 
 export function EmptyHeroPreview() {
   return (
@@ -2789,7 +2789,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.empty.usage.desc',
                     'code' => <<<'TSX'
-import { Empty } from 'vibeui';
+import { Empty } from '@teknovate/vibeui';
 
 export function BasicEmpty() {
   return <Empty title="No records" description="Add a record to get started." />;
@@ -2814,7 +2814,7 @@ TSX,
                         'descKey' => 'components.empty.sections.sizes.desc',
                         'demo' => 'empty-sizes',
                         'code' => <<<'TSX'
-import { Empty } from 'vibeui';
+import { Empty } from '@teknovate/vibeui';
 
 export function EmptySizes() {
   return (
@@ -2833,7 +2833,7 @@ TSX,
                         'descKey' => 'components.empty.sections.custom.desc',
                         'demo' => 'empty-custom',
                         'code' => <<<'TSX'
-import { Button, Empty } from 'vibeui';
+import { Button, Empty } from '@teknovate/vibeui';
 
 export function EmptyWebhookState() {
   return (

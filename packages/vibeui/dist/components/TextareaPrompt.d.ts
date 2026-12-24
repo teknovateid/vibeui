@@ -1,0 +1,110 @@
+import * as React from 'react';
+import { type InputAnimation, type InputSize, type InputVariant } from './Input';
+export type TextareaPromptVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled'> | 'transparent' | 'glass' | 'minimal';
+export type TextareaPromptLoadingMode = 'stop' | 'spinner';
+export interface TextareaPromptSuggestion {
+    label?: string;
+    prompt: string;
+    icon?: React.ReactNode;
+    submit?: boolean;
+}
+export interface TextareaPromptMentionItem {
+    id?: string | number;
+    label: string;
+    name?: string;
+    subtitle?: string;
+    category?: string;
+    trigger?: string;
+    avatar?: string;
+    image?: string;
+    children?: TextareaPromptMentionItem[];
+    [key: string]: unknown;
+}
+export interface TextareaPromptProps extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onSubmit' | 'size'> {
+    label?: React.ReactNode;
+    description?: React.ReactNode;
+    info?: React.ReactNode;
+    error?: string | boolean | null;
+    errorName?: string;
+    size?: Extract<InputSize, 'sm' | 'md' | 'lg'>;
+    variant?: TextareaPromptVariant;
+    animation?: InputAnimation;
+    maxHeight?: string;
+    showCount?: boolean;
+    accept?: string;
+    multiple?: boolean;
+    maxFiles?: number;
+    maxSize?: number | string;
+    allowPaste?: boolean;
+    allowDrop?: boolean;
+    preview?: boolean;
+    previewPosition?: 'top' | 'bottom';
+    lightbox?: boolean;
+    filesName?: string;
+    filesId?: string;
+    showAttachButton?: boolean;
+    attachLabel?: string;
+    showPasteHint?: boolean;
+    enterToSubmit?: boolean;
+    showSubmitButton?: boolean;
+    submitLabel?: string;
+    submitType?: 'submit' | 'button';
+    stopLabel?: string;
+    sendingLabel?: string;
+    loading?: boolean;
+    loadingMode?: TextareaPromptLoadingMode;
+    clearOnSubmit?: boolean;
+    hasContext?: boolean;
+    canSubmitWhenEmpty?: boolean;
+    locked?: boolean;
+    lockMessage?: string;
+    suggestions?: Array<string | TextareaPromptSuggestion> | React.ReactNode;
+    suggestionAutoSubmit?: boolean;
+    onSuggestionSelect?: (item: TextareaPromptSuggestion) => void;
+    mentions?: boolean | TextareaPromptMentionItem[];
+    mentionTriggers?: string[];
+    mentionItems?: TextareaPromptMentionItem[];
+    selectedMentions?: TextareaPromptMentionItem[];
+    defaultSelectedMentions?: TextareaPromptMentionItem[];
+    mentionDebounce?: number;
+    mentionMinChars?: number;
+    mentionLoading?: boolean;
+    mentionEmptyText?: string;
+    mentionInsertMode?: 'chip' | 'inline';
+    mentionChips?: React.ReactNode;
+    onMentionSearch?: (detail: {
+        id: string;
+        trigger: string;
+        query: string;
+    }) => void;
+    onMentionSelect?: (detail: {
+        id: string;
+        trigger: string;
+        item: TextareaPromptMentionItem;
+        parent: TextareaPromptMentionItem | null;
+        query: string;
+    }) => void;
+    onMentionRemove?: (detail: {
+        id: string;
+        item: TextareaPromptMentionItem;
+        index: number;
+    }) => void;
+    files?: File[];
+    onFilesChange?: (files: File[]) => void;
+    onValueChange?: (value: string) => void;
+    onSubmitPrompt?: (payload: {
+        value: string;
+        files: File[];
+        mentions: TextareaPromptMentionItem[];
+    }) => void | Promise<void>;
+    onStop?: () => void;
+    header?: React.ReactNode;
+    toolbarStart?: React.ReactNode;
+    toolbarEnd?: React.ReactNode;
+    submitButton?: React.ReactNode;
+    dropLabel?: string;
+    locale?: string;
+    textareaClassName?: string;
+    wrapperClassName?: string;
+}
+export declare const TextareaPrompt: React.ForwardRefExoticComponent<TextareaPromptProps & React.RefAttributes<HTMLTextAreaElement>>;

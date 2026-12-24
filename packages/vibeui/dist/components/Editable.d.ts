@@ -1,0 +1,73 @@
+import * as React from 'react';
+import type { InputSize } from './Input';
+export type EditableVariant = 'ghost' | 'outline' | 'underline' | 'flush';
+export type EditableType = 'text' | 'email' | 'url' | 'tel' | 'number' | 'date' | 'datetime' | 'time' | 'textarea' | 'select';
+export type EditableTrigger = 'click' | 'dblclick' | 'button';
+export type EditableActionLayout = 'auto' | 'inline' | 'below';
+export interface EditableOption {
+    value: string;
+    label: string;
+}
+export interface EditableEditorContext {
+    id: string;
+    value: string;
+    setValue: (value: string) => void;
+    commit: (value?: string) => Promise<void>;
+    cancel: () => void;
+    saving: boolean;
+    error: string | boolean | null | undefined;
+    describedBy?: string;
+}
+export interface EditableProps {
+    id?: string;
+    name?: string;
+    label?: React.ReactNode;
+    description?: React.ReactNode;
+    error?: string | boolean | null;
+    errorName?: string;
+    value?: string;
+    defaultValue?: string;
+    displayValue?: React.ReactNode;
+    display?: React.ReactNode;
+    prefix?: React.ReactNode;
+    suffix?: React.ReactNode;
+    onValueChange?: (value: string) => void;
+    onSave?: (value: string) => void | Promise<void>;
+    onEditStart?: () => void;
+    onSaved?: (value: string) => void;
+    onCancel?: () => void;
+    onError?: (message: string, error: unknown) => void;
+    type?: EditableType;
+    options?: EditableOption[];
+    native?: boolean;
+    searchable?: boolean;
+    clearable?: boolean;
+    block?: boolean;
+    formatDisplay?: (value: string) => React.ReactNode;
+    renderEditor?: (context: EditableEditorContext) => React.ReactNode;
+    placeholder?: string;
+    emptyText?: string;
+    variant?: EditableVariant;
+    size?: InputSize;
+    trigger?: EditableTrigger;
+    icon?: React.ReactNode;
+    showEditIcon?: boolean | 'hover';
+    editLabel?: string;
+    actions?: boolean;
+    actionLayout?: EditableActionLayout;
+    saveLabel?: string;
+    cancelLabel?: string;
+    saveOnBlur?: boolean | 'auto';
+    saveOnChange?: boolean | 'auto';
+    submitOnEnter?: boolean;
+    autoResize?: boolean;
+    rows?: number;
+    savedToast?: boolean | string;
+    required?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    wrapperClassName?: string;
+    className?: string;
+    'aria-label'?: string;
+}
+export declare const Editable: React.ForwardRefExoticComponent<EditableProps & React.RefAttributes<HTMLDivElement>>;

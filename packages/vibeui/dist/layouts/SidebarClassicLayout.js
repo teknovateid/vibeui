@@ -1,0 +1,393 @@
+import { cn } from "../lib/cn.js";
+import { useVibeTheme } from "../hooks/useVibeTheme.js";
+import { Button } from "../components/Button.js";
+import { usePageMotion } from "../lib/motion.js";
+import { useResizableSize } from "../hooks/useResizableSize.js";
+import { Sheet, SheetResizeHandle } from "../components/Sheet.js";
+import { SidebarMinifiedContext } from "../lib/sidebar-context.js";
+import { Nav, NavGroup, NavItem, NavLabel, NavPinned } from "../components/Nav.js";
+import { DefaultBrandMiniEmblem, hasActiveNavBranch, isEditableKeyTarget } from "./SidebarLayout.js";
+import * as React$1 from "react";
+import { jsx, jsxs } from "react/jsx-runtime";
+//#region src/layouts/SidebarClassicLayout.tsx
+var SidebarClassicLayout = React$1.forwardRef(function SidebarClassicLayout({ shell = "flush", brand, brandMini, brandHref = "/", sidebarHeaderExtra, groups = [], sidebarContent, sidebarFooter, frameOverlays, sidebarPosition = "left", headerStart, headerCenter, headerContent, headerActions, subHeader, footer, skipToContent = true, mainContentId = "vibe-main-content", mainScrollId = "docs-main-scroll", skipToContentLabel = "Skip to content", collapsible = true, collapsed: controlledCollapsed, defaultCollapsed = false, onCollapsedChange, behavior = "minify", resizable = true, persist = true, defaultSize = 260, minSize = 200, maxSize = 420, minifiedSize = 72, sidebarId = "vibe-sidebar-classic", mainClassName, headerClassName, containerMaxWidth, showThemeToggle = true, labels, renderLink, navVariant = "line", navDensity = "compact", navIndicator = true, navPinnable = false, hideBrandTitle = false, className, children }, ref) {
+	const { isDark, toggle } = useVibeTheme();
+	const storageKey = persist ? `vibe-layout:${sidebarId}` : null;
+	const [uncontrolledCollapsed, setUncontrolledCollapsed] = React$1.useState(() => {
+		if (!storageKey || typeof window === "undefined") return defaultCollapsed;
+		try {
+			const raw = window.localStorage.getItem(storageKey);
+			const parsed = raw ? JSON.parse(raw) : null;
+			return typeof parsed?.collapsed === "boolean" ? parsed.collapsed : defaultCollapsed;
+		} catch {
+			return defaultCollapsed;
+		}
+	});
+	const [width, setWidth] = React$1.useState(() => {
+		if (!storageKey || typeof window === "undefined") return defaultSize;
+		try {
+			const raw = window.localStorage.getItem(storageKey);
+			const parsed = raw ? JSON.parse(raw) : null;
+			return typeof parsed?.width === "number" ? Math.max(minSize, Math.min(maxSize, parsed.width)) : defaultSize;
+		} catch {
+			return defaultSize;
+		}
+	});
+	const [mobileOpen, setMobileOpen] = React$1.useState(false);
+	const collapsed = controlledCollapsed !== void 0 ? controlledCollapsed : uncontrolledCollapsed;
+	const setCollapsed = React$1.useCallback((next) => {
+		if (controlledCollapsed === void 0) setUncontrolledCollapsed(next);
+		onCollapsedChange?.(next);
+	}, [controlledCollapsed, onCollapsedChange]);
+	const toggleCollapsed = React$1.useCallback(() => {
+		if (behavior === "static") return;
+		setCollapsed(!collapsed);
+	}, [
+		behavior,
+		collapsed,
+		setCollapsed
+	]);
+	React$1.useEffect(() => {
+		if (!collapsible || behavior === "static" || typeof document === "undefined") return;
+		const onKeyDown = (e) => {
+			if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+			if (e.key.toLowerCase() !== "b") return;
+			if (isEditableKeyTarget(e.target)) return;
+			e.preventDefault();
+			toggleCollapsed();
+		};
+		document.addEventListener("keydown", onKeyDown);
+		return () => document.removeEventListener("keydown", onKeyDown);
+	}, [
+		behavior,
+		collapsible,
+		toggleCollapsed
+	]);
+	React$1.useEffect(() => {
+		if (!storageKey || typeof window === "undefined") return;
+		try {
+			window.localStorage.setItem(storageKey, JSON.stringify({
+				collapsed,
+				width
+			}));
+		} catch {}
+	}, [
+		collapsed,
+		storageKey,
+		width
+	]);
+	const isRightSidebar = sidebarPosition === "right";
+	const isMinified = collapsed && behavior === "minify";
+	const isHiddenDesktop = collapsed && behavior !== "minify";
+	const { isResizing, isSnapping, startResize, stepResize, minBound, maxBound } = useResizableSize({
+		enabled: resizable,
+		edge: sidebarPosition,
+		size: width,
+		onSizeChange: setWidth,
+		minSize,
+		maxSize,
+		behavior,
+		minifiedSize,
+		isMinified,
+		isCollapsed: isHiddenDesktop,
+		onMinifiedChange: (minified) => setCollapsed(minified),
+		onCollapsedChange: (nextCollapsed) => setCollapsed(nextCollapsed),
+		desktopOnly: true
+	});
+	const effectiveMinified = isMinified;
+	const desktopWidth = isHiddenDesktop ? 0 : effectiveMinified ? minifiedSize : width;
+	const mainMotionRef = React$1.useRef(null);
+	usePageMotion(mainMotionRef);
+	const adaptRenderLink = (item) => renderLink ? ({ className: linkCls }) => renderLink(item, linkCls) : void 0;
+	const renderNavTree = (mini) => {
+		const tree = sidebarContent ? sidebarContent : /* @__PURE__ */ jsxs(Nav, {
+			variant: navVariant,
+			density: navDensity,
+			indicator: navIndicator,
+			pinnable: navPinnable && !mini,
+			className: cn("px-2.5 py-2", mini && "px-1.5 items-center"),
+			children: [navPinnable && !mini ? /* @__PURE__ */ jsx(NavPinned, {}) : null, groups.map((group, gIdx) => /* @__PURE__ */ jsxs("div", {
+				className: "space-y-0.5",
+				children: [group.label && !mini ? /* @__PURE__ */ jsx(NavLabel, {
+					collapsible: group.collapsible,
+					defaultOpen: group.defaultOpen,
+					children: group.label
+				}) : null, group.items.map((item) => item.children && item.children.length > 0 && !mini ? /* @__PURE__ */ jsx(NavGroup, {
+					title: item.label,
+					icon: item.icon,
+					defaultOpen: hasActiveNavBranch(item),
+					children: item.children.map((sub) => /* @__PURE__ */ jsx(NavItem, {
+						href: sub.href,
+						active: sub.active,
+						badge: sub.badge,
+						renderLink: adaptRenderLink(sub),
+						children: sub.label
+					}, sub.id ?? sub.href))
+				}, item.id ?? item.href) : /* @__PURE__ */ jsx(NavItem, {
+					href: item.href,
+					active: item.active,
+					icon: item.icon,
+					badge: mini ? void 0 : item.badge,
+					pinnable: navPinnable && !mini,
+					pinId: item.id ?? item.href,
+					renderLink: adaptRenderLink(item),
+					title: mini ? item.label : void 0,
+					className: mini ? "justify-center px-0 w-10 h-10 mx-auto" : void 0,
+					children: !mini ? item.label : null
+				}, item.id ?? item.href))]
+			}, group.label ?? gIdx))]
+		});
+		return /* @__PURE__ */ jsx(SidebarMinifiedContext.Provider, {
+			value: mini,
+			children: tree
+		});
+	};
+	const sidebarStateClass = effectiveMinified ? "sidebar-state-minified" : isHiddenDesktop ? "sidebar-state-collapsed" : "sidebar-state-expanded";
+	const sheetStateClass = effectiveMinified ? "is-minified" : isHiddenDesktop ? "is-collapsed" : "is-expanded";
+	const maxWidthStyle = containerMaxWidth ? { maxWidth: containerMaxWidth } : void 0;
+	return /* @__PURE__ */ jsxs("div", {
+		ref,
+		className: cn("layout-root layout-sidebar-classic vibe-layout-sidebar-classic layout-group-panel min-h-dvh w-full bg-background text-foreground", `shell-${shell}`, sidebarStateClass, className),
+		children: [skipToContent ? /* @__PURE__ */ jsx("a", {
+			href: `#${mainContentId}`,
+			className: "sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg",
+			children: skipToContentLabel
+		}) : null, /* @__PURE__ */ jsxs("div", {
+			className: "shell-frame flex h-dvh overflow-hidden relative bg-background",
+			children: [
+				/* @__PURE__ */ jsxs("aside", {
+					id: sidebarId,
+					"aria-label": "Sidebar navigation",
+					style: { width: desktopWidth },
+					className: cn("vibe-sheet vibe-sheet-variant-sidebar vibe-sheet-sidebar vibe-sheet-relative group/sheet sidebar relative hidden md:flex shrink-0 flex-col bg-sidebar text-sidebar-foreground border-sidebar-border z-30", `vibe-sheet-${sidebarPosition}`, sheetStateClass, (!isResizing || isSnapping) && "transition-[width] duration-200 ease-out motion-reduce:transition-none", isHiddenDesktop || !resizable ? "overflow-hidden" : "overflow-visible", isRightSidebar ? "order-2 border-l" : "border-r", isHiddenDesktop && "border-0"),
+					children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "vibe-sheet-header sidebar-header flex items-center justify-between minified:justify-center minified:px-0 gap-2 h-14 min-h-14 px-3.5 py-0 border-b border-sidebar-border shrink-0",
+							children: [effectiveMinified ? brandMini ? /* @__PURE__ */ jsx("div", {
+								className: "flex items-center justify-center shrink-0",
+								children: brandMini
+							}) : /* @__PURE__ */ jsx(DefaultBrandMiniEmblem, { className: "size-9 bg-muted border-0 shadow-none" }) : !hideBrandTitle ? brand ?? /* @__PURE__ */ jsx("a", {
+								href: brandHref,
+								className: "font-bold text-base tracking-tight text-foreground truncate",
+								children: "Vibe UI"
+							}) : null, collapsible && behavior !== "static" && !effectiveMinified ? /* @__PURE__ */ jsx(Button, {
+								type: "button",
+								variant: "ghost",
+								size: "icon-sm",
+								"aria-label": collapsed ? labels?.expandSidebar ?? "Expand sidebar" : labels?.collapseSidebar ?? "Collapse sidebar",
+								"aria-expanded": !collapsed,
+								"aria-controls": sidebarId,
+								onClick: toggleCollapsed,
+								className: "text-muted-foreground hover:text-foreground shrink-0",
+								children: /* @__PURE__ */ jsxs("svg", {
+									className: cn("size-4 transition-transform", collapsed && "rotate-180"),
+									viewBox: "0 0 24 24",
+									fill: "none",
+									stroke: "currentColor",
+									strokeWidth: 1.75,
+									"aria-hidden": "true",
+									children: [/* @__PURE__ */ jsx("rect", {
+										width: "18",
+										height: "18",
+										x: "3",
+										y: "3",
+										rx: "3"
+									}), /* @__PURE__ */ jsx("path", { d: "M9 3v18" })]
+								})
+							}) : null]
+						}),
+						sidebarHeaderExtra && !effectiveMinified ? /* @__PURE__ */ jsx("div", {
+							className: "px-3 pt-2.5 shrink-0",
+							children: sidebarHeaderExtra
+						}) : null,
+						/* @__PURE__ */ jsx("div", {
+							className: "vibe-sheet-content scroll-sidebar vibe-scroll flex-1 overflow-y-auto overflow-x-hidden scrollbar py-1",
+							children: renderNavTree(effectiveMinified)
+						}),
+						sidebarFooter ? /* @__PURE__ */ jsx("div", {
+							className: "vibe-sheet-footer px-0 py-3 border-t border-sidebar-border shrink-0 mt-auto",
+							children: sidebarFooter
+						}) : null,
+						resizable && !isHiddenDesktop ? /* @__PURE__ */ jsx(SheetResizeHandle, {
+							edge: sidebarPosition,
+							isResizing,
+							valueNow: desktopWidth,
+							valueMin: minBound,
+							valueMax: maxBound,
+							onStartResize: startResize,
+							onStepResize: stepResize,
+							label: labels?.resizeSidebar ?? "Resize sidebar"
+						}) : null
+					]
+				}),
+				/* @__PURE__ */ jsx(Sheet, {
+					id: `${sidebarId}-mobile`,
+					open: mobileOpen,
+					onOpenChange: setMobileOpen,
+					position: isRightSidebar ? "right" : "left",
+					variant: "sidebar",
+					size: 280,
+					title: brand,
+					showClose: false,
+					className: "md:hidden p-0 shadow-xl",
+					children: /* @__PURE__ */ jsxs("div", {
+						className: "flex flex-col h-full",
+						onClick: (event) => {
+							if (event.target?.closest("a[href]")) setMobileOpen(false);
+						},
+						children: [
+							sidebarHeaderExtra ? /* @__PURE__ */ jsx("div", {
+								className: "px-3 pt-2",
+								children: sidebarHeaderExtra
+							}) : null,
+							/* @__PURE__ */ jsx("div", {
+								className: "flex-1 overflow-y-auto scrollbar",
+								children: renderNavTree(false)
+							}),
+							sidebarFooter ? /* @__PURE__ */ jsx("div", {
+								className: "px-3 py-3 border-t border-sidebar-border",
+								children: sidebarFooter
+							}) : null
+						]
+					})
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					id: mainScrollId,
+					style: {
+						"--docs-toc-top": "5rem",
+						"--docs-subtabs-top": "3.5rem"
+					},
+					className: "scroll-main vibe-scroll main-shell bg-background flex flex-col flex-1 min-w-0 h-full min-h-0 overflow-y-auto overscroll-y-contain scroll-pt-17 scrollbar group/docs has-sticky-header",
+					children: [
+						/* @__PURE__ */ jsxs("header", {
+							className: cn("vibe-header vibe-header-variant-header layout-header sticky-header sticky top-0 z-30 flex items-center justify-between gap-3 h-14 min-h-14 py-0 sm:py-0 px-3 sm:px-4 bg-header text-header-foreground border-b border-header-border shrink-0", headerClassName),
+							children: [
+								/* @__PURE__ */ jsxs("div", {
+									className: "vibe-header-heading flex items-center gap-2 min-w-0",
+									children: [
+										/* @__PURE__ */ jsx(Button, {
+											type: "button",
+											variant: "ghost",
+											size: "icon-sm",
+											"aria-label": labels?.openMenu ?? "Open navigation menu",
+											"aria-expanded": mobileOpen,
+											"aria-controls": `${sidebarId}-mobile`,
+											onClick: () => setMobileOpen(true),
+											className: "md:hidden",
+											children: /* @__PURE__ */ jsx("svg", {
+												className: "size-5",
+												viewBox: "0 0 24 24",
+												fill: "none",
+												stroke: "currentColor",
+												strokeWidth: 1.75,
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ jsx("path", {
+													d: "M4 6h16M4 12h16M4 18h16",
+													strokeLinecap: "round"
+												})
+											})
+										}),
+										collapsible && (behavior === "collapsible" || effectiveMinified) && collapsed ? /* @__PURE__ */ jsx(Button, {
+											type: "button",
+											variant: "ghost",
+											size: "icon-md",
+											"aria-label": labels?.expandSidebar ?? "Expand sidebar",
+											"aria-expanded": false,
+											"aria-controls": sidebarId,
+											onClick: () => setCollapsed(false),
+											className: "hidden md:inline-flex text-muted-foreground hover:text-foreground transition-colors shrink-0",
+											children: /* @__PURE__ */ jsxs("svg", {
+												className: "size-5 rotate-180",
+												viewBox: "0 0 24 24",
+												fill: "none",
+												stroke: "currentColor",
+												strokeWidth: 1.75,
+												"aria-hidden": "true",
+												children: [/* @__PURE__ */ jsx("rect", {
+													width: "18",
+													height: "18",
+													x: "3",
+													y: "3",
+													rx: "3"
+												}), /* @__PURE__ */ jsx("path", { d: "M9 3v18" })]
+											})
+										}) : null,
+										headerStart ?? headerContent
+									]
+								}),
+								headerCenter ? /* @__PURE__ */ jsx("div", {
+									className: "hidden lg:flex items-center justify-center min-w-0",
+									children: headerCenter
+								}) : null,
+								/* @__PURE__ */ jsxs("div", {
+									className: "vibe-header-actions flex items-center gap-1.5 shrink-0",
+									children: [headerActions, showThemeToggle ? /* @__PURE__ */ jsx(Button, {
+										variant: "ghost",
+										size: "icon-sm",
+										className: "text-muted-foreground hover:text-foreground",
+										onClick: toggle,
+										"aria-label": labels?.toggleTheme ?? (isDark ? "Switch to light mode" : "Switch to dark mode"),
+										children: isDark ? /* @__PURE__ */ jsxs("svg", {
+											className: "size-4",
+											viewBox: "0 0 24 24",
+											fill: "none",
+											stroke: "currentColor",
+											strokeWidth: "1.75",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ jsx("circle", {
+												cx: "12",
+												cy: "12",
+												r: "4"
+											}), /* @__PURE__ */ jsx("path", { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" })]
+										}) : /* @__PURE__ */ jsx("svg", {
+											className: "size-4",
+											viewBox: "0 0 24 24",
+											fill: "none",
+											stroke: "currentColor",
+											strokeWidth: "1.75",
+											"aria-hidden": "true",
+											children: /* @__PURE__ */ jsx("path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" })
+										})
+									}) : null]
+								})
+							]
+						}),
+						subHeader ? /* @__PURE__ */ jsx("div", {
+							className: "border-b border-border/60 bg-background/85",
+							children: /* @__PURE__ */ jsx("div", {
+								style: maxWidthStyle,
+								className: "main-container content-max-width mx-auto w-full px-4 sm:px-6 py-2",
+								children: subHeader
+							})
+						}) : null,
+						/* @__PURE__ */ jsx("main", {
+							ref: (node) => {
+								mainMotionRef.current = node;
+							},
+							id: mainContentId,
+							tabIndex: -1,
+							className: cn("main-content-wrap p-5 flex-1 min-w-0 w-full outline-none", mainClassName),
+							children: /* @__PURE__ */ jsx("div", {
+								style: maxWidthStyle,
+								className: "main-container content-max-width mx-auto w-full",
+								children
+							})
+						}),
+						footer ? /* @__PURE__ */ jsx("footer", {
+							className: "border-t border-border bg-card/40 mt-auto",
+							children: /* @__PURE__ */ jsx("div", {
+								style: maxWidthStyle,
+								className: "main-container content-max-width mx-auto w-full px-4 sm:px-6 py-4 text-xs text-muted-foreground",
+								children: footer
+							})
+						}) : null
+					]
+				}),
+				frameOverlays
+			]
+		})]
+	});
+});
+SidebarClassicLayout.displayName = "SidebarClassicLayout";
+//#endregion
+export { SidebarClassicLayout };

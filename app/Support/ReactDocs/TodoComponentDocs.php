@@ -18,7 +18,7 @@ final class TodoComponentDocs
                 'center' => false,
                 'demo' => 'todo-overview',
                 'code' => <<<'TSX'
-import { Todo } from 'vibeui';
+import { Todo } from '@teknovate/vibeui';
 
 export function TodoOverview() {
   return <Todo layout="list" reorderable />;
@@ -28,7 +28,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.todo.usage.desc',
                 'code' => <<<'TSX'
-import { Todo } from 'vibeui';
+import { Todo } from '@teknovate/vibeui';
 
 export function Example() {
   return (
@@ -60,7 +60,7 @@ TSX,
                     'demo' => 'todo-kanban-columns',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Todo, type TodoTask } from 'vibeui';
+import { Todo, type TodoTask } from '@teknovate/vibeui';
 
 export function ReleaseBoard({ initial }: { initial: TodoTask[] }) {
   const [tasks, setTasks] = useState(initial);
@@ -88,7 +88,7 @@ TSX,
                     'center' => false,
                     'demo' => 'todo-rich-cards',
                     'code' => <<<'TSX'
-import { Todo } from 'vibeui';
+import { Todo } from '@teknovate/vibeui';
 
 export function RichSprintTodo() {
   return (
@@ -123,7 +123,7 @@ TSX,
                     'center' => false,
                     'demo' => 'todo-persist',
                     'code' => <<<'TSX'
-import { Todo } from 'vibeui';
+import { Todo } from '@teknovate/vibeui';
 
 export function PersistentChecklist({ starter }) {
   return <Todo persistKey="sprint-checklist" defaultItems={starter} />;
@@ -137,7 +137,7 @@ TSX,
                     'center' => false,
                     'demo' => 'todo-locking',
                     'code' => <<<'TSX'
-import { Todo } from 'vibeui';
+import { Todo } from '@teknovate/vibeui';
 
 export function LockableBoard({ frozen }: { frozen: boolean }) {
   return (
@@ -171,7 +171,7 @@ import {
   TodoInput,
   TodoItem,
   TodoTitle,
-} from 'vibeui';
+} from '@teknovate/vibeui';
 
 export function ComposedTodo({ tasks, setTasks }) {
   return (
@@ -205,7 +205,7 @@ TSX,
                     'center' => false,
                     'demo' => 'todo-callbacks',
                     'code' => <<<'TSX'
-import { Todo, type TodoTask } from 'vibeui';
+import { Todo, type TodoTask } from '@teknovate/vibeui';
 
 export function BackendSyncedTodo({ starterTasks }: { starterTasks: TodoTask[] }) {
   return (

@@ -8,6 +8,8 @@ use App\Support\ReactDocsPayload;
 use App\Support\ReactDocsRegistry;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 
 /**
  * Decode embedded bootstrap payload JSON from the thin React SPA Blade shell.
@@ -308,10 +310,10 @@ test('react docs installation page covers npm/npx and Tera setup without PHP/Com
     $response = $this->get(route('docs.react.installation'));
     $response->assertStatus(200);
     $payload = extractReactDocsPayload($response->getContent());
-    $encoded = json_encode($payload['page'], JSON_THROW_ON_ERROR);
+    $encoded = json_encode($payload['page'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
     expect($encoded)
-        ->toContain('npm install vibeui')
+        ->toContain('npm install @teknovate/vibeui')
         ->toContain('npx vibeui init')
         ->toContain('color-scheme')
         ->not->toContain('composer require teknovate/vibeui')
@@ -635,4 +637,53 @@ test('modal supports only solid opaque surface variants across blade and react',
     $modalSpec = ReactDocsRegistry::allComponents()['modal'];
     $modalProps = collect($modalSpec['props'] ?? [])->keyBy(fn ($row) => $row[0] ?? '');
     expect($modalProps->get('variant')[1] ?? '')->toBe("'default' | 'elevated' | 'container'");
+});
+
+test('vibeui package builds self-contained dist entrypoints and CLI copies complete typed files without __tests__', function () {
+    $pkg = json_decode(File::get(base_path('packages/vibeui/package.json')), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($pkg['main'] ?? null)->toBe('./dist/index.js')
+        ->and($pkg['types'] ?? null)->toBe('./dist/index.d.ts')
+        ->and($pkg['exports']['.']['default'] ?? null)->toBe('./dist/index.js')
+        ->and($pkg['exports']['.']['types'] ?? null)->toBe('./dist/index.d.ts')
+        ->and($pkg['files'] ?? [])->toContain('dist')
+        ->and(File::exists(base_path('packages/vibeui/dist/index.js')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/dist/index.d.ts')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/dist/lib/motion-engine.d.ts')))->toBeTrue()
+        ->and(File::exists(base_path('packages/vibeui/dist/lib/sound-engine.d.ts')))->toBeTrue()
+        ->and(File::isDirectory(base_path('packages/vibeui/src/components/__tests__')))->toBeFalse()
+        ->and(File::get(base_path('packages/vibeui/src/lib/motion.ts')))->not->toContain('../../vibe/motion.js');
+
+    $tempRoot = sys_get_temp_dir().'/vibeui-cli-check-'.uniqid('', true);
+
+    try {
+        File::ensureDirectoryExists($tempRoot);
+
+        $addAll = Process::path($tempRoot)->run([
+            'node',
+            base_path('packages/vibeui/bin/cli.mjs'),
+            'add',
+            'all',
+            '--dir',
+            'src/vibe',
+        ]);
+        expect($addAll->successful())->toBeTrue($addAll->errorOutput()."\n".$addAll->output());
+
+        foreach ([
+            'index.ts',
+            'components/Editor.tsx',
+            'components/Filepond.tsx',
+            'components/Preview.tsx',
+            'components/Seo.tsx',
+            'components/ChatConfirm.tsx',
+            'lib/motion-engine.js',
+            'lib/motion-engine.d.ts',
+            'lib/sound-engine.js',
+            'lib/sound-engine.d.ts',
+        ] as $relPath) {
+            expect(File::exists($tempRoot.'/src/vibe/'.$relPath))->toBeTrue("Missing CLI file: {$relPath}");
+        }
+    } finally {
+        File::deleteDirectory($tempRoot);
+    }
 });

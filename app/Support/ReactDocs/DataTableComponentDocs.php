@@ -20,7 +20,7 @@ class DataTableComponentDocs
                 'demo' => 'datatable-overview',
                 'center' => false,
                 'code' => <<<'TSX'
-import { DataTable, type DataTableColumn } from 'vibeui';
+import { DataTable, type DataTableColumn } from '@teknovate/vibeui';
 
 const columns: Array<DataTableColumn<User>> = [
   { key: 'id', title: 'ID', sortable: true, sortType: 'number' },
@@ -37,7 +37,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.datatable.usage.desc',
                 'code' => <<<'TSX'
-import { DataTable, type DataTableColumn } from 'vibeui';
+import { DataTable, type DataTableColumn } from '@teknovate/vibeui';
 
 const columns: Array<DataTableColumn<User>> = [
   { key: 'id', title: 'ID', sortable: true },
@@ -326,7 +326,7 @@ TSX,
                     'demo' => 'datatable-server-inertia',
                     'code' => <<<'TSX'
 import { router } from '@inertiajs/react';
-import { DataTable, useDataTableState } from 'vibeui';
+import { DataTable, useDataTableState } from '@teknovate/vibeui';
 
 export function ServerUsersTable({ paginator }: { paginator: { data: User[]; total: number; current_page: number; per_page: number } }) {
   const dt = useDataTableState({ perPage: paginator.per_page });

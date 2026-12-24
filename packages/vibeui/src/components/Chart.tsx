@@ -1,26 +1,47 @@
 import * as React from 'react';
-import Chart, {
-    type ChartConfiguration,
-    type ChartData,
-    type ChartOptions,
-    type ChartType,
-    type UpdateMode,
+import type Chart from 'chart.js/auto';
+import type {
+    ChartConfiguration,
+    ChartData,
+    ChartOptions,
+    ChartType,
+    UpdateMode,
 } from 'chart.js/auto';
 import { cn } from '../lib/cn';
 import { applyVibeChartTheme, cloneChartConfig } from '../lib/chart-theme';
 import { Empty, type EmptyProps } from './Empty';
 
+type ChartConstructor = typeof Chart;
+let chartConstructor: ChartConstructor | null = null;
+let chartConstructorPromise: Promise<ChartConstructor | null> | null = null;
 let zoomPluginRegistered = false;
 let zoomPluginPromise: Promise<void> | null = null;
 
-async function ensureZoomPlugin(): Promise<void> {
+async function ensureChartConstructor(): Promise<ChartConstructor | null> {
+    if (chartConstructor || typeof window === 'undefined') return chartConstructor;
+    if (!chartConstructorPromise) {
+        chartConstructorPromise = import('chart.js/auto')
+            .then((mod) => {
+                const ctor = (mod as { default?: ChartConstructor }).default ?? (mod as unknown as ChartConstructor);
+                chartConstructor = ctor;
+                return ctor;
+            })
+            .catch(() => {
+                chartConstructorPromise = null;
+                return null;
+            });
+    }
+    return chartConstructorPromise;
+}
+
+async function ensureZoomPlugin(ChartCtor: ChartConstructor): Promise<void> {
     if (zoomPluginRegistered || typeof window === 'undefined') return;
     if (!zoomPluginPromise) {
         zoomPluginPromise = import('chartjs-plugin-zoom')
             .then((mod) => {
                 const plugin = (mod as { default?: unknown }).default ?? mod;
                 if (plugin && !zoomPluginRegistered) {
-                    Chart.register(plugin as never);
+                    ChartCtor.register(plugin as never);
                     zoomPluginRegistered = true;
                 }
             })
@@ -208,7 +229,7 @@ function VibeChartInner<TType extends ChartType = ChartType>(
         if (!canvas) return;
         let cancelled = false;
 
-        const syncChartTheme = (inPlaceOnly: boolean) => {
+        const syncChartTheme = (inPlaceOnly: boolean, ChartCtor: ChartConstructor | null = chartConstructor) => {
             if (cancelled) return;
             const themed = applyVibeChartTheme(resolvedConfig, containerRef.current ?? undefined);
             const nextAxis = ((themed.options as Record<string, unknown> | undefined)?.indexAxis as string | undefined) ?? 'x';
@@ -224,18 +245,21 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                 chartRef.current.update('none');
                 return;
             }
+            if (!ChartCtor) return;
             if (chartRef.current) {
                 chartRef.current.destroy();
                 chartRef.current = null;
             }
             mountedTypeRef.current = themed.type;
             mountedAxisRef.current = nextAxis;
-            chartRef.current = new Chart(canvas, themed as unknown as ChartConfiguration);
+            chartRef.current = new ChartCtor(canvas, themed as unknown as ChartConfiguration);
         };
 
         const initChart = async () => {
+            const ChartCtor = await ensureChartConstructor();
+            if (!ChartCtor || cancelled) return;
             if (hasZoomPlugin) {
-                await ensureZoomPlugin();
+                await ensureZoomPlugin(ChartCtor);
             }
             if (!cancelled) {
                 const nextAxis =
@@ -248,6 +272,7 @@ function VibeChartInner<TType extends ChartType = ChartType>(
                             mountedTypeRef.current === resolvedConfig.type &&
                             mountedAxisRef.current === nextAxis,
                     ),
+                    ChartCtor,
                 );
             }
         };

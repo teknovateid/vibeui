@@ -17,7 +17,7 @@ final class SliderComponentDocs
             'heroPreview' => [
                 'demo' => 'slider-overview',
                 'code' => <<<'TSX'
-import { Badge, Slider } from 'vibeui';
+import { Badge, Slider } from '@teknovate/vibeui';
 
 export function SliderOverview() {
   return (
@@ -37,7 +37,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.slider.usage.desc',
                 'code' => <<<'TSX'
-import { Slider, SliderItem } from 'vibeui';
+import { Slider, SliderItem } from '@teknovate/vibeui';
 
 export function Example() {
   return (
@@ -56,7 +56,7 @@ TSX,
                     'descKey' => 'components.slider.sections.basic_lightbox.desc',
                     'demo' => 'slider-basic-lightbox',
                     'code' => <<<'TSX'
-import { Slider, SliderItem } from 'vibeui';
+import { Slider, SliderItem } from '@teknovate/vibeui';
 
 export function BasicMediaSlider() {
   return (
@@ -82,7 +82,7 @@ TSX,
                     'descKey' => 'components.slider.sections.columns_peek.desc',
                     'demo' => 'slider-columns-peek',
                     'code' => <<<'TSX'
-import { Slider, SliderItem } from 'vibeui';
+import { Slider, SliderItem } from '@teknovate/vibeui';
 
 export function MultiColumnPeekSlider({ cards }) {
   return (
@@ -125,7 +125,7 @@ TSX,
                     'descKey' => 'components.slider.sections.controls_indicators.desc',
                     'demo' => 'slider-indicators',
                     'code' => <<<'TSX'
-import { Slider, SliderFullscreen, SliderIndicators, SliderItem, SliderNext, SliderPrev } from 'vibeui';
+import { Slider, SliderFullscreen, SliderIndicators, SliderItem, SliderNext, SliderPrev } from '@teknovate/vibeui';
 
 export function CustomControlsSlider({ slides }) {
   return (
@@ -155,7 +155,7 @@ TSX,
                     'descKey' => 'components.slider.sections.effects.desc',
                     'demo' => 'slider-effects',
                     'code' => <<<'TSX'
-import { Slider, SliderItem } from 'vibeui';
+import { Slider, SliderItem } from '@teknovate/vibeui';
 
 export function AnimatedEffectSlider() {
   return (
@@ -173,7 +173,7 @@ TSX,
                     'descKey' => 'components.slider.sections.video_media.desc',
                     'demo' => 'slider-video',
                     'code' => <<<'TSX'
-import { Slider, SliderItem } from 'vibeui';
+import { Slider, SliderItem } from '@teknovate/vibeui';
 
 export function VideoCarousel() {
   return (
@@ -201,7 +201,7 @@ TSX,
                     'descKey' => 'components.slider.sections.autoplay_loop.desc',
                     'demo' => 'slider-autoplay',
                     'code' => <<<'TSX'
-import { Slider, SliderItem } from 'vibeui';
+import { Slider, SliderItem } from '@teknovate/vibeui';
 
 export function AutoplaySlider({ slides }) {
   return (
@@ -249,7 +249,7 @@ TSX,
                     'descKey' => 'components.slider.sections.keyboard_vertical.desc',
                     'demo' => 'slider-keyboard-vertical',
                     'code' => <<<'TSX'
-import { Button, ButtonGroup, Slider, SliderItem, useSlider } from 'vibeui';
+import { Button, ButtonGroup, Slider, SliderItem, useSlider } from '@teknovate/vibeui';
 
 function ExternalHud() {
   const { activeIndex, totalSlides, prev, next } = useSlider();

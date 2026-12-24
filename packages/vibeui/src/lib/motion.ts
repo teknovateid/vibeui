@@ -42,7 +42,7 @@ export {
     type MotionStaggerOptions,
     type MotionTarget,
     type VibeMotionApi,
-} from '../../vibe/motion.js';
+} from './motion-engine.js';
 
 export function usePageMotion(containerRef: React.RefObject<HTMLElement | null>, deps: React.DependencyList = []): void {
     React.useEffect(() => {

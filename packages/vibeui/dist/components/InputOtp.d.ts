@@ -1,0 +1,33 @@
+import * as React from 'react';
+import { type InputAnimation, type InputSize, type InputVariant } from './Input';
+export type InputOtpVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled'>;
+export interface InputOtpProps {
+    id?: string;
+    name?: string;
+    label?: React.ReactNode;
+    description?: React.ReactNode;
+    info?: React.ReactNode;
+    error?: string | boolean | null;
+    errorName?: string;
+    length?: number;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    onComplete?: (value: string) => void;
+    mask?: boolean;
+    alphanumeric?: boolean;
+    separator?: React.ReactNode;
+    separatorAt?: number;
+    size?: InputSize;
+    variant?: InputOtpVariant;
+    animation?: InputAnimation;
+    useWebOtp?: boolean;
+    autoSubmit?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    autoFocus?: boolean;
+    wrapperClassName?: string;
+    className?: string;
+}
+export declare const InputOtp: React.ForwardRefExoticComponent<InputOtpProps & React.RefAttributes<HTMLInputElement>>;

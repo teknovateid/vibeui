@@ -17,7 +17,7 @@ final class ChartComponentDocs
             'heroPreview' => [
                 'demo' => 'chart-overview',
                 'code' => <<<'TSX'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Badge, VibeChart } from 'vibeui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Badge, VibeChart } from '@teknovate/vibeui';
 
 export function RevenueChart({ loading }: { loading?: boolean }) {
   return (
@@ -54,7 +54,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.chart.usage.desc',
                 'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
+import { VibeChart } from '@teknovate/vibeui';
 
 export function Example() {
   return (
@@ -87,7 +87,7 @@ TSX,
                     'descKey' => 'components.chart.sections.bar_variations.desc',
                     'demo' => 'chart-bar-variations',
                     'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
+import { VibeChart } from '@teknovate/vibeui';
 
 export function HorizontalStackedBars() {
   return (
@@ -116,7 +116,7 @@ TSX,
                     'descKey' => 'components.chart.sections.line_variations.desc',
                     'demo' => 'chart-line-variations',
                     'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
+import { VibeChart } from '@teknovate/vibeui';
 
 export function AreaBoundaryLineChart() {
   return (
@@ -146,7 +146,7 @@ TSX,
                     'descKey' => 'components.chart.sections.radial_relational.desc',
                     'demo' => 'chart-radial-relational',
                     'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
+import { VibeChart } from '@teknovate/vibeui';
 
 export function CapabilityRadar() {
   return (
@@ -172,7 +172,7 @@ TSX,
                     'descKey' => 'components.chart.sections.mixed_sparkline.desc',
                     'demo' => 'chart-mixed-sparkline',
                     'code' => <<<'TSX'
-import { Stat, VibeChart } from 'vibeui';
+import { Stat, VibeChart } from '@teknovate/vibeui';
 
 export function MetricsWithSparklines() {
   return (
@@ -206,7 +206,7 @@ TSX,
                     'demo' => 'chart-dataset',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, VibeChart } from 'vibeui';
+import { Button, VibeChart } from '@teknovate/vibeui';
 
 export function ShorthandSwitchingChart() {
   const [kind, setKind] = useState<'bar' | 'line'>('bar');
@@ -231,7 +231,7 @@ TSX,
                     'descKey' => 'components.chart.sections.colors.desc',
                     'demo' => 'chart-colors',
                     'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
+import { VibeChart } from '@teknovate/vibeui';
 
 export function TokenAwareChart() {
   return (
@@ -257,7 +257,7 @@ TSX,
                     'demo' => 'chart-custom-scales',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { VibeChart } from 'vibeui';
+import { VibeChart } from '@teknovate/vibeui';
 
 export function InteractiveDrilldownChart() {
   const [selected, setSelected] = useState('Click any point');
@@ -296,7 +296,7 @@ TSX,
                     ],
                     'code' => <<<'TSX'
 import { useRef } from 'react';
-import { Button, ButtonGroup, VibeChart, type VibeChartHandle } from 'vibeui';
+import { Button, ButtonGroup, VibeChart, type VibeChartHandle } from '@teknovate/vibeui';
 
 export function ZoomableTelemetryChart({ config }) {
   const chartRef = useRef<VibeChartHandle>(null);
@@ -321,7 +321,7 @@ TSX,
                     'descKey' => 'components.chart.sections.states.desc',
                     'demo' => 'chart-states',
                     'code' => <<<'TSX'
-import { ChartEmpty, VibeChart } from 'vibeui';
+import { ChartEmpty, VibeChart } from '@teknovate/vibeui';
 
 export function ChartWithStates({ loading, rows }) {
   if (!loading && rows.length === 0) {
@@ -347,7 +347,7 @@ TSX,
                     'code' => <<<'TSX'
 import { useMemo } from 'react';
 import type { Plugin } from 'chart.js';
-import { VibeChart, resolveVibeColor } from 'vibeui';
+import { VibeChart, resolveVibeColor } from '@teknovate/vibeui';
 
 export function LogarithmicWithPlugin({ config }) {
   const backdropPlugin = useMemo<Plugin<'bar'>>(() => ({
@@ -372,7 +372,7 @@ TSX,
                     'descKey' => 'components.chart.sections.performance.desc',
                     'demo' => 'chart-performance',
                     'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
+import { VibeChart } from '@teknovate/vibeui';
 
 export function DecimatedTelemetryChart({ points }: { points: Array<{ x: number; y: number }> }) {
   return (
@@ -398,7 +398,7 @@ TSX,
                     'descKey' => 'components.chart.sections.a11y.desc',
                     'demo' => 'chart-a11y',
                     'code' => <<<'TSX'
-import { VibeChart } from 'vibeui';
+import { VibeChart } from '@teknovate/vibeui';
 
 export function AccessibleChart({ rows }: { rows: Array<{ priority: string; count: number }> }) {
   return (

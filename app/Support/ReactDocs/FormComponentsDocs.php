@@ -19,7 +19,7 @@ class FormComponentsDocs
                     'titleKey' => 'components.input.hero_preview_title',
                     'demo' => 'input-overview',
                     'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function InputOverview() {
   return (
@@ -39,7 +39,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input.usage.desc',
                     'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function Example() {
   return <Input name="email" type="email" label="Email" placeholder="name@example.com" />;
@@ -54,7 +54,7 @@ TSX,
                         'previewTitleKey' => 'components.input.sections.basic_usage.preview_title',
                         'demo' => 'input-basic-usage',
                         'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function BasicInput() {
   return <Input name="full_name" label="Full Name" placeholder="John Doe" />;
@@ -68,7 +68,7 @@ TSX,
                         'previewTitleKey' => 'components.input.sections.variants.preview_title',
                         'demo' => 'input-variants',
                         'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function InputVariants() {
   return (
@@ -90,7 +90,7 @@ TSX,
                         'previewTitleKey' => 'components.input.sections.sizes.preview_title',
                         'demo' => 'input-sizes',
                         'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function InputSizes() {
   return (
@@ -112,7 +112,7 @@ TSX,
                         'previewTitleKey' => 'components.input.sections.addons.preview_title',
                         'demo' => 'input-addons',
                         'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function InputAddons() {
   return (
@@ -134,7 +134,7 @@ TSX,
                         'previewTitleKey' => 'components.input.sections.pill.preview_title',
                         'demo' => 'input-pill',
                         'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function InputPill() {
   return (
@@ -154,7 +154,7 @@ TSX,
                         'previewTitleKey' => 'components.input.sections.helpers.preview_title',
                         'demo' => 'input-helpers',
                         'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function InputHelpers() {
   return (
@@ -177,7 +177,7 @@ TSX,
                         'previewTitleKey' => 'components.input.sections.validation.preview_title',
                         'demo' => 'input-validation',
                         'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function InputValidation() {
   return (
@@ -196,7 +196,7 @@ TSX,
                         'previewTitleKey' => 'components.input.sections.states.preview_title',
                         'demo' => 'input-states',
                         'code' => <<<'TSX'
-import { Input } from 'vibeui';
+import { Input } from '@teknovate/vibeui';
 
 export function InputStates() {
   return (
@@ -216,7 +216,7 @@ TSX,
                         'demo' => 'input-inertia',
                         'code' => <<<'TSX'
 import { useForm } from '@inertiajs/react';
-import { Input, normalizeInertiaError } from 'vibeui';
+import { Input, normalizeInertiaError } from '@teknovate/vibeui';
 
 export function InertiaEmailInput() {
   const { data, setData, errors } = useForm({ email: 'team@teknovate.id' });
@@ -242,7 +242,7 @@ TSX,
                         'demo' => 'input-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, Card, CardContent, CardFooter, CardHeader, Input, VibeForm, useVibeToast } from 'vibeui';
+import { Button, Card, CardContent, CardFooter, CardHeader, Input, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function AccountRegistrationForm() {
   const toast = useVibeToast();
@@ -318,7 +318,7 @@ TSX,
                     'titleKey' => 'components.input-otp.hero_preview_title',
                     'demo' => 'input-otp-overview',
                     'code' => <<<'TSX'
-import { InputOtp } from 'vibeui';
+import { InputOtp } from '@teknovate/vibeui';
 
 export function OtpOverview() {
   return (
@@ -337,7 +337,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input-otp.usage.desc',
                     'code' => <<<'TSX'
-import { InputOtp } from 'vibeui';
+import { InputOtp } from '@teknovate/vibeui';
 
 export function Example() {
   return <InputOtp name="otp" label="Verification Code" length={6} />;
@@ -352,7 +352,7 @@ TSX,
                         'previewTitleKey' => 'components.input-otp.sections.sizes.preview_title',
                         'demo' => 'input-otp-sizes',
                         'code' => <<<'TSX'
-import { InputOtp } from 'vibeui';
+import { InputOtp } from '@teknovate/vibeui';
 
 export function OtpSizes() {
   return (
@@ -374,7 +374,7 @@ TSX,
                         'previewTitleKey' => 'components.input-otp.sections.variants.preview_title',
                         'demo' => 'input-otp-variants',
                         'code' => <<<'TSX'
-import { InputOtp } from 'vibeui';
+import { InputOtp } from '@teknovate/vibeui';
 
 export function OtpVariants() {
   return (
@@ -394,7 +394,7 @@ TSX,
                         'previewTitleKey' => 'components.input-otp.sections.mask.preview_title',
                         'demo' => 'input-otp-mask',
                         'code' => <<<'TSX'
-import { InputOtp } from 'vibeui';
+import { InputOtp } from '@teknovate/vibeui';
 
 export function MaskedSecurityPin() {
   return (
@@ -416,7 +416,7 @@ TSX,
                         'previewTitleKey' => 'components.input-otp.sections.modes.preview_title',
                         'demo' => 'input-otp-modes',
                         'code' => <<<'TSX'
-import { InputOtp } from 'vibeui';
+import { InputOtp } from '@teknovate/vibeui';
 
 export function PairingCodeOtp() {
   return (
@@ -440,7 +440,7 @@ TSX,
                         'previewTitleKey' => 'components.input-otp.sections.states.preview_title',
                         'demo' => 'input-otp-states',
                         'code' => <<<'TSX'
-import { InputOtp } from 'vibeui';
+import { InputOtp } from '@teknovate/vibeui';
 
 export function OtpStates() {
   return (
@@ -460,7 +460,7 @@ TSX,
                         'demo' => 'input-otp-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, InputOtp, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, InputOtp, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function OtpChallengeForm() {
   const toast = useVibeToast();
@@ -519,7 +519,7 @@ TSX,
                     'titleKey' => 'components.input-currency.hero_preview_title',
                     'demo' => 'input-currency-overview',
                     'code' => <<<'TSX'
-import { InputCurrency } from 'vibeui';
+import { InputCurrency } from '@teknovate/vibeui';
 
 export function CurrencyOverview() {
   return (
@@ -540,7 +540,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input-currency.usage.desc',
                     'code' => <<<'TSX'
-import { InputCurrency } from 'vibeui';
+import { InputCurrency } from '@teknovate/vibeui';
 
 export function Example() {
   return <InputCurrency name="price" prefix="Rp" />;
@@ -555,7 +555,7 @@ TSX,
                         'previewTitleKey' => 'components.input-currency.sections.sizes.preview_title',
                         'demo' => 'input-currency-sizes',
                         'code' => <<<'TSX'
-import { InputCurrency } from 'vibeui';
+import { InputCurrency } from '@teknovate/vibeui';
 
 export function CurrencySizes() {
   return (
@@ -577,7 +577,7 @@ TSX,
                         'previewTitleKey' => 'components.input-currency.sections.variants.preview_title',
                         'demo' => 'input-currency-variants',
                         'code' => <<<'TSX'
-import { InputCurrency } from 'vibeui';
+import { InputCurrency } from '@teknovate/vibeui';
 
 export function CurrencyVariants() {
   return (
@@ -599,7 +599,7 @@ TSX,
                         'previewTitleKey' => 'components.input-currency.sections.decimals.preview_title',
                         'demo' => 'input-currency-decimals',
                         'code' => <<<'TSX'
-import { InputCurrency } from 'vibeui';
+import { InputCurrency } from '@teknovate/vibeui';
 
 export function CurrencyDecimals() {
   return (
@@ -623,7 +623,7 @@ TSX,
                         'previewTitleKey' => 'components.input-currency.sections.formats.preview_title',
                         'demo' => 'input-currency-formats',
                         'code' => <<<'TSX'
-import { InputCurrency } from 'vibeui';
+import { InputCurrency } from '@teknovate/vibeui';
 
 export function CurrencyFormats() {
   return (
@@ -642,7 +642,7 @@ TSX,
                         'previewTitleKey' => 'components.input-currency.sections.integer.preview_title',
                         'demo' => 'input-currency-integer',
                         'code' => <<<'TSX'
-import { InputCurrency } from 'vibeui';
+import { InputCurrency } from '@teknovate/vibeui';
 
 export function CurrencyInteger() {
   return (
@@ -662,7 +662,7 @@ TSX,
                         'demo' => 'input-currency-callback',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { InputCurrency } from 'vibeui';
+import { InputCurrency } from '@teknovate/vibeui';
 
 export function CurrencyLiveProof() {
   const [raw, setRaw] = useState('1500000');
@@ -688,7 +688,7 @@ TSX,
                         'demo' => 'input-currency-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, InputCurrency, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, InputCurrency, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function FinanceForm() {
   const toast = useVibeToast();
@@ -763,7 +763,7 @@ TSX,
                     'titleKey' => 'components.input-number.hero_preview_title',
                     'demo' => 'input-number-overview',
                     'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function NumberOverview() {
   return (
@@ -783,7 +783,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input-number.usage.desc',
                     'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function Example() {
   return <InputNumber name="stock" defaultValue={1500000} />;
@@ -798,7 +798,7 @@ TSX,
                         'previewTitleKey' => 'components.input-number.sections.basic_usage.preview_title',
                         'demo' => 'input-number-basic',
                         'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function BasicNumberInput() {
   return <InputNumber name="total_visitors" label="Total Visitors" defaultValue={1250000} placeholder="0" />;
@@ -812,7 +812,7 @@ TSX,
                         'previewTitleKey' => 'components.input-number.sections.data_posting.preview_title',
                         'demo' => 'input-number-data-posting',
                         'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function NumberDataPosting() {
   return (
@@ -831,7 +831,7 @@ TSX,
                         'previewTitleKey' => 'components.input-number.sections.suffix.preview_title',
                         'demo' => 'input-number-suffix',
                         'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function NumberSuffixUnits() {
   return (
@@ -851,7 +851,7 @@ TSX,
                         'previewTitleKey' => 'components.input-number.sections.precision.preview_title',
                         'demo' => 'input-number-precision',
                         'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function NumberPrecision() {
   return (
@@ -877,7 +877,7 @@ TSX,
                         'demo' => 'input-number-bounds',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function NumberBounds() {
   const [val, setVal] = useState<number | null>(10);
@@ -892,7 +892,7 @@ TSX,
                         'previewTitleKey' => 'components.input-number.sections.variants.preview_title',
                         'demo' => 'input-number-variants',
                         'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function NumberVariants() {
   return (
@@ -912,7 +912,7 @@ TSX,
                         'previewTitleKey' => 'components.input-number.sections.sizes.preview_title',
                         'demo' => 'input-number-sizes',
                         'code' => <<<'TSX'
-import { InputNumber } from 'vibeui';
+import { InputNumber } from '@teknovate/vibeui';
 
 export function NumberSizes() {
   return (
@@ -933,7 +933,7 @@ TSX,
                         'demo' => 'input-number-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, InputNumber, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, InputNumber, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function NumberFormTest() {
   const toast = useVibeToast();
@@ -1003,7 +1003,7 @@ TSX,
                     'titleKey' => 'components.input-phone.hero_preview_title',
                     'demo' => 'input-phone-overview',
                     'code' => <<<'TSX'
-import { InputPhone } from 'vibeui';
+import { InputPhone } from '@teknovate/vibeui';
 
 export function PhoneOverview() {
   return (
@@ -1022,7 +1022,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input-phone.usage.desc',
                     'code' => <<<'TSX'
-import { InputPhone } from 'vibeui';
+import { InputPhone } from '@teknovate/vibeui';
 
 export function Example() {
   return <InputPhone name="phone" label="Phone Number" country="ID" />;
@@ -1037,7 +1037,7 @@ TSX,
                         'previewTitleKey' => 'components.input-phone.sections.sizes.preview_title',
                         'demo' => 'input-phone-sizes',
                         'code' => <<<'TSX'
-import { InputPhone } from 'vibeui';
+import { InputPhone } from '@teknovate/vibeui';
 
 export function PhoneSizes() {
   return (
@@ -1059,7 +1059,7 @@ TSX,
                         'previewTitleKey' => 'components.input-phone.sections.variants.preview_title',
                         'demo' => 'input-phone-variants',
                         'code' => <<<'TSX'
-import { InputPhone } from 'vibeui';
+import { InputPhone } from '@teknovate/vibeui';
 
 export function PhoneVariants() {
   return (
@@ -1081,7 +1081,7 @@ TSX,
                         'previewTitleKey' => 'components.input-phone.sections.countries.preview_title',
                         'demo' => 'input-phone-countries',
                         'code' => <<<'TSX'
-import { InputPhone } from 'vibeui';
+import { InputPhone } from '@teknovate/vibeui';
 
 export function LandlineAndCountryPhone() {
   return (
@@ -1100,7 +1100,7 @@ TSX,
                         'previewTitleKey' => 'components.input-phone.sections.clean.preview_title',
                         'demo' => 'input-phone-clean',
                         'code' => <<<'TSX'
-import { InputPhone } from 'vibeui';
+import { InputPhone } from '@teknovate/vibeui';
 
 export function PhoneCleanOutput() {
   return (
@@ -1123,7 +1123,7 @@ TSX,
                         'demo' => 'input-phone-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, InputPhone, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, InputPhone, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function ContactPhoneForm() {
   const toast = useVibeToast();
@@ -1193,7 +1193,7 @@ TSX,
                     'titleKey' => 'components.input-quantity.hero_preview_title',
                     'demo' => 'input-quantity-overview',
                     'code' => <<<'TSX'
-import { InputQuantity } from 'vibeui';
+import { InputQuantity } from '@teknovate/vibeui';
 
 export function QuantityOverview() {
   return (
@@ -1214,7 +1214,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input-quantity.usage.desc',
                     'code' => <<<'TSX'
-import { InputQuantity } from 'vibeui';
+import { InputQuantity } from '@teknovate/vibeui';
 
 export function Example() {
   return <InputQuantity name="qty" defaultValue={1} min={1} max={99} />;
@@ -1229,7 +1229,7 @@ TSX,
                         'previewTitleKey' => 'components.input-quantity.sections.sizes.preview_title',
                         'demo' => 'input-quantity-sizes',
                         'code' => <<<'TSX'
-import { InputQuantity } from 'vibeui';
+import { InputQuantity } from '@teknovate/vibeui';
 
 export function QuantitySizes() {
   return (
@@ -1251,7 +1251,7 @@ TSX,
                         'previewTitleKey' => 'components.input-quantity.sections.variants.preview_title',
                         'demo' => 'input-quantity-variants',
                         'code' => <<<'TSX'
-import { InputQuantity } from 'vibeui';
+import { InputQuantity } from '@teknovate/vibeui';
 
 export function QuantityVariants() {
   return (
@@ -1300,7 +1300,7 @@ TSX,
                         'previewTitleKey' => 'components.input-quantity.sections.units.preview_title',
                         'demo' => 'input-quantity-units',
                         'code' => <<<'TSX'
-import { InputQuantity } from 'vibeui';
+import { InputQuantity } from '@teknovate/vibeui';
 
 export function QuantityUnits() {
   return (
@@ -1319,7 +1319,7 @@ TSX,
                         'previewTitleKey' => 'components.input-quantity.sections.bounds.preview_title',
                         'demo' => 'input-quantity-bounds',
                         'code' => <<<'TSX'
-import { InputQuantity } from 'vibeui';
+import { InputQuantity } from '@teknovate/vibeui';
 
 export function QuantityBounds() {
   return (
@@ -1341,7 +1341,7 @@ TSX,
                         'demo' => 'input-quantity-cases',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { InputQuantity } from 'vibeui';
+import { InputQuantity } from '@teknovate/vibeui';
 
 export function CartRowSteppers() {
   const [coffeeQty, setCoffeeQty] = useState(2);
@@ -1370,7 +1370,7 @@ TSX,
                         'demo' => 'input-quantity-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, InputQuantity, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, InputQuantity, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function CartOrderForm() {
   const toast = useVibeToast();
@@ -1425,7 +1425,7 @@ TSX,
                     'titleKey' => 'components.input-generate.hero_preview_title',
                     'demo' => 'input-generate-overview',
                     'code' => <<<'TSX'
-import { InputGenerate } from 'vibeui';
+import { InputGenerate } from '@teknovate/vibeui';
 
 export function GenerateOverview() {
   return (
@@ -1447,7 +1447,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input-generate.usage.desc',
                     'code' => <<<'TSX'
-import { InputGenerate } from 'vibeui';
+import { InputGenerate } from '@teknovate/vibeui';
 
 export function Example() {
   return <InputGenerate name="code" prefix="VIBE-" />;
@@ -1462,7 +1462,7 @@ TSX,
                         'previewTitleKey' => 'components.input-generate.sections.sizes.preview_title',
                         'demo' => 'input-generate-sizes',
                         'code' => <<<'TSX'
-import { InputGenerate } from 'vibeui';
+import { InputGenerate } from '@teknovate/vibeui';
 
 export function GenerateSizes() {
   return (
@@ -1484,7 +1484,7 @@ TSX,
                         'previewTitleKey' => 'components.input-generate.sections.variants.preview_title',
                         'demo' => 'input-generate-variants',
                         'code' => <<<'TSX'
-import { InputGenerate } from 'vibeui';
+import { InputGenerate } from '@teknovate/vibeui';
 
 export function GenerateVariants() {
   return (
@@ -1506,7 +1506,7 @@ TSX,
                         'previewTitleKey' => 'components.input-generate.sections.modes.preview_title',
                         'demo' => 'input-generate-modes',
                         'code' => <<<'TSX'
-import { InputGenerate } from 'vibeui';
+import { InputGenerate } from '@teknovate/vibeui';
 
 export function GenerateModes() {
   return (
@@ -1527,7 +1527,7 @@ TSX,
                         'previewTitleKey' => 'components.input-generate.sections.affixes.preview_title',
                         'demo' => 'input-generate-affixes',
                         'code' => <<<'TSX'
-import { InputGenerate } from 'vibeui';
+import { InputGenerate } from '@teknovate/vibeui';
 
 export function GenerateAffixes() {
   return (
@@ -1552,7 +1552,7 @@ TSX,
                         'demo' => 'input-generate-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, InputGenerate, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, InputGenerate, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function ProvisionSecretForm() {
   const toast = useVibeToast();
@@ -1624,7 +1624,7 @@ TSX,
                     'demo' => 'input-multiple-overview',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { InputMultiple } from 'vibeui';
+import { InputMultiple } from '@teknovate/vibeui';
 
 export function MultipleOverview() {
   const [tags, setTags] = useState(['Laravel', 'React', 'Tailwind CSS']);
@@ -1645,7 +1645,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input-multiple.usage.desc',
                     'code' => <<<'TSX'
-import { InputMultiple } from 'vibeui';
+import { InputMultiple } from '@teknovate/vibeui';
 
 export function Example() {
   return <InputMultiple name="skills" label="Skills & Topics" defaultValue={['Laravel', 'React']} />;
@@ -1660,7 +1660,7 @@ TSX,
                         'previewTitleKey' => 'components.input-multiple.sections.sizes.preview_title',
                         'demo' => 'input-multiple-sizes',
                         'code' => <<<'TSX'
-import { InputMultiple } from 'vibeui';
+import { InputMultiple } from '@teknovate/vibeui';
 
 export function MultipleSizes() {
   return (
@@ -1682,7 +1682,7 @@ TSX,
                         'previewTitleKey' => 'components.input-multiple.sections.variants.preview_title',
                         'demo' => 'input-multiple-variants',
                         'code' => <<<'TSX'
-import { InputMultiple } from 'vibeui';
+import { InputMultiple } from '@teknovate/vibeui';
 
 export function MultipleVariants() {
   return (
@@ -1704,7 +1704,7 @@ TSX,
                         'previewTitleKey' => 'components.input-multiple.sections.delimiters.preview_title',
                         'demo' => 'input-multiple-delimiters',
                         'code' => <<<'TSX'
-import { InputTags } from 'vibeui';
+import { InputTags } from '@teknovate/vibeui';
 
 export function PipeDelimitedKeys() {
   return (
@@ -1729,7 +1729,7 @@ TSX,
                         'previewTitleKey' => 'components.input-multiple.sections.cycle.preview_title',
                         'demo' => 'input-multiple-cycle',
                         'code' => <<<'TSX'
-import { InputMultiple } from 'vibeui';
+import { InputMultiple } from '@teknovate/vibeui';
 
 export function ColorCyclingBadges() {
   return (
@@ -1748,7 +1748,7 @@ TSX,
                         'previewTitleKey' => 'components.input-multiple.sections.limits.preview_title',
                         'demo' => 'input-multiple-limits',
                         'code' => <<<'TSX'
-import { InputMultiple } from 'vibeui';
+import { InputMultiple } from '@teknovate/vibeui';
 
 export function MultipleLimitsAndFormats() {
   return (
@@ -1768,7 +1768,7 @@ TSX,
                         'demo' => 'input-multiple-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, InputMultiple, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, InputMultiple, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function InputMultipleForm() {
   const toast = useVibeToast();
@@ -1830,7 +1830,7 @@ TSX,
                     'titleKey' => 'components.input-file.hero_preview_title',
                     'demo' => 'input-file-overview',
                     'code' => <<<'TSX'
-import { InputFile } from 'vibeui';
+import { InputFile } from '@teknovate/vibeui';
 
 export function FileOverview() {
   return (
@@ -1850,7 +1850,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.input-file.usage.desc',
                     'code' => <<<'TSX'
-import { InputFile } from 'vibeui';
+import { InputFile } from '@teknovate/vibeui';
 
 export function Example() {
   return <InputFile name="attachment" />;
@@ -1865,7 +1865,7 @@ TSX,
                         'previewTitleKey' => 'components.input-file.sections.sizes.preview_title',
                         'demo' => 'input-file-sizes',
                         'code' => <<<'TSX'
-import { InputFile } from 'vibeui';
+import { InputFile } from '@teknovate/vibeui';
 
 export function FileSizes() {
   return (
@@ -1887,7 +1887,7 @@ TSX,
                         'previewTitleKey' => 'components.input-file.sections.dropzone.preview_title',
                         'demo' => 'input-file-variant-dropzone',
                         'code' => <<<'TSX'
-import { InputFile } from 'vibeui';
+import { InputFile } from '@teknovate/vibeui';
 
 export function DropzoneFile() {
   return (
@@ -1908,7 +1908,7 @@ TSX,
                         'previewTitleKey' => 'components.input-file.sections.logo.preview_title',
                         'demo' => 'input-file-logos',
                         'code' => <<<'TSX'
-import { InputFile } from 'vibeui';
+import { InputFile } from '@teknovate/vibeui';
 
 export function BrandLogosUpload() {
   return (
@@ -1927,7 +1927,7 @@ TSX,
                         'previewTitleKey' => 'components.input-file.sections.avatar.preview_title',
                         'demo' => 'input-file-variant-avatar',
                         'code' => <<<'TSX'
-import { InputFile } from 'vibeui';
+import { InputFile } from '@teknovate/vibeui';
 
 export function AvatarFile() {
   return <InputFile variant="avatar" accept="image/*" label="Account Profile Photo" />;
@@ -1941,7 +1941,7 @@ TSX,
                         'previewTitleKey' => 'components.input-file.sections.multi.preview_title',
                         'demo' => 'input-file-multi',
                         'code' => <<<'TSX'
-import { InputFile } from 'vibeui';
+import { InputFile } from '@teknovate/vibeui';
 
 export function FileMultiAndEdit() {
   return (
@@ -1960,7 +1960,7 @@ TSX,
                         'previewTitleKey' => 'components.input-file.sections.states.preview_title',
                         'demo' => 'input-file-states',
                         'code' => <<<'TSX'
-import { InputFile } from 'vibeui';
+import { InputFile } from '@teknovate/vibeui';
 
 export function FileStates() {
   return (
@@ -1980,7 +1980,7 @@ TSX,
                         'demo' => 'input-file-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, InputFile, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, InputFile, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function UploadForm() {
   const toast = useVibeToast();
@@ -2041,7 +2041,7 @@ TSX,
                     'minHeight' => '280px',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Select, SelectOption } from 'vibeui';
+import { Select, SelectOption } from '@teknovate/vibeui';
 
 export function SelectOverview() {
   const [framework, setFramework] = useState('');
@@ -2067,7 +2067,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.select.usage.desc',
                     'code' => <<<'TSX'
-import { Select, SelectOption } from 'vibeui';
+import { Select, SelectOption } from '@teknovate/vibeui';
 
 export function Example() {
   return (
@@ -2087,7 +2087,7 @@ TSX,
                         'minHeight' => '320px',
                         'demo' => 'select-basic',
                         'code' => <<<'TSX'
-import { Select, SelectOption } from 'vibeui';
+import { Select, SelectOption } from '@teknovate/vibeui';
 
 export function BasicSelectExample() {
   return (
@@ -2108,7 +2108,7 @@ TSX,
                         'minHeight' => '380px',
                         'demo' => 'select-preselected',
                         'code' => <<<'TSX'
-import { Select, SelectOption } from 'vibeui';
+import { Select, SelectOption } from '@teknovate/vibeui';
 
 export function PreselectedMethods() {
   return (
@@ -2138,7 +2138,7 @@ TSX,
                         'minHeight' => '260px',
                         'demo' => 'select-label-info',
                         'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function SelectLabelAndInfo() {
   return (
@@ -2174,7 +2174,7 @@ TSX,
                         'minHeight' => '340px',
                         'demo' => 'select-searchable',
                         'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function SearchableCountrySelect() {
   return (
@@ -2203,7 +2203,7 @@ TSX,
                         'minHeight' => '360px',
                         'demo' => 'select-grouping',
                         'code' => <<<'TSX'
-import { Select, SelectGroup, SelectOption } from 'vibeui';
+import { Select, SelectGroup, SelectOption } from '@teknovate/vibeui';
 
 export function SelectGrouping() {
   return (
@@ -2228,7 +2228,7 @@ TSX,
                         'minHeight' => '360px',
                         'demo' => 'select-avatars-icons',
                         'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function RichAvatarSelect() {
   return (
@@ -2265,7 +2265,7 @@ TSX,
                         'minHeight' => '260px',
                         'demo' => 'select-variants',
                         'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 const options = [{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }];
 
@@ -2289,7 +2289,7 @@ TSX,
                         'minHeight' => '380px',
                         'demo' => 'select-sizes',
                         'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function SelectSizes() {
   const opts = [{ value: '1', label: 'Choice 1' }];
@@ -2312,7 +2312,7 @@ TSX,
                         'minHeight' => '280px',
                         'demo' => 'select-states',
                         'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function SelectStates() {
   return (
@@ -2338,7 +2338,7 @@ TSX,
                         'minHeight' => '340px',
                         'demo' => 'select-keyboard',
                         'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function KeyboardSelect() {
   return (
@@ -2369,7 +2369,7 @@ TSX,
                                 'demo' => 'select-multi-basic',
                                 'minHeight' => '320px',
                                 'code' => <<<'TSX'
-import { Select, SelectOption } from 'vibeui';
+import { Select, SelectOption } from '@teknovate/vibeui';
 
 export function BasicMultiSelect() {
   return (
@@ -2389,7 +2389,7 @@ TSX,
                                 'demo' => 'select-multi-searchable',
                                 'minHeight' => '360px',
                                 'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function SearchableMultiSelect() {
   return (
@@ -2417,7 +2417,7 @@ TSX,
                                 'minHeight' => '360px',
                                 'code' => <<<'TSX'
 import { useState } from 'react';
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function MultiSelectLimits() {
   const [topics, setTopics] = useState<string | string[]>(['ai', 'cloud']);
@@ -2449,7 +2449,7 @@ TSX,
                                 'demo' => 'select-multi-separator',
                                 'minHeight' => '320px',
                                 'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function MultiSelectSeparator() {
   return (
@@ -2475,7 +2475,7 @@ TSX,
                                 'demo' => 'select-multi-badges',
                                 'minHeight' => '380px',
                                 'code' => <<<'TSX'
-import { Select } from 'vibeui';
+import { Select } from '@teknovate/vibeui';
 
 export function MultiSelectBadgeVariants() {
   return (
@@ -2514,7 +2514,7 @@ TSX,
                                 'demo' => 'select-remote-basic',
                                 'minHeight' => '360px',
                                 'code' => <<<'TSX'
-import { SelectRemote } from 'vibeui';
+import { SelectRemote } from '@teknovate/vibeui';
 
 export function RemoteUserSearch() {
   return (
@@ -2535,7 +2535,7 @@ TSX,
                                 'demo' => 'select-remote-edit',
                                 'minHeight' => '360px',
                                 'code' => <<<'TSX'
-import { SelectRemote } from 'vibeui';
+import { SelectRemote } from '@teknovate/vibeui';
 
 export function RemoteSelectEditMode() {
   return (
@@ -2557,7 +2557,7 @@ TSX,
                                 'demo' => 'select-remote-multi',
                                 'minHeight' => '380px',
                                 'code' => <<<'TSX'
-import { SelectRemote } from 'vibeui';
+import { SelectRemote } from '@teknovate/vibeui';
 
 export function RemoteMultiSelect() {
   return (
@@ -2580,7 +2580,7 @@ TSX,
                                 'demo' => 'select-remote-edit-multi',
                                 'minHeight' => '380px',
                                 'code' => <<<'TSX'
-import { SelectRemote } from 'vibeui';
+import { SelectRemote } from '@teknovate/vibeui';
 
 const collaborators = [
   {
@@ -2685,7 +2685,7 @@ JSON,
                                 'language' => 'tsx',
                                 'maxHeight' => '380px',
                                 'code' => <<<'TSX'
-import { SelectRemote } from 'vibeui';
+import { SelectRemote } from '@teknovate/vibeui';
 
 export function AdvancedRemoteSelect() {
   return (
@@ -2731,7 +2731,7 @@ TSX,
                         'demo' => 'select-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Select, SelectRemote, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Select, SelectRemote, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function StackSelectForm() {
   const toast = useVibeToast();
@@ -2851,7 +2851,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'checkbox-overview',
                     'code' => <<<'TSX'
-import { Checkbox } from 'vibeui';
+import { Checkbox } from '@teknovate/vibeui';
 
 export function CheckboxOverview() {
   return (
@@ -2869,7 +2869,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.checkbox.usage.desc',
                     'code' => <<<'TSX'
-import { Checkbox } from 'vibeui';
+import { Checkbox } from '@teknovate/vibeui';
 
 export function Example() {
   return <Checkbox label="Accept terms and service policy" defaultChecked />;
@@ -2883,7 +2883,7 @@ TSX,
                         'descKey' => 'components.checkbox.sections.basic_usage.desc',
                         'demo' => 'checkbox-basic',
                         'code' => <<<'TSX'
-import { Checkbox } from 'vibeui';
+import { Checkbox } from '@teknovate/vibeui';
 
 export function CheckboxBasicUsage() {
   return (
@@ -2904,7 +2904,7 @@ TSX,
                         'demo' => 'checkbox-indeterminate',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Checkbox } from 'vibeui';
+import { Checkbox } from '@teknovate/vibeui';
 
 export function CheckboxIndeterminate() {
   const [checked, setChecked] = useState(false);
@@ -2931,7 +2931,7 @@ TSX,
                         'descKey' => 'components.checkbox.sections.variants.desc',
                         'demo' => 'checkbox-variants',
                         'code' => <<<'TSX'
-import { Checkbox } from 'vibeui';
+import { Checkbox } from '@teknovate/vibeui';
 
 export function CheckboxVariants() {
   return (
@@ -2951,7 +2951,7 @@ TSX,
                         'descKey' => 'components.checkbox.sections.sizes.desc',
                         'demo' => 'checkbox-sizes',
                         'code' => <<<'TSX'
-import { Checkbox } from 'vibeui';
+import { Checkbox } from '@teknovate/vibeui';
 
 export function CheckboxSizes() {
   return (
@@ -2970,7 +2970,7 @@ TSX,
                         'descKey' => 'components.checkbox.sections.cards.desc',
                         'demo' => 'checkbox-cards',
                         'code' => <<<'TSX'
-import { Checkbox, CheckboxGroup } from 'vibeui';
+import { Checkbox, CheckboxGroup } from '@teknovate/vibeui';
 
 export function CheckboxCards() {
   return (
@@ -2988,7 +2988,7 @@ TSX,
                         'descKey' => 'components.checkbox.sections.group.desc',
                         'demo' => 'checkbox-group',
                         'code' => <<<'TSX'
-import { Checkbox, CheckboxGroup, CheckboxGroupAll } from 'vibeui';
+import { Checkbox, CheckboxGroup, CheckboxGroupAll } from '@teknovate/vibeui';
 
 export function CheckboxSelectAllGroup() {
   return (
@@ -3016,7 +3016,7 @@ TSX,
                         'descKey' => 'components.checkbox.sections.validation.desc',
                         'demo' => 'checkbox-validation',
                         'code' => <<<'TSX'
-import { Checkbox, CheckboxGroup } from 'vibeui';
+import { Checkbox, CheckboxGroup } from '@teknovate/vibeui';
 
 export function CheckboxValidation() {
   return (
@@ -3035,7 +3035,7 @@ TSX,
                         'demo' => 'checkbox-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, Checkbox, CheckboxGroup, FormActions, VibeForm, useVibeToast } from 'vibeui';
+import { Button, Checkbox, CheckboxGroup, FormActions, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function ScopesForm() {
   const toast = useVibeToast();
@@ -3115,7 +3115,7 @@ TSX,
                     'demo' => 'radio-overview',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Radio, RadioGroup } from 'vibeui';
+import { Radio, RadioGroup } from '@teknovate/vibeui';
 
 export function RadioOverview() {
   const [region, setRegion] = useState('sg');
@@ -3131,7 +3131,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.radio.usage.desc',
                     'code' => <<<'TSX'
-import { Radio, RadioGroup } from 'vibeui';
+import { Radio, RadioGroup } from '@teknovate/vibeui';
 
 export function Example() {
   return (
@@ -3150,7 +3150,7 @@ TSX,
                         'descKey' => 'components.radio.sections.basic_usage.desc',
                         'demo' => 'radio-basic',
                         'code' => <<<'TSX'
-import { Radio, RadioGroup } from 'vibeui';
+import { Radio, RadioGroup } from '@teknovate/vibeui';
 
 export function RadioBasicUsage() {
   return (
@@ -3169,7 +3169,7 @@ TSX,
                         'descKey' => 'components.radio.sections.variants.desc',
                         'demo' => 'radio-variants',
                         'code' => <<<'TSX'
-import { Radio, RadioGroup } from 'vibeui';
+import { Radio, RadioGroup } from '@teknovate/vibeui';
 
 export function RadioVariants() {
   return (
@@ -3188,7 +3188,7 @@ TSX,
                         'descKey' => 'components.radio.sections.sizes.desc',
                         'demo' => 'radio-sizes',
                         'code' => <<<'TSX'
-import { Radio, RadioGroup } from 'vibeui';
+import { Radio, RadioGroup } from '@teknovate/vibeui';
 
 export function RadioSizes() {
   return (
@@ -3207,7 +3207,7 @@ TSX,
                         'descKey' => 'components.radio.sections.cards.desc',
                         'demo' => 'radio-cards',
                         'code' => <<<'TSX'
-import { Radio, RadioGroup } from 'vibeui';
+import { Radio, RadioGroup } from '@teknovate/vibeui';
 
 export function RadioCards() {
   return (
@@ -3227,7 +3227,7 @@ TSX,
                         'descKey' => 'components.radio.sections.validation.desc',
                         'demo' => 'radio-validation',
                         'code' => <<<'TSX'
-import { Radio, RadioGroup } from 'vibeui';
+import { Radio, RadioGroup } from '@teknovate/vibeui';
 
 export function RadioValidation() {
   return (
@@ -3246,7 +3246,7 @@ TSX,
                         'demo' => 'radio-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Radio, RadioGroup, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Radio, RadioGroup, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function PlanForm() {
   const toast = useVibeToast();
@@ -3314,7 +3314,7 @@ TSX,
                     'demo' => 'switch-overview',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Switch } from 'vibeui';
+import { Switch } from '@teknovate/vibeui';
 
 export function SwitchOverview() {
   const [alerts, setAlerts] = useState(true);
@@ -3333,7 +3333,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.switch.usage.desc',
                     'code' => <<<'TSX'
-import { Switch } from 'vibeui';
+import { Switch } from '@teknovate/vibeui';
 
 export function Example() {
   return <Switch label="Email notifications" defaultChecked />;
@@ -3347,7 +3347,7 @@ TSX,
                         'descKey' => 'components.switch.sections.basic_usage.desc',
                         'demo' => 'switch-basic',
                         'code' => <<<'TSX'
-import { Switch } from 'vibeui';
+import { Switch } from '@teknovate/vibeui';
 
 export function SwitchBasicUsage() {
   return (
@@ -3367,7 +3367,7 @@ TSX,
                         'descKey' => 'components.switch.sections.variants.desc',
                         'demo' => 'switch-variants',
                         'code' => <<<'TSX'
-import { Switch } from 'vibeui';
+import { Switch } from '@teknovate/vibeui';
 
 export function SwitchVariants() {
   return (
@@ -3387,7 +3387,7 @@ TSX,
                         'descKey' => 'components.switch.sections.sizes.desc',
                         'demo' => 'switch-sizes',
                         'code' => <<<'TSX'
-import { Switch } from 'vibeui';
+import { Switch } from '@teknovate/vibeui';
 
 export function SwitchSizes() {
   return (
@@ -3406,7 +3406,7 @@ TSX,
                         'descKey' => 'components.switch.sections.placement.desc',
                         'demo' => 'switch-placement',
                         'code' => <<<'TSX'
-import { Switch } from 'vibeui';
+import { Switch } from '@teknovate/vibeui';
 
 export function SwitchPlacement() {
   return (
@@ -3425,7 +3425,7 @@ TSX,
                         'descKey' => 'components.switch.sections.thumb.desc',
                         'demo' => 'switch-thumb-icons',
                         'code' => <<<'TSX'
-import { Switch } from 'vibeui';
+import { Switch } from '@teknovate/vibeui';
 
 export function SwitchThumbIcons() {
   return (
@@ -3464,7 +3464,7 @@ TSX,
                         'descKey' => 'components.switch.sections.states.desc',
                         'demo' => 'switch-states',
                         'code' => <<<'TSX'
-import { Switch } from 'vibeui';
+import { Switch } from '@teknovate/vibeui';
 
 export function SwitchStates() {
   return (
@@ -3483,7 +3483,7 @@ TSX,
                         'descKey' => 'components.switch.sections.group.desc',
                         'demo' => 'switch-group',
                         'code' => <<<'TSX'
-import { Card, Switch, SwitchGroup, SwitchGroupAll } from 'vibeui';
+import { Card, Switch, SwitchGroup, SwitchGroupAll } from '@teknovate/vibeui';
 
 export function SwitchGroupExample() {
   return (
@@ -3514,7 +3514,7 @@ TSX,
                         'demo' => 'switch-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Switch, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Switch, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function FlagsForm() {
   const toast = useVibeToast();
@@ -3592,7 +3592,7 @@ TSX,
                     'demo' => 'range-overview',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeOverview() {
   const [budget, setBudget] = useState<number | [number, number]>(350);
@@ -3615,7 +3615,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.range.usage.desc',
                     'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function Example() {
   return <Range label="Volume" min={0} max={100} defaultValue={65} valueSuffix="%" />;
@@ -3629,7 +3629,7 @@ TSX,
                         'descKey' => 'components.range.sections.basic_usage.desc',
                         'demo' => 'range-basic',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeBasicUsage() {
   return (
@@ -3647,7 +3647,7 @@ TSX,
                         'descKey' => 'components.range.sections.value_display.desc',
                         'demo' => 'range-value-display',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeValueDisplay() {
   return (
@@ -3665,7 +3665,7 @@ TSX,
                         'descKey' => 'components.range.sections.variants.desc',
                         'demo' => 'range-variants',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeVariants() {
   return (
@@ -3684,7 +3684,7 @@ TSX,
                         'descKey' => 'components.range.sections.sizes.desc',
                         'demo' => 'range-sizes',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeSizes() {
   return (
@@ -3703,7 +3703,7 @@ TSX,
                         'descKey' => 'components.range.sections.steps.desc',
                         'demo' => 'range-steps',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeSteps() {
   return (
@@ -3727,7 +3727,7 @@ TSX,
                         'descKey' => 'components.range.sections.marks_continuous.desc',
                         'demo' => 'range-marks-continuous',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeLandmarkContinuous() {
   return (
@@ -3751,7 +3751,7 @@ TSX,
                         'descKey' => 'components.range.sections.checkpoints.desc',
                         'demo' => 'range-checkpoints',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeCheckpointsStrict() {
   return (
@@ -3780,7 +3780,7 @@ TSX,
                         'descKey' => 'components.range.sections.checkpoints_flexible.desc',
                         'demo' => 'range-checkpoints-flexible',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeCheckpointsFlexible() {
   return (
@@ -3804,7 +3804,7 @@ TSX,
                         'descKey' => 'components.range.sections.marks.desc',
                         'demo' => 'range-marks',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeAutoMarks() {
   return <Range label="Customer Satisfaction Score" min={1} max={5} step={1} marks defaultValue={4} valueSuffix=" ★" />;
@@ -3817,7 +3817,7 @@ TSX,
                         'descKey' => 'components.range.sections.states.desc',
                         'demo' => 'range-states',
                         'code' => <<<'TSX'
-import { Range } from 'vibeui';
+import { Range } from '@teknovate/vibeui';
 
 export function RangeStates() {
   return (
@@ -3837,7 +3837,7 @@ TSX,
                         'demo' => 'range-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Range, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Range, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function ThresholdForm() {
   const toast = useVibeToast();
@@ -3895,7 +3895,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'editable-overview',
                     'code' => <<<'TSX'
-import { Editable } from 'vibeui';
+import { Editable } from '@teknovate/vibeui';
 
 export function EditableOverview() {
   return (
@@ -3914,7 +3914,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.editable.usage.desc',
                     'code' => <<<'TSX'
-import { Editable } from 'vibeui';
+import { Editable } from '@teknovate/vibeui';
 
 export function Example() {
   return <Editable name="title" defaultValue="Vibe UI Design System" />;
@@ -3929,7 +3929,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.basic.preview',
                         'demo' => 'editable-basic',
                         'code' => <<<'TSX'
-import { Editable } from 'vibeui';
+import { Editable } from '@teknovate/vibeui';
 
 export function EditableBasic() {
   return (
@@ -3954,7 +3954,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.variants.preview',
                         'demo' => 'editable-variants-sizes',
                         'code' => <<<'TSX'
-import { Editable } from 'vibeui';
+import { Editable } from '@teknovate/vibeui';
 
 const PencilIcon = (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -3995,7 +3995,7 @@ TSX,
                         'demo' => 'editable-labels-slots',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Badge, Editable } from 'vibeui';
+import { Badge, Editable } from '@teknovate/vibeui';
 
 const VISIBILITY_OPTIONS = [
   { value: 'public', label: 'Public' },
@@ -4048,7 +4048,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.types.preview',
                         'demo' => 'editable-types',
                         'code' => <<<'TSX'
-import { Editable } from 'vibeui';
+import { Editable } from '@teknovate/vibeui';
 
 export function EditableFieldTypes() {
   return (
@@ -4118,7 +4118,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.api.preview',
                         'demo' => 'editable-api',
                         'code' => <<<'TSX'
-import { Editable, useVibeToast } from 'vibeui';
+import { Editable, useVibeToast } from '@teknovate/vibeui';
 
 async function patchProfile(field: string, value: string) {
   const res = await fetch('/api/editable/profile', {
@@ -4182,7 +4182,7 @@ TSX,
                                 'maxHeight' => '380px',
                                 'code' => <<<'TSX'
 import { useForm, router } from '@inertiajs/react';
-import { Editable, VibeForm } from 'vibeui';
+import { Editable, VibeForm } from '@teknovate/vibeui';
 
 export function ProfileInlineForm({ user }: { user: { id: number; name: string; email: string } }) {
   const form = useForm({ name: user.name, email: user.email });
@@ -4305,7 +4305,7 @@ TS,
                         'demo' => 'editable-widgets',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { DateTime, Editable, InputCurrency, Select, Textarea } from 'vibeui';
+import { DateTime, Editable, InputCurrency, Select, Textarea } from '@teknovate/vibeui';
 
 export function SlottedVibeWidgets() {
   const [price, setPrice] = useState('250000');
@@ -4343,7 +4343,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.card_demo.preview',
                         'demo' => 'editable-card',
                         'code' => <<<'TSX'
-import { Card, CardContent, CardHeader, CardTitle, Editable } from 'vibeui';
+import { Card, CardContent, CardHeader, CardTitle, Editable } from '@teknovate/vibeui';
 
 export function EditableCampaignCard() {
   return (
@@ -4370,7 +4370,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.table_demo.preview',
                         'demo' => 'editable-table',
                         'code' => <<<'TSX'
-import { Editable, Table, TableBody, TableCell, TableRow } from 'vibeui';
+import { Editable, Table, TableBody, TableCell, TableRow } from '@teknovate/vibeui';
 
 export function EditableTableCells({ rows }: { rows: Array<{ id: number; title: string; status: string }> }) {
   return (
@@ -4399,7 +4399,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.datatable.preview',
                         'demo' => 'editable-datatable',
                         'code' => <<<'TSX'
-import { DataTable, type DataTableColumn } from 'vibeui';
+import { DataTable, type DataTableColumn } from '@teknovate/vibeui';
 
 const columns: Array<DataTableColumn<Member>> = [
   { key: 'id', title: 'ID', sortable: true, sortType: 'number' },
@@ -4436,7 +4436,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.local_form.preview',
                         'demo' => 'editable-local-form',
                         'code' => <<<'TSX'
-import { Button, Editable, VibeForm } from 'vibeui';
+import { Button, Editable, VibeForm } from '@teknovate/vibeui';
 
 export function BatchEditableForm() {
   return (
@@ -4463,7 +4463,7 @@ TSX,
                         'previewTitleKey' => 'components.editable.sections.events_api.preview',
                         'demo' => 'editable-events',
                         'code' => <<<'TSX'
-import { Editable } from 'vibeui';
+import { Editable } from '@teknovate/vibeui';
 
 export function EditableLifecycleExample() {
   return (
@@ -4591,7 +4591,7 @@ TSX,
                 'heroPreview' => [
                     'demo' => 'dynamic-form-overview',
                     'code' => <<<'TSX'
-import { DynamicForm } from 'vibeui';
+import { DynamicForm } from '@teknovate/vibeui';
 
 export function DynamicOverview() {
   return (
@@ -4623,7 +4623,7 @@ TSX,
                 'usage' => [
                     'descKey' => 'components.dynamic-form.usage.desc',
                     'code' => <<<'TSX'
-import { DynamicForm } from 'vibeui';
+import { DynamicForm } from '@teknovate/vibeui';
 
 export function Example() {
   return (
@@ -4643,7 +4643,7 @@ TSX,
                         'descKey' => 'components.dynamic-form.sections.basic_usage.desc',
                         'demo' => 'dynamic-form-basic',
                         'code' => <<<'TSX'
-import { DynamicForm } from 'vibeui';
+import { DynamicForm } from '@teknovate/vibeui';
 
 export function DynamicBasic() {
   return (
@@ -4671,7 +4671,7 @@ TSX,
                         'descKey' => 'components.dynamic-form.sections.prepopulated.desc',
                         'demo' => 'dynamic-form-prepopulated',
                         'code' => <<<'TSX'
-import { DynamicForm } from 'vibeui';
+import { DynamicForm } from '@teknovate/vibeui';
 
 export function DynamicPrepopulated() {
   return (
@@ -4710,7 +4710,7 @@ TSX,
                         'descKey' => 'components.dynamic-form.sections.table_variant.desc',
                         'demo' => 'dynamic-form-table-order',
                         'code' => <<<'TSX'
-import { DynamicForm } from 'vibeui';
+import { DynamicForm } from '@teknovate/vibeui';
 
 export function DynamicOrderTable() {
   return (
@@ -4737,7 +4737,7 @@ TSX,
                         'descKey' => 'components.dynamic-form.sections.schema_mode.desc',
                         'demo' => 'dynamic-form-schema-mode',
                         'code' => <<<'TSX'
-import { DynamicForm } from 'vibeui';
+import { DynamicForm } from '@teknovate/vibeui';
 
 export function DynamicSchemaMode() {
   return (
@@ -4764,7 +4764,7 @@ TSX,
                         'demo' => 'dynamic-form-select-remote',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { DateTime, DynamicForm, Input, Select, SelectRemote, type DynamicFormItem } from 'vibeui';
+import { DateTime, DynamicForm, Input, Select, SelectRemote, type DynamicFormItem } from '@teknovate/vibeui';
 
 export function TasksRepeater() {
   const [tasks, setTasks] = useState<DynamicFormItem[]>([{ id: '1', title: 'Audit accessibility', assignee: '', priority: 'high' }]);
@@ -4792,7 +4792,7 @@ TSX,
                         'demo' => 'dynamic-form-custom-render',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { DynamicForm, Input, Select, type DynamicFormItem } from 'vibeui';
+import { DynamicForm, Input, Select, type DynamicFormItem } from '@teknovate/vibeui';
 
 export function CustomRepeater() {
   const [rules, setRules] = useState<DynamicFormItem[]>([
@@ -4837,7 +4837,7 @@ TSX,
                         'descKey' => 'components.dynamic-form.sections.controls.desc',
                         'demo' => 'dynamic-form-controls',
                         'code' => <<<'TSX'
-import { DynamicForm } from 'vibeui';
+import { DynamicForm } from '@teknovate/vibeui';
 
 export function RepeaterBounds() {
   return (
@@ -4870,7 +4870,7 @@ TSX,
                         'demo' => 'dynamic-form-test',
                         'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, DynamicForm, FormActions, VibeForm, useVibeToast, type DynamicFormItem } from 'vibeui';
+import { Button, DynamicForm, FormActions, VibeForm, useVibeToast, type DynamicFormItem } from '@teknovate/vibeui';
 
 export function HeadersForm() {
   const toast = useVibeToast();

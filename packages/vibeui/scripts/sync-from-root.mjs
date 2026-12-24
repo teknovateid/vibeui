@@ -1,6 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build as viteBuild } from 'vite';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -8,6 +10,7 @@ const pkgRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(pkgRoot, '..', '..');
 
 const srcTarget = path.join(pkgRoot, 'src');
+const distTarget = path.join(pkgRoot, 'dist');
 const stylesTarget = path.join(pkgRoot, 'styles');
 const soundsTarget = path.join(pkgRoot, 'sounds');
 
@@ -20,7 +23,10 @@ for (const subdir of reactSubdirs) {
     fs.cpSync(
         path.join(repoRoot, 'resources', 'js', 'react', subdir),
         path.join(srcTarget, subdir),
-        { recursive: true },
+        {
+            recursive: true,
+            filter: (sourcePath) => path.basename(sourcePath) !== '__tests__',
+        },
     );
 }
 
@@ -44,7 +50,7 @@ if (fs.existsSync(sharedSoundDts)) {
 }
 const syncedSoundTs = path.join(srcTarget, 'lib', 'sound.ts');
 if (fs.existsSync(syncedSoundTs)) {
-    const content = fs.readFileSync(syncedSoundTs, 'utf-8').replace("'../../vibe/sound.js'", "'./sound-engine.js'");
+    const content = fs.readFileSync(syncedSoundTs, 'utf-8').replaceAll("'../../vibe/sound.js'", "'./sound-engine.js'");
     fs.writeFileSync(syncedSoundTs, content, 'utf-8');
 }
 
@@ -58,7 +64,7 @@ if (fs.existsSync(sharedMotionDts)) {
 }
 const syncedMotionTs = path.join(srcTarget, 'lib', 'motion.ts');
 if (fs.existsSync(syncedMotionTs)) {
-    const content = fs.readFileSync(syncedMotionTs, 'utf-8').replace("'../../vibe/motion.js'", "'./motion-engine.js'");
+    const content = fs.readFileSync(syncedMotionTs, 'utf-8').replaceAll("'../../vibe/motion.js'", "'./motion-engine.js'");
     fs.writeFileSync(syncedMotionTs, content, 'utf-8');
 }
 
@@ -105,4 +111,64 @@ fs.writeFileSync(
     ].join('\n'),
 );
 
-console.log('Synced vibeui (React) src/ and styles/ from resources/.');
+fs.rmSync(distTarget, { recursive: true, force: true });
+
+await viteBuild({
+    configFile: false,
+    logLevel: 'warn',
+    build: {
+        outDir: distTarget,
+        emptyOutDir: true,
+        minify: false,
+        sourcemap: false,
+        lib: {
+            entry: path.join(srcTarget, 'index.ts'),
+            formats: ['es'],
+        },
+        rolldownOptions: {
+            external: (id) => !id.startsWith('.') && !path.isAbsolute(id),
+            output: {
+                preserveModules: true,
+                preserveModulesRoot: srcTarget,
+                entryFileNames: '[name].js',
+            },
+        },
+    },
+});
+
+const tscBin = path.join(repoRoot, 'node_modules', 'typescript', 'bin', 'tsc');
+execFileSync(
+    process.execPath,
+    [
+        tscBin,
+        '--ignoreConfig',
+        '--declaration',
+        '--emitDeclarationOnly',
+        '--strict',
+        '--jsx',
+        'react-jsx',
+        '--moduleResolution',
+        'bundler',
+        '--target',
+        'ESNext',
+        '--module',
+        'ESNext',
+        '--skipLibCheck',
+        '--allowJs',
+        '--rootDir',
+        srcTarget,
+        '--outDir',
+        distTarget,
+        path.join(srcTarget, 'index.ts'),
+    ],
+    { cwd: repoRoot, stdio: 'inherit' },
+);
+
+for (const engineDts of ['motion-engine.d.ts', 'sound-engine.d.ts']) {
+    const srcDts = path.join(srcTarget, 'lib', engineDts);
+    if (fs.existsSync(srcDts)) {
+        fs.copyFileSync(srcDts, path.join(distTarget, 'lib', engineDts));
+    }
+}
+
+console.log('Synced vibeui (React) src/, styles/, and built dist/ from resources/.');

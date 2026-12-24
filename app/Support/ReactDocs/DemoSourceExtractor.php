@@ -315,7 +315,7 @@ final class DemoSourceExtractor
         $isLocalDemo = false;
 
         if ($rawSource === '..' || $rawSource === '../index' || str_starts_with($rawSource, '../components/') || str_starts_with($rawSource, '../hooks/') || str_starts_with($rawSource, '../lib/')) {
-            $mappedSource = 'vibeui';
+            $mappedSource = '@teknovate/vibeui';
         } elseif (str_starts_with($rawSource, './')) {
             $isLocalDemo = true;
             $candidate = $dir . '/' . substr($rawSource, 2) . '.tsx';
@@ -441,12 +441,12 @@ final class DemoSourceExtractor
             $grouped[$meta['source']][$spec] = $spec;
         }
 
-        // Put 'vibeui' first after React, then third-party packages sorted alphabetically
+        // Put '@teknovate/vibeui' first after React, then third-party packages sorted alphabetically
         uksort($grouped, static function (string $a, string $b): int {
-            if ($a === 'vibeui') {
+            if ($a === '@teknovate/vibeui') {
                 return -1;
             }
-            if ($b === 'vibeui') {
+            if ($b === '@teknovate/vibeui') {
                 return 1;
             }
 

@@ -19,7 +19,7 @@ final class ChatComponentDocs
                 'center' => true,
                 'demo' => 'chat-overview',
                 'code' => <<<'TSX'
-import { Chat, ChatBubble, ChatDate, ChatTyping } from 'vibeui';
+import { Chat, ChatBubble, ChatDate, ChatTyping } from '@teknovate/vibeui';
 
 export function ThreadOverview() {
   return (
@@ -56,7 +56,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.chat.usage.desc',
                 'code' => <<<'TSX'
-import { Chat, ChatBubble } from 'vibeui';
+import { Chat, ChatBubble } from '@teknovate/vibeui';
 
 export function BasicChat() {
   return (
@@ -267,7 +267,7 @@ TSX,
                     'center' => true,
                     'demo' => 'chat-composer-textarea',
                     'code' => <<<'TSX'
-import { Button, Chat, ChatBubble, ChatTyping, Textarea } from 'vibeui';
+import { Button, Chat, ChatBubble, ChatTyping, Textarea } from '@teknovate/vibeui';
 
 export function SupportThread() {
   const [draft, setDraft] = useState('');
@@ -309,7 +309,7 @@ TSX,
                     'center' => true,
                     'demo' => 'chat-composer-prompt',
                     'code' => <<<'TSX'
-import { Chat, ChatBubble, ChatTyping, TextareaPrompt } from 'vibeui';
+import { Chat, ChatBubble, ChatTyping, TextareaPrompt } from '@teknovate/vibeui';
 
 export function AiCopilotThread() {
   const [prompt, setPrompt] = useState('');
@@ -437,7 +437,7 @@ TSX,
                             'center' => true,
                             'demo' => 'chat-confirm',
                             'code' => <<<'TSX'
-import { Chat, ChatContent, ChatFooter, ChatConfirm, TextareaPrompt } from 'vibeui';
+import { Chat, ChatContent, ChatFooter, ChatConfirm, TextareaPrompt } from '@teknovate/vibeui';
 
 export function AgentApprovalThread() {
   return (

@@ -9,12 +9,12 @@
         "url": "git+https://github.com/teknovateid/vibeui.git",
         "directory": "packages/vibeui"
     },
-    "main": "./src/index.ts",
-    "types": "./src/index.ts",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
     "exports": {
         ".": {
-            "types": "./src/index.ts",
-            "default": "./src/index.ts"
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
         },
         "./styles.css": "./styles/index.css",
         "./tokens.css": "./styles/app.css",
@@ -28,6 +28,7 @@
     },
     "files": [
         "bin",
+        "dist",
         "src",
         "styles",
         "sounds",

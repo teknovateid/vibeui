@@ -19,7 +19,7 @@ final class CalendarComponentDocs
                 'center' => false,
                 'demo' => 'calendar-overview',
                 'code' => <<<'TSX'
-import { Calendar } from 'vibeui';
+import { Calendar } from '@teknovate/vibeui';
 
 export function ScheduleOverview({ events, categories }) {
   return <Calendar events={events} categories={categories} defaultView="month" />;
@@ -29,7 +29,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.calendar.usage.desc',
                 'code' => <<<'TSX'
-import { Calendar, type CalendarEvent } from 'vibeui';
+import { Calendar, type CalendarEvent } from '@teknovate/vibeui';
 
 const events: CalendarEvent[] = [
   { id: '1', title: 'Sprint Sync', start: '2026-12-12T09:00', end: '2026-12-12T10:00', category: 'eng' },
@@ -49,7 +49,7 @@ TSX,
                     'center' => false,
                     'demo' => 'calendar-agenda',
                     'code' => <<<'TSX'
-import { Calendar } from 'vibeui';
+import { Calendar } from '@teknovate/vibeui';
 
 export function AgendaMode({ events, categories }) {
   return (
@@ -71,7 +71,7 @@ TSX,
                     'center' => false,
                     'demo' => 'calendar-filtering',
                     'code' => <<<'TSX'
-import { Calendar } from 'vibeui';
+import { Calendar } from '@teknovate/vibeui';
 
 export function SearchableCalendar({ events, categories }) {
   return <Calendar events={events} categories={categories} searchable showCategoryFilter />;
@@ -86,7 +86,7 @@ TSX,
                     'center' => false,
                     'demo' => 'calendar-week-timed',
                     'code' => <<<'TSX'
-import { Calendar } from 'vibeui';
+import { Calendar } from '@teknovate/vibeui';
 
 export function WeeklySchedule({ events, categories }) {
   return (
@@ -110,7 +110,7 @@ TSX,
                     'center' => false,
                     'demo' => 'calendar-callbacks',
                     'code' => <<<'TSX'
-import { Button, Calendar, useVibeToast } from 'vibeui';
+import { Button, Calendar, useVibeToast } from '@teknovate/vibeui';
 
 export function InteractiveCalendar({ events, categories }) {
   const toast = useVibeToast();

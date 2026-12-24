@@ -187,7 +187,7 @@ class FoundationsDocs
             'hero' => [
                 'badge' => __('docs/react.pages.badge'),
                 'badgeVariant' => 'primary',
-                'secondaryBadge' => 'vibeui',
+                'secondaryBadge' => '@teknovate/vibeui',
                 'group' => __('docs/react.pages.group'),
                 'title' => __('docs/react.pages.overview.title'),
                 'description' => __('docs/react.pages.overview.description'),
@@ -228,7 +228,7 @@ class FoundationsDocs
                         [
                             'language' => 'bash',
                             'title' => __('docs/react.pages.overview.install_tab_npm'),
-                            'code' => 'npm install vibeui clsx tailwind-merge',
+                            'code' => 'npm install @teknovate/vibeui clsx tailwind-merge',
                         ],
                         [
                             'language' => 'bash',
@@ -269,7 +269,7 @@ class FoundationsDocs
      */
     private static function installation(): array
     {
-        $installCmd = 'npm install vibeui clsx tailwind-merge';
+        $installCmd = 'npm install @teknovate/vibeui clsx tailwind-merge';
 
         $optionalPeers = <<<'BASH'
 # Optional integrations
@@ -291,7 +291,10 @@ BASH;
 
         $cssCode = <<<'CSS'
 @import "tailwindcss";
-@import "vibeui/styles.css";
+@import "@teknovate/vibeui/styles.css";
+
+/* Or, if you ran `npx vibeui init`: */
+/* @import "./vibe/index.css"; */
 
 /* Optional brand token overrides */
 :root {
@@ -323,40 +326,77 @@ CSS;
 </head>
 <body class="bg-background text-foreground antialiased">
   <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
 HTML;
 
+        $inertiaRootHtml = <<<'HTML'
+<!-- Laravel + Inertia (resources/views/app.blade.php or app.html): -->
+<!-- Keep your existing @vite / @inertia (or {{ vite(...) }} / {{ inertia }}) directives intact! -->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    (() => {
+      let mode = 'system';
+      try {
+        const raw = localStorage.getItem('vibe-theme');
+        if (raw) mode = raw.startsWith('{') ? (JSON.parse(raw).mode || 'system') : raw;
+        else mode = localStorage.getItem('color-scheme') || 'system';
+      } catch {}
+      const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('light', !dark);
+    })();
+  </script>
+  <!-- Laravel PHP: @viteReactRefresh @vite(['resources/js/app.tsx']) @inertiaHead -->
+  <!-- Laravel Rust: {{ vite_react_refresh() }} {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }} {{ inertia_head }} -->
+</head>
+<body class="bg-background text-foreground antialiased">
+  <!-- Laravel PHP: @inertia | Laravel Rust: {{ inertia }} -->
+</body>
+HTML;
+
         $appEntryCode = <<<'TSX'
+import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
-import { createRoot, hydrateRoot } from 'react-dom/client';
-import { AlertProvider, ToastProvider } from 'vibeui';
+import { AlertProvider, ToastProvider } from '@teknovate/vibeui';
 
+// Inertia v3 (with @inertiajs/vite):
 createInertiaApp({
-  resolve: (name) => import(`./pages/${name}.tsx`),
-  setup({ el, App, props }) {
-    const app = (
-      <ToastProvider position="bottom-right">
-        <AlertProvider>
-          <App {...props} />
-        </AlertProvider>
-      </ToastProvider>
-    );
-
-    if (el.hasChildNodes()) {
-      hydrateRoot(el, app);
-    } else {
-      createRoot(el).render(app);
-    }
-  },
+  withApp: (app) => (
+    <ToastProvider position="bottom-right">
+      <AlertProvider>{app}</AlertProvider>
+    </ToastProvider>
+  ),
 });
+TSX;
+
+        $standaloneEntryCode = <<<'TSX'
+import './index.css';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { AlertProvider, ToastProvider } from '@teknovate/vibeui';
+import App from './App';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ToastProvider position="bottom-right">
+      <AlertProvider>
+        <App />
+      </AlertProvider>
+    </ToastProvider>
+  </StrictMode>,
+);
 TSX;
 
         $firstPageCode = <<<'TSX'
 import { useState } from 'react';
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Select, useVibeToast } from 'vibeui';
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Select, useVibeToast } from '@teknovate/vibeui';
 
-export function FirstVibePage() {
+export default function FirstVibePage() {
   const toast = useVibeToast();
   const [project, setProject] = useState('acme-billing');
   const [mode, setMode] = useState('npm');
@@ -374,7 +414,7 @@ export function FirstVibePage() {
           value={mode}
           onValueChange={(v) => setMode(String(v))}
           options={[
-            { value: 'npm', label: 'NPM Package (import from vibeui)' },
+            { value: 'npm', label: 'NPM Package (import from @teknovate/vibeui)' },
             { value: 'cli', label: 'CLI Copy-Paste (npx vibeui add)' },
           ]}
         />
@@ -454,15 +494,21 @@ BASH;
                     'highlights' => [
                         [
                             'language' => 'css',
-                            'title' => 'resources/css/app.css',
+                            'title' => 'resources/css/app.css (or src/index.css)',
                             'lineNumbers' => true,
                             'code' => $cssCode,
                         ],
                         [
                             'language' => 'html',
-                            'title' => 'index.html',
+                            'title' => 'index.html (Standalone Vite)',
                             'lineNumbers' => true,
                             'code' => $rootHtml,
+                        ],
+                        [
+                            'language' => 'html',
+                            'title' => 'resources/views/app.blade.php / app.html (Laravel + Inertia)',
+                            'lineNumbers' => true,
+                            'code' => $inertiaRootHtml,
                         ],
                     ],
                 ],
@@ -471,12 +517,19 @@ BASH;
                     'title' => __('docs/react.pages.installation.step4_title'),
                     'description' => __('docs/react.pages.installation.step4_desc'),
                     'divider' => true,
+                    'highlightColumns' => 2,
                     'highlights' => [
                         [
                             'language' => 'tsx',
-                            'title' => 'resources/js/app.tsx',
+                            'title' => 'resources/js/app.tsx (Inertia v3)',
                             'lineNumbers' => true,
                             'code' => $appEntryCode,
+                        ],
+                        [
+                            'language' => 'tsx',
+                            'title' => 'src/main.tsx (Standalone Vite)',
+                            'lineNumbers' => true,
+                            'code' => $standaloneEntryCode,
                         ],
                     ],
                 ],
@@ -522,7 +575,7 @@ project-root/
 ├── server/                     # Optional backend API (Express, Hono, Go, Laravel, etc.)
 ├── src/
 │   ├── styles/
-│   │   ├── app.css             # Tailwind v4 + @import "vibeui/styles.css"
+│   │   ├── app.css             # Tailwind v4 + @import "@teknovate/vibeui/styles.css"
 │   │   └── vibe/               # Optional copied stylesheets (via npx vibeui init)
 │   ├── components/
 │   │   └── vibe/               # Editable TSX components (when copied via npx vibeui add)
@@ -536,7 +589,7 @@ project-root/
 └── vite.config.ts
 PLAINTEXT;
 
-        $npmImport = "import { Button, Input, Modal, Table, TablePagination } from 'vibeui';";
+        $npmImport = "import { Button, Input, Modal, Table, TablePagination } from '@teknovate/vibeui';";
 
         $cliImport = <<<'TSX'
 import { Button } from '@/components/vibe/components/Button';
@@ -545,7 +598,7 @@ TSX;
 
         $cssTokensSnippet = <<<'CSS'
 @import "tailwindcss";
-@import "vibeui/styles.css";
+@import "@teknovate/vibeui/styles.css";
 
 /* Override default semantic tokens (hex or OKLCH) without forking component TSX */
 :root {
@@ -564,12 +617,12 @@ import {
   useDialogController,
   applyVibeChartTheme,
   cn,
-} from 'vibeui';
+} from '@teknovate/vibeui';
 TSX;
 
         $i18nSnippet = <<<'TSX'
 import { usePage } from '@inertiajs/react';
-import { useInertiaFlashToast } from 'vibeui';
+import { useInertiaFlashToast } from '@teknovate/vibeui';
 
 export function AppFlashBridge() {
   const { props } = usePage<{ flash?: { success?: string; error?: string }; locale?: string }>();
@@ -712,7 +765,7 @@ JSON;
     private static function designSystem(): array
     {
         $tokensDemoCode = <<<'TSX'
-import { Badge, Button, useVibeTheme } from 'vibeui';
+import { Badge, Button, useVibeTheme } from '@teknovate/vibeui';
 
 export function TokenPalette() {
   const { isDark, toggle } = useVibeTheme();
@@ -736,7 +789,7 @@ export function TokenPalette() {
 TSX;
 
         $surfacesCode = <<<'TSX'
-import { AlertBanner, Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, Input } from 'vibeui';
+import { AlertBanner, Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, Input } from '@teknovate/vibeui';
 
 export function SurfaceAnatomy() {
   return (
@@ -795,7 +848,7 @@ TSX;
 
         $tokensOverride = <<<'CSS'
 @import "tailwindcss";
-@import "vibeui/styles.css";
+@import "@teknovate/vibeui/styles.css";
 
 /* Override default neutral hex tokens with custom hex or OKLCH brand hues */
 :root {
@@ -974,7 +1027,7 @@ CSS;
     {
         $fontCode = <<<'TSX'
 import { useState } from 'react';
-import { Badge, Button, Separator } from 'vibeui';
+import { Badge, Button, Separator } from '@teknovate/vibeui';
 
 export function TypographyExample() {
   const [tabular, setTabular] = useState(true);
@@ -1045,7 +1098,7 @@ export function EditorialProse() {
       </p>
       <p>
         Press <kbd className="vibe-kbd">Ctrl</kbd> + <kbd className="vibe-kbd">K</kbd> anytime or import{' '}
-        <code className="vibe-code-inline">vibeui/styles.css</code> to keep headings unified.
+        <code className="vibe-code-inline">@teknovate/vibeui/styles.css</code> to keep headings unified.
       </p>
       <ul>
         <li>Readable ~65ch line measure preventing horizontal eye strain.</li>
@@ -1152,7 +1205,7 @@ CSS;
     private static function theming(): array
     {
         $themeDemoCode = <<<'TSX'
-import { Badge, Button, ButtonGroup, useVibeTheme } from 'vibeui';
+import { Badge, Button, ButtonGroup, useVibeTheme } from '@teknovate/vibeui';
 
 export function ThemeSwitcher() {
   const { mode, isDark, setMode } = useVibeTheme();
@@ -1179,7 +1232,7 @@ export function ThemeSwitcher() {
 TSX;
 
         $syncCode = <<<'TSX'
-import { applyVibeColorMode, isVibeDarkActive, useVibeTheme } from 'vibeui';
+import { applyVibeColorMode, isVibeDarkActive, useVibeTheme } from '@teknovate/vibeui';
 
 // Apply imperatively outside React render trees
 applyVibeColorMode('dark');
@@ -1207,7 +1260,7 @@ HTML;
 
         $chartThemeCode = <<<'TSX'
 import { useEffect } from 'react';
-import { applyVibeChartTheme } from 'vibeui';
+import { applyVibeChartTheme } from '@teknovate/vibeui';
 
 useEffect(() => {
   const onTheme = () => {
@@ -1302,7 +1355,7 @@ TSX;
     {
         $inertiaLinkCode = <<<'TSX'
 import { Link, usePage } from '@inertiajs/react';
-import { SidebarLayout } from 'vibeui';
+import { SidebarLayout } from '@teknovate/vibeui';
 
 export function InertiaShell({ children }: { children: React.ReactNode }) {
   const { url } = usePage();
@@ -1333,7 +1386,7 @@ export function InertiaShell({ children }: { children: React.ReactNode }) {
 TSX;
 
         $customShellCode = <<<'TSX'
-import { Badge, Header, Nav, NavGroup, NavItem, NavLabel } from 'vibeui';
+import { Badge, Header, Nav, NavGroup, NavItem, NavLabel } from '@teknovate/vibeui';
 
 export function StudioShell() {
   return (
@@ -1457,7 +1510,7 @@ TSX;
         $agentsRulesSnippet = <<<'MARKDOWN'
 # Frontend UI Stack (React 19 + TypeScript + Vibe UI)
 
-1. Import components from `vibeui` (`import { Button, Input, Modal, Table, VibeForm } from 'vibeui'`).
+1. Import components from `@teknovate/vibeui` (`import { Button, Input, Modal, Table, VibeForm } from '@teknovate/vibeui'`).
 2. NEVER output PHP, Blade (`<vibe:*>`), Composer, Artisan, or Livewire (`wire:model`) code in React / TypeScript views.
 3. NEVER use a `pill` prop on `<Button>` or `<Input>` — use `className="rounded-full"`.
 4. Always use `variant="secondary"` for supporting/non-critical action `<Button>`s; reserve `outline` strictly for showcase galleries.
@@ -1553,7 +1606,7 @@ BASH;
     {
         $demoCode = <<<'TSX'
 import { useState } from 'react';
-import { Badge, Button, ShortcutModal, useVibeShortcut, type ShortcutItem } from 'vibeui';
+import { Badge, Button, ShortcutModal, useVibeShortcut, type ShortcutItem } from '@teknovate/vibeui';
 
 export function ShortcutExample() {
   const [open, setOpen] = useState(false);
@@ -1593,7 +1646,7 @@ export function ShortcutExample() {
 TSX;
 
         $formatCode = <<<'TSX'
-import { formatShortcutKeys, isApplePlatform, parseShortcutCombo } from 'vibeui';
+import { formatShortcutKeys, isApplePlatform, parseShortcutCombo } from '@teknovate/vibeui';
 
 const keys = formatShortcutKeys('mod+shift+k'); // ['⌘', 'Shift', 'K'] on macOS or ['Ctrl', 'Shift', 'K']
 const tokens = parseShortcutCombo('mod+shift+k'); // ['mod', 'shift', 'k']
@@ -1601,7 +1654,7 @@ const apple = isApplePlatform();
 TSX;
 
         $scopedInputsCode = <<<'TSX'
-import { useVibeShortcut } from 'vibeui';
+import { useVibeShortcut } from '@teknovate/vibeui';
 
 useVibeShortcut([
   {
@@ -1699,7 +1752,7 @@ TSX;
     private static function sound(): array
     {
         $presetsCode = <<<'TSX'
-import { Button, playAudioFeedback, useVibeToast } from 'vibeui';
+import { Button, playAudioFeedback, useVibeToast } from '@teknovate/vibeui';
 
 export function SoundPresetsExample() {
   const toast = useVibeToast();
@@ -1727,7 +1780,7 @@ export function SoundPresetsExample() {
 TSX;
 
         $assetsCode = <<<'TSX'
-import { DEFAULT_ALERT_SOUNDS, DEFAULT_TOAST_SOUNDS, useVibeAlert, useVibeToast } from 'vibeui';
+import { DEFAULT_ALERT_SOUNDS, DEFAULT_TOAST_SOUNDS, useVibeAlert, useVibeToast } from '@teknovate/vibeui';
 
 export function SoundAssetsExample() {
   const { alert } = useVibeAlert();
@@ -1761,7 +1814,7 @@ import {
   DEFAULT_ALERT_SOUNDS,
   DEFAULT_TOAST_SOUNDS,
   ToastProvider,
-} from 'vibeui';
+} from '@teknovate/vibeui';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -1778,7 +1831,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 TSX;
 
         $customCode = <<<'TSX'
-import { playAudioFeedback, registerSound, useVibeToast } from 'vibeui';
+import { playAudioFeedback, registerSound, useVibeToast } from '@teknovate/vibeui';
 
 // 1. Declarative multi-note patch
 registerSound('coin', {
@@ -1897,7 +1950,7 @@ TSX;
     {
         $playgroundCode = <<<'TSX'
 import { useRef } from 'react';
-import { Card, CardContent, useVibeMotion } from 'vibeui';
+import { Card, CardContent, useVibeMotion } from '@teknovate/vibeui';
 
 export function AnimatedHeroCard() {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -1921,7 +1974,7 @@ TSX;
 
         $presetsCode = <<<'TSX'
 import { useRef } from 'react';
-import { VibeMotion, useVibeMotion } from 'vibeui';
+import { VibeMotion, useVibeMotion } from '@teknovate/vibeui';
 
 export function CounterAndStaggerDemo() {
   const statRef = useRef<HTMLSpanElement>(null);
@@ -1947,7 +2000,7 @@ export function CounterAndStaggerDemo() {
 TSX;
 
         $sequenceCode = <<<'TSX'
-import { VibeMotion, registerMotion, sequenceMotion } from 'vibeui';
+import { VibeMotion, registerMotion, sequenceMotion } from '@teknovate/vibeui';
 
 registerMotion('hero-drop', {
   opacity: [0.001, 1],
@@ -1973,7 +2026,7 @@ TSX;
 
         $scrollCode = <<<'TSX'
 import { useEffect, useRef } from 'react';
-import { scrollMotion } from 'vibeui';
+import { scrollMotion } from '@teknovate/vibeui';
 
 export function ScrollProgressSection() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -2000,7 +2053,7 @@ export function ScrollProgressSection() {
 TSX;
 
         $defaultsCode = <<<'TSX'
-import { AlertProvider, Modal, Stat, ToastProvider, configureVibe } from 'vibeui';
+import { AlertProvider, Modal, Stat, ToastProvider, configureVibe } from '@teknovate/vibeui';
 
 // Globally disable automatic component animations if needed:
 // configureVibe({ motion: { enabled: false } });
@@ -2108,7 +2161,7 @@ TSX;
     {
         return <<<'TSX'
 import { Link } from '@inertiajs/react';
-import { Button, SidebarLayout, type VibeNavGroup } from 'vibeui';
+import { Button, SidebarLayout, type VibeNavGroup } from '@teknovate/vibeui';
 
 const groups: VibeNavGroup[] = [
   {
@@ -2143,7 +2196,7 @@ TSX;
     {
         return <<<'TSX'
 import { Link } from '@inertiajs/react';
-import { Button, SidebarClassicLayout, type VibeNavGroup } from 'vibeui';
+import { Button, SidebarClassicLayout, type VibeNavGroup } from '@teknovate/vibeui';
 
 const groups: VibeNavGroup[] = [
   {
@@ -2183,7 +2236,7 @@ TSX;
     {
         return <<<'TSX'
 import { Link } from '@inertiajs/react';
-import { TopbarLayout, type VibeNavItem } from 'vibeui';
+import { TopbarLayout, type VibeNavItem } from '@teknovate/vibeui';
 
 const items: VibeNavItem[] = [
   { label: 'Overview', href: '/dashboard', active: true },

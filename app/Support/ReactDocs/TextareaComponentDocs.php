@@ -18,7 +18,7 @@ final class TextareaComponentDocs
                 'titleKey' => 'components.textarea.hero_preview_title',
                 'demo' => 'textarea-overview',
                 'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
+import { Textarea } from '@teknovate/vibeui';
 
 export function TextareaOverview() {
   return (
@@ -41,7 +41,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.textarea.usage.desc',
                 'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
+import { Textarea } from '@teknovate/vibeui';
 
 export function Example() {
   return <Textarea name="bio" label="Biography" rows={3} />;
@@ -56,7 +56,7 @@ TSX,
                     'previewTitleKey' => 'components.textarea.sections.basic_usage.preview_title',
                     'demo' => 'textarea-basic',
                     'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
+import { Textarea } from '@teknovate/vibeui';
 
 export function BasicTextarea() {
   return <Textarea name="bio" label="Short Biography" placeholder="Tell us a bit about your background and interests..." rows={3} />;
@@ -70,7 +70,7 @@ TSX,
                     'previewTitleKey' => 'components.textarea.sections.autoresize.preview_title',
                     'demo' => 'textarea-autoresize',
                     'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
+import { Textarea } from '@teknovate/vibeui';
 
 export function AutoResizeTextarea() {
   return <Textarea name="notes" label="Additional Notes" placeholder="Type your message here, the box height will expand automatically..." autoResize rows={2} />;
@@ -84,7 +84,7 @@ TSX,
                     'previewTitleKey' => 'components.textarea.sections.counter.preview_title',
                     'demo' => 'textarea-counter',
                     'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
+import { Textarea } from '@teknovate/vibeui';
 
 export function CharacterCounterTextarea() {
   return <Textarea name="tweet" label="Short Message" placeholder="Write a short description (up to 150 characters)..." maxLength={150} showCount rows={3} />;
@@ -98,7 +98,7 @@ TSX,
                     'previewTitleKey' => 'components.textarea.sections.variants.preview_title',
                     'demo' => 'textarea-variants',
                     'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
+import { Textarea } from '@teknovate/vibeui';
 
 export function TextareaVariants() {
   return (
@@ -120,7 +120,7 @@ TSX,
                     'previewTitleKey' => 'components.textarea.sections.sizes.preview_title',
                     'demo' => 'textarea-sizes',
                     'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
+import { Textarea } from '@teknovate/vibeui';
 
 export function TextareaSizes() {
   return (
@@ -142,7 +142,7 @@ TSX,
                     'previewTitleKey' => 'components.textarea.sections.helpers.preview_title',
                     'demo' => 'textarea-helpers',
                     'code' => <<<'TSX'
-import { Textarea } from 'vibeui';
+import { Textarea } from '@teknovate/vibeui';
 
 export function TextareaHelpers() {
   return (
@@ -164,7 +164,7 @@ TSX,
                     'demo' => 'textarea-prompt-composer',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { TextareaPrompt } from 'vibeui';
+import { TextareaPrompt } from '@teknovate/vibeui';
 
 export function AiChatComposer() {
   const [prompt, setPrompt] = useState('');
@@ -195,7 +195,7 @@ TSX,
                     'demo' => 'textarea-prompt-toolbar',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Badge, Select, TextareaPrompt } from 'vibeui';
+import { Badge, Select, TextareaPrompt } from '@teknovate/vibeui';
 
 export function ComposerToolbarDemo() {
   const [model, setModel] = useState('gpt-4.1');
@@ -237,7 +237,7 @@ TSX,
                     'previewTitleKey' => 'components.textarea.sections.prompt_constraints.preview_title',
                     'demo' => 'textarea-prompt-constraints',
                     'code' => <<<'TSX'
-import { TextareaPrompt } from 'vibeui';
+import { TextareaPrompt } from '@teknovate/vibeui';
 
 export function StreamingConstrainedPrompt({ streaming, onStop }) {
   return (
@@ -296,7 +296,7 @@ TSX,
                     'demo' => 'textarea-form-test',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Textarea, TextareaPrompt, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Textarea, TextareaPrompt, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function FeedbackPromptForm() {
   const toast = useVibeToast();

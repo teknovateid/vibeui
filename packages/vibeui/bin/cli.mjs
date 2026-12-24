@@ -43,6 +43,7 @@ const COMPONENT_MAP = {
         'components/Image.tsx',
         'hooks/useDialogController.ts',
     ],
+    'chat-confirm': ['components/ChatConfirm.tsx', 'components/Button.tsx', 'components/Empty.tsx'],
     chart: ['components/Chart.tsx', 'components/Empty.tsx', 'lib/chart-theme.ts'],
     checkbox: ['components/Checkbox.tsx', 'components/ChoiceGroup.tsx', 'components/Field.tsx', 'components/Form.tsx'],
     'choice-group': ['components/ChoiceGroup.tsx', 'components/Checkbox.tsx', 'components/Field.tsx', 'components/Form.tsx'],
@@ -94,8 +95,10 @@ const COMPONENT_MAP = {
         'hooks/useFloatingPosition.ts',
         'lib/sound.ts',
     ],
+    editor: ['components/Editor.tsx', 'components/Field.tsx', 'components/Form.tsx'],
     empty: ['components/Empty.tsx'],
     field: ['components/Field.tsx'],
+    filepond: ['components/Filepond.tsx', 'components/Field.tsx', 'components/Form.tsx'],
     form: ['components/Form.tsx'],
     'vibe-form': ['components/Form.tsx'],
     grid: ['components/Grid.tsx', 'components/Button.tsx', 'components/Empty.tsx'],
@@ -128,11 +131,13 @@ const COMPONENT_MAP = {
     motion: ['lib/motion.ts', 'hooks/useVibeMotion.ts'],
     nav: ['components/Nav.tsx'],
     pagination: ['components/Pagination.tsx', 'components/Button.tsx'],
+    preview: ['components/Preview.tsx', 'components/Button.tsx', 'components/Highlight.tsx'],
     qrcode: ['components/QrCode.tsx', 'components/Button.tsx', 'lib/qrcode-engine.ts'],
     radio: ['components/Radio.tsx', 'components/Checkbox.tsx', 'components/ChoiceGroup.tsx', 'components/Field.tsx', 'components/Form.tsx'],
     range: ['components/Range.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Checkbox.tsx', 'components/ChoiceGroup.tsx'],
     select: ['components/Select.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx', 'hooks/useFloatingPosition.ts'],
     'select-remote': ['components/SelectRemote.tsx', 'components/Select.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx', 'hooks/useFloatingPosition.ts'],
+    seo: ['components/Seo.tsx'],
     separator: ['components/Separator.tsx'],
     sheet: ['components/Sheet.tsx', 'components/Button.tsx', 'hooks/useDialogController.ts', 'hooks/useResizableSize.ts'],
     shortcut: ['components/ShortcutModal.tsx', 'components/Modal.tsx', 'components/Button.tsx', 'hooks/useDialogController.ts', 'hooks/useVibeShortcut.ts'],
@@ -241,7 +246,27 @@ function resolveRelativeImport(fromRelFile, specifier) {
 function collectTransitiveFiles(initialFiles) {
     const resolved = new Set(initialFiles);
     const queue = [...resolved];
-    const importRe = /(?:from|import)\s+['"](\.[^'"]+)['"]/g;
+    const importRe = /(?:from|import)\s+['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+
+    const addFileWithSiblingTypes = (relFile) => {
+        if (!relFile) return;
+        if (!resolved.has(relFile)) {
+            resolved.add(relFile);
+            queue.push(relFile);
+        }
+        if (relFile.endsWith('.js')) {
+            const dtsRel = relFile.replace(/\.js$/, '.d.ts');
+            if (fs.existsSync(path.join(srcRoot, dtsRel)) && !resolved.has(dtsRel)) {
+                resolved.add(dtsRel);
+            }
+        }
+    };
+
+    for (const initial of [...resolved]) {
+        if (initial.endsWith('.js')) {
+            addFileWithSiblingTypes(initial);
+        }
+    }
 
     while (queue.length > 0) {
         const rel = queue.shift();
@@ -250,10 +275,10 @@ function collectTransitiveFiles(initialFiles) {
 
         const source = fs.readFileSync(abs, 'utf8');
         for (const match of source.matchAll(importRe)) {
-            const target = resolveRelativeImport(rel, match[1]);
-            if (target && !resolved.has(target)) {
-                resolved.add(target);
-                queue.push(target);
+            const specifier = match[1] ?? match[2];
+            const target = specifier ? resolveRelativeImport(rel, specifier) : null;
+            if (target) {
+                addFileWithSiblingTypes(target);
             }
         }
     }

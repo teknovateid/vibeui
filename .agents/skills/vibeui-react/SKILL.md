@@ -15,9 +15,9 @@ Use this skill whenever working on a **React + TypeScript** frontend (including 
 ## Critical Stack Differences (Important)
 
 1. **Zero PHP, Composer, Artisan, Blade, or Livewire** — Never suggest `composer require`, `php artisan vibe:*`, `<vibe:*>` Blade tags, or Livewire `wire:model` in a React/TypeScript codebase. Install cleanly with **npm / npx**:
-   - Package install: `npm install vibeui clsx tailwind-merge`
+   - Package install: `npm install @teknovate/vibeui clsx tailwind-merge`
    - Optional CLI copy mode: `npx vibeui init` and `npx vibeui add <components|all>`
-2. **Excluded Blade/Livewire Features** — `Editor`, `FilePond`, and PHP starter `Auth` scaffolding belong solely to `/docs/blade/*` and are **not** included in `vibeui`. Use `<InputFile>` with Inertia props or `DataTable` / `<Table>` from `vibeui` instead.
+2. **Excluded PHP Auth Scaffolding** — PHP starter `Auth` scaffolding belongs solely to `/docs/blade/*` and is **not** included in `@teknovate/vibeui`. Use `<InputFile>` or `<Filepond>` with Inertia props and `DataTable` / `<Table>` from `@teknovate/vibeui` instead.
 3. **Never pass a `pill` prop** on `<Button>` or `<Input>` — use Tailwind utility `className="rounded-full"`. Use `variant="secondary"` (never `variant="outline"`) for less-important / supporting React buttons.
 4. **Strict TypeScript (`tsc --noEmit`)** — Keep all props strictly typed (no implicit `any`, no suppressed warnings), and preserve SSR safety (`typeof window !== 'undefined'`, DOM/storage inside `useEffect`) so SSR/production builds succeed cleanly.
 5. **Dual Dark Mode Sync (`useVibeTheme`)** — Vibe UI CSS matches both `<html class="dark">` and `<meta name="color-scheme" content="dark">` (in your root HTML shell). Use `useVibeTheme()` to toggle both cleanly without FOUC.
@@ -32,7 +32,7 @@ Use this skill whenever working on a **React + TypeScript** frontend (including 
 
 ```css
 @import "tailwindcss";
-@import "vibeui/styles.css";
+@import "@teknovate/vibeui/styles.css";
 ```
 
 ### Root Providers (`resources/js/app.tsx`)
@@ -40,22 +40,24 @@ Use this skill whenever working on a **React + TypeScript** frontend (including 
 Wrap the Inertia `<App {...props} />` with `<ToastProvider>` and `<AlertProvider>`:
 
 ```tsx
-import { ToastProvider, AlertProvider } from 'vibeui';
+import '../css/app.css';
+import { createInertiaApp } from '@inertiajs/react';
+import { AlertProvider, ToastProvider } from '@teknovate/vibeui';
 
-root.render(
-  <ToastProvider position="bottom-right">
-    <AlertProvider>
-      <App {...props} />
-    </AlertProvider>
-  </ToastProvider>
-);
+createInertiaApp({
+  withApp: (app) => (
+    <ToastProvider position="bottom-right">
+      <AlertProvider>{app}</AlertProvider>
+    </ToastProvider>
+  ),
+});
 ```
 
 ### Inertia v3 Forms (`useForm` + `VibeForm`)
 
 ```tsx
 import { useForm } from '@inertiajs/react';
-import { VibeForm, Input, Button, normalizeInertiaError } from 'vibeui';
+import { VibeForm, Input, Button, normalizeInertiaError } from '@teknovate/vibeui';
 
 const { data, setData, post, processing, errors } = useForm({ email: '' });
 
@@ -82,7 +84,7 @@ const { data, setData, post, processing, errors } = useForm({ email: '' });
 ### Keyboard Shortcuts (`useVibeShortcut` + `ShortcutModal`)
 
 ```tsx
-import { useVibeShortcut, ShortcutModal } from 'vibeui';
+import { useVibeShortcut, ShortcutModal } from '@teknovate/vibeui';
 
 useVibeShortcut([
   { id: 'search', keys: 'mod+k', action: () => openSearch() },
@@ -93,7 +95,7 @@ useVibeShortcut([
 
 ```tsx
 import { useRef } from 'react';
-import { useVibeMotion, VibeMotion } from 'vibeui';
+import { useVibeMotion, VibeMotion } from '@teknovate/vibeui';
 
 const cardRef = useRef<HTMLDivElement>(null);
 useVibeMotion(cardRef, { preset: 'fadeUp', trigger: 'scroll', ease: 'popover' });
@@ -103,7 +105,7 @@ Configure global defaults with `configureVibe({ motion: { enabled: false } })` o
 
 ## Full Component Export Catalog (`vibeui`)
 
-All Vibe UI React primitives, hooks, utilities, and 2 layouts export cleanly from `'vibeui'` (and can also be copied individually via `npx vibeui add <slug>`):
+All Vibe UI React primitives, hooks, utilities, and 3 layouts export cleanly from `'@teknovate/vibeui'` (and can also be copied individually via `npx vibeui add <slug>`):
 
 - **Forms & Inputs**: `VibeForm`, `FormSection`, `FormActions`, `normalizeInertiaError`, `Input`, `InputOtp`, `InputCurrency`, `InputNumber`, `InputPhone`, `InputQuantity`, `InputGenerate`, `InputMultiple`, `InputFile`, `Textarea`, `TextareaPrompt`, `Select`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch`, `Range`, `DateTime`, `Editable`, `DynamicForm`
 - **Actions, Navigation & Surfaces**: `Button`, `ButtonGroup`, `Badge`, `Avatar`, `AvatarGroup`, `Swipe`, `Clipboard`, `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardAlert`, `Separator`, `Header`, `Nav`, `NavLabel`, `NavGroup`, `NavItem`, `Breadcrumb`, `Grid`, `GridItem`, `GridList`, `Skeleton`, `Empty`

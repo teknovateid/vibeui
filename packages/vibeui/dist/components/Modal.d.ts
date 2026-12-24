@@ -1,0 +1,35 @@
+import * as React from 'react';
+export type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | '7xl' | 'full' | (string & {});
+export type ModalPosition = 'top' | 'center' | 'bottom';
+export type ModalVariant = 'default' | 'elevated' | 'container';
+export type ModalAnimation = 'fade-up' | 'pop' | 'bounce' | 'pulse' | 'wobble' | 'shake' | 'auto' | 'none' | 'false' | boolean;
+export declare function openModal(id: string): void;
+export declare function closeModal(id?: string): void;
+export declare function toggleModal(id: string): void;
+export declare function closeAllModals(): void;
+export interface ModalProps extends Omit<React.DialogHTMLAttributes<HTMLDialogElement>, 'title'> {
+    open?: boolean;
+    defaultOpen?: boolean;
+    show?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    dismissible?: boolean;
+    showClose?: boolean;
+    dismissibleButton?: boolean;
+    persist?: boolean;
+    size?: ModalSize;
+    maxWidth?: ModalSize;
+    position?: ModalPosition;
+    variant?: ModalVariant;
+    animation?: ModalAnimation;
+    backdropClassName?: string;
+    title?: React.ReactNode;
+    description?: React.ReactNode;
+    footer?: React.ReactNode;
+}
+export declare const Modal: React.ForwardRefExoticComponent<ModalProps & React.RefAttributes<HTMLDialogElement>>;
+export declare const ModalClose: React.ForwardRefExoticComponent<React.ButtonHTMLAttributes<HTMLButtonElement> & React.RefAttributes<HTMLButtonElement>>;
+export declare const ModalHeader: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement>>;
+export declare const ModalTitle: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLHeadingElement> & React.RefAttributes<HTMLHeadingElement>>;
+export declare const ModalDescription: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLParagraphElement> & React.RefAttributes<HTMLParagraphElement>>;
+export declare const ModalContent: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement>>;
+export declare const ModalFooter: React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement>>;

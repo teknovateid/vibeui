@@ -1,0 +1,37 @@
+import * as React from 'react';
+export type ClipboardVariant = 'outline' | 'ghost' | 'primary' | 'secondary' | 'surface' | 'default' | 'field' | 'input' | 'code' | 'box';
+export type ClipboardSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'icon-xs' | 'icon-sm' | 'icon-md' | 'icon-lg' | 'icon-xl';
+export type ClipboardBaseSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type ClipboardBubblePosition = 'top' | 'bottom' | 'left' | 'right' | false;
+export interface ClipboardProps {
+    value?: string;
+    target?: string;
+    label?: React.ReactNode;
+    description?: React.ReactNode;
+    prefix?: React.ReactNode;
+    icon?: React.ReactNode;
+    variant?: ClipboardVariant;
+    size?: ClipboardSize;
+    mode?: 'inline' | 'box';
+    masked?: boolean;
+    disabled?: boolean;
+    buttonText?: string;
+    copyLabel?: string;
+    copiedText?: string;
+    copiedLabel?: string;
+    failedText?: string;
+    failedLabel?: string;
+    bubble?: ClipboardBubblePosition;
+    toast?: boolean | string;
+    duration?: number;
+    ariaLabel?: string;
+    tooltip?: string;
+    showLabel?: string;
+    hideLabel?: string;
+    children?: React.ReactNode;
+    className?: string;
+    wrapperClassName?: string;
+    onCopy?: (value: string) => void;
+    ref?: React.Ref<HTMLDivElement | HTMLSpanElement>;
+}
+export declare function Clipboard({ value, target, label, description, prefix, icon, variant, size, mode, masked, disabled, buttonText, copyLabel, copiedText, copiedLabel, failedText, failedLabel, bubble, toast: toastProp, duration, ariaLabel, tooltip, showLabel, hideLabel, children, ref, className, wrapperClassName, onCopy, }: ClipboardProps): React.JSX.Element;

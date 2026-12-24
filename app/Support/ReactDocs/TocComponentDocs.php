@@ -19,7 +19,7 @@ final class TocComponentDocs
                 'center' => false,
                 'demo' => 'toc-overview',
                 'code' => <<<'TSX'
-import { Toc } from 'vibeui';
+import { Toc } from '@teknovate/vibeui';
 
 export function TocOverview() {
   return (
@@ -38,7 +38,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.toc.usage.desc',
                 'code' => <<<'TSX'
-import { Toc } from 'vibeui';
+import { Toc } from '@teknovate/vibeui';
 
 export function ArticlePage() {
   return (
@@ -61,7 +61,7 @@ TSX,
                     'previewTitleKey' => 'components.toc.sections.auto_scan.preview_title',
                     'demo' => 'toc-auto-scan',
                     'code' => <<<'TSX'
-import { Toc } from 'vibeui';
+import { Toc } from '@teknovate/vibeui';
 
 export function ScopedToc() {
   return <Toc title="Article Outline" selector="#toc-react-preview-article" levels="h4, h5" offset={80} />;
@@ -75,7 +75,7 @@ TSX,
                     'previewTitleKey' => 'components.toc.sections.items_variants.preview_title',
                     'demo' => 'toc-variants',
                     'code' => <<<'TSX'
-import { Toc, TocLink, type TocItem } from 'vibeui';
+import { Toc, TocLink, type TocItem } from '@teknovate/vibeui';
 
 const items: TocItem[] = [
   { id: 'overview', label: 'Introduction', depth: 1 },

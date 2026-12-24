@@ -19,7 +19,7 @@ final class PaginationComponentDocs
                 'demo' => 'pagination-overview',
                 'code' => <<<'TSX'
 import { useState } from 'react';
-import { Pagination } from 'vibeui';
+import { Pagination } from '@teknovate/vibeui';
 
 export function PaginationOverview() {
   const [page, setPage] = useState(2);
@@ -30,7 +30,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.pagination.usage.desc',
                 'code' => <<<'TSX'
-import { Pagination } from 'vibeui';
+import { Pagination } from '@teknovate/vibeui';
 
 export function Example({ meta, onPageChange }: { meta: { current_page: number; last_page: number; total: number; per_page: number }; onPageChange: (p: number) => void }) {
   return (
@@ -54,7 +54,7 @@ TSX,
                     'demo' => 'pagination-labels',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Pagination } from 'vibeui';
+import { Pagination } from '@teknovate/vibeui';
 
 export function LocalizedPagination() {
   const [page, setPage] = useState(2);
@@ -88,7 +88,7 @@ TSX,
                     'demo' => 'pagination-modes',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Pagination } from 'vibeui';
+import { Pagination } from '@teknovate/vibeui';
 
 export function PaginationModes() {
   const [simplePage, setSimplePage] = useState(2);

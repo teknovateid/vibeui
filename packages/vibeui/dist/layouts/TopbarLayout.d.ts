@@ -1,0 +1,34 @@
+import * as React from 'react';
+import type { VibeNavGroup, VibeNavItem } from './SidebarLayout';
+export interface TopbarLayoutProps {
+    brand: React.ReactNode;
+    brandHref?: string;
+    items?: VibeNavItem[];
+    groups?: VibeNavGroup[];
+    actions?: React.ReactNode;
+    headerActions?: React.ReactNode;
+    headerStart?: React.ReactNode;
+    headerContent?: React.ReactNode;
+    subHeader?: React.ReactNode;
+    footer?: React.ReactNode;
+    navContent?: React.ReactNode;
+    sidebarFooter?: React.ReactNode;
+    hoverPreview?: boolean;
+    sticky?: boolean;
+    collapseMode?: 'auto' | 'md' | 'lg';
+    showNav?: boolean;
+    showSheetTrigger?: boolean;
+    showThemeToggle?: boolean;
+    hideThemeToggle?: boolean;
+    containerMaxWidth?: string;
+    mainScrollId?: string;
+    headerClassName?: string;
+    mainClassName?: string;
+    skipToContent?: boolean;
+    mainContentId?: string;
+    skipToContentLabel?: string;
+    renderLink?: (item: VibeNavItem, className: string) => React.ReactNode;
+    className?: string;
+    children: React.ReactNode;
+}
+export declare const TopbarLayout: React.ForwardRefExoticComponent<TopbarLayoutProps & React.RefAttributes<HTMLDivElement>>;

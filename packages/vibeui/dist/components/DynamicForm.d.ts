@@ -1,0 +1,96 @@
+import * as React from 'react';
+import { type ButtonSize, type ButtonVariant } from './Button';
+import { type VibeSelectOption } from './Select';
+export type DynamicFormVariant = 'card' | 'bordered' | 'table' | 'ghost';
+export type DynamicFormDragHandle = 'visible' | 'hover' | 'hidden';
+export type DynamicFormFieldType = 'input' | 'text' | 'email' | 'number' | 'url' | 'password' | 'tel' | 'date' | 'date-time' | 'datetime' | 'time' | 'textarea' | 'select' | 'checkbox' | 'switch';
+export interface DynamicFormFieldSchema {
+    name: string;
+    label: string;
+    type?: DynamicFormFieldType;
+    placeholder?: string;
+    options?: VibeSelectOption[];
+    required?: boolean;
+    rows?: number;
+    defaultValue?: string | number | boolean;
+    colSpan?: 1 | 2;
+    mode?: 'single' | 'range' | 'datetime' | 'time';
+    clearable?: boolean;
+}
+export interface DynamicFormItem {
+    id: string;
+    [key: string]: string | number | boolean | undefined;
+}
+export interface DynamicFormProps {
+    id?: string;
+    name?: string;
+    label?: React.ReactNode;
+    description?: React.ReactNode;
+    error?: string | boolean | null;
+    errorName?: string;
+    required?: boolean;
+    items?: DynamicFormItem[];
+    defaultItems?: DynamicFormItem[];
+    defaultCount?: number;
+    onItemsChange?: (items: DynamicFormItem[]) => void;
+    fields?: DynamicFormFieldSchema[];
+    schema?: DynamicFormFieldSchema[];
+    createItem?: () => DynamicFormItem;
+    renderItem?: (item: DynamicFormItem, index: number, updateItem: (patch: Partial<DynamicFormItem>) => void) => React.ReactNode;
+    min?: number;
+    max?: number;
+    allowReorder?: boolean;
+    allowDuplicate?: boolean;
+    collapsible?: boolean;
+    confirmDelete?: boolean;
+    confirmDeleteTitle?: string;
+    confirmDeleteMessage?: string;
+    confirmDeleteText?: string;
+    confirmCancelText?: string;
+    dragHandle?: DynamicFormDragHandle;
+    variant?: DynamicFormVariant;
+    addText?: string;
+    addButtonVariant?: ButtonVariant;
+    addButtonSize?: ButtonSize;
+    emptyTitle?: string;
+    emptyDescription?: string;
+    itemsLabel?: string;
+    maxReachedText?: string;
+    itemTitlePrefix?: string;
+    getItemTitle?: (item: DynamicFormItem, index: number) => React.ReactNode;
+    wrapperClassName?: string;
+    className?: string;
+}
+export interface DynamicFormRowProps {
+    index: number;
+    total: number;
+    rowId?: string;
+    title?: React.ReactNode;
+    variant?: DynamicFormVariant;
+    dragHandle?: DynamicFormDragHandle;
+    collapsible?: boolean;
+    collapsed?: boolean;
+    onToggleCollapse?: () => void;
+    allowReorder?: boolean;
+    allowDuplicate?: boolean;
+    canRemove?: boolean;
+    canAddMore?: boolean;
+    draggable?: boolean;
+    isDragged?: boolean;
+    isDragOver?: boolean;
+    dragOffsetY?: number;
+    dropIndicator?: 'before' | 'after' | null;
+    onDragHandlePointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
+    onDragStart?: (e: React.DragEvent<HTMLDivElement>) => void;
+    onDragEnd?: () => void;
+    onDragOver?: (e: React.DragEvent<HTMLDivElement>) => void;
+    onDragLeave?: () => void;
+    onDrop?: (e: React.DragEvent<HTMLDivElement>) => void;
+    onMoveUp?: () => void;
+    onMoveDown?: () => void;
+    onDuplicate?: () => void;
+    onRemove?: () => void;
+    children?: React.ReactNode;
+}
+export declare const DynamicFormRow: React.ForwardRefExoticComponent<DynamicFormRowProps & React.RefAttributes<HTMLDivElement>>;
+export declare const DynamicForm: React.ForwardRefExoticComponent<DynamicFormProps & React.RefAttributes<HTMLDivElement>>;

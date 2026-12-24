@@ -1,0 +1,403 @@
+import { cn } from "../lib/cn.js";
+import { useVibeTheme } from "../hooks/useVibeTheme.js";
+import { Button } from "../components/Button.js";
+import { usePageMotion } from "../lib/motion.js";
+import { Sheet } from "../components/Sheet.js";
+import { Nav, NavGroup, NavItem, NavLabel } from "../components/Nav.js";
+import * as React$1 from "react";
+import { jsx, jsxs } from "react/jsx-runtime";
+//#region src/layouts/TopbarLayout.tsx
+function hasActiveBranch(item) {
+	if (item.active) return true;
+	return Boolean(item.children?.some(hasActiveBranch));
+}
+var TopbarLayout = React$1.forwardRef(function TopbarLayout({ brand, brandHref, items = [], groups, actions, headerActions, headerStart, headerContent, subHeader, footer, navContent, sidebarFooter, hoverPreview = true, sticky = true, collapseMode = "auto", showNav = true, showSheetTrigger = true, showThemeToggle, hideThemeToggle = false, containerMaxWidth, mainScrollId = "docs-main-scroll", headerClassName, mainClassName, skipToContent = true, mainContentId = "vibe-main-content", skipToContentLabel = "Skip to content", renderLink, className, children }, ref) {
+	const baseId = React$1.useId();
+	const [mobileOpen, setMobileOpen] = React$1.useState(false);
+	const [openDropdownKey, setOpenDropdownKey] = React$1.useState(null);
+	const [isHoverPreview, setIsHoverPreview] = React$1.useState(false);
+	const [isWide, setIsWide] = React$1.useState(true);
+	const headerRef = React$1.useRef(null);
+	const innerRef = React$1.useRef(null);
+	const navBarRef = React$1.useRef(null);
+	const menuListRef = React$1.useRef(null);
+	const triggerRefs = React$1.useRef({});
+	const { isDark, toggle } = useVibeTheme();
+	const resolvedActions = headerActions ?? actions;
+	const shouldShowThemeToggle = showThemeToggle ?? !hideThemeToggle;
+	const flattenedItems = React$1.useMemo(() => {
+		if (items.length > 0) return items;
+		if (!groups || groups.length === 0) return [];
+		const combined = [];
+		for (const group of groups) if (group.label) combined.push({
+			id: `group:${group.label}`,
+			label: group.label,
+			href: group.items[0]?.href ?? "#",
+			active: group.items.some(hasActiveBranch),
+			children: group.items
+		});
+		else combined.push(...group.items);
+		return combined;
+	}, [groups, items]);
+	React$1.useEffect(() => {
+		if (!showNav || typeof window === "undefined") {
+			setIsWide(true);
+			return;
+		}
+		const measure = () => {
+			if (collapseMode !== "auto") {
+				const minBp = collapseMode === "lg" ? 1024 : 768;
+				setIsWide(window.innerWidth >= minBp);
+				return;
+			}
+			const headerEl = headerRef.current;
+			const innerEl = innerRef.current;
+			if (!headerEl || !innerEl || headerEl.clientWidth === 0) {
+				setIsWide(true);
+				return;
+			}
+			setIsWide(innerEl.scrollWidth <= innerEl.clientWidth + 1);
+		};
+		measure();
+		window.addEventListener("resize", measure, { passive: true });
+		if (typeof ResizeObserver === "undefined") return () => window.removeEventListener("resize", measure);
+		const ro = new ResizeObserver(measure);
+		if (headerRef.current) ro.observe(headerRef.current);
+		if (menuListRef.current) ro.observe(menuListRef.current);
+		return () => {
+			ro.disconnect();
+			window.removeEventListener("resize", measure);
+		};
+	}, [
+		collapseMode,
+		showNav,
+		flattenedItems.length
+	]);
+	React$1.useEffect(() => {
+		if (!openDropdownKey) return;
+		const onDocMouseDown = (e) => {
+			if (navBarRef.current && !navBarRef.current.contains(e.target)) {
+				setOpenDropdownKey(null);
+				setIsHoverPreview(false);
+			}
+		};
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") {
+				const closingKey = openDropdownKey;
+				setOpenDropdownKey(null);
+				setIsHoverPreview(false);
+				if (closingKey && triggerRefs.current[closingKey]) requestAnimationFrame(() => triggerRefs.current[closingKey]?.focus());
+			}
+		};
+		document.addEventListener("mousedown", onDocMouseDown);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("mousedown", onDocMouseDown);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [openDropdownKey]);
+	const drawLink = renderLink ?? ((item, linkClass) => /* @__PURE__ */ jsxs("a", {
+		href: item.href,
+		"aria-current": item.active ? "page" : void 0,
+		className: linkClass,
+		children: [item.icon ? /* @__PURE__ */ jsx("span", {
+			className: "size-4 shrink-0 inline-flex items-center justify-center",
+			children: item.icon
+		}) : null, /* @__PURE__ */ jsx("span", { children: item.label })]
+	}));
+	const brandNode = brandHref ? /* @__PURE__ */ jsx("a", {
+		href: brandHref,
+		className: "inline-flex items-center gap-2 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+		children: brand
+	}) : brand;
+	const maxWidthStyle = containerMaxWidth ? { maxWidth: containerMaxWidth } : void 0;
+	const subHeaderSpacingVar = sticky ? "3.5rem" : "0px";
+	const mainMotionRef = React$1.useRef(null);
+	usePageMotion(mainMotionRef);
+	return /* @__PURE__ */ jsxs("div", {
+		ref,
+		className: cn("layout-root layout-topbar layout-group-panel shell-horizontal min-h-dvh w-full bg-background text-foreground", className),
+		children: [skipToContent ? /* @__PURE__ */ jsx("a", {
+			href: `#${mainContentId}`,
+			className: "sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-3.5 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:text-xs focus:font-semibold focus:shadow-lg",
+			children: skipToContentLabel
+		}) : null, /* @__PURE__ */ jsxs("div", {
+			className: "shell-frame relative overflow-x-clip min-h-dvh flex flex-col",
+			children: [
+				/* @__PURE__ */ jsxs("header", {
+					ref: headerRef,
+					className: cn("bg-header/88 text-header-foreground border-b border-header-border/88 backdrop-blur-md", sticky ? "sticky-header sticky top-0 z-45" : "relative z-30", `collapse-mode-${collapseMode}`, hoverPreview && "has-hover-preview", isWide && "is-wide", headerClassName),
+					children: [/* @__PURE__ */ jsxs("div", {
+						ref: innerRef,
+						style: maxWidthStyle,
+						className: "content-max-width flex items-center justify-between gap-4 min-h-14 mx-auto px-[clamp(1rem,2.5vw,1.5rem)] *:shrink-0 *:whitespace-nowrap",
+						children: [
+							/* @__PURE__ */ jsxs("div", {
+								className: "flex items-center gap-2.5 min-w-0",
+								children: [
+									showSheetTrigger ? /* @__PURE__ */ jsx(Button, {
+										variant: "ghost",
+										size: "icon-sm",
+										className: "topbar-sheet-trigger text-muted-foreground hover:text-foreground shrink-0",
+										onClick: () => setMobileOpen(true),
+										"aria-label": "Toggle navigation menu",
+										"aria-expanded": mobileOpen,
+										"aria-controls": "topbar-menu-sheet",
+										children: /* @__PURE__ */ jsxs("svg", {
+											className: "size-5",
+											viewBox: "0 0 24 24",
+											fill: "none",
+											stroke: "currentColor",
+											strokeWidth: "1.65",
+											strokeLinecap: "round",
+											strokeLinejoin: "round",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ jsx("rect", {
+												width: "18",
+												height: "18",
+												x: "3",
+												y: "3",
+												rx: "4"
+											}), /* @__PURE__ */ jsx("path", { d: "M9 3v18" })]
+										})
+									}) : null,
+									brandNode,
+									headerStart
+								]
+							}),
+							showNav ? /* @__PURE__ */ jsx("nav", {
+								ref: navBarRef,
+								"aria-label": "Primary navigation",
+								className: isWide ? "hidden md:flex items-center min-w-0" : "hidden",
+								children: navContent ?? /* @__PURE__ */ jsx("ul", {
+									ref: menuListRef,
+									className: "flex items-center gap-1 list-none m-0 p-0",
+									children: flattenedItems.map((item, idx) => {
+										const key = item.id ?? `${item.label}-${item.href}`;
+										const submenuId = `${baseId}-submenu-${idx}`;
+										const hasChildren = Boolean(item.children && item.children.length > 0);
+										const isBranchActive = hasActiveBranch(item);
+										const isOpen = openDropdownKey === key;
+										if (!hasChildren) return /* @__PURE__ */ jsx("li", { children: drawLink(item, cn("topbar-link inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", item.active ? "bg-nav-active-bg text-nav-active-fg font-semibold shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--border)_85%,transparent)]" : "text-header-foreground/75 hover:bg-nav-hover-bg hover:text-nav-hover-fg")) }, key);
+										return /* @__PURE__ */ jsxs("li", {
+											className: cn("topbar-dropdown relative", isBranchActive && "is-active"),
+											onPointerEnter: (e) => {
+												if (!hoverPreview || e.pointerType === "touch") return;
+												if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+												if (!window.matchMedia("(hover: hover)").matches) return;
+												setIsHoverPreview(true);
+												setOpenDropdownKey(key);
+											},
+											onPointerLeave: () => {
+												if (hoverPreview && isHoverPreview && openDropdownKey === key) {
+													setOpenDropdownKey(null);
+													setIsHoverPreview(false);
+												}
+											},
+											onBlur: (e) => {
+												const nextTarget = e.relatedTarget;
+												if (nextTarget && !e.currentTarget.contains(nextTarget) && openDropdownKey === key) {
+													setOpenDropdownKey(null);
+													setIsHoverPreview(false);
+												}
+											},
+											children: [/* @__PURE__ */ jsxs("button", {
+												ref: (el) => {
+													triggerRefs.current[key] = el;
+												},
+												type: "button",
+												"aria-expanded": isOpen,
+												"aria-controls": submenuId,
+												"aria-haspopup": "menu",
+												onClick: () => {
+													if (isOpen && isHoverPreview) {
+														setIsHoverPreview(false);
+														return;
+													}
+													setIsHoverPreview(false);
+													setOpenDropdownKey((prev) => prev === key ? null : key);
+												},
+												className: cn("topbar-subtrigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", isBranchActive ? "bg-nav-active-bg text-nav-active-fg font-semibold shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--border)_85%,transparent)]" : "text-header-foreground/75 hover:bg-nav-hover-bg hover:text-nav-hover-fg"),
+												children: [
+													item.icon ? /* @__PURE__ */ jsx("span", {
+														className: "size-4 shrink-0 inline-flex items-center",
+														"aria-hidden": "true",
+														children: item.icon
+													}) : null,
+													/* @__PURE__ */ jsx("span", { children: item.label }),
+													/* @__PURE__ */ jsx("svg", {
+														className: cn("size-3.5 transition-transform duration-150", isOpen && "rotate-180"),
+														viewBox: "0 0 24 24",
+														fill: "none",
+														stroke: "currentColor",
+														strokeWidth: "2",
+														"aria-hidden": "true",
+														children: /* @__PURE__ */ jsx("path", {
+															strokeLinecap: "round",
+															strokeLinejoin: "round",
+															d: "m6 9 6 6 6-6"
+														})
+													})
+												]
+											}), isOpen ? /* @__PURE__ */ jsx("div", {
+												id: submenuId,
+												role: "menu",
+												className: "topbar-submenu block absolute left-0 top-full mt-1.5 z-60 min-w-52 rounded-2xl border border-border bg-popover text-popover-foreground p-2 shadow-xl animate-vibe-fade-up",
+												children: /* @__PURE__ */ jsx("div", {
+													className: "flex flex-col gap-0.5",
+													children: item.children?.map((child) => /* @__PURE__ */ jsx(React$1.Fragment, { children: drawLink(child, cn("topbar-link flex w-full items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", child.active ? "bg-nav-active-bg text-nav-active-fg font-semibold" : "text-muted-foreground hover:text-nav-hover-fg hover:bg-nav-hover-bg")) }, child.id ?? child.href))
+												})
+											}) : null]
+										}, key);
+									})
+								})
+							}) : null,
+							headerContent ? /* @__PURE__ */ jsx("div", {
+								className: "hidden lg:flex flex-1 max-w-md px-2",
+								children: headerContent
+							}) : null,
+							/* @__PURE__ */ jsxs("div", {
+								className: "flex items-center gap-1.5 shrink-0",
+								children: [resolvedActions, shouldShowThemeToggle ? /* @__PURE__ */ jsx(Button, {
+									variant: "ghost",
+									size: "icon-sm",
+									onClick: toggle,
+									"aria-label": isDark ? "Switch to light mode" : "Switch to dark mode",
+									children: isDark ? /* @__PURE__ */ jsxs("svg", {
+										className: "size-4",
+										viewBox: "0 0 24 24",
+										fill: "none",
+										stroke: "currentColor",
+										strokeWidth: "1.75",
+										"aria-hidden": "true",
+										children: [/* @__PURE__ */ jsx("circle", {
+											cx: "12",
+											cy: "12",
+											r: "4"
+										}), /* @__PURE__ */ jsx("path", { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" })]
+									}) : /* @__PURE__ */ jsx("svg", {
+										className: "size-4",
+										viewBox: "0 0 24 24",
+										fill: "none",
+										stroke: "currentColor",
+										strokeWidth: "1.75",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ jsx("path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" })
+									})
+								}) : null]
+							})
+						]
+					}), subHeader ? /* @__PURE__ */ jsx("div", {
+						className: "border-t border-border/60 bg-background/80",
+						children: /* @__PURE__ */ jsx("div", {
+							style: maxWidthStyle,
+							className: "main-container content-max-width mx-auto w-full px-4 sm:px-6 py-2",
+							children: subHeader
+						})
+					}) : null]
+				}),
+				/* @__PURE__ */ jsx(Sheet, {
+					id: "topbar-menu-sheet",
+					open: mobileOpen,
+					onOpenChange: setMobileOpen,
+					variant: "sidebar",
+					position: "left",
+					size: 300,
+					title: brandNode,
+					footer: sidebarFooter,
+					className: "panel-sheet bg-sidebar text-sidebar-foreground border border-sidebar-border w-72.5 sm:w-75 shadow-2xl",
+					children: /* @__PURE__ */ jsx("div", {
+						onClick: (event) => {
+							if (event.target?.closest("a[href]")) setMobileOpen(false);
+						},
+						children: /* @__PURE__ */ jsx(Nav, {
+							variant: "sidebar",
+							className: "gap-1.5",
+							children: groups && groups.length > 0 ? groups.map((group, gi) => /* @__PURE__ */ jsx(React$1.Fragment, { children: group.label ? /* @__PURE__ */ jsx(NavLabel, {
+								collapsible: group.collapsible,
+								defaultOpen: group.defaultOpen ?? true,
+								title: group.label,
+								children: group.items.map((item) => item.children && item.children.length > 0 ? /* @__PURE__ */ jsx(NavGroup, {
+									title: item.label,
+									icon: item.icon,
+									defaultOpen: hasActiveBranch(item),
+									children: item.children.map((child) => /* @__PURE__ */ jsx(NavItem, {
+										href: child.href,
+										active: child.active,
+										icon: child.icon,
+										badge: child.badge,
+										renderLink: renderLink ? ({ className: itemClass }) => renderLink(child, itemClass) : void 0,
+										children: child.label
+									}, child.id ?? child.href))
+								}, item.id ?? item.href) : /* @__PURE__ */ jsx(NavItem, {
+									href: item.href,
+									active: item.active,
+									icon: item.icon,
+									badge: item.badge,
+									renderLink: renderLink ? ({ className: itemClass }) => renderLink(item, itemClass) : void 0,
+									children: item.label
+								}, item.id ?? item.href))
+							}) : group.items.map((item) => /* @__PURE__ */ jsx(NavItem, {
+								href: item.href,
+								active: item.active,
+								icon: item.icon,
+								badge: item.badge,
+								renderLink: renderLink ? ({ className: itemClass }) => renderLink(item, itemClass) : void 0,
+								children: item.label
+							}, item.id ?? item.href)) }, group.label ?? gi)) : flattenedItems.map((item) => item.children && item.children.length > 0 ? /* @__PURE__ */ jsx(NavGroup, {
+								title: item.label,
+								icon: item.icon,
+								defaultOpen: hasActiveBranch(item),
+								children: item.children.map((child) => /* @__PURE__ */ jsx(NavItem, {
+									href: child.href,
+									active: child.active,
+									icon: child.icon,
+									badge: child.badge,
+									renderLink: renderLink ? ({ className: itemClass }) => renderLink(child, itemClass) : void 0,
+									children: child.label
+								}, child.id ?? child.href))
+							}, item.id ?? item.href) : /* @__PURE__ */ jsx(NavItem, {
+								href: item.href,
+								active: item.active,
+								icon: item.icon,
+								badge: item.badge,
+								renderLink: renderLink ? ({ className: itemClass }) => renderLink(item, itemClass) : void 0,
+								children: item.label
+							}, item.id ?? item.href))
+						})
+					})
+				}),
+				/* @__PURE__ */ jsx("div", {
+					id: mainScrollId,
+					style: {
+						"--docs-toc-top": "5rem",
+						"--docs-subtabs-top": subHeaderSpacingVar
+					},
+					className: cn("scroll-main vibe-scroll main-shell group/docs flex-1 min-w-0 w-full scroll-pt-18", sticky && "has-sticky-header"),
+					children: /* @__PURE__ */ jsx("main", {
+						ref: mainMotionRef,
+						id: mainContentId,
+						tabIndex: -1,
+						className: cn("main-content-wrap p-[clamp(1rem,2.5vw,1.5rem)] w-full min-w-0 outline-none", mainClassName),
+						children: /* @__PURE__ */ jsx("div", {
+							style: maxWidthStyle,
+							className: "main-container content-max-width mx-auto w-full",
+							children
+						})
+					})
+				}),
+				footer ? /* @__PURE__ */ jsx("footer", {
+					className: "border-t border-border bg-card/40 mt-auto",
+					children: /* @__PURE__ */ jsx("div", {
+						style: maxWidthStyle,
+						className: "main-container content-max-width mx-auto w-full px-4 sm:px-6 py-4 text-xs text-muted-foreground",
+						children: footer
+					})
+				}) : null
+			]
+		})]
+	});
+});
+TopbarLayout.displayName = "TopbarLayout";
+//#endregion
+export { TopbarLayout };

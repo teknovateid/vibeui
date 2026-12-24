@@ -1,0 +1,33 @@
+import * as React from 'react';
+import { type InputAnimation, type InputSize, type InputVariant } from './Input';
+export type InputQuantityLayout = 'split' | 'grouped' | 'stacked' | 'gap' | 'separated' | 'subtle' | 'minimal';
+export type InputQuantityVariant = Extract<InputVariant, 'default' | 'primary' | 'outline' | 'filled' | 'ghost'>;
+export interface InputQuantityProps {
+    id?: string;
+    name?: string;
+    label?: React.ReactNode;
+    description?: React.ReactNode;
+    info?: React.ReactNode;
+    error?: string | boolean | null;
+    errorName?: string;
+    value?: number;
+    defaultValue?: number;
+    onValueChange?: (value: number) => void;
+    min?: number;
+    max?: number;
+    step?: number;
+    unit?: string;
+    placeholder?: string;
+    layout?: InputQuantityLayout;
+    variant?: InputQuantityVariant;
+    size?: InputSize;
+    animation?: InputAnimation;
+    allowZero?: boolean;
+    longPress?: boolean;
+    required?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    wrapperClassName?: string;
+    className?: string;
+}
+export declare const InputQuantity: React.ForwardRefExoticComponent<InputQuantityProps & React.RefAttributes<HTMLInputElement>>;

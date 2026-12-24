@@ -1,0 +1,32 @@
+import * as React from 'react';
+export type SwipeSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type SwipeVariant = 'primary' | 'success' | 'destructive' | 'danger' | 'warning' | 'info' | 'secondary';
+export interface SwipeProps {
+    id?: string;
+    name?: string;
+    value?: string;
+    type?: 'button' | 'submit';
+    label?: string;
+    confirmedLabel?: string;
+    loadingLabel?: string;
+    size?: SwipeSize;
+    variant?: SwipeVariant;
+    threshold?: number;
+    autoReset?: boolean | number;
+    loading?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    haptic?: boolean;
+    icon?: React.ReactNode;
+    confirmedIcon?: React.ReactNode;
+    loadingIcon?: React.ReactNode;
+    wrapperClassName?: string;
+    onConfirm?: () => void | Promise<void>;
+    onReset?: () => void;
+    children?: React.ReactNode;
+    ref?: React.Ref<HTMLDivElement>;
+    className?: string;
+}
+export declare function Swipe({ id, name, value, type, label, confirmedLabel, loadingLabel, size, variant, threshold, autoReset, loading, disabled, readOnly, haptic, icon, confirmedIcon, loadingIcon, wrapperClassName, onConfirm, onReset, children, ref, className, }: SwipeProps): React.JSX.Element;
+export type ButtonSwipeProps = SwipeProps;
+export declare function ButtonSwipe({ className, ...props }: ButtonSwipeProps): React.JSX.Element;

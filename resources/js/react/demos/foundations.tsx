@@ -227,7 +227,7 @@ export function InstallationQuickDemo() {
                     value={mode}
                     onValueChange={(v) => setMode(String(v))}
                     options={[
-                        { value: 'npm', label: 'NPM Package (import from vibeui)' },
+                        { value: 'npm', label: 'NPM Package (import from @teknovate/vibeui)' },
                         { value: 'cli', label: 'CLI Copy-Paste (npx vibeui add)' },
                     ]}
                 />

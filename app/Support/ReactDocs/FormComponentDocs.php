@@ -32,7 +32,7 @@ TS;
                 'titleKey' => 'components.form.hero_preview_title',
                 'demo' => 'form-demo',
                 'code' => <<<'TSX'
-import { Button, FormActions, Input, VibeForm, useVibeToast } from 'vibeui';
+import { Button, FormActions, Input, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function AjaxProfileForm() {
   const toast = useVibeToast();
@@ -59,7 +59,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.form.usage.desc',
                 'code' => <<<'TSX'
-import { Button, Input, VibeForm } from 'vibeui';
+import { Button, Input, VibeForm } from '@teknovate/vibeui';
 
 export function Example({ errors, processing, onSubmit }) {
   return (
@@ -79,7 +79,7 @@ TSX,
                     'previewTitleKey' => 'components.form.sections.basic_usage.preview_title',
                     'demo' => 'form-basic-usage',
                     'code' => <<<'TSX'
-import { Button, FormActions, Input, Textarea, VibeForm } from 'vibeui';
+import { Button, FormActions, Input, Textarea, VibeForm } from '@teknovate/vibeui';
 
 export function SimpleContactForm() {
   return (
@@ -121,7 +121,7 @@ import {
   Textarea,
   TextareaPrompt,
   VibeForm,
-} from 'vibeui';
+} from '@teknovate/vibeui';
 
 export function AllInputsForm() {
   return (
@@ -166,7 +166,7 @@ import {
   SelectRemote,
   Switch,
   VibeForm,
-} from 'vibeui';
+} from '@teknovate/vibeui';
 
 export function SelectionScheduleForm() {
   return (
@@ -208,7 +208,7 @@ TSX,
                             'center' => false,
                             'demo' => 'form-all-rich-media',
                             'code' => <<<'TSX'
-import { Button, DynamicForm, Editor, Filepond, FormActions, InputFile, VibeForm } from 'vibeui';
+import { Button, DynamicForm, Editor, Filepond, FormActions, InputFile, VibeForm } from '@teknovate/vibeui';
 
 export function RichMediaRepeaterForm() {
   return (
@@ -245,7 +245,7 @@ TSX,
                     'previewTitleKey' => 'components.form.sections.session_storage.preview_title',
                     'demo' => 'form-session-storage',
                     'code' => <<<'TSX'
-import { Button, FormActions, Input, VibeForm } from 'vibeui';
+import { Button, FormActions, Input, VibeForm } from '@teknovate/vibeui';
 
 export function CheckoutDraftForm() {
   return (
@@ -273,7 +273,7 @@ TSX,
                     ],
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, FormActions, Input, Textarea, useVibeFormDraft } from 'vibeui';
+import { Button, FormActions, Input, Textarea, useVibeFormDraft } from '@teknovate/vibeui';
 
 export function ArticleDraftForm() {
   const [draft, setDraft] = useState({ title: '', body: '' });
@@ -304,7 +304,7 @@ TSX,
                     'previewTitleKey' => 'components.form.sections.sections_context.preview_title',
                     'demo' => 'form-sections',
                     'code' => <<<'TSX'
-import { Button, Checkbox, FormActions, FormSection, Input, VibeForm, useFieldError } from 'vibeui';
+import { Button, Checkbox, FormActions, FormSection, Input, VibeForm, useFieldError } from '@teknovate/vibeui';
 
 function DeepCompanyInput() {
   const error = useFieldError('company');
@@ -342,7 +342,7 @@ TSX,
                     'previewTitleKey' => 'components.form.sections.card_modal.preview_title',
                     'demo' => 'form-card-modal',
                     'code' => <<<'TSX'
-import { Button, Input, Modal, ModalFooter, VibeForm } from 'vibeui';
+import { Button, Input, Modal, ModalFooter, VibeForm } from '@teknovate/vibeui';
 
 export function ModalCreateForm({ open, onOpenChange }) {
   return (
@@ -366,7 +366,7 @@ TSX,
                     'previewTitleKey' => 'components.form.sections.notifications_confirm.preview_title',
                     'demo' => 'form-notifications-confirm',
                     'code' => <<<'TSX'
-import { Button, FormActions, Input, VibeForm } from 'vibeui';
+import { Button, FormActions, Input, VibeForm } from '@teknovate/vibeui';
 
 export function AjaxConfirmedPolicyForm() {
   return (

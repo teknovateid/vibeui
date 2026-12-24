@@ -19,7 +19,7 @@ final class DateTimeComponentDocs
                 'demo' => 'date-time-overview',
                 'code' => <<<'TSX'
 import { useState } from 'react';
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function DateTimeOverview() {
   const [range, setRange] = useState<string | string[]>(['2026-12-09', '2026-12-16']);
@@ -30,7 +30,7 @@ TSX,
             'usage' => [
                 'descKey' => 'components.date-time.usage.desc',
                 'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function Example() {
   return <DateTime label="Schedule Date" name="publish_at" defaultValue="2026-12-09" />;
@@ -59,7 +59,7 @@ TSX,
                     'descKey' => 'components.date-time.sections.fast_jump.desc',
                     'demo' => 'date-time-fast-jump',
                     'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function BirthdateFastJump() {
   return <DateTime inline defaultValue="1998-07-14" label="Birthdate Fast-Jump Calendar" />;
@@ -73,7 +73,7 @@ TSX,
                     'minHeight' => '260px',
                     'demo' => 'date-time-presets-dual',
                     'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function DualMonthRangePicker() {
   return (
@@ -98,7 +98,7 @@ TSX,
                     'minHeight' => '220px',
                     'demo' => 'date-time-time-controls',
                     'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function SteppedTimePickers() {
   return (
@@ -117,7 +117,7 @@ TSX,
                     'minHeight' => '240px',
                     'demo' => 'date-time-constraints',
                     'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function ConstrainedBookingPickers() {
   return (
@@ -144,7 +144,7 @@ TSX,
                     'minHeight' => '220px',
                     'demo' => 'date-time-localization',
                     'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function LocalizedDateTime() {
   return (
@@ -166,7 +166,7 @@ TSX,
                     'descKey' => 'components.date-time.sections.variants.desc',
                     'demo' => 'date-time-variants',
                     'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function DateTimeVariants() {
   return (
@@ -185,7 +185,7 @@ TSX,
                     'descKey' => 'components.date-time.sections.sizes.desc',
                     'demo' => 'date-time-sizes',
                     'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function DateTimeSizes() {
   return (
@@ -204,7 +204,7 @@ TSX,
                     'descKey' => 'components.date-time.sections.features.desc',
                     'demo' => 'date-time-features',
                     'code' => <<<'TSX'
-import { DateTime } from 'vibeui';
+import { DateTime } from '@teknovate/vibeui';
 
 export function DateTimeFeatures() {
   return (
@@ -223,7 +223,7 @@ TSX,
                     'demo' => 'date-time-form-test',
                     'code' => <<<'TSX'
 import { useState } from 'react';
-import { Button, DateTime, FormActions, VibeForm, useVibeToast } from 'vibeui';
+import { Button, DateTime, FormActions, VibeForm, useVibeToast } from '@teknovate/vibeui';
 
 export function ScheduleForm() {
   const toast = useVibeToast();
