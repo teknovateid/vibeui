@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+    Avatar,
     Badge,
     Button,
     ButtonGroup,
@@ -25,6 +26,11 @@ import {
     DropdownTrigger,
     FormActions,
     Input,
+    List,
+    ListDetail,
+    ListEmpty,
+    ListHeader,
+    ListItem,
     Modal,
     ModalClose,
     ModalContent,
@@ -1881,6 +1887,143 @@ export function TooltipToggletipDemo() {
                     ?
                 </Button>
             </Tooltip>
+        </div>
+    );
+}
+
+export function ListOverviewDemo() {
+    return (
+        <div className="w-full max-w-lg mx-auto">
+            <List hover>
+                <ListHeader actions="3 online">Active Members</ListHeader>
+                <ListItem
+                    leading={<Avatar size="sm" initials="NP" />}
+                    title="Nadia Putri"
+                    description="Staff Infrastructure Engineer"
+                    trailing={<Badge variant="primary" size="sm">Owner</Badge>}
+                />
+                <ListItem
+                    leading={<Avatar size="sm" initials="RP" />}
+                    title="Rafi Pratama"
+                    description="Product Designer"
+                    trailing={<Badge variant="secondary" size="sm">Editor</Badge>}
+                />
+                <ListItem
+                    leading={<Avatar size="sm" initials="SA" />}
+                    title="Siti Aisyah"
+                    description="QA Lead"
+                    trailing={<Badge variant="secondary" size="sm">Viewer</Badge>}
+                />
+            </List>
+        </div>
+    );
+}
+
+export function ListVariantsDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+            {(['divided', 'bordered', 'flush', 'default'] as const).map((variant) => (
+                <div key={variant} className="space-y-2">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">{variant}</p>
+                    <List variant={variant}>
+                        <ListItem title="Deploy pipeline passed" />
+                        <ListItem title="Database migration completed" />
+                    </List>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export function ListSizesDemo() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+            {(['sm', 'md', 'lg'] as const).map((size) => (
+                <div key={size} className="space-y-2">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground text-center">{size}</p>
+                    <List size={size}>
+                        <ListItem title="Webhook delivery" description="200 OK · 142ms" />
+                        <ListItem title="Webhook delivery" description="200 OK · 142ms" />
+                    </List>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export function ListMarkersDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-2xl mx-auto">
+            <List as="ul" variant="default" marker="disc" size="sm" className="text-sm text-foreground">
+                <ListItem>Zero JavaScript required</ListItem>
+                <ListItem>Semantic HTML markup</ListItem>
+                <ListItem>Automatic light &amp; dark theme tokens</ListItem>
+            </List>
+            <List as="ol" variant="default" marker="decimal" size="sm" className="text-sm text-foreground">
+                <ListItem>Install the component</ListItem>
+                <ListItem>Compose list items</ListItem>
+                <ListItem>Customize variant and size</ListItem>
+            </List>
+        </div>
+    );
+}
+
+export function ListInteractiveDemo() {
+    const [selected, setSelected] = React.useState('overview');
+    return (
+        <div className="w-full max-w-lg mx-auto">
+            <List>
+                <ListItem
+                    active={selected === 'overview'}
+                    onClick={() => setSelected('overview')}
+                    title="Overview"
+                    description="Usage metrics and recent deploys."
+                />
+                <ListItem
+                    active={selected === 'billing'}
+                    onClick={() => setSelected('billing')}
+                    title="Billing & Plans"
+                    description="Manage invoices and payment methods."
+                />
+                <ListItem
+                    disabled
+                    title="Audit Logs"
+                    description="Available on Enterprise plan."
+                />
+            </List>
+        </div>
+    );
+}
+
+export function ListDescriptionDemo() {
+    return (
+        <div className="w-full max-w-lg mx-auto">
+            <List as="dl">
+                <ListDetail label="Environment" value="Production" />
+                <ListDetail label="Region" value="ap-southeast-1 (Singapore)" />
+                <ListDetail label="Commit">
+                    <code className="font-mono text-xs">c690d5b9</code>
+                </ListDetail>
+                <ListDetail label="Status">
+                    <Badge variant="success" size="sm">Healthy</Badge>
+                </ListDetail>
+            </List>
+        </div>
+    );
+}
+
+export function ListHeaderEmptyDemo() {
+    return (
+        <div className="w-full max-w-lg mx-auto">
+            <List>
+                <ListHeader>Notifications</ListHeader>
+                <ListEmpty
+                    title="All caught up"
+                    description="New deployment alerts and mentions will appear here."
+                >
+                    <Button variant="secondary">Refresh</Button>
+                </ListEmpty>
+            </List>
         </div>
     );
 }

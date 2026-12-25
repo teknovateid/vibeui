@@ -203,6 +203,7 @@ Route::prefix('docs/blade')->name('docs.')->group(function () {
     Route::view('/nav', 'docs.nav.index')->name('nav.index');
     Route::view('/breadcrumb', 'docs.breadcrumb.index')->name('breadcrumb.index');
     Route::view('/table', 'docs.table.index')->name('table.index');
+    Route::view('/list', 'docs.list.index')->name('list.index');
     Route::view('/grid', 'docs.grid.index')->name('grid.index');
     Route::view('/datatable', 'docs.datatable.index')->name('datatable.index');
     Route::view('/pagination', 'docs.pagination.index')->name('pagination.index');

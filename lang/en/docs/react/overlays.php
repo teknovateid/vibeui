@@ -141,6 +141,42 @@ return [
             'children' => 'Interactive trigger element wrapped by `<Tooltip>`.',
         ],
     ],
+    'list' => [
+        'title' => 'List',
+        'description' => 'Zero-JavaScript semantic vertical and horizontal lists (`<ul>`, `<ol>`, `<dl>`) for feeds, settings rows, markers, interactive link/button lists, key-value summaries, and empty states.',
+        'usage' => ['desc' => 'Compose `<List>` with `<ListItem>`. Defaults to `as="ul"`, `variant="divided"`, `size="md"`, and `marker="none"`.'],
+        'sections' => [
+            'variants' => ['title' => 'Variants', 'desc' => 'Switch between `divided`, `bordered`, `flush`, and `default` container styles.'],
+            'sizes' => ['title' => 'Sizes', 'desc' => 'Control row padding density cleanly via `size="sm"`, `size="md"`, or `size="lg"`.'],
+            'markers' => ['title' => 'Markers (`disc` & `decimal`)', 'desc' => 'Use `marker="disc"` with `as="ul"` or `marker="decimal"` with `as="ol"` for clean typographic lists.'],
+            'interactive' => ['title' => 'Interactive Links, Buttons & States', 'desc' => 'Pass `href` (with optional `renderAnchor` for Inertia `<Link>`) or `onClick` on `<ListItem>`. Highlight the current row with `active` and lock rows with `disabled`.'],
+            'description_list' => ['title' => 'Description List (`as="dl"`)', 'desc' => 'Pair `<List as="dl">` with `<ListDetail>` for crisp key-value summaries.'],
+            'header_empty' => ['title' => 'Header & Empty State', 'desc' => 'Group sections with `<ListHeader>` and render zero-item placeholders with `<ListEmpty>`.'],
+        ],
+        'props' => [
+            'as' => 'Semantic HTML root element (`ul`, `ol`, or `dl`).',
+            'variant' => 'Surface background, border, and row divider styling.',
+            'size' => 'Row padding scale shared across items via CSS group data attributes.',
+            'marker' => 'Browser list marker style (ignored when `as="dl"`).',
+            'hover' => 'Adds subtle hover background feedback on non-disabled rows.',
+            'horizontal' => 'Lays items out horizontally with wrapping and vertical dividers where applicable.',
+            'className' => 'Additional Tailwind classes merged onto the root element.',
+            'children' => 'List subcomponents (`ListItem`, `ListHeader`, `ListDetail`, `ListEmpty`).',
+        ],
+        'propGroups' => [
+            'subcomponents' => [
+                'title' => 'Subcomponents',
+                'desc' => 'Composable list row, header, detail, and empty-state primitives.',
+                'headers' => ['Primitive', 'Key Props', 'Default', 'Description'],
+                'items' => [
+                    'item' => 'Renders `<li>` (or inner `<a>`/`<button>` when `href`/`onClick` is set) with `aria-current` and `aria-disabled`.',
+                    'header' => 'Presentation-role group heading row with optional right-aligned `actions`.',
+                    'detail' => 'Responsive `<dt>`/`<dd>` key-value row for `<List as="dl">` summaries.',
+                    'empty' => 'Centered empty-state placeholder row inside `<List>`.',
+                ],
+            ],
+        ],
+    ],
     'context' => [
         'title' => 'Context Menu',
         'description' => 'Right-click context menu automatically clamping pointer coordinates inside viewport bounds, supporting shared menu IDs (`id` + `<ContextMenuTrigger menu data>`), record-aware `useContextMenuData()`, `<ContextMenuSub>` submenus, built-in `<ContextMenuItemDelete>` confirm/AJAX actions, and programmatic helpers.',

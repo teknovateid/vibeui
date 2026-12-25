@@ -571,6 +571,7 @@ textarea:user-invalid {
     :where(.vibe-card),
     :where(
         .vibe-card-alert,
+        .vibe-list-surface,
         .vibe-grid-card,
         .vibe-modal:not(.vibe-image-lightbox),
         .vibe-toc,

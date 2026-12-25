@@ -141,6 +141,42 @@ return [
             'children' => 'Elemen pemicu interaktif yang dibungkus `<Tooltip>`.',
         ],
     ],
+    'list' => [
+        'title' => 'List',
+        'description' => 'List semantik vertikal dan horizontal tanpa JavaScript (`<ul>`, `<ol>`, `<dl>`) untuk feed, baris pengaturan, marker, daftar tautan/tombol interaktif, ringkasan key-value, dan empty state.',
+        'usage' => ['desc' => 'Susun `<List>` bersama `<ListItem>`. Secara bawaan memakai `as="ul"`, `variant="divided"`, `size="md"`, dan `marker="none"`.'],
+        'sections' => [
+            'variants' => ['title' => 'Varian', 'desc' => 'Pilih gaya permukaan `divided`, `bordered`, `flush`, atau `default`.'],
+            'sizes' => ['title' => 'Ukuran', 'desc' => 'Atur kerapatan padding baris melalui `size="sm"`, `size="md"`, atau `size="lg"`.'],
+            'markers' => ['title' => 'Marker (`disc` & `decimal`)', 'desc' => 'Gunakan `marker="disc"` bersama `as="ul"` atau `marker="decimal"` bersama `as="ol"` untuk daftar berbutir maupun bernomor.'],
+            'interactive' => ['title' => 'Tautan, Tombol & State Interaktif', 'desc' => 'Berikan `href` (dengan `renderAnchor` opsional untuk Inertia `<Link>`) atau `onClick` pada `<ListItem>`. Tandai baris aktif memakai `active` dan nonaktifkan dengan `disabled`.'],
+            'description_list' => ['title' => 'Description List (`as="dl"`)', 'desc' => 'Padukan `<List as="dl">` dengan `<ListDetail>` untuk ringkasan key-value.'],
+            'header_empty' => ['title' => 'Header & Empty State', 'desc' => 'Kelompokkan bagian dengan `<ListHeader>` dan tampilkan placeholder kosong dengan `<ListEmpty>`.'],
+        ],
+        'props' => [
+            'as' => 'Elemen root HTML semantik (`ul`, `ol`, atau `dl`).',
+            'variant' => 'Gaya latar permukaan, border, dan garis pemisah antar baris.',
+            'size' => 'Skala padding baris yang dibagikan ke seluruh item via atribut group data CSS.',
+            'marker' => 'Gaya marker list bawaan browser (diabaikan saat `as="dl"`).',
+            'hover' => 'Menambahkan efek latar hover halus pada baris yang tidak nonaktif.',
+            'horizontal' => 'Menyusun item secara horizontal dengan wrapping dan pembatas vertikal bila sesuai.',
+            'className' => 'Class Tailwind tambahan yang digabung ke elemen root.',
+            'children' => 'Subkomponen list (`ListItem`, `ListHeader`, `ListDetail`, `ListEmpty`).',
+        ],
+        'propGroups' => [
+            'subcomponents' => [
+                'title' => 'Subkomponen',
+                'desc' => 'Primitif baris, header, detail key-value, dan empty state yang dapat dikomposisikan.',
+                'headers' => ['Primitif', 'Prop Utama', 'Default', 'Deskripsi'],
+                'items' => [
+                    'item' => 'Merender `<li>` (atau `<a>`/`<button>` di dalamnya saat `href`/`onClick` diisi) lengkap dengan `aria-current` dan `aria-disabled`.',
+                    'header' => 'Baris judul grup `role="presentation"` dengan slot `actions` opsional di sisi kanan.',
+                    'detail' => 'Baris key-value `<dt>`/`<dd>` responsif untuk ringkasan `<List as="dl">`.',
+                    'empty' => 'Baris placeholder empty state terpusat di dalam `<List>`.',
+                ],
+            ],
+        ],
+    ],
     'context' => [
         'title' => 'Context Menu',
         'description' => 'Menu klik-kanan yang menjaga koordinat panel di dalam batas viewport, mendukung berbagi ID menu (`id` + `<ContextMenuTrigger menu data>`), pembacaan data `useContextMenuData()`, submenu `<ContextMenuSub>`, konfirmasi hapus `<ContextMenuItemDelete>`, dan helper programatik.',

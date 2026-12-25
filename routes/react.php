@@ -100,6 +100,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/alert', $renderReactDocs)->defaults('pageKey', 'alert')->name('alert.index');
     Route::get('/toast', $renderReactDocs)->defaults('pageKey', 'toast')->name('toast.index');
     Route::get('/table', $renderReactDocs)->defaults('pageKey', 'table')->name('table.index');
+    Route::get('/list', $renderReactDocs)->defaults('pageKey', 'list')->name('list.index');
     Route::get('/datatable', $renderReactDocs)->defaults('pageKey', 'datatable')->name('datatable.index');
     Route::get('/pagination', $renderReactDocs)->defaults('pageKey', 'pagination')->name('pagination.index');
     Route::get('/stat', $renderReactDocs)->defaults('pageKey', 'stat')->name('stat.index');

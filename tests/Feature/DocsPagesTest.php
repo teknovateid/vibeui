@@ -180,7 +180,7 @@ test('all blade docs navigation menus organize components into the five grouped 
         ->map(fn (array $entry): string => route($entry['route'], $entry['params'] ?? []))
         ->values();
 
-    expect($componentUrls)->toHaveCount(60);
+    expect($componentUrls)->toHaveCount(61);
 
     foreach ([
         'components.docs.partials.sidebar-menu',

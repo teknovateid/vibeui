@@ -227,6 +227,10 @@ return [
             'title' => 'Empty',
             'subtitle' => 'Tampilan data kosong siap pakai lengkap dengan ikon dan slot aksi',
         ],
+        'list' => [
+            'title' => 'List',
+            'subtitle' => 'List semantik ul/ol/dl, baris, marker & detail key-value',
+        ],
         'grid_list' => [
             'title' => 'Grid List',
             'subtitle' => 'Daftar item berbasis kartu grid interaktif',

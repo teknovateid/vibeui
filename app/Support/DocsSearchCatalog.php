@@ -611,6 +611,16 @@ class DocsSearchCatalog
                     'keywords' => 'empty state no data blank inbox search data kosong nihil',
                 ],
                 [
+                    'id' => 'menu-list',
+                    'title' => __('docs/sidebar.nav.list') ?: __('docs/search.menu_items.list.title'),
+                    'subtitle' => __('docs/search.menu_items.list.subtitle'),
+                    'category' => $catMenu,
+                    'section' => $navSections['ui'],
+                    'url' => route('docs.list.index'),
+                    'icon' => 'list',
+                    'keywords' => 'list ul ol dl description list item rows key value bullet numbered daftar',
+                ],
+                [
                     'id' => 'menu-grid-list',
                     'title' => __('docs/sidebar.nav.grid-list') ?: __('docs/search.menu_items.grid_list.title'),
                     'subtitle' => __('docs/search.menu_items.grid_list.subtitle'),

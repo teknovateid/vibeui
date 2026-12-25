@@ -643,6 +643,160 @@ TSX,
                 ],
             ],
 
+            'list' => [
+                'route' => 'docs.react.list.index',
+                'groupKey' => 'data_nav',
+                'secondaryBadge' => '<List>',
+                'installSlug' => 'list',
+                'heroPreview' => [
+                    'demo' => 'list-overview',
+                    'code' => <<<'TSX'
+import { Avatar, Badge, List, ListHeader, ListItem } from '@teknovate/vibeui';
+
+export function ListOverview() {
+  return (
+    <List hover className="max-w-lg">
+      <ListHeader actions="3 online">Active Members</ListHeader>
+      <ListItem
+        leading={<Avatar size="sm" initials="NP" />}
+        title="Nadia Putri"
+        description="Staff Infrastructure Engineer"
+        trailing={<Badge variant="primary" size="sm">Owner</Badge>}
+      />
+      <ListItem
+        leading={<Avatar size="sm" initials="RP" />}
+        title="Rafi Pratama"
+        description="Product Designer"
+        trailing={<Badge variant="secondary" size="sm">Editor</Badge>}
+      />
+    </List>
+  );
+}
+TSX,
+                ],
+                'usage' => [
+                    'descKey' => 'components.list.usage.desc',
+                    'code' => <<<'TSX'
+import { List, ListItem } from '@teknovate/vibeui';
+
+export function Example() {
+  return (
+    <List>
+      <ListItem title="Profile settings" description="Update your display name and avatar." />
+      <ListItem title="Security" description="Manage passwords and passkeys." />
+    </List>
+  );
+}
+TSX,
+                ],
+                'sections' => [
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.list.sections.variants.title',
+                        'descKey' => 'components.list.sections.variants.desc',
+                        'demo' => 'list-variants',
+                        'code' => <<<'TSX'
+<List variant="divided">...</List>
+<List variant="bordered">...</List>
+<List variant="flush">...</List>
+<List variant="default">...</List>
+TSX,
+                    ],
+                    [
+                        'id' => 'sizes',
+                        'titleKey' => 'components.list.sections.sizes.title',
+                        'descKey' => 'components.list.sections.sizes.desc',
+                        'demo' => 'list-sizes',
+                        'code' => <<<'TSX'
+<List size="sm">...</List>
+<List size="md">...</List>
+<List size="lg">...</List>
+TSX,
+                    ],
+                    [
+                        'id' => 'markers',
+                        'titleKey' => 'components.list.sections.markers.title',
+                        'descKey' => 'components.list.sections.markers.desc',
+                        'demo' => 'list-markers',
+                        'code' => <<<'TSX'
+<List as="ul" variant="default" marker="disc">
+  <ListItem>Zero JavaScript required</ListItem>
+  <ListItem>Semantic HTML markup</ListItem>
+</List>
+
+<List as="ol" variant="default" marker="decimal">
+  <ListItem>Install the component</ListItem>
+  <ListItem>Compose list items</ListItem>
+</List>
+TSX,
+                    ],
+                    [
+                        'id' => 'interactive',
+                        'titleKey' => 'components.list.sections.interactive.title',
+                        'descKey' => 'components.list.sections.interactive.desc',
+                        'demo' => 'list-interactive',
+                        'code' => <<<'TSX'
+<List>
+  <ListItem active onClick={() => setTab('overview')} title="Overview" description="Usage metrics." />
+  <ListItem href="/billing" title="Billing & Plans" description="Manage invoices." />
+  <ListItem disabled title="Audit Logs" description="Enterprise plan only." />
+</List>
+TSX,
+                    ],
+                    [
+                        'id' => 'description-list',
+                        'titleKey' => 'components.list.sections.description_list.title',
+                        'descKey' => 'components.list.sections.description_list.desc',
+                        'demo' => 'list-description',
+                        'code' => <<<'TSX'
+<List as="dl">
+  <ListDetail label="Environment" value="Production" />
+  <ListDetail label="Region" value="ap-southeast-1" />
+  <ListDetail label="Status"><Badge variant="success" size="sm">Healthy</Badge></ListDetail>
+</List>
+TSX,
+                    ],
+                    [
+                        'id' => 'header-empty',
+                        'titleKey' => 'components.list.sections.header_empty.title',
+                        'descKey' => 'components.list.sections.header_empty.desc',
+                        'demo' => 'list-header-empty',
+                        'code' => <<<'TSX'
+<List>
+  <ListHeader>Notifications</ListHeader>
+  <ListEmpty title="All caught up" description="New alerts will appear here.">
+    <Button variant="secondary">Refresh</Button>
+  </ListEmpty>
+</List>
+TSX,
+                    ],
+                ],
+                'props' => [
+                    ['as', "'ul' | 'ol' | 'dl'", "'ul'", 'components.list.props.as'],
+                    ['variant', "'default' | 'bordered' | 'divided' | 'flush'", "'divided'", 'components.list.props.variant'],
+                    ['size', "'sm' | 'md' | 'lg'", "'md'", 'components.list.props.size'],
+                    ['marker', "'none' | 'disc' | 'decimal'", "'none'", 'components.list.props.marker'],
+                    ['hover', 'boolean', 'false', 'components.list.props.hover'],
+                    ['horizontal', 'boolean', 'false', 'components.list.props.horizontal'],
+                    ['className', 'string', '—', 'components.list.props.className'],
+                    ['children', 'ReactNode', '—', 'components.list.props.children'],
+                ],
+                'propGroups' => [
+                    [
+                        'id' => 'list-subcomponents',
+                        'titleKey' => 'components.list.propGroups.subcomponents.title',
+                        'descKey' => 'components.list.propGroups.subcomponents.desc',
+                        'headersKey' => 'components.list.propGroups.subcomponents.headers',
+                        'items' => [
+                            ['ListItem', 'title, description, leading, trailing, href, renderAnchor, onClick, active, disabled', '—', 'components.list.propGroups.subcomponents.items.item'],
+                            ['ListHeader', 'actions, children', '—', 'components.list.propGroups.subcomponents.items.header'],
+                            ['ListDetail', 'label, value, stacked, children', '—', 'components.list.propGroups.subcomponents.items.detail'],
+                            ['ListEmpty', 'title, description, children', '—', 'components.list.propGroups.subcomponents.items.empty'],
+                        ],
+                    ],
+                ],
+            ],
+
             'context' => [
                 'route' => 'docs.react.context.index',
                 'groupKey' => 'data_nav',

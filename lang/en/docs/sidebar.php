@@ -76,6 +76,7 @@ return [
         'grid-list' => 'Grid List',
         'skeleton' => 'Skeleton',
         'empty' => 'Empty',
+        'list' => 'List',
         'header' => 'Header',
         'nav' => 'Nav',
         'breadcrumb' => 'Breadcrumb',

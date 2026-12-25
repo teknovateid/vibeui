@@ -86,6 +86,7 @@ const COMPONENT_MAP = {
     dropdown: ['components/Dropdown.tsx', 'hooks/useFloatingPosition.ts'],
     popover: ['components/Popover.tsx'],
     tooltip: ['components/Tooltip.tsx'],
+    list: ['components/List.tsx'],
     'dynamic-form': ['components/DynamicForm.tsx', 'components/Button.tsx', 'components/Empty.tsx', 'components/Field.tsx', 'components/Form.tsx', 'components/Input.tsx'],
     editable: [
         'components/Editable.tsx',

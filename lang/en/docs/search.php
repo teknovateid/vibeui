@@ -227,6 +227,10 @@ return [
             'title' => 'Empty',
             'subtitle' => 'Centered empty state panels with icon presets and action slots',
         ],
+        'list' => [
+            'title' => 'List',
+            'subtitle' => 'Semantic ul/ol/dl lists, rows, markers & key-value details',
+        ],
         'grid_list' => [
             'title' => 'Grid List',
             'subtitle' => 'Interactive card-based grid collection layout',

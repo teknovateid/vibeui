@@ -181,7 +181,7 @@
             'display' => [
                 'title' => __('docs/sidebar.component_groups.display'),
                 'icon' => '<path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" />',
-                'matches' => ['docs.badge.*', 'docs.avatar.*', 'docs.image.*', 'docs.slider.*', 'docs.skeleton.*', 'docs.empty.*', 'docs.table.*', 'docs.datatable.*', 'docs.pagination.*', 'docs.stat.*', 'docs.toc.*', 'docs.show.*', 'docs.todo.*', 'docs.calendar.*', 'docs.chat.*', 'docs.clipboard.*', 'docs.display.*'],
+                'matches' => ['docs.badge.*', 'docs.avatar.*', 'docs.image.*', 'docs.slider.*', 'docs.skeleton.*', 'docs.empty.*', 'docs.list.*', 'docs.table.*', 'docs.datatable.*', 'docs.pagination.*', 'docs.stat.*', 'docs.toc.*', 'docs.show.*', 'docs.todo.*', 'docs.calendar.*', 'docs.chat.*', 'docs.clipboard.*', 'docs.display.*'],
                 'items' => [
                     ['route' => 'docs.badge.index', 'match' => ['docs.badge.*'], 'label' => __('docs/sidebar.nav.badge')],
                     ['route' => 'docs.avatar.index', 'match' => ['docs.avatar.*'], 'label' => __('docs/sidebar.nav.avatar')],
@@ -189,6 +189,7 @@
                     ['route' => 'docs.slider.index', 'match' => ['docs.slider.*'], 'label' => __('docs/sidebar.nav.slider')],
                     ['route' => 'docs.skeleton.index', 'match' => ['docs.skeleton.*'], 'label' => __('docs/sidebar.nav.skeleton')],
                     ['route' => 'docs.empty.index', 'match' => ['docs.empty.*'], 'label' => __('docs/sidebar.nav.empty')],
+                    ['route' => 'docs.list.index', 'match' => ['docs.list.*'], 'label' => __('docs/sidebar.nav.list')],
                     ['route' => 'docs.table.index', 'match' => ['docs.table.*'], 'label' => __('docs/sidebar.nav.table')],
                     ['route' => 'docs.datatable.index', 'match' => ['docs.datatable.*'], 'label' => __('docs/sidebar.nav.datatable')],
                     ['route' => 'docs.pagination.index', 'match' => ['docs.pagination.*'], 'label' => __('docs/sidebar.nav.pagination')],

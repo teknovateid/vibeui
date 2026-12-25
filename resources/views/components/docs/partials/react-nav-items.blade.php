@@ -138,6 +138,7 @@
                 'docs.react.slider.index' => 'slider',
                 'docs.react.skeleton.index' => 'skeleton',
                 'docs.react.empty.index' => 'empty',
+                'docs.react.list.index' => 'list',
                 'docs.react.table.index' => 'table',
                 'docs.react.datatable.index' => 'datatable',
                 'docs.react.pagination.index' => 'pagination',

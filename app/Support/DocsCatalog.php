@@ -84,6 +84,7 @@ class DocsCatalog
             ['route' => 'docs.grid-list.index', 'label_key' => 'docs/sidebar.nav.grid-list', 'desc_key' => 'docs/search.menu_items.grid_list.subtitle', 'group' => 'actions', 'tag' => '<vibe:grid-list>'],
             ['route' => 'docs.skeleton.index', 'label_key' => 'docs/sidebar.nav.skeleton', 'desc_key' => 'docs/search.menu_items.skeleton.subtitle', 'group' => 'actions', 'tag' => '<vibe:skeleton>'],
             ['route' => 'docs.empty.index', 'label_key' => 'docs/sidebar.nav.empty', 'desc_key' => 'docs/search.menu_items.empty.subtitle', 'group' => 'actions', 'tag' => '<vibe:empty>'],
+            ['route' => 'docs.list.index', 'label_key' => 'docs/sidebar.nav.list', 'desc_key' => 'docs/search.menu_items.list.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:list>'],
 
             // Navigation, Data & Overlays
             ['route' => 'docs.header.index', 'label_key' => 'docs/sidebar.nav.header', 'desc_key' => 'docs/search.menu_items.header.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:header>'],
@@ -173,6 +174,7 @@ class DocsCatalog
             ['route' => 'docs.react.grid-list.index', 'label_key' => 'docs/react.nav.grid-list', 'desc_key' => 'docs/react.search.grid-list', 'group' => 'actions', 'tag' => '<GridList>'],
             ['route' => 'docs.react.skeleton.index', 'label_key' => 'docs/react.nav.skeleton', 'desc_key' => 'docs/react.search.skeleton', 'group' => 'actions', 'tag' => '<Skeleton>'],
             ['route' => 'docs.react.empty.index', 'label_key' => 'docs/react.nav.empty', 'desc_key' => 'docs/react.search.empty', 'group' => 'actions', 'tag' => '<Empty>'],
+            ['route' => 'docs.react.list.index', 'label_key' => 'docs/react.nav.list', 'desc_key' => 'docs/react.search.list', 'group' => 'data_nav', 'tag' => '<List>'],
             ['route' => 'docs.react.header.index', 'label_key' => 'docs/react.nav.header', 'desc_key' => 'docs/react.search.header', 'group' => 'actions', 'tag' => '<Header>'],
             ['route' => 'docs.react.nav.index', 'label_key' => 'docs/react.nav.nav', 'desc_key' => 'docs/react.search.nav', 'group' => 'actions', 'tag' => '<Nav>'],
             ['route' => 'docs.react.breadcrumb.index', 'label_key' => 'docs/react.nav.breadcrumb', 'desc_key' => 'docs/react.search.breadcrumb', 'group' => 'actions', 'tag' => '<Breadcrumb>'],
