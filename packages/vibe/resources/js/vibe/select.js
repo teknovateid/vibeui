@@ -1,4 +1,4 @@
-import { decodeHtml as coreDecodeHtml, isSafeUrl, sanitizeHtmlFragment, buildApiRequest, normalizeRequestMap, positionFloatingPopover, resetFloatingPopover } from './core';
+import { decodeHtml as coreDecodeHtml, isSafeUrl, sanitizeHtmlFragment, buildApiRequest, normalizeRequestMap, hasClippingAncestor, positionFloatingPopover, resetFloatingPopover } from './core';
 
 /**
  * Vibe UI - Select & Remote Select Components
@@ -100,7 +100,10 @@ const sharedSelectMethods = {
     calculatePlacement() {
         const trigger = this.$refs.triggerBtn || this.$el;
         const dropdown = this.$el?.querySelector?.('.vibe-select-dropdown');
-        if (dropdown && typeof window !== 'undefined' && window.getComputedStyle(dropdown).display !== 'none') {
+        if (dropdown && this.open && typeof window !== 'undefined' && hasClippingAncestor(trigger)) {
+            if (window.getComputedStyle(dropdown).display === 'none') {
+                dropdown.style.display = 'block';
+            }
             const res = positionFloatingPopover(trigger, dropdown, {
                 align: 'start',
                 placement: this.placement,

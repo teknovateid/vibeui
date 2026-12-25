@@ -102,6 +102,7 @@
                 ['route' => 'docs.react.modal.index', 'match' => 'docs.react.modal.index', 'label' => __('docs/react.nav.modal')],
                 ['route' => 'docs.react.sheet.index', 'match' => 'docs.react.sheet.index', 'label' => __('docs/react.nav.sheet')],
                 ['route' => 'docs.react.dropdown.index', 'match' => 'docs.react.dropdown.index', 'label' => __('docs/react.nav.dropdown')],
+                ['route' => 'docs.react.popover.index', 'match' => 'docs.react.popover.index', 'label' => __('docs/react.nav.popover')],
                 ['route' => 'docs.react.context.index', 'match' => 'docs.react.context.index', 'label' => __('docs/react.nav.context')],
                 ['route' => 'docs.react.alert.index', 'match' => 'docs.react.alert.index', 'label' => __('docs/react.nav.alert')],
                 ['route' => 'docs.react.toast.index', 'match' => 'docs.react.toast.index', 'label' => __('docs/react.nav.toast')],

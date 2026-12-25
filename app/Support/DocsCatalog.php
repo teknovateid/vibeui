@@ -160,6 +160,7 @@ class DocsCatalog
             ['route' => 'docs.react.swipe.index', 'label_key' => 'docs/react.nav.swipe', 'desc_key' => 'docs/react.search.swipe', 'group' => 'actions', 'tag' => '<Swipe>'],
             ['route' => 'docs.react.show.index', 'label_key' => 'docs/react.nav.show', 'desc_key' => 'docs/react.search.show', 'group' => 'data_nav', 'tag' => '<ShowModal>'],
             ['route' => 'docs.react.dropdown.index', 'label_key' => 'docs/react.nav.dropdown', 'desc_key' => 'docs/react.search.dropdown', 'group' => 'data_nav', 'tag' => '<Dropdown>'],
+            ['route' => 'docs.react.popover.index', 'label_key' => 'docs/react.nav.popover', 'desc_key' => 'docs/react.search.popover', 'group' => 'data_nav', 'tag' => '<Popover>'],
             ['route' => 'docs.react.context.index', 'label_key' => 'docs/react.nav.context', 'desc_key' => 'docs/react.search.context', 'group' => 'data_nav', 'tag' => '<ContextMenu>'],
             ['route' => 'docs.react.badge.index', 'label_key' => 'docs/react.nav.badge', 'desc_key' => 'docs/react.search.badge', 'group' => 'actions', 'tag' => '<Badge>'],
             ['route' => 'docs.react.avatar.index', 'label_key' => 'docs/react.nav.avatar', 'desc_key' => 'docs/react.search.avatar', 'group' => 'actions', 'tag' => '<Avatar>'],

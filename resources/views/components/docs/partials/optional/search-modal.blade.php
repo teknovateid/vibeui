@@ -395,6 +395,50 @@
                     });
             },
 
+            scoreSearchMatch(item, rawQuery) {
+                const q = (rawQuery || '').toLowerCase().trim();
+                if (!q) return 1;
+
+                const title = (item.title || '').toLowerCase();
+                const subtitle = (item.subtitle || '').toLowerCase();
+                const keywords = (item.keywords || '').toLowerCase();
+                const category = (item.category || '').toLowerCase();
+                const section = (item.section || '').toLowerCase();
+                const tokens = q.split(/\s+/).filter(Boolean);
+                const keywordTokens = keywords.split(/[\s,]+/).filter(Boolean);
+                const isWordStart = (text, term) => {
+                    const idx = text.indexOf(term);
+                    return idx === 0 || (idx > 0 && /[\s\-_\/(&.]/.test(text[idx - 1]));
+                };
+
+                let total = 0;
+                for (const token of tokens) {
+                    let s = 0;
+                    if (title === token) s = 100;
+                    else if (title.startsWith(token)) s = 85;
+                    else if (isWordStart(title, token)) s = 70;
+                    else if (title.includes(token)) s = 55;
+                    else if (keywordTokens.includes(token)) s = 40;
+                    else if (keywordTokens.some((k) => k.startsWith(token))) s = 30;
+                    else if (isWordStart(subtitle, token)) s = 22;
+                    else if (subtitle.includes(token)) s = 16;
+                    else if (keywords.includes(token)) s = 12;
+                    else if (category.includes(token) || section.includes(token)) s = 5;
+
+                    if (s === 0) return 0;
+                    total += s;
+                }
+
+                // Prefer exact full-query title matches when searching multi-word phrases
+                if (tokens.length > 1) {
+                    if (title === q) total += 40;
+                    else if (title.startsWith(q)) total += 25;
+                    else if (title.includes(q)) total += 15;
+                }
+
+                return total;
+            },
+
             get filteredItems() {
                 const q = this.query.toLowerCase().trim();
                 let list = [];
@@ -421,39 +465,46 @@
                         ];
                     }
                 } else {
-                    // Search mode across properties
-                    const searchMatch = (item) => {
-                        const titleMatch = item.title && item.title.toLowerCase().includes(q);
-                        const subtitleMatch = item.subtitle && item.subtitle.toLowerCase().includes(q);
-                        const keywordsMatch = item.keywords && item.keywords.toLowerCase().includes(q);
-                        const categoryMatch = item.category && item.category.toLowerCase().includes(q);
-                        const sectionMatch = item.section && item.section.toLowerCase().includes(q);
-                        return titleMatch || subtitleMatch || keywordsMatch || categoryMatch || sectionMatch;
-                    };
+                    const rankItems = (items) => items
+                        .map((item, idx) => ({ item, idx, score: this.scoreSearchMatch(item, q) }))
+                        .filter((entry) => entry.score > 0);
 
                     let pool = [];
                     if (this.activeFilter === 'menu') {
-                        pool = this.allMenuItems.filter(searchMatch);
+                        pool = rankItems(this.allMenuItems);
                     } else if (this.activeFilter === 'database') {
-                        pool = this.dbResults;
+                        pool = this.dbResults.map((item, idx) => ({ item, idx, score: Math.max(this.scoreSearchMatch(item, q), 20) }));
                     } else if (this.activeFilter === 'history') {
-                        pool = this.historyItems.filter(searchMatch);
+                        pool = rankItems(this.historyItems);
                     } else if (this.activeFilter === 'pinned') {
-                        pool = this.pinnedItems.filter(searchMatch);
+                        pool = rankItems(this.pinnedItems);
                     } else if (this.activeFilter === 'action') {
-                        pool = this.allActionItems.filter(searchMatch);
+                        pool = rankItems(this.allActionItems);
                     } else {
-                        // All sources
+                        // All sources, keeping database API results even when fields differ from catalog items
+                        const dbEntries = this.dbResults.map((item, idx) => ({
+                            item,
+                            idx: 10000 + idx,
+                            score: Math.max(this.scoreSearchMatch(item, q), 20),
+                        }));
                         pool = [
-                            ...this.allMenuItems.filter(searchMatch),
-                            ...this.dbResults,
-                            ...this.historyItems.filter(searchMatch),
-                            ...this.pinnedItems.filter(searchMatch),
-                            ...this.allActionItems.filter(searchMatch),
+                            ...rankItems(this.allMenuItems),
+                            ...dbEntries,
+                            ...rankItems(this.historyItems),
+                            ...rankItems(this.pinnedItems),
+                            ...rankItems(this.allActionItems),
                         ];
                     }
 
-                    list = pool;
+                    pool.sort((a, b) => {
+                        if (b.score !== a.score) return b.score - a.score;
+                        const lenA = (a.item.title || '').length;
+                        const lenB = (b.item.title || '').length;
+                        if (lenA !== lenB) return lenA - lenB;
+                        return a.idx - b.idx;
+                    });
+
+                    list = pool.map((entry) => entry.item);
                 }
 
                 // Update filter counts dynamically
@@ -463,12 +514,7 @@
             },
 
             updateFilterCounts(q) {
-                const countMatch = (item) => {
-                    if (!q) return true;
-                    return (item.title && item.title.toLowerCase().includes(q)) ||
-                        (item.subtitle && item.subtitle.toLowerCase().includes(q)) ||
-                        (item.keywords && item.keywords.toLowerCase().includes(q));
-                };
+                const countMatch = (item) => !q || this.scoreSearchMatch(item, q) > 0;
 
                 const menuCount = this.allMenuItems.filter(countMatch).length;
                 const dbCount = this.dbResults.length;

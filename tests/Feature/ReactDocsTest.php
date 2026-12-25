@@ -46,7 +46,7 @@ test('root url keeps serving 200 and legacy /docs routes redirect cleanly to /do
 test('all react catalog routes render 200 in en and id locales as pure React SPA payloads without translation leaks or Livewire bloat', function () {
     $catalog = DocsCatalog::react();
 
-    expect(count($catalog))->toBe(68);
+    expect(count($catalog))->toBe(69);
 
     foreach (['en', 'id'] as $locale) {
         foreach ($catalog as $entry) {
@@ -128,8 +128,8 @@ test('react docs navigation payload and blade react nav menu group all 56 compon
         ->map(fn (array $entry): string => route($entry['route'], $entry['params'] ?? [], false))
         ->values();
 
-    expect($groupedChildUrls)->toHaveCount(56)
-        ->and($catalogComponentUrls)->toHaveCount(56)
+    expect($groupedChildUrls)->toHaveCount(57)
+        ->and($catalogComponentUrls)->toHaveCount(57)
         ->and($groupedChildUrls->sort()->values()->all())
         ->toBe($catalogComponentUrls->sort()->values()->all());
 
@@ -167,7 +167,7 @@ test('every react component page strictly follows the gold-standard docs structu
     $components = ReactDocsRegistry::allComponents();
     $demoIndex = file_get_contents(resource_path('js/react/demos/index.tsx'));
 
-    expect(count($components))->toBe(56);
+    expect(count($components))->toBe(57);
 
     foreach ($components as $key => $spec) {
         $heroPreview = $spec['heroPreview'] ?? null;

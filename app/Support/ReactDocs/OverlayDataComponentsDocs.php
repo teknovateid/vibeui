@@ -321,6 +321,200 @@ TSX,
                 ],
             ],
 
+            'popover' => [
+                'route' => 'docs.react.popover.index',
+                'groupKey' => 'data_nav',
+                'secondaryBadge' => '<Popover>',
+                'installSlug' => 'popover',
+                'heroPreview' => [
+                    'demo' => 'popover-overview',
+                    'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button, Popover, Select, SelectOption, Switch, usePopoverClose } from '@teknovate/vibeui';
+
+function PopoverFooter() {
+  const close = usePopoverClose();
+  return (
+    <div className="flex justify-end gap-2">
+      <Button variant="secondary" onClick={close}>Reset</Button>
+      <Button onClick={close}>Apply</Button>
+    </div>
+  );
+}
+
+export function PopoverOverview() {
+  const [env, setEnv] = useState('production');
+  const [failedOnly, setFailedOnly] = useState(false);
+
+  return (
+    <Popover
+      id="filter-popover"
+      title="Filter deployments"
+      description="Narrow down results by environment and status."
+      width="w-80"
+      closeButton
+      trigger={<Button variant="secondary">Filters</Button>}
+      footer={<PopoverFooter />}
+    >
+      <div className="space-y-4">
+        <Select label="Environment" value={env} onValueChange={(v) => setEnv(String(v))}>
+          <SelectOption value="production">Production</SelectOption>
+          <SelectOption value="staging">Staging</SelectOption>
+          <SelectOption value="preview">Preview</SelectOption>
+        </Select>
+        <Switch
+          label="Only failed builds"
+          checked={failedOnly}
+          onChange={(e) => setFailedOnly(e.currentTarget.checked)}
+        />
+      </div>
+    </Popover>
+  );
+}
+TSX,
+                ],
+                'usage' => [
+                    'descKey' => 'components.popover.usage.desc',
+                    'code' => <<<'TSX'
+import { Button, Popover } from '@teknovate/vibeui';
+
+export function Example() {
+  return (
+    <Popover
+      title="Quick settings"
+      trigger={<Button variant="secondary">Open popover</Button>}
+    >
+      <p className="text-sm text-muted-foreground">
+        Update your workspace preferences without leaving the current page.
+      </p>
+    </Popover>
+  );
+}
+TSX,
+                ],
+                'sections' => [
+                    [
+                        'id' => 'placements',
+                        'titleKey' => 'components.popover.sections.placements.title',
+                        'descKey' => 'components.popover.sections.placements.desc',
+                        'demo' => 'popover-placements',
+                        'code' => <<<'TSX'
+import { Button, Popover } from '@teknovate/vibeui';
+
+export function PopoverPlacements() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Popover position="top" arrow title="Top Placement" trigger={<Button variant="secondary">Top + Arrow</Button>}>
+        <p className="text-xs leading-relaxed text-muted-foreground">Appears above the trigger.</p>
+      </Popover>
+      <Popover position="bottom" arrow title="Bottom Placement" trigger={<Button variant="secondary">Bottom + Arrow</Button>}>
+        <p className="text-xs leading-relaxed text-muted-foreground">Appears below the trigger.</p>
+      </Popover>
+      <Popover position="left" arrow title="Left Placement" trigger={<Button variant="secondary">Left + Arrow</Button>}>
+        <p className="text-xs leading-relaxed text-muted-foreground">Appears left of the trigger.</p>
+      </Popover>
+      <Popover position="right" arrow title="Right Placement" trigger={<Button variant="secondary">Right + Arrow</Button>}>
+        <p className="text-xs leading-relaxed text-muted-foreground">Appears right of the trigger.</p>
+      </Popover>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'hover-bare',
+                        'titleKey' => 'components.popover.sections.hover_bare.title',
+                        'descKey' => 'components.popover.sections.hover_bare.desc',
+                        'demo' => 'popover-hover-bare',
+                        'code' => <<<'TSX'
+import { Button, Popover } from '@teknovate/vibeui';
+
+export function PopoverHoverBare() {
+  return (
+    <Popover
+      hover
+      bare
+      position="bottom-start"
+      width="w-72"
+      trigger={<Button variant="ghost">@nadia (Hover me)</Button>}
+    >
+      <div className="p-4">
+        <p className="text-sm font-medium text-foreground">Nadia Putri</p>
+        <p className="text-xs text-muted-foreground">Staff Infrastructure Engineer</p>
+      </div>
+    </Popover>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'programmatic',
+                        'titleKey' => 'components.popover.sections.programmatic.title',
+                        'descKey' => 'components.popover.sections.programmatic.desc',
+                        'demo' => 'popover-programmatic',
+                        'code' => <<<'TSX'
+import {
+  Button, Popover,
+  openPopover, togglePopover, closePopover, closeAllPopovers,
+} from '@teknovate/vibeui';
+
+export function PopoverProgrammatic() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="secondary" onClick={() => openPopover('demo-prog-popover')}>Open</Button>
+      <Button variant="secondary" onClick={() => togglePopover('demo-prog-popover')}>Toggle</Button>
+      <Button variant="secondary" onClick={() => closePopover('demo-prog-popover')}>Close</Button>
+      <Button variant="secondary" onClick={() => closeAllPopovers()}>Close All</Button>
+
+      <Popover id="demo-prog-popover" title="Programmatic Popover" closeButton trigger={<Button variant="ghost">Target</Button>}>
+        <p className="text-xs text-muted-foreground">Controlled externally by ID.</p>
+      </Popover>
+    </div>
+  );
+}
+TSX,
+                    ],
+                ],
+                'props' => [
+                    ['id', 'string', 'React.useId()', 'components.popover.props.id'],
+                    ['title', 'ReactNode', '—', 'components.popover.props.title'],
+                    ['description', 'ReactNode', '—', 'components.popover.props.description'],
+                    ['trigger', 'ReactNode', 'required', 'components.popover.props.trigger'],
+                    ['footer', 'ReactNode', '—', 'components.popover.props.footer'],
+                    ['position', "'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' | 'top-end' | 'left' | 'right'", "'bottom'", 'components.popover.props.position'],
+                    ['width', 'string', "'w-72'", 'components.popover.props.width'],
+                    ['on', "'click' | 'hover'", "'click'", 'components.popover.props.on'],
+                    ['hover', 'boolean', 'false', 'components.popover.props.hover'],
+                    ['offset', 'number', '8', 'components.popover.props.offset'],
+                    ['arrow', 'boolean', 'false', 'components.popover.props.arrow'],
+                    ['closeButton', 'boolean', 'false', 'components.popover.props.closeButton'],
+                    ['closeOutside', 'boolean', 'true', 'components.popover.props.closeOutside'],
+                    ['closeOnEscape', 'boolean', 'true', 'components.popover.props.closeOnEscape'],
+                    ['bare', 'boolean', 'false', 'components.popover.props.bare'],
+                    ['open', 'boolean', '—', 'components.popover.props.open'],
+                    ['defaultOpen', 'boolean', 'false', 'components.popover.props.defaultOpen'],
+                    ['onOpenChange', '(open: boolean) => void', '—', 'components.popover.props.onOpenChange'],
+                    ['children', 'ReactNode', '—', 'components.popover.props.children'],
+                    ['className', 'string', '—', 'components.popover.props.className'],
+                    ['panelClassName', 'string', '—', 'components.popover.props.panelClassName'],
+                ],
+                'propGroups' => [
+                    [
+                        'id' => 'popover-helpers',
+                        'titleKey' => 'components.popover.propGroups.helpers.title',
+                        'descKey' => 'components.popover.propGroups.helpers.desc',
+                        'headersKey' => 'components.popover.propGroups.helpers.headers',
+                        'items' => [
+                            ['openPopover', '(id: string) => void', 'components.popover.propGroups.helpers.items.openPopover'],
+                            ['closePopover', '(id?: string) => void', 'components.popover.propGroups.helpers.items.closePopover'],
+                            ['togglePopover', '(id: string) => void', 'components.popover.propGroups.helpers.items.togglePopover'],
+                            ['closeAllPopovers', '() => void', 'components.popover.propGroups.helpers.items.closeAllPopovers'],
+                            ['usePopoverClose', '() => () => void', 'components.popover.propGroups.helpers.items.usePopoverClose'],
+                        ],
+                    ],
+                ],
+            ],
+
             'context' => [
                 'route' => 'docs.react.context.index',
                 'groupKey' => 'data_nav',

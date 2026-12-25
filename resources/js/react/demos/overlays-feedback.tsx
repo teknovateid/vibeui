@@ -32,8 +32,10 @@ import {
     ModalFooter,
     ModalHeader,
     ModalTitle,
+    Popover,
     Select,
     SelectOption,
+    Switch,
     Sheet,
     SheetContent,
     SheetDescription,
@@ -46,19 +48,24 @@ import {
     bindContextMenu,
     closeAllDropdowns,
     closeAllModals,
+    closeAllPopovers,
     closeAllSheets,
     closeContextMenu,
     closeDropdown,
     closeModal,
+    closePopover,
     closeSheet,
     openContextMenu,
     openDropdown,
     openModal,
+    openPopover,
     openSheet,
     toggleDropdown,
     toggleModal,
+    togglePopover,
     toggleSheet,
     useContextMenuData,
+    usePopoverClose,
     useVibeToast,
     type ModalAnimation,
     type ModalPosition,
@@ -1631,6 +1638,168 @@ export function ContextProgrammaticDemo() {
                     <ContextMenuItem>Export JSON</ContextMenuItem>
                 </ContextMenuContent>
             </ContextMenu>
+        </div>
+    );
+}
+
+function PopoverFooterActions() {
+    const close = usePopoverClose();
+    return (
+        <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={close}>Reset</Button>
+            <Button onClick={close}>Apply</Button>
+        </div>
+    );
+}
+
+export function PopoverOverviewDemo() {
+    const [env, setEnv] = React.useState('production');
+    const [failedOnly, setFailedOnly] = React.useState(false);
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Popover
+                id="react-filter-popover"
+                title="Filter deployments"
+                description="Narrow down results by environment and status."
+                width="w-80"
+                closeButton
+                trigger={
+                    <Button variant="secondary">
+                        Filters
+                    </Button>
+                }
+                footer={<PopoverFooterActions />}
+            >
+                <div className="space-y-4">
+                    <Select label="Environment" value={env} onValueChange={(v) => setEnv(String(v))}>
+                        <SelectOption value="production">Production</SelectOption>
+                        <SelectOption value="staging">Staging</SelectOption>
+                        <SelectOption value="preview">Preview</SelectOption>
+                    </Select>
+                    <Switch
+                        label="Only failed builds"
+                        checked={failedOnly}
+                        onChange={(e) => setFailedOnly(e.currentTarget.checked)}
+                    />
+                </div>
+            </Popover>
+        </div>
+    );
+}
+
+export function PopoverPlacementsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Popover
+                position="top"
+                arrow
+                title="Top Placement"
+                trigger={<Button variant="secondary">Top + Arrow</Button>}
+            >
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                    Appears above the trigger with a bottom-facing pointer arrow.
+                </p>
+            </Popover>
+            <Popover
+                position="bottom"
+                arrow
+                title="Bottom Placement"
+                trigger={<Button variant="secondary">Bottom + Arrow</Button>}
+            >
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                    Appears centered below the trigger.
+                </p>
+            </Popover>
+            <Popover
+                position="left"
+                arrow
+                title="Left Placement"
+                trigger={<Button variant="secondary">Left + Arrow</Button>}
+            >
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                    Appears to the left of the trigger.
+                </p>
+            </Popover>
+            <Popover
+                position="right"
+                arrow
+                title="Right Placement"
+                trigger={<Button variant="secondary">Right + Arrow</Button>}
+            >
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                    Appears to the right of the trigger.
+                </p>
+            </Popover>
+            <Popover
+                position="bottom-start"
+                title="Bottom Start"
+                trigger={<Button variant="secondary">Bottom Start</Button>}
+            >
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                    Aligns to the start edge of the trigger.
+                </p>
+            </Popover>
+            <Popover
+                position="bottom-end"
+                title="Bottom End"
+                trigger={<Button variant="secondary">Bottom End</Button>}
+            >
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                    Aligns to the end edge of the trigger.
+                </p>
+            </Popover>
+        </div>
+    );
+}
+
+export function PopoverHoverBareDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Popover
+                hover
+                bare
+                position="bottom-start"
+                width="w-72"
+                trigger={<Button variant="ghost">@nadia (Hover me)</Button>}
+            >
+                <div className="p-4">
+                    <div className="flex items-center gap-3">
+                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-foreground">
+                            NP
+                        </span>
+                        <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-foreground">Nadia Putri</p>
+                            <p className="truncate text-xs text-muted-foreground">Staff Infrastructure Engineer</p>
+                        </div>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                        Maintaining edge deployments, queue workers, and runtime observability across 3 regions.
+                    </p>
+                </div>
+            </Popover>
+        </div>
+    );
+}
+
+export function PopoverProgrammaticDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button variant="secondary" onClick={() => openPopover('demo-prog-popover')}>Open</Button>
+            <Button variant="secondary" onClick={() => togglePopover('demo-prog-popover')}>Toggle</Button>
+            <Button variant="secondary" onClick={() => closePopover('demo-prog-popover')}>Close</Button>
+            <Button variant="secondary" onClick={() => closeAllPopovers()}>Close All</Button>
+            <Popover
+                id="demo-prog-popover"
+                position="bottom"
+                title="Programmatic Popover"
+                closeButton
+                trigger={<Button variant="ghost">Target Popover</Button>}
+            >
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                    Controlled externally via openPopover(), togglePopover(), closePopover(), and closeAllPopovers().
+                </p>
+            </Popover>
         </div>
     );
 }

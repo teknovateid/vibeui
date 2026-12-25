@@ -201,6 +201,7 @@
                 'docs.react.modal.index' => 'modal',
                 'docs.react.sheet.index' => 'sheet',
                 'docs.react.dropdown.index' => 'dropdown',
+                'docs.react.popover.index' => 'popover',
                 'docs.react.context.index' => 'context',
                 'docs.react.alert.index' => 'alert',
                 'docs.react.toast.index' => 'toast',

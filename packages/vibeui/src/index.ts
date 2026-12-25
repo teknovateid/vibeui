@@ -436,6 +436,17 @@ export {
     type DropdownItemProps,
 } from './components/Dropdown';
 export {
+    Popover,
+    openPopover,
+    closePopover,
+    togglePopover,
+    closeAllPopovers,
+    usePopoverClose,
+    type PopoverProps,
+    type PopoverPosition,
+    type PopoverTriggerMode,
+} from './components/Popover';
+export {
     ContextMenu,
     ContextMenuTrigger,
     ContextMenuContent,
