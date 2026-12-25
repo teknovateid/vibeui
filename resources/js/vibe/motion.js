@@ -545,6 +545,11 @@ export function playMotion(target, keyframes, options = {}) {
                 // scale/rotate/y presets do not compose stale off-screen translations.
                 resetMotionVisualElement(el);
             }
+            const initialOpacity = hasOpacityKeyframe && Array.isArray(keyframes.opacity) ? keyframes.opacity[0] : undefined;
+            if (initialOpacity !== null && initialOpacity !== undefined && el.style) {
+                // Motion resolves DOM keyframes asynchronously via rAF; prime initial opacity now to prevent a Frame-0 flash.
+                el.style.opacity = String(initialOpacity);
+            }
             let stopped = false;
             const ctrl = safeAnimate(el, keyframes, animOpts);
             if (!ctrl) return null;

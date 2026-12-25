@@ -669,6 +669,14 @@ test('vibeui package builds self-contained dist entrypoints and CLI copies compl
         ->and(File::isDirectory(base_path('packages/vibeui/src/components/__tests__')))->toBeFalse()
         ->and(File::get(base_path('packages/vibeui/src/lib/motion.ts')))->not->toContain('../../vibe/motion.js');
 
+    foreach (['sidebar.css', 'sidebar-classic.css', 'topbar.css'] as $layoutCss) {
+        $bundledLayoutCss = base_path('packages/vibeui/styles/layouts/'.$layoutCss);
+        expect(File::exists($bundledLayoutCss))->toBeTrue("Missing bundled layout CSS: {$layoutCss}")
+            ->and(File::get($bundledLayoutCss))
+            ->not->toContain('@reference')
+            ->toContain('max-width: var(--container-7xl, 80rem);');
+    }
+
     $tempRoot = sys_get_temp_dir().'/vibeui-cli-check-'.uniqid('', true);
 
     try {
@@ -708,6 +716,7 @@ test('vibeui package builds self-contained dist entrypoints and CLI copies compl
         ]);
         expect($layoutRes->successful())->toBeTrue($layoutRes->errorOutput()."\n".$layoutRes->output())
             ->and(File::exists($tempRoot.'/src/layouts/AdminLayout.tsx'))->toBeTrue()
+            ->and(File::get($tempRoot.'/src/layouts/AdminLayout.tsx'))->toContain('{content ?? item.label}')
             ->and(File::exists($tempRoot.'/src/pages/admin/Index.tsx'))->toBeTrue();
 
         $pageRes = Process::path($tempRoot)->run([
@@ -789,6 +798,9 @@ test('vibe CLI scaffolds non-Laravel Next.js App Router projects cleanly without
         ]);
         expect($initRes->successful())->toBeTrue($initRes->errorOutput()."\n".$initRes->output())
             ->and(File::exists($tempRoot.'/app/vibe/index.css'))->toBeTrue()
+            ->and(File::exists($tempRoot.'/app/vibe/layouts/sidebar.css'))->toBeTrue()
+            ->and(File::exists($tempRoot.'/app/vibe/layouts/sidebar-classic.css'))->toBeTrue()
+            ->and(File::exists($tempRoot.'/app/vibe/layouts/topbar.css'))->toBeTrue()
             ->and(File::isDirectory($tempRoot.'/resources'))->toBeFalse();
 
         $layoutRes = Process::path($tempRoot)->run([

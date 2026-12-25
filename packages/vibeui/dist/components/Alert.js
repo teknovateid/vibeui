@@ -7,7 +7,7 @@ import { CardAlert } from "./Card.js";
 import { playAudioFeedback, preloadAudioFeedback, resolveAudioFeedback } from "../lib/sound-engine.js";
 import { getVibeConfig } from "../config.js";
 import { VibeMotion } from "../lib/motion-engine.js";
-import { canAnimateElement, playManagedMotion, presetManagedMotion } from "../lib/motion.js";
+import { canAnimateElement, hasWaapiSupport, playManagedMotion, presetManagedMotion } from "../lib/motion.js";
 import * as React$1 from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 //#region src/components/Alert.tsx
@@ -441,6 +441,8 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 	const isNonBlockingOpen = isOpen && !displayBlocking;
 	const dismissible = displayAlert?.dismissible ?? true;
 	const escapeDismissible = displayType === "confirm" ? true : dismissible;
+	const effectiveAlertAnim = displayAlert?.animation ?? animation;
+	const shouldWaapiEntry = Boolean(effectiveAlertAnim && effectiveAlertAnim !== "none" && effectiveAlertAnim !== "pulse" && canAnimateElement(effectiveAlertAnim) && hasWaapiSupport());
 	const { dialogRef, popping, entranceSettled, dialogEventProps } = useDialogController({
 		open: isModalOpen,
 		onOpenChange: (nextOpen) => {
@@ -448,8 +450,9 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 		},
 		dismissible,
 		escapeDismissible,
+		shouldUseManagedMotion: shouldWaapiEntry || !effectiveAlertAnim || effectiveAlertAnim === "none",
 		onPop: (dialog) => {
-			if (!canAnimateElement(displayAlert?.animation ?? animation)) return;
+			if (!canAnimateElement(effectiveAlertAnim)) return;
 			playManagedMotion(dialog, { scale: [
 				1,
 				1.028,
@@ -457,12 +460,13 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 				1
 			] }, {
 				duration: .28,
-				ease: "outExpo"
+				ease: "outExpo",
+				keepManagedClass: true
 			});
 		}
 	});
 	const [cardEntranceSettled, setCardEntranceSettled] = React$1.useState(false);
-	React$1.useEffect(() => {
+	React$1.useLayoutEffect(() => {
 		setCardEntranceSettled(false);
 	}, [activeQueueId]);
 	React$1.useEffect(() => {
@@ -524,11 +528,13 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 	const isStretch = isCol || isRow || !displayAlert?.buttonLayout && effectiveAlign === "center";
 	const closeHasTransparent = Boolean(resolvedCloseBtn?.className?.includes("bg-transparent"));
 	const resolvedConfirmVariant = resolvedConfirmBtn?.variant ?? (confirmIsDestructive ? "destructive" : "primary");
-	const showBlockingCardAnimation = !isNonBlockingOpen && !popping && Boolean(animClass) && (displayAlert?.animation === "pulse" || !entranceSettled && !cardEntranceSettled);
-	const effectiveAlertAnim = displayAlert?.animation ?? animation;
+	const showBlockingCardAnimation = !isNonBlockingOpen && !popping && Boolean(animClass) && (effectiveAlertAnim === "pulse" || !shouldWaapiEntry && !entranceSettled && !cardEntranceSettled);
 	React$1.useLayoutEffect(() => {
-		if (!current) return;
 		const target = cardMotionRef.current;
+		if (!current || !shouldWaapiEntry) {
+			target?.classList.remove("vibe-motion-managed");
+			return;
+		}
 		if (!target || !canAnimateElement(effectiveAlertAnim)) return;
 		const isAlertDanger = current.type === "error" || current.type === "danger" || current.type === "destructive" || current.type === "confirm";
 		if (effectiveAlertAnim === "auto" || effectiveAlertAnim === true) {
@@ -546,6 +552,7 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 			}, {
 				duration: .42,
 				ease: "outExpo",
+				keepManagedClass: true,
 				onSettled: () => setCardEntranceSettled(true)
 			}) : playManagedMotion(target, {
 				opacity: [.001, 1],
@@ -553,6 +560,7 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 				y: [8, 0]
 			}, {
 				...VibeMotion.SPRING.popover,
+				keepManagedClass: true,
 				onSettled: () => setCardEntranceSettled(true)
 			});
 			return () => ctrl?.stop?.();
@@ -564,15 +572,23 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 			}, {
 				duration: .24,
 				ease: "outExpo",
+				keepManagedClass: true,
 				onSettled: () => setCardEntranceSettled(true)
 			});
 			return () => ctrl?.stop?.();
 		}
 		if (effectiveAlertAnim && effectiveAlertAnim !== "pulse") {
-			const ctrl = presetManagedMotion(effectiveAlertAnim === "pop" ? "popIn" : effectiveAlertAnim, target, { onSettled: () => setCardEntranceSettled(true) });
+			const ctrl = presetManagedMotion(effectiveAlertAnim === "pop" ? "popIn" : effectiveAlertAnim, target, {
+				keepManagedClass: true,
+				onSettled: () => setCardEntranceSettled(true)
+			});
 			return () => ctrl?.stop?.();
 		}
-	}, [current?.queueId, effectiveAlertAnim]);
+	}, [
+		current?.queueId,
+		effectiveAlertAnim,
+		shouldWaapiEntry
+	]);
 	const alertCard = /* @__PURE__ */ jsxs("div", {
 		ref: cardMotionRef,
 		onAnimationEnd: (event) => {
@@ -667,7 +683,7 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 				},
 				closedby: dismissible ? "any" : escapeDismissible ? "closerequest" : "none",
 				...dialogEventProps,
-				className: cn("vibe-modal relative w-[calc(100%-2rem)] max-w-88 sm:max-w-md bg-transparent border-0 p-0 shadow-none select-none open:flex flex-col overflow-visible focus:outline-none focus-visible:outline-none", resolveBackdropClasses(displayBlur, displayBlocking), ALERT_DIALOG_POSITIONS[effectivePosition] ?? ALERT_DIALOG_POSITIONS.center, popping && "animate-vibe-dismiss-pop"),
+				className: cn("vibe-modal relative w-[calc(100%-2rem)] max-w-88 sm:max-w-md bg-transparent border-0 p-0 shadow-none select-none open:flex flex-col overflow-visible focus:outline-none focus-visible:outline-none", resolveBackdropClasses(displayBlur, displayBlocking), ALERT_DIALOG_POSITIONS[effectivePosition] ?? ALERT_DIALOG_POSITIONS.center, popping && (!canAnimateElement(effectiveAlertAnim) || !hasWaapiSupport()) && "animate-vibe-dismiss-pop"),
 				children: displayBlocking ? alertCard : null
 			}),
 			isNonBlockingOpen ? /* @__PURE__ */ jsx("div", {
@@ -684,7 +700,7 @@ function AlertProvider({ position = getVibeConfig().alert.position, align = "cen
 				},
 				className: cn("fixed inset-0 z-100 m-0 w-auto h-auto max-w-none max-h-none bg-transparent border-0 p-0 flex pointer-events-none", NON_BLOCKING_POSITIONS[effectivePosition] ?? NON_BLOCKING_POSITIONS["top-right"]),
 				children: /* @__PURE__ */ jsx("div", {
-					className: cn("w-[calc(100%-2rem)] max-w-88 sm:max-w-md pointer-events-auto", nonBlockingAnimClass),
+					className: cn("w-[calc(100%-2rem)] max-w-88 sm:max-w-md pointer-events-auto", !shouldWaapiEntry && nonBlockingAnimClass),
 					children: alertCard
 				})
 			}) : null

@@ -58,7 +58,7 @@ export interface SidebarLayoutProps {
         toggleTheme?: string;
         resizeSidebar?: string;
     };
-    renderLink?: (item: VibeNavItem, className: string) => React.ReactNode;
+    renderLink?: (item: VibeNavItem, className: string, content?: React.ReactNode) => React.ReactNode;
     className?: string;
     headerClassName?: string;
     mainClassName?: string;

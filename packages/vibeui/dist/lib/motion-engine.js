@@ -579,6 +579,8 @@ function playMotion(target, keyframes, options = {}) {
 	return wrapControlGroup(elements.map((el) => {
 		activeElementAnimations.get(el)?.stop?.();
 		if (!keepTransform) resetMotionVisualElement(el);
+		const initialOpacity = hasOpacityKeyframe && Array.isArray(keyframes.opacity) ? keyframes.opacity[0] : void 0;
+		if (initialOpacity !== null && initialOpacity !== void 0 && el.style) el.style.opacity = String(initialOpacity);
 		let stopped = false;
 		const ctrl = safeAnimate(el, keyframes, animOpts);
 		if (!ctrl) return null;

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Blade;
+use Livewire\Attributes\Renderless;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Teknovate\VibeUi\DataTable\VibeDataTableComponent;
 
@@ -59,6 +60,7 @@ class DemoActionsTable extends VibeDataTableComponent
     }
 
     
+    #[Renderless]
     public function edit(string $id): void
     {
         $this->dispatch('alert', [
@@ -68,6 +70,7 @@ class DemoActionsTable extends VibeDataTableComponent
         ]);
     }
 
+    #[Renderless]
     public function delete(string $id): void
     {
         $this->dispatch('toast', [

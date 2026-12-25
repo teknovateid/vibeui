@@ -6,7 +6,7 @@ import { usePageMotion } from "../lib/motion.js";
 import { Sheet } from "../components/Sheet.js";
 import { Nav, NavGroup, NavItem, NavLabel } from "../components/Nav.js";
 import * as React$1 from "react";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 //#region src/layouts/TopbarLayout.tsx
 function hasActiveBranch(item) {
 	if (item.active) return true;
@@ -97,15 +97,17 @@ var TopbarLayout = React$1.forwardRef(function TopbarLayout({ brand, brandHref, 
 			document.removeEventListener("keydown", onKeyDown);
 		};
 	}, [openDropdownKey]);
-	const drawLink = renderLink ?? ((item, linkClass) => /* @__PURE__ */ jsxs("a", {
+	const renderDefaultLinkContent = (item) => /* @__PURE__ */ jsxs(Fragment, { children: [item.icon ? /* @__PURE__ */ jsx("span", {
+		className: "size-4 shrink-0 inline-flex items-center justify-center",
+		children: item.icon
+	}) : null, /* @__PURE__ */ jsx("span", { children: item.label })] });
+	const drawLink = (item, linkClass) => renderLink ? renderLink(item, linkClass, renderDefaultLinkContent(item)) : /* @__PURE__ */ jsx("a", {
 		href: item.href,
 		"aria-current": item.active ? "page" : void 0,
 		className: linkClass,
-		children: [item.icon ? /* @__PURE__ */ jsx("span", {
-			className: "size-4 shrink-0 inline-flex items-center justify-center",
-			children: item.icon
-		}) : null, /* @__PURE__ */ jsx("span", { children: item.label })]
-	}));
+		children: renderDefaultLinkContent(item)
+	});
+	const adaptRenderLink = (item) => renderLink ? ({ className: itemClass, children: itemContent }) => renderLink(item, itemClass, itemContent) : void 0;
 	const brandNode = brandHref ? /* @__PURE__ */ jsx("a", {
 		href: brandHref,
 		className: "inline-flex items-center gap-2 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -327,7 +329,7 @@ var TopbarLayout = React$1.forwardRef(function TopbarLayout({ brand, brandHref, 
 										active: child.active,
 										icon: child.icon,
 										badge: child.badge,
-										renderLink: renderLink ? ({ className: itemClass }) => renderLink(child, itemClass) : void 0,
+										renderLink: adaptRenderLink(child),
 										children: child.label
 									}, child.id ?? child.href))
 								}, item.id ?? item.href) : /* @__PURE__ */ jsx(NavItem, {
@@ -335,7 +337,7 @@ var TopbarLayout = React$1.forwardRef(function TopbarLayout({ brand, brandHref, 
 									active: item.active,
 									icon: item.icon,
 									badge: item.badge,
-									renderLink: renderLink ? ({ className: itemClass }) => renderLink(item, itemClass) : void 0,
+									renderLink: adaptRenderLink(item),
 									children: item.label
 								}, item.id ?? item.href))
 							}) : group.items.map((item) => /* @__PURE__ */ jsx(NavItem, {
@@ -343,7 +345,7 @@ var TopbarLayout = React$1.forwardRef(function TopbarLayout({ brand, brandHref, 
 								active: item.active,
 								icon: item.icon,
 								badge: item.badge,
-								renderLink: renderLink ? ({ className: itemClass }) => renderLink(item, itemClass) : void 0,
+								renderLink: adaptRenderLink(item),
 								children: item.label
 							}, item.id ?? item.href)) }, group.label ?? gi)) : flattenedItems.map((item) => item.children && item.children.length > 0 ? /* @__PURE__ */ jsx(NavGroup, {
 								title: item.label,
@@ -354,7 +356,7 @@ var TopbarLayout = React$1.forwardRef(function TopbarLayout({ brand, brandHref, 
 									active: child.active,
 									icon: child.icon,
 									badge: child.badge,
-									renderLink: renderLink ? ({ className: itemClass }) => renderLink(child, itemClass) : void 0,
+									renderLink: adaptRenderLink(child),
 									children: child.label
 								}, child.id ?? child.href))
 							}, item.id ?? item.href) : /* @__PURE__ */ jsx(NavItem, {
@@ -362,7 +364,7 @@ var TopbarLayout = React$1.forwardRef(function TopbarLayout({ brand, brandHref, 
 								active: item.active,
 								icon: item.icon,
 								badge: item.badge,
-								renderLink: renderLink ? ({ className: itemClass }) => renderLink(item, itemClass) : void 0,
+								renderLink: adaptRenderLink(item),
 								children: item.label
 							}, item.id ?? item.href))
 						})

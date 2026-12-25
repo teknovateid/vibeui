@@ -99,7 +99,7 @@ var SidebarClassicLayout = React$1.forwardRef(function SidebarClassicLayout({ sh
 	const desktopWidth = isHiddenDesktop ? 0 : effectiveMinified ? minifiedSize : width;
 	const mainMotionRef = React$1.useRef(null);
 	usePageMotion(mainMotionRef);
-	const adaptRenderLink = (item) => renderLink ? ({ className: linkCls }) => renderLink(item, linkCls) : void 0;
+	const adaptRenderLink = (item) => renderLink ? ({ className: linkCls, children: linkChildren }) => renderLink(item, linkCls, linkChildren) : void 0;
 	const renderNavTree = (mini) => {
 		const tree = sidebarContent ? sidebarContent : /* @__PURE__ */ jsxs(Nav, {
 			variant: navVariant,

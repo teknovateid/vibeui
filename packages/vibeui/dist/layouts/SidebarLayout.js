@@ -160,7 +160,7 @@ var SidebarLayout = React$1.forwardRef(function SidebarLayout({ brand, brandMini
 		onCollapsedChange: (nextCollapsed) => setCollapsedState(nextCollapsed),
 		desktopOnly: true
 	});
-	const adaptRenderLink = (item) => renderLink ? ({ className: linkCls }) => renderLink(item, linkCls) : void 0;
+	const adaptRenderLink = (item) => renderLink ? ({ className: linkCls, children: linkChildren }) => renderLink(item, linkCls, linkChildren) : void 0;
 	const renderNavTree = (minified) => /* @__PURE__ */ jsx(SidebarMinifiedContext.Provider, {
 		value: minified,
 		children: /* @__PURE__ */ jsxs("div", {

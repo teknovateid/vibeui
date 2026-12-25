@@ -440,6 +440,18 @@ function runInit(stylesDir, destDir, publicDir, force, cwd) {
         fs.writeFileSync(to, rewritten);
         console.log(`write  ${path.relative(cwd, to)}`);
     }
+    const stylesLayoutsDir = path.join(stylesRoot, 'layouts');
+    if (fs.existsSync(stylesLayoutsDir)) {
+        for (const layoutCss of fs.readdirSync(stylesLayoutsDir)) {
+            if (!layoutCss.endsWith('.css')) continue;
+            copyIfNeeded(
+                path.join(stylesLayoutsDir, layoutCss),
+                path.join(stylesDir, 'layouts', layoutCss),
+                force,
+                cwd,
+            );
+        }
+    }
     copySoundsIfAvailable(publicDir, force, cwd);
     console.log('\nNext: import Vibe tokens in resources/css/app.css (or src/index.css):\n  @import "./vibe/index.css";');
 }
@@ -568,6 +580,7 @@ function buildLayoutTemplate(layoutName, style, router) {
     const slug = toSlug(layoutName);
     const pascal = toPascal(slug);
     const title = toTitle(slug);
+    const initial = title.charAt(0).toUpperCase() || 'V';
     const layoutCompName = `${pascal}Layout`;
 
     const componentName =
@@ -577,11 +590,15 @@ function buildLayoutTemplate(layoutName, style, router) {
               ? 'SidebarClassicLayout'
               : 'SidebarLayout';
 
+    const brandMiniMarkup = `<span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">${initial}</span>`;
+    const brandMarkup = `<div className="flex items-center gap-2.5 min-w-0">\n        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">${initial}</span>\n        <span className="font-bold text-base tracking-tight text-foreground truncate">${title}</span>\n      </div>`;
+    const overviewIcon = `<svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" /></svg>`;
+
     if (router === 'nextjs') {
         const nextLayoutProps =
             style === 'topbar'
-                ? `sticky\n      brand={<span className="font-bold text-base tracking-tight">${title}</span>}\n      groups={groups}`
-                : `${style === 'sidebar-classic' ? 'shell="flush"\n      navVariant="line"' : 'shell="inset"'}\n      collapsible\n      behavior="minify"\n      persist\n      sidebarId="${slug}-sidebar"\n      brand={<span className="font-bold text-base tracking-tight">${title}</span>}\n      groups={groups}\n      headerStart={<span className="text-sm font-semibold text-foreground truncate">${title}</span>}`;
+                ? `sticky\n      brand={${brandMarkup}}\n      groups={groups}`
+                : `${style === 'sidebar-classic' ? 'shell="flush"\n      navVariant="line"' : 'shell="inset"'}\n      collapsible\n      behavior="minify"\n      persist\n      sidebarId="${slug}-sidebar"\n      brand={${brandMarkup}}\n      brandMini={${brandMiniMarkup}}\n      groups={groups}\n      headerStart={<span className="text-sm font-semibold text-foreground truncate">${title}</span>}\n      sidebarFooter={<div className="px-4 minified:hidden text-xs text-muted-foreground">${title} Workspace</div>}`;
 
         return `'use client';
 
@@ -596,7 +613,7 @@ export default function ${layoutCompName}({ children }: { children: React.ReactN
     {
       label: '${title}',
       items: [
-        { label: 'Overview', href: '/${slug}', active: currentPath === '/${slug}' },
+        { label: 'Overview', href: '/${slug}', active: currentPath === '/${slug}', icon: ${overviewIcon} },
         // vibe:nav-items
       ],
     },
@@ -605,9 +622,9 @@ export default function ${layoutCompName}({ children }: { children: React.ReactN
   return (
     <${componentName}
       ${nextLayoutProps}
-      renderLink={(item, className) => (
+      renderLink={(item, className, content) => (
         <Link href={item.href} aria-current={item.active ? 'page' : undefined} className={className}>
-          {item.label}
+          {content ?? item.label}
         </Link>
       )}
     >
@@ -627,15 +644,15 @@ export default function ${layoutCompName}({ children }: { children: React.ReactN
 
     const renderLinkProp =
         router === 'inertia'
-            ? `\n      renderLink={(item, className) => (\n        <Link href={item.href} aria-current={item.active ? 'page' : undefined} className={className}>\n          {item.label}\n        </Link>\n      )}`
+            ? `\n      renderLink={(item, className, content) => (\n        <Link href={item.href} aria-current={item.active ? 'page' : undefined} className={className}>\n          {content ?? item.label}\n        </Link>\n      )}`
             : router === 'react-router'
-              ? `\n      renderLink={(item, className) => (\n        <Link to={item.href} aria-current={item.active ? 'page' : undefined} className={className}>\n          {item.label}\n        </Link>\n      )}`
+              ? `\n      renderLink={(item, className, content) => (\n        <Link to={item.href} aria-current={item.active ? 'page' : undefined} className={className}>\n          {content ?? item.label}\n        </Link>\n      )}`
               : '';
 
     const layoutProps =
         style === 'topbar'
-            ? `sticky\n      brand={<span className="font-bold text-base tracking-tight">${title}</span>}\n      groups={groups}\n      headerStart={headerStart}\n      actions={headerActions}`
-            : `${style === 'sidebar-classic' ? 'shell="flush"\n      navVariant="line"' : 'shell="inset"'}\n      collapsible\n      behavior="minify"\n      persist\n      sidebarId="${slug}-sidebar"\n      brand={<span className="font-bold text-base tracking-tight">${title}</span>}\n      groups={groups}\n      headerStart={headerStart ?? <span className="text-sm font-semibold text-foreground truncate">{title}</span>}\n      headerActions={headerActions}`;
+            ? `sticky\n      brand={${brandMarkup}}\n      groups={groups}\n      headerStart={headerStart}\n      actions={headerActions}`
+            : `${style === 'sidebar-classic' ? 'shell="flush"\n      navVariant="line"' : 'shell="inset"'}\n      collapsible\n      behavior="minify"\n      persist\n      sidebarId="${slug}-sidebar"\n      brand={${brandMarkup}}\n      brandMini={${brandMiniMarkup}}\n      groups={groups}\n      headerStart={headerStart ?? <span className="text-sm font-semibold text-foreground truncate">${title}</span>}\n      headerActions={headerActions}\n      sidebarFooter={<div className="px-4 minified:hidden text-xs text-muted-foreground">${title} Workspace</div>}`;
 
     return `import * as React from 'react';
 import { ${componentName}, type VibeNavGroup } from '@teknovate/vibeui';
@@ -659,7 +676,7 @@ export function ${layoutCompName}({
     {
       label: '${title}',
       items: [
-        { label: 'Overview', href: '/${slug}', active: currentPath === '/${slug}' },
+        { label: 'Overview', href: '/${slug}', active: currentPath === '/${slug}', icon: ${overviewIcon} },
         // vibe:nav-items
       ],
     },

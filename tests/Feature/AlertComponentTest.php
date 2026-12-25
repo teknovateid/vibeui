@@ -167,5 +167,24 @@ test('vibeConfirmDelete uses pop animation and popAlert clears entrance animatio
         ->toContain("if (alert.isPopping) return '';");
 });
 
+test('blade alert uses single-source WAAPI motion without flicker and avoids GPU filter blur on halo', function () {
+    $html = Blade::render('<vibe:alert />');
+
+    expect($html)
+        ->toContain('wire:ignore class="vibe-alert-root')
+        ->toContain('shouldUseWaapiEntry(alert)')
+        ->toContain('if (this.shouldUseWaapiEntry(alert)) return \'\';')
+        ->toContain('runEntryMotion($el, alert); $nextTick(')
+        ->toContain("halo?.classList?.contains('vibe-alert-ambient-halo')")
+        ->toContain('transition-opacity ease-out duration-200')
+        ->not->toContain('vibe-alert-backdrop fixed inset-0 bg-black/40 pointer-events-auto transition-all duration-300');
+
+    $css = file_get_contents(resource_path('css/vibe/vibe.css'));
+    preg_match('/\.vibe-alert-ambient-halo\s*\{[^}]*\}/s', $css, $haloMatch);
+    expect($haloMatch[0] ?? '')
+        ->toContain('contain: strict;')
+        ->not->toContain('filter: blur(18px)');
+});
+
 
 

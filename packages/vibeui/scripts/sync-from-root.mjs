@@ -92,7 +92,13 @@ for (const cssFile of ['vibe.css', 'app.css', 'custom-variant.css', 'dialog-top-
 for (const layoutCss of ['sidebar.css', 'sidebar-classic.css', 'topbar.css']) {
     const srcLayoutCss = path.join(repoRoot, 'resources', 'css', 'vibe', 'layouts', layoutCss);
     if (fs.existsSync(srcLayoutCss)) {
-        fs.copyFileSync(srcLayoutCss, path.join(stylesTarget, 'layouts', layoutCss));
+        // Strip @reference and @apply so importing layouts/*.css inside styles/index.css never turns Tailwind's @layer theme reference-only
+        const rewrittenLayoutCss = fs
+            .readFileSync(srcLayoutCss, 'utf-8')
+            .replace(/^@reference\s+[^;]+;\r?\n?/gm, '')
+            .replace(/^\s+/, '')
+            .replaceAll('@apply max-w-7xl;', 'max-width: var(--container-7xl, 80rem);');
+        fs.writeFileSync(path.join(stylesTarget, 'layouts', layoutCss), rewrittenLayoutCss, 'utf-8');
     }
 }
 

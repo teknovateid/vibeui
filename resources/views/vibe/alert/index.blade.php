@@ -184,11 +184,24 @@
         return '{{ __('vibe/alert.notice') }}';
     },
 
+    shouldUseWaapiEntry(alert) {
+        let anim = alert?.animation !== undefined ? alert.animation : this.globalAnimation;
+        if (!anim || anim === 'none' || anim === 'false' || anim === 'pulse') return false;
+        return Boolean(
+            typeof window !== 'undefined' &&
+            window.VibeMotion &&
+            !window.VibeMotion.isReducedMotion() &&
+            typeof Element !== 'undefined' &&
+            typeof Element.prototype?.animate === 'function'
+        );
+    },
+
     getAnimationClass(alert) {
         if (alert.isPopping) return '';
         let anim = alert.animation !== undefined ? alert.animation : this.globalAnimation;
         if (!anim || anim === 'none' || anim === 'false') return '';
         if (anim === 'pulse') return 'animate-vibe-pulse';
+        if (this.shouldUseWaapiEntry(alert)) return '';
         if (!alert.isEntering) return '';
         if (anim === true || anim === 'auto' || anim === 'fade-up') {
             return 'animate-vibe-fade-up';
@@ -200,24 +213,36 @@
     },
 
     runEntryMotion(el, alert) {
-        if (!el || !window.VibeMotion || window.VibeMotion.isReducedMotion()) return;
+        if (!el || !this.shouldUseWaapiEntry(alert)) return;
         let anim = alert.animation !== undefined ? alert.animation : this.globalAnimation;
-        if (!anim || anim === 'none' || anim === 'false') return;
         const type = alert?.type || 'info';
         const isDanger = type === 'danger' || type === 'error' || type === 'destructive' || type === 'confirm';
+        el.classList.add('vibe-motion-managed');
+        const halo = el.previousElementSibling;
+        if (halo?.classList?.contains('vibe-alert-ambient-halo') && anim !== 'shake' && anim !== 'wiggle' && anim !== 'wobble') {
+            window.VibeMotion.play(halo, { opacity: [0.001, 1] }, { duration: 0.28, ease: window.VibeMotion.EASE.outExpo });
+        }
+        let ctrl = null;
         if (anim === true || anim === 'auto') {
             if (isDanger) {
-                window.VibeMotion.play(el, { opacity: [0, 1], scale: [0.94, 1], x: [0, -5, 5, -3, 3, 0] }, { duration: 0.36, ease: window.VibeMotion.EASE.outQuart });
+                ctrl = window.VibeMotion.play(el, { opacity: [0.001, 1], scale: [0.94, 1], x: [0, -5, 5, -3, 3, 0] }, { duration: 0.36, ease: window.VibeMotion.EASE.outQuart });
             } else {
-                window.VibeMotion.play(el, { opacity: [0, 1], scale: [0.94, 1], y: [8, 0] }, { ...window.VibeMotion.SPRING.snappy });
+                ctrl = window.VibeMotion.play(el, { opacity: [0.001, 1], scale: [0.94, 1], y: [8, 0] }, { ...window.VibeMotion.SPRING.snappy });
             }
-            return;
+        } else if (anim === 'fade-up') {
+            ctrl = window.VibeMotion.play(el, { opacity: [0.001, 1], scale: [0.96, 1], y: [10, 0] }, { ...window.VibeMotion.SPRING.snappy });
+        } else {
+            ctrl = window.VibeMotion.preset(anim === 'bounce' ? 'pop' : anim, el);
         }
-        if (anim === 'fade-up') {
-            window.VibeMotion.play(el, { opacity: [0, 1], scale: [0.96, 1], y: [10, 0] }, { ...window.VibeMotion.SPRING.snappy });
-            return;
+        if (ctrl?.finished) {
+            Promise.resolve(ctrl.finished).catch(() => {}).finally(() => {
+                alert.isEntering = false;
+                if (alert._enterTimer) {
+                    clearTimeout(alert._enterTimer);
+                    alert._enterTimer = null;
+                }
+            });
         }
-        window.VibeMotion.preset(anim === 'bounce' ? 'pop' : anim, el);
     },
 
     popAlert(alert) {
@@ -233,9 +258,13 @@
                 clearTimeout(el._vibeDismissPopTimer);
             }
             el.classList.remove('animate-vibe-dismiss-pop', 'animate-vibe-shake', 'animate-vibe-pop', 'animate-vibe-bounce', 'animate-vibe-wobble', 'animate-vibe-fade-up');
-            void el.offsetWidth;
-            el.classList.add('animate-vibe-dismiss-pop');
-            if (window.VibeMotion && !window.VibeMotion.isReducedMotion()) {
+            const useWaapiPop = Boolean(
+                window.VibeMotion &&
+                !window.VibeMotion.isReducedMotion() &&
+                typeof Element !== 'undefined' &&
+                typeof Element.prototype?.animate === 'function'
+            );
+            if (useWaapiPop) {
                 const type = alert?.type || 'info';
                 const isDanger = type === 'danger' || type === 'error' || type === 'destructive';
                 window.VibeMotion.play(
@@ -243,6 +272,9 @@
                     isDanger ? { scale: [1, 1.02, 0.99, 1], x: [0, -5, 5, -3, 3, 0] } : { scale: [1, 1.03, 0.99, 1] },
                     { duration: 0.28, ease: window.VibeMotion.EASE.outQuart },
                 );
+            } else {
+                void el.offsetWidth;
+                el.classList.add('animate-vibe-dismiss-pop');
             }
             el._vibeDismissPopTimer = setTimeout(() => {
                 el.classList.remove('animate-vibe-dismiss-pop');
@@ -323,7 +355,7 @@
             reactiveItem.isEntering = false;
             reactiveItem._enterTimer = null;
         }, 750);
-        setTimeout(() => { reactiveItem.ready = true; }, 120);
+        setTimeout(() => { reactiveItem.ready = true; }, 80);
 
         if (this.shouldPersist(reactiveItem) && !reactiveItem.fromStorage) {
             this.saveToStorage(reactiveItem, 'open');
@@ -580,7 +612,7 @@
             queuedConfirmAlerts = queuedConfirmAlerts.filter(a => a.id !== t);
             remove(t);
         }
-    " class="vibe-alert-root fixed inset-0 z-100 flex pointer-events-none" id="vibe-alert-container" :class="getPositionClasses()">
+    " wire:ignore class="vibe-alert-root fixed inset-0 z-100 flex pointer-events-none" id="vibe-alert-container" :class="getPositionClasses()">
     @php
         $sessionAlerts = [];
         if (session()->has('alert_success')) {
@@ -613,14 +645,14 @@
     @endif
 
     <!-- Backdrop -->
-    <div x-show="hasBackdrop()" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="vibe-alert-backdrop fixed inset-0 bg-black/40 pointer-events-auto transition-all duration-300" :class="getBackdropBlurClass()" @click="closeOutsideAlerts()" style="display: none; z-index: -1;"></div>
+    <div x-show="hasBackdrop()" x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="vibe-alert-backdrop fixed inset-0 bg-black/40 pointer-events-auto transition-opacity duration-200" :class="getBackdropBlurClass()" @click="closeOutsideAlerts()" style="display: none; z-index: -1;"></div>
 
 
     <div class="w-full max-w-88 sm:max-w-md flex flex-col gap-4 pointer-events-none">
         <template x-for="alert in alerts" :key="alert.id">
-            <div class="relative w-full isolate pointer-events-none" :class="['pos-' + (alert.position || globalPosition)]" x-transition:enter="transition-all ease-out duration-300" x-transition:enter-start="vibe-alert-start" x-transition:enter-end="opacity-100 transform-none" x-transition:leave="transition-all ease-in duration-200" x-transition:leave-start="opacity-100 transform-none" x-transition:leave-end="vibe-alert-start">
+            <div class="relative w-full isolate pointer-events-none" :class="['pos-' + (alert.position || globalPosition)]">
                 <div aria-hidden="true" x-show="isCenterAmbient(alert)" class="vibe-alert-ambient-halo pointer-events-none" :class="'vibe-alert-' + normalizeAlertType(alert)"></div>
-                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" x-bind:aria-modal="alert.blocking === false ? 'false' : 'true'" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="$nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); runEntryMotion($el, alert); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-dismiss-pop' && alert.isPopping)) { if (alert._enterTimer) { clearTimeout(alert._enterTimer); alert._enterTimer = null; } alert.isEntering = false; }" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @focusin="pauseTimer(alert)" @focusout="if (!$el.contains($event.relatedTarget)) resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { handleClose(alert); } else { popAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
+                <div :id="'vibe-alert-' + alert.id" role="alertdialog" aria-modal="true" x-bind:aria-modal="alert.blocking === false ? 'false' : 'true'" tabindex="-1" :aria-labelledby="'vibe-alert-title-' + alert.id" :aria-describedby="'vibe-alert-desc-' + alert.id" x-init="runEntryMotion($el, alert); $nextTick(() => { if (alert.type === 'confirm') $el.focus({ preventScroll: true }); })" :class="[getAnimationClass(alert), getAmbientClasses(alert), { 'shadow-2xl': !isBlurEnabled(alert) }]" @animationend="if ($event.target === $el && !($event.animationName === 'vibe-dismiss-pop' && alert.isPopping)) { if (alert._enterTimer) { clearTimeout(alert._enterTimer); alert._enterTimer = null; } alert.isEntering = false; }" @mouseenter="pauseTimer(alert)" @mouseleave="resumeTimer(alert)" @focusin="pauseTimer(alert)" @focusout="if (!$el.contains($event.relatedTarget)) resumeTimer(alert)" @click.outside="if (alert.ready) { if (canCloseOutside(alert)) { handleClose(alert); } else { popAlert(alert); } }" class="vibe-alert relative w-full bg-card text-card-foreground select-none flex flex-col overflow-hidden border border-border pointer-events-auto focus:outline-none focus-visible:outline-none">
                 <div class="p-5 sm:p-6 flex flex-col" :class="getAlignClasses(alert)">
                     <div class="inline-flex items-center justify-center mb-3.5 shrink-0 [&>svg]:size-9" :class="getIconTypeClass(alert)" x-html="alert.icon || getAlertIcon(alert)"></div>
                     <h3 :id="'vibe-alert-title-' + alert.id" class="text-lg font-bold text-foreground tracking-tight" x-text="alert.title || getDefaultTitle(alert)"></h3>
@@ -680,13 +712,11 @@
             };
 
             if (document.readyState === 'loading') {
-                document.addEventListener('alpine:initialized', () => {
-                    setTimeout(dispatchEvent, 50);
-                });
+                document.addEventListener('alpine:initialized', dispatchEvent, { once: true });
                 // Fallback for non-Alpine/late-Alpine loads
                 document.addEventListener('DOMContentLoaded', () => {
                     setTimeout(dispatchEvent, 150);
-                });
+                }, { once: true });
             } else if (document.getElementById('vibe-alert-container')?._x_dataStack) {
                 dispatchEvent();
             } else {

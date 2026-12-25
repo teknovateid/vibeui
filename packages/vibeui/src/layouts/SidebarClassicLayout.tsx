@@ -163,7 +163,8 @@ export const SidebarClassicLayout = React.forwardRef<HTMLDivElement, SidebarClas
 
     const adaptRenderLink = (item: VibeNavItem) =>
         renderLink
-            ? ({ className: linkCls }: { className: string }) => renderLink(item, linkCls)
+            ? ({ className: linkCls, children: linkChildren }: { className: string; children: React.ReactNode }) =>
+                  renderLink(item, linkCls, linkChildren)
             : undefined;
 
     const renderNavTree = (mini: boolean) => {

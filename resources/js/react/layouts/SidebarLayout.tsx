@@ -70,7 +70,7 @@ export interface SidebarLayoutProps {
         toggleTheme?: string;
         resizeSidebar?: string;
     };
-    renderLink?: (item: VibeNavItem, className: string) => React.ReactNode;
+    renderLink?: (item: VibeNavItem, className: string, content?: React.ReactNode) => React.ReactNode;
     className?: string;
     headerClassName?: string;
     mainClassName?: string;
@@ -297,7 +297,10 @@ export const SidebarLayout = React.forwardRef<HTMLDivElement, SidebarLayoutProps
     });
 
     const adaptRenderLink = (item: VibeNavItem) =>
-        renderLink ? ({ className: linkCls }: { className: string }) => renderLink(item, linkCls) : undefined;
+        renderLink
+            ? ({ className: linkCls, children: linkChildren }: { className: string; children: React.ReactNode }) =>
+                  renderLink(item, linkCls, linkChildren)
+            : undefined;
 
     const renderNavTree = (minified: boolean) => (
         <SidebarMinifiedContext.Provider value={minified}>

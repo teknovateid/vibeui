@@ -3,6 +3,7 @@ import { getVibeConfig } from '../config';
 import { cn } from '../lib/cn';
 import {
     canAnimateElement,
+    hasWaapiSupport,
     playManagedMotion,
     presetManagedMotion,
     VibeMotion,
@@ -532,6 +533,17 @@ export function AlertProvider({
 
     const dismissible = displayAlert?.dismissible ?? true;
     const escapeDismissible = displayType === 'confirm' ? true : dismissible;
+    const effectiveAlertAnim = displayAlert?.animation ?? animation;
+    const shouldWaapiEntry = Boolean(
+        effectiveAlertAnim &&
+            effectiveAlertAnim !== ('none' as AlertAnimation) &&
+            effectiveAlertAnim !== 'pulse' &&
+            canAnimateElement(effectiveAlertAnim) &&
+            hasWaapiSupport(),
+    );
+    const isManagedMotion =
+        shouldWaapiEntry || !effectiveAlertAnim || effectiveAlertAnim === ('none' as AlertAnimation);
+
     const { dialogRef, popping, entranceSettled, dialogEventProps } = useDialogController({
         open: isModalOpen,
         onOpenChange: (nextOpen) => {
@@ -539,14 +551,15 @@ export function AlertProvider({
         },
         dismissible,
         escapeDismissible,
+        shouldUseManagedMotion: isManagedMotion,
         onPop: (dialog) => {
-            if (!canAnimateElement(displayAlert?.animation ?? animation)) return;
-            playManagedMotion(dialog, { scale: [1, 1.028, 0.992, 1] }, { duration: 0.28, ease: 'outExpo' });
+            if (!canAnimateElement(effectiveAlertAnim)) return;
+            playManagedMotion(dialog, { scale: [1, 1.028, 0.992, 1] }, { duration: 0.28, ease: 'outExpo', keepManagedClass: true });
         },
     });
     const [cardEntranceSettled, setCardEntranceSettled] = React.useState(false);
 
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
         setCardEntranceSettled(false);
     }, [activeQueueId]);
 
@@ -640,13 +653,14 @@ export function AlertProvider({
         !isNonBlockingOpen &&
         !popping &&
         Boolean(animClass) &&
-        (displayAlert?.animation === 'pulse' || (!entranceSettled && !cardEntranceSettled));
-
-    const effectiveAlertAnim = displayAlert?.animation ?? animation;
+        (effectiveAlertAnim === 'pulse' || (!shouldWaapiEntry && !entranceSettled && !cardEntranceSettled));
 
     React.useLayoutEffect(() => {
-        if (!current) return;
         const target = cardMotionRef.current;
+        if (!current || !shouldWaapiEntry) {
+            target?.classList.remove('vibe-motion-managed');
+            return;
+        }
         if (!target || !canAnimateElement(effectiveAlertAnim)) return;
         const isAlertDanger =
             current.type === 'error' ||
@@ -658,12 +672,12 @@ export function AlertProvider({
                 ? playManagedMotion(
                       target,
                       { scale: [0.94, 1], x: [0, -5, 5, -3, 3, 0], opacity: [0.001, 1] },
-                      { duration: 0.42, ease: 'outExpo', onSettled: () => setCardEntranceSettled(true) },
+                      { duration: 0.42, ease: 'outExpo', keepManagedClass: true, onSettled: () => setCardEntranceSettled(true) },
                   )
                 : playManagedMotion(
                       target,
                       { opacity: [0.001, 1], scale: [0.95, 1], y: [8, 0] },
-                      { ...VibeMotion.SPRING.popover, onSettled: () => setCardEntranceSettled(true) },
+                      { ...VibeMotion.SPRING.popover, keepManagedClass: true, onSettled: () => setCardEntranceSettled(true) },
                   );
             return () => ctrl?.stop?.();
         }
@@ -671,19 +685,20 @@ export function AlertProvider({
             const ctrl = playManagedMotion(
                 target,
                 { opacity: [0.001, 1], y: [10, 0] },
-                { duration: 0.24, ease: 'outExpo', onSettled: () => setCardEntranceSettled(true) },
+                { duration: 0.24, ease: 'outExpo', keepManagedClass: true, onSettled: () => setCardEntranceSettled(true) },
             );
             return () => ctrl?.stop?.();
         }
         if (effectiveAlertAnim && effectiveAlertAnim !== 'pulse') {
             const presetName = effectiveAlertAnim === 'pop' ? 'popIn' : effectiveAlertAnim;
             const ctrl = presetManagedMotion(presetName, target, {
+                keepManagedClass: true,
                 onSettled: () => setCardEntranceSettled(true),
             });
             return () => ctrl?.stop?.();
         }
         return undefined;
-    }, [current?.queueId, effectiveAlertAnim]);
+    }, [current?.queueId, effectiveAlertAnim, shouldWaapiEntry]);
 
     const alertCard = (
         <div
@@ -837,7 +852,7 @@ export function AlertProvider({
                     'vibe-modal relative w-[calc(100%-2rem)] max-w-88 sm:max-w-md bg-transparent border-0 p-0 shadow-none select-none open:flex flex-col overflow-visible focus:outline-none focus-visible:outline-none',
                     resolveBackdropClasses(displayBlur, displayBlocking),
                     ALERT_DIALOG_POSITIONS[effectivePosition] ?? ALERT_DIALOG_POSITIONS.center,
-                    popping && 'animate-vibe-dismiss-pop',
+                    popping && (!canAnimateElement(effectiveAlertAnim) || !hasWaapiSupport()) && 'animate-vibe-dismiss-pop',
                 )}
             >
                 {displayBlocking ? alertCard : null}
@@ -863,7 +878,7 @@ export function AlertProvider({
                         NON_BLOCKING_POSITIONS[effectivePosition] ?? NON_BLOCKING_POSITIONS['top-right'],
                     )}
                 >
-                    <div className={cn('w-[calc(100%-2rem)] max-w-88 sm:max-w-md pointer-events-auto', nonBlockingAnimClass)}>
+                    <div className={cn('w-[calc(100%-2rem)] max-w-88 sm:max-w-md pointer-events-auto', !shouldWaapiEntry && nonBlockingAnimClass)}>
                         {alertCard}
                     </div>
                 </div>

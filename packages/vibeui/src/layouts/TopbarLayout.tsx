@@ -34,7 +34,7 @@ export interface TopbarLayoutProps {
     skipToContent?: boolean;
     mainContentId?: string;
     skipToContentLabel?: string;
-    renderLink?: (item: VibeNavItem, className: string) => React.ReactNode;
+    renderLink?: (item: VibeNavItem, className: string, content?: React.ReactNode) => React.ReactNode;
     className?: string;
     children: React.ReactNode;
 }
@@ -175,14 +175,27 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
         };
     }, [openDropdownKey]);
 
-    const drawLink =
-        renderLink ??
-        ((item: VibeNavItem, linkClass: string) => (
+    const renderDefaultLinkContent = (item: VibeNavItem) => (
+        <>
+            {item.icon ? <span className="size-4 shrink-0 inline-flex items-center justify-center">{item.icon}</span> : null}
+            <span>{item.label}</span>
+        </>
+    );
+
+    const drawLink = (item: VibeNavItem, linkClass: string) =>
+        renderLink ? (
+            renderLink(item, linkClass, renderDefaultLinkContent(item))
+        ) : (
             <a href={item.href} aria-current={item.active ? 'page' : undefined} className={linkClass}>
-                {item.icon ? <span className="size-4 shrink-0 inline-flex items-center justify-center">{item.icon}</span> : null}
-                <span>{item.label}</span>
+                {renderDefaultLinkContent(item)}
             </a>
-        ));
+        );
+
+    const adaptRenderLink = (item: VibeNavItem) =>
+        renderLink
+            ? ({ className: itemClass, children: itemContent }: { className: string; children: React.ReactNode }) =>
+                  renderLink(item, itemClass, itemContent)
+            : undefined;
 
     const brandNode = brandHref ? (
         <a
@@ -447,12 +460,7 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
                                                                       active={child.active}
                                                                       icon={child.icon}
                                                                       badge={child.badge}
-                                                                      renderLink={
-                                                                          renderLink
-                                                                              ? ({ className: itemClass }) =>
-                                                                                    renderLink(child, itemClass)
-                                                                              : undefined
-                                                                      }
+                                                                      renderLink={adaptRenderLink(child)}
                                                                   >
                                                                       {child.label}
                                                                   </NavItem>
@@ -465,11 +473,7 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
                                                               active={item.active}
                                                               icon={item.icon}
                                                               badge={item.badge}
-                                                              renderLink={
-                                                                  renderLink
-                                                                      ? ({ className: itemClass }) => renderLink(item, itemClass)
-                                                                      : undefined
-                                                              }
+                                                              renderLink={adaptRenderLink(item)}
                                                           >
                                                               {item.label}
                                                           </NavItem>
@@ -484,9 +488,7 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
                                                       active={item.active}
                                                       icon={item.icon}
                                                       badge={item.badge}
-                                                      renderLink={
-                                                          renderLink ? ({ className: itemClass }) => renderLink(item, itemClass) : undefined
-                                                      }
+                                                      renderLink={adaptRenderLink(item)}
                                                   >
                                                       {item.label}
                                                   </NavItem>
@@ -509,9 +511,7 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
                                                       active={child.active}
                                                       icon={child.icon}
                                                       badge={child.badge}
-                                                      renderLink={
-                                                          renderLink ? ({ className: itemClass }) => renderLink(child, itemClass) : undefined
-                                                      }
+                                                      renderLink={adaptRenderLink(child)}
                                                   >
                                                       {child.label}
                                                   </NavItem>
@@ -524,9 +524,7 @@ export const TopbarLayout = React.forwardRef<HTMLDivElement, TopbarLayoutProps>(
                                               active={item.active}
                                               icon={item.icon}
                                               badge={item.badge}
-                                              renderLink={
-                                                  renderLink ? ({ className: itemClass }) => renderLink(item, itemClass) : undefined
-                                              }
+                                              renderLink={adaptRenderLink(item)}
                                           >
                                               {item.label}
                                           </NavItem>

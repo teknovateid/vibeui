@@ -1143,4 +1143,79 @@ describe('Accordion, Alert FIFO queue, Toast promise/loading & Modal parity', ()
             vi.unstubAllGlobals();
         }
     });
+
+    it('uses single-source WAAPI managed motion on AlertProvider blocking dialog without CSS keyframe flicker', async () => {
+        const origAnimate = Element.prototype.animate;
+        const origAnimation = (globalThis as Record<string, unknown>).Animation;
+        const origKeyframeEffect = (globalThis as Record<string, unknown>).KeyframeEffect;
+        const origShowModal = HTMLDialogElement.prototype.showModal;
+        let managedAtShowModal = false;
+
+        (globalThis as Record<string, unknown>).KeyframeEffect = function FakeKeyframeEffect() {};
+        (globalThis as Record<string, unknown>).Animation = function FakeAnimation() {
+            return {
+                finished: Promise.resolve(),
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            };
+        };
+        Element.prototype.animate = vi.fn(() => {
+            return {
+                finished: Promise.resolve(),
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            } as unknown as Animation;
+        });
+
+        HTMLDialogElement.prototype.showModal = function showModalAlertSpy(this: HTMLDialogElement) {
+            managedAtShowModal = this.classList.contains('vibe-motion-managed');
+            this.setAttribute('open', '');
+        };
+
+        try {
+            let alertCtrl!: ReturnType<typeof useVibeAlert>;
+            function AlertSpyHarness() {
+                alertCtrl = useVibeAlert();
+                return null;
+            }
+
+            const { unmount } = render(
+                <AlertProvider>
+                    <AlertSpyHarness />
+                </AlertProvider>,
+            );
+
+            act(() => {
+                void alertCtrl.alert({ type: 'success', title: 'Single Motion', message: 'No flicker' });
+            });
+
+            await waitFor(() => expect(screen.getByText('Single Motion')).toBeInTheDocument());
+            const dialog = document.querySelector('dialog[open]') as HTMLDialogElement;
+            const alertCardWrapper = dialog.firstElementChild as HTMLElement;
+            expect(managedAtShowModal).toBe(true);
+            expect(dialog.classList.contains('vibe-motion-managed')).toBe(true);
+            expect(alertCardWrapper.className).not.toContain('animate-vibe-fade-up');
+            await new Promise((resolve) => setTimeout(resolve, 30));
+            unmount();
+        } finally {
+            Element.prototype.animate = origAnimate;
+            if (origAnimation === undefined) {
+                delete (globalThis as Record<string, unknown>).Animation;
+            } else {
+                (globalThis as Record<string, unknown>).Animation = origAnimation;
+            }
+            if (origKeyframeEffect === undefined) {
+                delete (globalThis as Record<string, unknown>).KeyframeEffect;
+            } else {
+                (globalThis as Record<string, unknown>).KeyframeEffect = origKeyframeEffect;
+            }
+            HTMLDialogElement.prototype.showModal = origShowModal;
+        }
+    });
 });

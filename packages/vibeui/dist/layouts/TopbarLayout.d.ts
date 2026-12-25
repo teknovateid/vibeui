@@ -27,7 +27,7 @@ export interface TopbarLayoutProps {
     skipToContent?: boolean;
     mainContentId?: string;
     skipToContentLabel?: string;
-    renderLink?: (item: VibeNavItem, className: string) => React.ReactNode;
+    renderLink?: (item: VibeNavItem, className: string, content?: React.ReactNode) => React.ReactNode;
     className?: string;
     children: React.ReactNode;
 }
