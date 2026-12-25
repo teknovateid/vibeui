@@ -628,4 +628,83 @@ describe('VibeMotion engine', () => {
             window.removeEventListener('vibe:layout-changed', handler);
         }
     });
+
+    it('synchronously primes initial opacity before rAF keyframe resolution so WAAPI entrances never flash visible on frame 0', async () => {
+        const el = document.createElement('div');
+        document.body.appendChild(el);
+
+        const originalAnimate = Element.prototype.animate;
+        const originalAnimation = (globalThis as Record<string, unknown>).Animation;
+        const originalKeyframeEffect = (globalThis as Record<string, unknown>).KeyframeEffect;
+
+        (globalThis as Record<string, unknown>).KeyframeEffect = class {
+            target: Element;
+            constructor(target: Element) {
+                this.target = target;
+            }
+            getTiming() {
+                return {};
+            }
+            getKeyframes() {
+                return [];
+            }
+        };
+        (globalThis as Record<string, unknown>).Animation = class {
+            effect: unknown;
+            onfinish: (() => void) | null = null;
+            finished: Promise<void>;
+            constructor(effect: unknown) {
+                this.effect = effect;
+                this.finished = new Promise<void>((resolve) => {
+                    setTimeout(() => {
+                        this.onfinish?.();
+                        resolve();
+                    }, 25);
+                });
+            }
+            play() {}
+            cancel() {}
+            pause() {}
+            commitStyles() {}
+            addEventListener() {}
+        };
+        Element.prototype.animate = vi.fn().mockImplementation(() => {
+            const anim: Record<string, unknown> = {
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+                commitStyles: vi.fn(),
+                addEventListener: vi.fn(),
+            };
+            anim.finished = new Promise<void>((resolve) => {
+                setTimeout(() => {
+                    if (typeof anim.onfinish === 'function') (anim.onfinish as () => void)();
+                    resolve();
+                }, 25);
+            });
+            return anim;
+        }) as unknown as typeof Element.prototype.animate;
+
+        try {
+            const ctrl = presetMotion('pop', el);
+            // Synchronously hidden before DOMKeyframesResolver flushes on next rAF
+            expect(el.style.opacity).toBe('0.001');
+
+            ctrl.stop();
+            expect(el.style.opacity).toBe('');
+
+            const enterCtrl = playMotion(el, { opacity: [0.001, 1], scale: [0.94, 1] }, { duration: 0.02 });
+            expect(el.style.opacity).toBe('0.001');
+            await enterCtrl.finished;
+            expect(el.style.opacity).toBe('');
+        } finally {
+            if (originalAnimate === undefined) {
+                delete (Element.prototype as unknown as { animate?: unknown }).animate;
+            } else {
+                Element.prototype.animate = originalAnimate;
+            }
+            (globalThis as Record<string, unknown>).Animation = originalAnimation;
+            (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+        }
+    });
 });

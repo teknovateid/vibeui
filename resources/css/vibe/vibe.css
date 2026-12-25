@@ -1659,13 +1659,14 @@ textarea:user-invalid {
         z-index: -1;
         pointer-events: none;
         border-radius: 9999px;
-        filter: blur(18px);
+        contain: strict;
         background: radial-gradient(
-            ellipse 62% 56% at 50% 47%,
-            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 52%, transparent) 0%,
-            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 26%, transparent) 42%,
-            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 9%, transparent) 68%,
-            transparent 88%
+            ellipse 64% 58% at 50% 47%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 44%, transparent) 0%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 24%, transparent) 34%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 10%, transparent) 60%,
+            color-mix(in oklab, var(--vibe-alert-accent, var(--info)) 3%, transparent) 78%,
+            transparent 96%
         );
     }
 
