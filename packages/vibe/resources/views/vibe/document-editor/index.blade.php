@@ -96,10 +96,10 @@
         <div class="vibe-doc-toolbar" role="toolbar" aria-label="Document formatting toolbar">
             {{-- History --}}
             <div class="vibe-doc-toolbar-group">
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" @click="editor?.chain().focus().undo().run()" vibe:tooltip="Undo" aria-label="Undo">
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" @click="cmd('undo')" vibe:tooltip="Undo" aria-label="Undo">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
                 </button>
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" @click="editor?.chain().focus().redo().run()" vibe:tooltip="Redo" aria-label="Redo">
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" @click="cmd('redo')" vibe:tooltip="Redo" aria-label="Redo">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
                 </button>
             </div>
@@ -132,29 +132,29 @@
 
             {{-- Inline Marks --}}
             <div class="vibe-doc-toolbar-group">
-                <button type="button" class="vibe-doc-tool-btn font-bold" :disabled="disabled" :class="{ 'is-active': editor?.isActive('bold') }" @click="editor?.chain().focus().toggleBold().run()" vibe:tooltip="Bold" aria-label="Bold">B</button>
-                <button type="button" class="vibe-doc-tool-btn italic" :disabled="disabled" :class="{ 'is-active': editor?.isActive('italic') }" @click="editor?.chain().focus().toggleItalic().run()" vibe:tooltip="Italic" aria-label="Italic">I</button>
-                <button type="button" class="vibe-doc-tool-btn underline" :disabled="disabled" :class="{ 'is-active': editor?.isActive('underline') }" @click="editor?.chain().focus().toggleUnderline().run()" vibe:tooltip="Underline" aria-label="Underline">U</button>
-                <button type="button" class="vibe-doc-tool-btn line-through" :disabled="disabled" :class="{ 'is-active': editor?.isActive('strike') }" @click="editor?.chain().focus().toggleStrike().run()" vibe:tooltip="Strikethrough" aria-label="Strikethrough">S</button>
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': editor?.isActive('highlight') }" @click="editor?.chain().focus().toggleHighlight({ color: '#fef08a' }).run()" vibe:tooltip="Highlight" aria-label="Highlight">H</button>
+                <button type="button" class="vibe-doc-tool-btn font-bold" :disabled="disabled" :class="{ 'is-active': activeMarks.bold }" @click="cmd('toggleBold')" vibe:tooltip="Bold" aria-label="Bold">B</button>
+                <button type="button" class="vibe-doc-tool-btn italic" :disabled="disabled" :class="{ 'is-active': activeMarks.italic }" @click="cmd('toggleItalic')" vibe:tooltip="Italic" aria-label="Italic">I</button>
+                <button type="button" class="vibe-doc-tool-btn underline" :disabled="disabled" :class="{ 'is-active': activeMarks.underline }" @click="cmd('toggleUnderline')" vibe:tooltip="Underline" aria-label="Underline">U</button>
+                <button type="button" class="vibe-doc-tool-btn line-through" :disabled="disabled" :class="{ 'is-active': activeMarks.strike }" @click="cmd('toggleStrike')" vibe:tooltip="Strikethrough" aria-label="Strikethrough">S</button>
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': activeMarks.highlight }" @click="cmd('toggleHighlight', { color: '#fef08a' })" vibe:tooltip="Highlight" aria-label="Highlight">H</button>
                 <input type="color" class="size-6 rounded border border-border cursor-pointer bg-transparent p-0" :disabled="disabled" aria-label="Text color" vibe:tooltip="Text color" @input="setColor($event.target.value)" />
             </div>
 
             {{-- Alignment & Blocks --}}
             <div class="vibe-doc-toolbar-group">
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': editor?.isActive({ textAlign: 'left' }) }" @click="editor?.chain().focus().setTextAlign('left').run()" vibe:tooltip="Align left" aria-label="Align left">
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': activeMarks.alignLeft }" @click="cmd('setTextAlign', 'left')" vibe:tooltip="Align left" aria-label="Align left">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h12M3 18h18"/></svg>
                 </button>
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': editor?.isActive({ textAlign: 'center' }) }" @click="editor?.chain().focus().setTextAlign('center').run()" vibe:tooltip="Align center" aria-label="Align center">
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': activeMarks.alignCenter }" @click="cmd('setTextAlign', 'center')" vibe:tooltip="Align center" aria-label="Align center">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M3 18h18"/></svg>
                 </button>
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': editor?.isActive({ textAlign: 'right' }) }" @click="editor?.chain().focus().setTextAlign('right').run()" vibe:tooltip="Align right" aria-label="Align right">
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': activeMarks.alignRight }" @click="cmd('setTextAlign', 'right')" vibe:tooltip="Align right" aria-label="Align right">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M9 12h12M3 18h18"/></svg>
                 </button>
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': editor?.isActive('bulletList') }" @click="editor?.chain().focus().toggleBulletList().run()" vibe:tooltip="Bullet list" aria-label="Bullet list">•</button>
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': editor?.isActive('orderedList') }" @click="editor?.chain().focus().toggleOrderedList().run()" vibe:tooltip="Numbered list" aria-label="Numbered list">1.</button>
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': editor?.isActive('taskList') }" @click="editor?.chain().focus().toggleTaskList().run()" vibe:tooltip="Task list" aria-label="Task list">☑</button>
-                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': editor?.isActive('blockquote') }" @click="editor?.chain().focus().toggleBlockquote().run()" vibe:tooltip="Blockquote" aria-label="Blockquote">“</button>
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': activeMarks.bulletList }" @click="cmd('toggleBulletList')" vibe:tooltip="Bullet list" aria-label="Bullet list">•</button>
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': activeMarks.orderedList }" @click="cmd('toggleOrderedList')" vibe:tooltip="Numbered list" aria-label="Numbered list">1.</button>
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': activeMarks.taskList }" @click="cmd('toggleTaskList')" vibe:tooltip="Task list" aria-label="Task list">☑</button>
+                <button type="button" class="vibe-doc-tool-btn" :disabled="disabled" :class="{ 'is-active': activeMarks.blockquote }" @click="cmd('toggleBlockquote')" vibe:tooltip="Blockquote" aria-label="Blockquote">“</button>
             </div>
 
             {{-- Insert --}}
@@ -189,7 +189,7 @@
                 <button type="button" class="vibe-doc-tool-btn" :class="{ 'is-active': settingsOpen }" @click="settingsOpen = !settingsOpen" vibe:tooltip="Document settings" aria-label="Document settings">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2"/></svg>
                 </button>
-                <button type="button" class="vibe-doc-tool-btn" :class="{ 'is-active': fullscreen }" @click="fullscreen = !fullscreen" vibe:tooltip="Fullscreen" aria-label="Toggle fullscreen">
+                <button type="button" class="vibe-doc-tool-btn" :class="{ 'is-active': fullscreen }" @click="toggleFullscreen()" :aria-pressed="fullscreen" vibe:tooltip="Fullscreen" aria-label="Toggle fullscreen">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/></svg>
                 </button>
             </div>

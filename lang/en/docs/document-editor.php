@@ -28,6 +28,59 @@ return [
         'blade_title' => 'Basic Document Editor',
     ],
 
+    'page_setup' => [
+        'title' => 'Page Setup, Margins & Headers/Footers',
+        'desc' => 'Configure paper preset (`A4`, `Letter`, `Legal`, `A5`), `orientation` (`portrait` or `landscape`), `margins` in centimeters, and header/footer text directly from Blade. Users can adjust every value live inside the **Document Settings** drawer.',
+        'blade_title' => 'Custom Letter Landscape Layout',
+        'header_left' => 'Quarterly Report',
+        'header_right' => 'Q4 2026',
+        'footer_left' => 'Internal Use',
+        'footer_center' => 'Acme Corp',
+        'footer_right' => 'Draft',
+    ],
+
+    'image_upload' => [
+        'title' => 'Inline Image Upload & Modes',
+        'desc' => 'Insert images by external URL, direct file upload, or both. When `uploadUrl` is provided, `imageMode` defaults to `both`; without it, `imageMode` defaults to `url`. Uploaded files are sent as `multipart/form-data` with `X-CSRF-TOKEN` and validated against `maxImageSize` (MB) before upload.',
+        'preview_title' => 'Image Upload Modes',
+        'both_caption' => 'Combined upload and URL mode (default when `uploadUrl` is set):',
+        'both_title' => 'Upload + URL (both)',
+        'upload_only_caption' => 'Restrict users strictly to uploading local image files with a custom field name and size limit:',
+        'upload_only_title' => 'Upload Only (upload)',
+        'url_only_caption' => 'Allow only external image URLs with no backend upload endpoint required:',
+        'url_only_title' => 'URL Only (url)',
+    ],
+
+    'backend' => [
+        'title' => 'Backend Integration (Laravel)',
+        'desc' => 'Follow the contracts below for handling image uploads, validating and sanitizing submitted HTML, and rendering saved documents safely in read-only mode.',
+        'modes_title' => 'Endpoint & Controller Recipes',
+        'route_caption' => 'Register the authenticated upload and store routes in `routes/web.php`:',
+        'route_title' => 'routes/web.php',
+        'upload_caption' => 'Implement the upload endpoint returning JSON `{ "url": "..." }` on success (HTTP 200) or `{ "message": "..." }` on validation failure:',
+        'upload_title' => 'DocumentUploadController.php',
+        'storage_note' => 'Run `php artisan storage:link` once so files saved on the `public` disk are accessible via `Storage::url($path)`.',
+        'store_caption' => 'Validate and sanitize submitted HTML before saving to the database using `DocumentEditor::sanitize()`:',
+        'store_title' => 'DocumentController.php (Store / Update)',
+        'response_caption' => 'Expected JSON response contract for `uploadUrl`:',
+        'response_title' => 'JSON Response Contract',
+        'readonly_caption' => 'Render saved documents cleanly without toolbar or settings drawer using `readonly`:',
+        'readonly_title' => 'Read-Only Document View',
+    ],
+
+    'livewire' => [
+        'title' => 'Livewire Integration (`wire:model`)',
+        'desc' => 'Any `wire:*` attributes on `<vibe:document-editor>` pass directly onto the synced hidden `<textarea>`. Every document update dispatches bubbling `input` and `change` events (with temporary upload placeholders stripped), and active TipTap instances destroy cleanly during `wire:navigate`.',
+        'php_title' => 'EditDocument.php (Livewire Component)',
+        'blade_title' => 'edit-document.blade.php',
+    ],
+
+    'docx_pdf' => [
+        'title' => 'DOCX Import/Export & PDF Print',
+        'desc' => 'Both `mammoth` (import) and `docx` (export) are loaded lazily via dynamic `import()` only when triggered by the user, keeping initial page loads lean. PDF export opens an isolated print iframe with active `@page` dimensions, orientation, margins, headers, and footers. Disable any action individually with `:allowImportDocx="false"`, `:allowExportDocx="false"`, or `:allowExportPdf="false"`.',
+        'blade_title' => 'Disable DOCX Import (Export & PDF Only)',
+    ],
+
     'js_api' => [
         'title' => 'Programmatic Control (`window.VibeDocumentEditor`)',
         'desc' => 'Access the editor handle by element ID to read/update HTML, export DOCX, open PDF print preview, control zoom, or subscribe to `change` events.',

@@ -28,6 +28,59 @@ return [
         'blade_title' => 'Document Editor Dasar',
     ],
 
+    'page_setup' => [
+        'title' => 'Pengaturan Halaman, Margin & Header/Footer',
+        'desc' => 'Atur preset ukuran kertas (`A4`, `Letter`, `Legal`, `A5`), `orientation` (`portrait` atau `landscape`), `margins` dalam sentimeter, serta teks header/footer langsung dari Blade. Pengguna juga dapat mengubahnya secara langsung melalui drawer **Document Settings**.',
+        'blade_title' => 'Layout Letter Landscape Kustom',
+        'header_left' => 'Laporan Kuartalan',
+        'header_right' => 'Q4 2026',
+        'footer_left' => 'Penggunaan Internal',
+        'footer_center' => 'Acme Corp',
+        'footer_right' => 'Draf',
+    ],
+
+    'image_upload' => [
+        'title' => 'Upload Gambar Inline & Mode',
+        'desc' => 'Sisipkan gambar melalui URL eksternal, unggah file langsung, atau keduanya. Saat `uploadUrl` diisi, `imageMode` otomatis memakai `both`; tanpa itu, default-nya `url`. File dikirim sebagai `multipart/form-data` dengan `X-CSRF-TOKEN` dan dicek terhadap `maxImageSize` (MB) sebelum diunggah.',
+        'preview_title' => 'Mode Upload Gambar',
+        'both_caption' => 'Mode gabungan unggah file dan URL (default saat `uploadUrl` diisi):',
+        'both_title' => 'Upload + URL (both)',
+        'upload_only_caption' => 'Batasi pengguna hanya untuk mengunggah file gambar lokal dengan nama field dan batas ukuran kustom:',
+        'upload_only_title' => 'Upload Saja (upload)',
+        'url_only_caption' => 'Izinkan hanya URL gambar eksternal tanpa endpoint upload backend:',
+        'url_only_title' => 'URL Saja (url)',
+    ],
+
+    'backend' => [
+        'title' => 'Integrasi Backend (Laravel)',
+        'desc' => 'Ikuti kontrak berikut untuk menangani upload gambar, memvalidasi serta menyaring (sanitize) HTML yang dikirim, dan menampilkan dokumen tersimpan secara aman dalam mode read-only.',
+        'modes_title' => 'Resep Endpoint & Controller',
+        'route_caption' => 'Daftarkan route upload dan penyimpanan yang terautentikasi di `routes/web.php`:',
+        'route_title' => 'routes/web.php',
+        'upload_caption' => 'Buat endpoint upload yang mengembalikan JSON `{ "url": "..." }` saat berhasil (HTTP 200) atau `{ "message": "..." }` saat gagal validasi:',
+        'upload_title' => 'DocumentUploadController.php',
+        'storage_note' => 'Jalankan `php artisan storage:link` satu kali agar file di disk `public` dapat diakses melalui `Storage::url($path)`.',
+        'store_caption' => 'Validasi dan sanitasi HTML kiriman pengguna sebelum disimpan ke database memakai `DocumentEditor::sanitize()`:',
+        'store_title' => 'DocumentController.php (Store / Update)',
+        'response_caption' => 'Kontrak respons JSON yang diharapkan untuk `uploadUrl`:',
+        'response_title' => 'Kontrak Respons JSON',
+        'readonly_caption' => 'Tampilkan dokumen tersimpan dengan rapi tanpa toolbar maupun drawer pengaturan memakai `readonly`:',
+        'readonly_title' => 'Tampilan Dokumen Read-Only',
+    ],
+
+    'livewire' => [
+        'title' => 'Integrasi Livewire (`wire:model`)',
+        'desc' => 'Semua atribut `wire:*` pada `<vibe:document-editor>` diteruskan langsung ke `<textarea>` tersembunyi yang tersinkron. Setiap perubahan dokumen mengirim event bubbling `input` dan `change` (tanpa placeholder upload sementara), dan instance TipTap otomatis dibersihkan saat `wire:navigate`.',
+        'php_title' => 'EditDocument.php (Komponen Livewire)',
+        'blade_title' => 'edit-document.blade.php',
+    ],
+
+    'docx_pdf' => [
+        'title' => 'Impor/Ekspor DOCX & Cetak PDF',
+        'desc' => 'Baik `mammoth` (impor) maupun `docx` (ekspor) dimuat secara lazy via dynamic `import()` hanya ketika dipicu pengguna, sehingga beban halaman awal tetap ringan. Ekspor PDF membuka iframe cetak terisolasi sesuai ukuran `@page`, orientasi, margin, header, dan footer aktif. Nonaktifkan fitur tertentu dengan `:allowImportDocx="false"`, `:allowExportDocx="false"`, atau `:allowExportPdf="false"`.',
+        'blade_title' => 'Matikan Impor DOCX (Hanya Ekspor & PDF)',
+    ],
+
     'js_api' => [
         'title' => 'Kontrol Programatik (`window.VibeDocumentEditor`)',
         'desc' => 'Akses handle editor berdasarkan ID elemen untuk membaca/mengubah HTML, mengekspor DOCX, membuka pratinjau cetak PDF, mengatur zoom, atau berlangganan event `change`.',

@@ -61,13 +61,23 @@ test('docs document editor page renders cleanly with full en/id parity and canon
 
         $installPos = strpos($html, 'id="installation"');
         $usagePos = strpos($html, 'id="usage"');
+        $pageSetupPos = strpos($html, 'id="page-setup"');
+        $imageUploadPos = strpos($html, 'id="image-upload"');
+        $backendPos = strpos($html, 'id="backend-integration"');
+        $livewirePos = strpos($html, 'id="livewire"');
+        $docxPdfPos = strpos($html, 'id="docx-pdf"');
         $jsApiPos = strpos($html, 'id="js-api"');
         $sanitizePos = strpos($html, 'id="sanitization"');
         $apiPos = strpos($html, 'id="api-reference"');
 
         expect($installPos)->not->toBeFalse()
             ->and($usagePos)->toBeGreaterThan($installPos)
-            ->and($jsApiPos)->toBeGreaterThan($usagePos)
+            ->and($pageSetupPos)->toBeGreaterThan($usagePos)
+            ->and($imageUploadPos)->toBeGreaterThan($pageSetupPos)
+            ->and($backendPos)->toBeGreaterThan($imageUploadPos)
+            ->and($livewirePos)->toBeGreaterThan($backendPos)
+            ->and($docxPdfPos)->toBeGreaterThan($livewirePos)
+            ->and($jsApiPos)->toBeGreaterThan($docxPdfPos)
             ->and($sanitizePos)->toBeGreaterThan($jsApiPos)
             ->and($apiPos)->toBeGreaterThan($sanitizePos);
     }
