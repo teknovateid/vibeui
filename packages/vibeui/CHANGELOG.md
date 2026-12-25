@@ -2,6 +2,28 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.20.0] - 2026-12-25
+
+### 🚀 Features
+- feat: add List, Popover, and Tooltip components with TypeScript definitions (de0a9143)
+- feat: add document editor component with rich text editing capabilities (0a0055b2)
+- feat: add List component with variants, sizes, and markers (663e13ed)
+- feat: add Tooltip component with attribute and rich modes (96cb6777)
+- feat: enhance popover and select components with improved hiding logic and placement calculation (0da399fe)
+- feat: add popover component documentation and implementation (e7308669)
+- feat(stat): add sparkline chart support with area, line, and bar types (0627e9ab)
+- feat: enhance checkbox component in bulk actions and improve data table rendering (3f1ad9c1)
+- feat: enhance table animations and motion sequences (a282038a)
+- feat: Enhance Topbar and Sidebar layouts with improved renderLink functionality (9982dd28)
+- feat(datatable): enhance shift drag row selection functionality (3ff2f753)
+- feat: enhance drag-and-drop functionality in data tables (0a0dbbf7)
+
+### 🧰 Maintenance & Documentation
+- chore: ignore frankenphp.backup (09751810)
+- Add DocumentEditor tests and demo components (4a437a23)
+- Enhance Document Editor: Add Page Setup, Image Upload, and Backend Integration Sections (8b52b844)
+
+
 ## [0.19.0] - 2026-12-24
 
 ### 🚀 Features
