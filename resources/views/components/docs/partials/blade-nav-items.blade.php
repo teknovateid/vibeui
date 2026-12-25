@@ -266,9 +266,10 @@
             'external' => [
                 'title' => __('docs/sidebar.component_groups.external'),
                 'icon' => '<path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />',
-                'matches' => ['docs.editor.*', 'docs.filepond.*', 'docs.highlight.*', 'docs.highlightjs.*', 'docs.chart.*'],
+                'matches' => ['docs.editor.*', 'docs.document-editor.*', 'docs.filepond.*', 'docs.highlight.*', 'docs.highlightjs.*', 'docs.chart.*'],
                 'items' => [
                     ['route' => 'docs.editor.index', 'match' => ['docs.editor.*'], 'label' => __('docs/sidebar.nav.editor')],
+                    ['route' => 'docs.document-editor.index', 'match' => ['docs.document-editor.*'], 'label' => __('docs/sidebar.nav.document-editor')],
                     ['route' => 'docs.filepond.index', 'match' => ['docs.filepond.*'], 'label' => __('docs/sidebar.nav.filepond')],
                     ['route' => 'docs.highlight.index', 'match' => ['docs.highlight.*', 'docs.highlightjs.*'], 'label' => __('docs/sidebar.nav.highlight') ?: __('docs/sidebar.nav.highlightjs')],
                     ['route' => 'docs.chart.index', 'match' => ['docs.chart.*'], 'label' => __('docs/sidebar.nav.chart')],

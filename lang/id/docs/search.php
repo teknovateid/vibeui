@@ -231,6 +231,10 @@ return [
             'title' => 'List',
             'subtitle' => 'List semantik ul/ol/dl, baris, marker & detail key-value',
         ],
+        'document-editor' => [
+            'title' => 'Document Editor',
+            'subtitle' => 'Editor TipTap v3 ala Word dengan impor/ekspor DOCX & cetak PDF',
+        ],
         'grid_list' => [
             'title' => 'Grid List',
             'subtitle' => 'Daftar item berbasis kartu grid interaktif',

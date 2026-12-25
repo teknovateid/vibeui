@@ -58,6 +58,7 @@ class DocsCatalog
             ['route' => 'docs.input.file', 'label_key' => 'docs/sidebar.nav.input_group.file', 'desc_key' => 'docs/search.menu_items.input_file.subtitle', 'group' => 'forms', 'tag' => '<vibe:input.file>'],
             ['route' => 'docs.textarea.index', 'label_key' => 'docs/sidebar.nav.textarea', 'desc_key' => 'docs/search.menu_items.textarea.subtitle', 'group' => 'forms', 'tag' => '<vibe:textarea>'],
             ['route' => 'docs.editor.index', 'label_key' => 'docs/sidebar.nav.editor', 'desc_key' => 'docs/search.menu_items.editor.subtitle', 'group' => 'forms', 'tag' => '<vibe:editor>'],
+            ['route' => 'docs.document-editor.index', 'label_key' => 'docs/sidebar.nav.document-editor', 'desc_key' => 'docs/search.menu_items.document-editor.subtitle', 'group' => 'forms', 'tag' => '<vibe:document-editor>'],
             ['route' => 'docs.select.index', 'label_key' => 'docs/sidebar.nav.select', 'desc_key' => 'docs/search.menu_items.select.subtitle', 'group' => 'forms', 'tag' => '<vibe:select>'],
             ['route' => 'docs.checkbox.index', 'label_key' => 'docs/sidebar.nav.checkbox', 'desc_key' => 'docs/search.menu_items.checkbox.subtitle', 'group' => 'forms', 'tag' => '<vibe:checkbox>'],
             ['route' => 'docs.radio.index', 'label_key' => 'docs/sidebar.nav.radio', 'desc_key' => 'docs/search.menu_items.radio.subtitle', 'group' => 'forms', 'tag' => '<vibe:radio>'],

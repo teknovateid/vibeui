@@ -51,6 +51,7 @@ return [
         ],
         'textarea' => 'Textarea',
         'editor' => 'Editor (WYSIWYG)',
+        'document-editor' => 'Document Editor',
         'select' => 'Select',
         'checkbox' => 'Checkbox',
         'radio' => 'Radio',

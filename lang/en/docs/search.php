@@ -231,6 +231,10 @@ return [
             'title' => 'List',
             'subtitle' => 'Semantic ul/ol/dl lists, rows, markers & key-value details',
         ],
+        'document-editor' => [
+            'title' => 'Document Editor',
+            'subtitle' => 'Word-style TipTap v3 editor with DOCX import/export & PDF print',
+        ],
         'grid_list' => [
             'title' => 'Grid List',
             'subtitle' => 'Interactive card-based grid collection layout',

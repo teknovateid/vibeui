@@ -182,6 +182,7 @@
             ],
             __('docs/sidebar.component_groups.external') => [
                 ['route' => 'docs.editor.index', 'match' => 'docs.editor.*', 'label' => __('docs/sidebar.nav.editor')],
+                ['route' => 'docs.document-editor.index', 'match' => 'docs.document-editor.*', 'label' => __('docs/sidebar.nav.document-editor')],
                 ['route' => 'docs.filepond.index', 'match' => 'docs.filepond.*', 'label' => __('docs/sidebar.nav.filepond')],
                 ['route' => 'docs.highlight.index', 'match' => ['docs.highlight.*', 'docs.highlightjs.*'], 'label' => __('docs/sidebar.nav.highlight') ?: __('docs/sidebar.nav.highlightjs')],
                 ['route' => 'docs.chart.index', 'match' => 'docs.chart.*', 'label' => __('docs/sidebar.nav.chart')],

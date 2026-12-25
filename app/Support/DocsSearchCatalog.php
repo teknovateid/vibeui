@@ -369,6 +369,16 @@ class DocsSearchCatalog
                     'keywords' => 'editor tinymce wysiwyg rich text html formatted content variabel mustache variable autocomplete',
                 ],
                 [
+                    'id' => 'menu-document-editor',
+                    'title' => __('docs/sidebar.nav.document-editor') ?: 'Document Editor',
+                    'subtitle' => __('docs/search.menu_items.document-editor.subtitle'),
+                    'category' => $catMenu,
+                    'section' => $navSections['forms'],
+                    'url' => route('docs.document-editor.index'),
+                    'icon' => 'file',
+                    'keywords' => 'document editor tiptap word docx pdf mammoth a4 letter paper margin header footer',
+                ],
+                [
                     'id' => 'menu-select',
                     'title' => __('docs/sidebar.nav.select') ?: __('docs/search.menu_items.select.title'),
                     'subtitle' => __('docs/search.menu_items.select.subtitle'),

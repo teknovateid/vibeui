@@ -222,6 +222,17 @@ Route::prefix('docs/blade')->name('docs.')->group(function () {
     Route::view('/todo', 'docs.todo.index')->name('todo.index');
     Route::view('/calendar', 'docs.calendar.index')->name('calendar.index');
     Route::view('/chat', 'docs.chat.index')->name('chat.index');
+    Route::view('/document-editor', 'docs.document-editor.index')->name('document-editor.index');
+    Route::post('/document-editor/upload', function (Request $request) {
+        $request->validate([
+            'image' => ['required', 'image', 'max:5120'],
+        ]);
+        $file = $request->file('image');
+        $mime = $file->getMimeType() ?: 'image/png';
+        $dataUri = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
+
+        return response()->json(['url' => $dataUri]);
+    })->name('document-editor.upload');
 
     Route::prefix('todo-demo')->name('todo.demo.')->group(function () {
         Route::post('/reorder', function (Request $request) {
