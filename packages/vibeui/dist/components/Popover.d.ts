@@ -1,0 +1,32 @@
+import * as React from 'react';
+export type PopoverPosition = 'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' | 'top-end' | 'left' | 'right';
+export type PopoverTriggerMode = 'click' | 'hover';
+export interface PopoverProps {
+    id?: string;
+    title?: React.ReactNode;
+    description?: React.ReactNode;
+    trigger: React.ReactNode;
+    footer?: React.ReactNode;
+    position?: PopoverPosition;
+    width?: string;
+    on?: PopoverTriggerMode;
+    hover?: boolean;
+    offset?: number;
+    arrow?: boolean;
+    closeButton?: boolean;
+    closeOutside?: boolean;
+    closeOnEscape?: boolean;
+    bare?: boolean;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    className?: string;
+    panelClassName?: string;
+    children?: React.ReactNode;
+}
+export declare function openPopover(id: string): void;
+export declare function closePopover(id?: string): void;
+export declare function togglePopover(id: string): void;
+export declare function closeAllPopovers(): void;
+export declare function usePopoverClose(): () => void;
+export declare const Popover: React.ForwardRefExoticComponent<PopoverProps & React.RefAttributes<HTMLDivElement>>;
