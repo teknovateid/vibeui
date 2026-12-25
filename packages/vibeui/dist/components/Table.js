@@ -3,6 +3,8 @@ import { cn } from "../lib/cn.js";
 import { useOptionalVibeAlert } from "../lib/alert-context.js";
 import { Button } from "./Button.js";
 import { Empty } from "./Empty.js";
+import { animateTableBody } from "../lib/motion-engine.js";
+import "../lib/motion.js";
 import { Modal } from "./Modal.js";
 import "./Alert.js";
 import { useShiftDragRowSelection } from "./datatable/useShiftDragRowSelection.js";
@@ -78,7 +80,7 @@ function mergeRefs(...refs) {
 		else if (ref && typeof ref === "object") ref.current = node;
 	};
 }
-var Table = React$1.forwardRef(function Table({ variant = "default", dense = false, size: controlledSize, onSizeChange, showSizeControl = false, hoverable = true, caption, wrapperClassName, containerClass, className, selectable = false, dragSelect, selectedKeys: controlledSelectedKeys, defaultSelectedKeys = [], onSelectionChange, resizable = false, minColumnWidth = 64, columnWidths: controlledColumnWidths, defaultColumnWidths, onColumnWidthsChange, reorderRows = false, onRowReorder, reorderColumns = false, onColumnReorder, storageKey, stickyHeader = false, stickyFooter = false, maxHeight, confirmUnselectLabels, dragLabels, children, ...props }, ref) {
+var Table = React$1.forwardRef(function Table({ variant = "default", dense = false, size: controlledSize, onSizeChange, showSizeControl = false, hoverable = true, caption, wrapperClassName, containerClass, className, selectable = false, dragSelect, selectedKeys: controlledSelectedKeys, defaultSelectedKeys = [], onSelectionChange, resizable = false, minColumnWidth = 64, columnWidths: controlledColumnWidths, defaultColumnWidths, onColumnWidthsChange, reorderRows = false, onRowReorder, reorderColumns = false, onColumnReorder, storageKey, stickyHeader = false, stickyFooter = false, maxHeight, confirmUnselectLabels, dragLabels, animation = true, children, ...props }, ref) {
 	const tableRef = React$1.useRef(null);
 	const optionalAlert = useOptionalVibeAlert();
 	const [uncontrolledSize, setUncontrolledSize] = React$1.useState(controlledSize ?? (dense ? "sm" : "md"));
@@ -503,6 +505,10 @@ var Table = React$1.forwardRef(function Table({ variant = "default", dense = fal
 		formatDragLabel: (selectMode, rangeCount) => (selectMode ? dragLabels?.selecting ?? "Selecting :count rows" : dragLabels?.deselecting ?? "Deselecting :count rows").replace(":count", String(rangeCount))
 	});
 	React$1.useLayoutEffect(() => {
+		if (!animation) return;
+		animateTableBody(tableRef.current?.tBodies?.[0]);
+	}, [animation]);
+	React$1.useLayoutEffect(() => {
 		const table = tableRef.current;
 		if (!table || !selectable) return;
 		if (!seededInitialRowsRef.current && controlledSelectedKeys === void 0 && defaultSelectedKeys.length === 0) {
@@ -716,6 +722,7 @@ var Table = React$1.forwardRef(function Table({ variant = "default", dense = fal
 					}), /* @__PURE__ */ jsxs("table", {
 						ref: mergeRefs(tableRef, ref),
 						onChange: handleNativeChange,
+						...animation ? {} : { "vibe:table:animation": "false" },
 						className: cn("vibe-table w-full text-left caption-bottom select-text", `vibe-table-size-${activeSize}`, selectable && "vibe-table-selectable vibe-datatable-drag-select", resizable && "vibe-table-resizable", reorderColumns && "vibe-table-col-reorder", hasExplicitWidths && "vibe-table-resized", stickyHeader && "vibe-table-sticky-header", stickyFooter && "vibe-table-sticky-footer", variantClasses, hoverable && "[&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-table-row-hover", className),
 						...props,
 						children: [

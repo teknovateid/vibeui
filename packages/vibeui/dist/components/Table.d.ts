@@ -40,6 +40,7 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
         selecting?: string;
         deselecting?: string;
     };
+    animation?: boolean;
 }
 export declare const Table: React.ForwardRefExoticComponent<TableProps & React.RefAttributes<HTMLTableElement>>;
 export interface TableHeaderProps extends React.HTMLAttributes<HTMLTableSectionElement> {

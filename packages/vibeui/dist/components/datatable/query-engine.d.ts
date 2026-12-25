@@ -16,6 +16,10 @@ export interface DataTableQueryResult<T> {
     from: number;
     to: number;
 }
+export declare function filterAndSortDataTableRows<T>(rows: T[], columns: Array<DataTableColumn<T>>, filters: Array<DataTableFilter<T>>, state: Pick<DataTableState, 'search' | 'columnSearch' | 'filters' | 'sorts'>): {
+    filteredRows: T[];
+    sortedRows: T[];
+};
 export declare function applyDataTableQuery<T>(rows: T[], columns: Array<DataTableColumn<T>>, filters: Array<DataTableFilter<T>>, state: Pick<DataTableState, 'search' | 'columnSearch' | 'filters' | 'sorts' | 'page' | 'perPage'>): DataTableQueryResult<T>;
 export interface UseDataTableStateOptions {
     search?: string;

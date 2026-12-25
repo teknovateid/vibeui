@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../lib/cn';
+import { animateTableBody } from '../lib/motion';
 import { useOptionalVibeAlert } from './Alert';
 import { Button } from './Button';
 import { Checkbox } from './Checkbox';
@@ -20,7 +21,7 @@ import { DataTableCellEditor } from './datatable/DataTableCellEditor';
 import { DataTablePagination } from './datatable/DataTablePagination';
 import { DataTableLazySkeleton, DataTableLoadingRows } from './datatable/DataTableSkeleton';
 import { DataTableToolbar } from './datatable/DataTableToolbar';
-import { applyDataTableQuery, getDefaultFilterValues, resolveColumnRawValue } from './datatable/query-engine';
+import { filterAndSortDataTableRows, getDefaultFilterValues, resolveColumnRawValue } from './datatable/query-engine';
 import type {
     DataTableBulkAction,
     DataTableBulkActionHelpers,
@@ -587,6 +588,7 @@ export function DataTable<T = Record<string, unknown>>({
     showPaginationDetails = true,
     onStateChange,
     keyboardShortcuts = true,
+    animation = true,
     emptyTitle,
     emptyDescription,
     emptyIcon,
@@ -619,6 +621,7 @@ export function DataTable<T = Record<string, unknown>>({
     const optionalAlert = useOptionalVibeAlert();
     const rootRef = React.useRef<HTMLDivElement | null>(null);
     const tableRef = React.useRef<HTMLTableElement | null>(null);
+    const tbodyRef = React.useRef<HTMLTableSectionElement | null>(null);
     const lazySentinelRef = React.useRef<HTMLDivElement | null>(null);
     const contextMenuRef = React.useRef<HTMLDivElement | null>(null);
     const masterCheckboxRef = React.useRef<HTMLInputElement | null>(null);
@@ -711,6 +714,18 @@ export function DataTable<T = Record<string, unknown>>({
     // Pagination state
     const [uncontrolledPage, setUncontrolledPage] = React.useState(defaultPage);
     const activePage = controlledPage !== undefined ? controlledPage : uncontrolledPage;
+    const prevAnimPageRef = React.useRef(activePage);
+    React.useLayoutEffect(() => {
+        if (!animation || !lazyMounted) return;
+        const tbody = tbodyRef.current;
+        if (!tbody) return;
+        if (prevAnimPageRef.current !== activePage) {
+            prevAnimPageRef.current = activePage;
+            animateTableBody(tbody, { force: true });
+            return;
+        }
+        animateTableBody(tbody);
+    }, [activePage, animation, lazyMounted]);
 
     const [uncontrolledPerPage, setUncontrolledPerPage] = React.useState(defaultPerPage);
     const activePerPage = controlledPerPage !== undefined ? controlledPerPage : uncontrolledPerPage;
@@ -1091,18 +1106,45 @@ export function DataTable<T = Record<string, unknown>>({
         return orderedColumns.filter((col) => col.excludeFromColumnSelect || activeVisibleColumns.includes(col.key));
     }, [activeVisibleColumns, columnSelect, orderedColumns]);
 
-    // Query execution
+    // Query execution split so page/perPage switches slice in O(perPage) without re-filtering or re-sorting.
+    const filteredAndSorted = React.useMemo(() => {
+        if (reordering) {
+            return { filteredRows: draftOrderRows, sortedRows: draftOrderRows };
+        }
+        if (mode === 'server') {
+            return { filteredRows: rows, sortedRows: rows };
+        }
+        return filterAndSortDataTableRows(rows, columns, filters, {
+            search: activeSearch,
+            columnSearch: activeColumnSearch,
+            filters: activeFilterValues,
+            sorts: activeSorts,
+        });
+    }, [
+        activeColumnSearch,
+        activeFilterValues,
+        activeSearch,
+        activeSorts,
+        columns,
+        draftOrderRows,
+        filters,
+        mode,
+        reordering,
+        rows,
+    ]);
+
     const queryResult = React.useMemo(() => {
+        const { filteredRows, sortedRows } = filteredAndSorted;
         if (reordering) {
             return {
-                filteredRows: draftOrderRows,
-                sortedRows: draftOrderRows,
-                pagedRows: draftOrderRows,
-                totalItems: draftOrderRows.length,
+                filteredRows,
+                sortedRows,
+                pagedRows: sortedRows,
+                totalItems: sortedRows.length,
                 totalPages: 1,
                 currentPage: 1,
-                from: draftOrderRows.length > 0 ? 1 : 0,
-                to: draftOrderRows.length,
+                from: sortedRows.length > 0 ? 1 : 0,
+                to: sortedRows.length,
             };
         }
         if (mode === 'server') {
@@ -1113,9 +1155,9 @@ export function DataTable<T = Record<string, unknown>>({
             const from = total === 0 ? 0 : (currentPage - 1) * effectivePerPage + 1;
             const to = total === 0 ? 0 : Math.min(total, from + rows.length - 1);
             return {
-                filteredRows: rows,
-                sortedRows: rows,
-                pagedRows: rows,
+                filteredRows,
+                sortedRows,
+                pagedRows: sortedRows,
                 totalItems: total,
                 totalPages,
                 currentPage,
@@ -1123,31 +1165,17 @@ export function DataTable<T = Record<string, unknown>>({
                 to,
             };
         }
-        const computed = applyDataTableQuery(rows, columns, filters, {
-            search: activeSearch,
-            columnSearch: activeColumnSearch,
-            filters: activeFilterValues,
-            sorts: activeSorts,
-            page: activePage,
-            perPage: pagination ? activePerPage : -1,
-        });
-        return computed;
-    }, [
-        activeColumnSearch,
-        activeFilterValues,
-        activePage,
-        activePerPage,
-        activeSearch,
-        activeSorts,
-        columns,
-        draftOrderRows,
-        externalTotalItems,
-        filters,
-        mode,
-        pagination,
-        reordering,
-        rows,
-    ]);
+        const totalItems = sortedRows.length;
+        const isShowAll = !pagination || activePerPage <= 0;
+        const effectivePerPage = isShowAll ? Math.max(1, totalItems) : Math.max(1, activePerPage);
+        const totalPages = Math.max(1, isShowAll ? 1 : Math.ceil(totalItems / effectivePerPage));
+        const currentPage = Math.min(Math.max(1, activePage), totalPages);
+        const startIdx = isShowAll ? 0 : (currentPage - 1) * effectivePerPage;
+        const pagedRows = isShowAll ? sortedRows : sortedRows.slice(startIdx, startIdx + effectivePerPage);
+        const from = totalItems === 0 ? 0 : startIdx + 1;
+        const to = totalItems === 0 ? 0 : startIdx + pagedRows.length;
+        return { filteredRows, sortedRows, pagedRows, totalItems, totalPages, currentPage, from, to };
+    }, [activePage, activePerPage, externalTotalItems, filteredAndSorted, mode, pagination, reordering, rows.length]);
 
     const currentRows = queryResult.pagedRows;
     const currentRowKeys = React.useMemo(
@@ -2170,7 +2198,7 @@ export function DataTable<T = Record<string, unknown>>({
                         </tr>
                     </thead>
 
-                    <tbody className={cn('divide-y divide-table-border text-sm', tbodyClassName)}>
+                    <tbody ref={tbodyRef} className={cn('divide-y divide-table-border text-sm', tbodyClassName)}>
                         {hasSecondaryHeader ? (
                             <tr className="border-b border-table-border bg-muted/20">
                                 {hasBulkActions ? (

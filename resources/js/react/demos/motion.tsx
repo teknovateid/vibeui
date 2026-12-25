@@ -546,24 +546,135 @@ export function MotionPresetsDemo() {
     );
 }
 
+const SEQUENCE_PRESETS = [
+    'sequence',
+    'fadeUp',
+    'fadeIn',
+    'fadeDown',
+    'slideLeft',
+    'slideRight',
+    'zoomIn',
+    'popIn',
+    'blurIn',
+    'flipUp',
+] as const;
+
+type SequencePreset = (typeof SEQUENCE_PRESETS)[number];
+type SequenceOrder = 'forward' | 'reverse' | 'center';
+
 export function MotionSequenceDemo() {
+    const [preset, setPreset] = React.useState<SequencePreset>('sequence');
+    const [order, setOrder] = React.useState<SequenceOrder>('forward');
+    const [ease, setEase] = React.useState<MotionEaseName>('popover');
+    const [repeat, setRepeat] = React.useState<PlaygroundRepeat>('none');
+    const [duration, setDuration] = React.useState(0.3);
+    const [offset, setOffset] = React.useState(-0.08);
+    const [delay, setDelay] = React.useState(0);
+    const [copied, setCopied] = React.useState(false);
+
     const step1Ref = React.useRef<HTMLDivElement | null>(null);
     const step2Ref = React.useRef<HTMLDivElement | null>(null);
     const step3Ref = React.useRef<HTMLDivElement | null>(null);
     const step4Ref = React.useRef<HTMLDivElement | null>(null);
     const regRef = React.useRef<HTMLDivElement | null>(null);
     const hookCardRef = React.useRef<HTMLDivElement | null>(null);
+    const activeSeqRef = React.useRef<{ stop: () => void } | null>(null);
 
     useVibeMotion(hookCardRef, { preset: 'fadeUp', trigger: 'hover', ease: 'bouncy' });
 
-    const playSequence = () => {
-        if (!step1Ref.current || !step2Ref.current || !step3Ref.current || !step4Ref.current) return;
-        sequenceMotion([
-            [step1Ref.current, { opacity: [0.001, 1], y: [10, 0] }, { duration: 0.25, ease: 'outExpo' }],
-            [step2Ref.current, { opacity: [0.001, 1], y: [12, 0] }, { at: '-0.08', duration: 0.3, ease: 'outExpo' }],
-            [step3Ref.current, { opacity: [0.001, 1], scale: [0.95, 1] }, { at: '-0.1', ...VibeMotion.SPRING.popover }],
-            [step4Ref.current, { opacity: [0.001, 1], y: [8, 0] }, { ...VibeMotion.SPRING.bouncy }],
-        ]);
+    const formatAt = (val: number) => `${val >= 0 ? '+' : ''}${Number(val.toFixed(2))}`;
+
+    const getStepOffsetLabel = (index: number) => {
+        const orderIdx = order === 'reverse' ? 3 - index : order === 'center' ? [2, 0, 1, 3][index] : index;
+        if (orderIdx === 0) return `at: ${delay}s`;
+        return `at: ${formatAt(offset)}s`;
+    };
+
+    const playSequence = React.useCallback(() => {
+        const all = [step1Ref.current, step2Ref.current, step3Ref.current, step4Ref.current];
+        const ordered =
+            order === 'reverse'
+                ? [all[3], all[2], all[1], all[0]]
+                : order === 'center'
+                  ? [all[1], all[2], all[0], all[3]]
+                  : all;
+        const targets = ordered.filter((el): el is HTMLDivElement => Boolean(el));
+        if (targets.length === 0) return;
+
+        activeSeqRef.current?.stop();
+        const resolvedRepeat = repeat === 'infinite' ? Infinity : repeat === 'none' ? undefined : Number(repeat);
+        const baseOpts = { duration, ease, ...(resolvedRepeat !== undefined ? { repeat: resolvedRepeat } : {}) };
+        const choreo = [
+            { opacity: [0.001, 1], y: [10, 0] },
+            { opacity: [0.001, 1], y: [12, 0] },
+            { opacity: [0.001, 1], scale: [0.95, 1] },
+            { opacity: [0.001, 1], y: [8, 0] },
+        ];
+        activeSeqRef.current = sequenceMotion(
+            targets.map((el, i) => {
+                const stepOpts =
+                    i === 0 ? { ...baseOpts, ...(delay > 0 ? { delay } : {}) } : { ...baseOpts, at: formatAt(offset) };
+                return preset === 'sequence' ? [el, choreo[i % choreo.length], stepOpts] : [el, preset, stepOpts];
+            }),
+        );
+    }, [delay, duration, ease, offset, order, preset, repeat]);
+
+    const didMountRef = React.useRef(false);
+    React.useEffect(() => {
+        if (!didMountRef.current) {
+            didMountRef.current = true;
+            return;
+        }
+        playSequence();
+        return () => {
+            activeSeqRef.current?.stop();
+        };
+    }, [playSequence]);
+
+    const handleReset = () => {
+        setPreset('sequence');
+        setOrder('forward');
+        setEase('popover');
+        setRepeat('none');
+        setDuration(0.3);
+        setOffset(-0.08);
+        setDelay(0);
+    };
+
+    const generatedJs = React.useMemo(() => {
+        const selectors =
+            order === 'reverse'
+                ? ['#step-4', '#step-3', '#step-2', '#step-1']
+                : order === 'center'
+                  ? ['#step-2', '#step-3', '#step-1', '#step-4']
+                  : ['#step-1', '#step-2', '#step-3', '#step-4'];
+        const choreo = [
+            '{ opacity: [0.001, 1], y: [10, 0] }',
+            '{ opacity: [0.001, 1], y: [12, 0] }',
+            '{ opacity: [0.001, 1], scale: [0.95, 1] }',
+            '{ opacity: [0.001, 1], y: [8, 0] }',
+        ];
+        const repPart =
+            repeat === 'infinite' ? ', repeat: Infinity' : repeat !== 'none' ? `, repeat: ${Number(repeat)}` : '';
+        const lines = selectors.map((sel, i) => {
+            const target = preset === 'sequence' ? choreo[i] : JSON.stringify(preset);
+            const opts =
+                i === 0
+                    ? `duration: ${duration}, ease: ${JSON.stringify(ease)}${delay > 0 ? `, delay: ${delay}` : ''}${repPart}`
+                    : `at: ${JSON.stringify(formatAt(offset))}, duration: ${duration}, ease: ${JSON.stringify(ease)}${repPart}`;
+            return `    [${JSON.stringify(sel)}, ${target}, { ${opts} }],`;
+        });
+        return `await VibeMotion.sequence([\n${lines.join('\n')}\n]).finished;`;
+    }, [delay, duration, ease, offset, order, preset, repeat]);
+
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(generatedJs);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1600);
+        } catch {
+            // Clipboard unavailable in test/restricted context
+        }
     };
 
     const playCustomRegistry = () => {
@@ -579,24 +690,145 @@ export function MotionSequenceDemo() {
 
     return (
         <div className="w-full space-y-5">
-            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                    <Button variant="primary" onClick={playSequence}>
-                        Play Choreographed Sequence
-                    </Button>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div className="lg:col-span-5 rounded-xl border border-border bg-card p-4 space-y-4 shadow-2xs">
+                    <div>
+                        <h4 className="text-sm font-semibold text-foreground">Motion Controls</h4>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                            Adjust sequence timing, easing, order, and overlap offsets live.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Select
+                            label="Preset"
+                            value={preset}
+                            onValueChange={(v) => setPreset(String(v) as SequencePreset)}
+                            options={SEQUENCE_PRESETS.map((item) => ({
+                                value: item,
+                                label: item === 'sequence' ? 'choreographed' : item,
+                            }))}
+                        />
+                        <Select
+                            label="Order"
+                            value={order}
+                            onValueChange={(v) => setOrder(String(v) as SequenceOrder)}
+                            options={(['forward', 'reverse', 'center'] as const).map((item) => ({
+                                value: item,
+                                label: item,
+                            }))}
+                        />
+                        <Select
+                            label="Easing / Spring"
+                            value={ease}
+                            onValueChange={(v) => setEase(String(v) as MotionEaseName)}
+                            options={(['popover', 'snappy', 'bouncy', 'soft', 'sheet', 'outExpo', 'outQuart', 'exit'] as const).map(
+                                (item) => ({ value: item, label: item }),
+                            )}
+                        />
+                        <Select
+                            label="Repeat"
+                            value={repeat}
+                            onValueChange={(v) => setRepeat(String(v) as PlaygroundRepeat)}
+                            options={(['none', '1', '2', 'infinite'] as const).map((item) => ({
+                                value: item,
+                                label: item,
+                            }))}
+                        />
+                    </div>
+
+                    <div className="space-y-3 pt-1">
+                        <label className="block space-y-1 text-xs">
+                            <span className="flex items-center justify-between">
+                                <span className="font-medium text-foreground">Duration (s)</span>
+                                <span className="font-mono text-muted-foreground">{duration}s</span>
+                            </span>
+                            <input
+                                type="range"
+                                min={0.15}
+                                max={1.2}
+                                step={0.05}
+                                value={duration}
+                                onChange={(e) => setDuration(Number(e.currentTarget.value))}
+                                className="w-full accent-primary cursor-pointer"
+                            />
+                        </label>
+
+                        <label className="block space-y-1 text-xs">
+                            <span className="flex items-center justify-between">
+                                <span className="font-medium text-foreground">Offset at (s)</span>
+                                <span className="font-mono text-muted-foreground">{formatAt(offset)}s</span>
+                            </span>
+                            <input
+                                type="range"
+                                min={-0.25}
+                                max={0.25}
+                                step={0.01}
+                                value={offset}
+                                onChange={(e) => setOffset(Number(e.currentTarget.value))}
+                                className="w-full accent-primary cursor-pointer"
+                            />
+                        </label>
+
+                        <label className="block space-y-1 text-xs">
+                            <span className="flex items-center justify-between">
+                                <span className="font-medium text-foreground">Delay (s)</span>
+                                <span className="font-mono text-muted-foreground">{delay}s</span>
+                            </span>
+                            <input
+                                type="range"
+                                min={0}
+                                max={0.6}
+                                step={0.05}
+                                value={delay}
+                                onChange={(e) => setDelay(Number(e.currentTarget.value))}
+                                className="w-full accent-primary cursor-pointer"
+                            />
+                        </label>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+                        <Button variant="primary" onClick={playSequence}>
+                            Play Sequence
+                        </Button>
+                        <Button variant="secondary" onClick={handleReset}>
+                            Reset Controls
+                        </Button>
+                    </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div ref={step1Ref} className="rounded-lg border border-border bg-muted/40 p-3 text-xs font-medium text-foreground">
-                        1. Header Badge
+
+                <div className="lg:col-span-7 space-y-4">
+                    <div className="rounded-xl border border-border bg-muted/25 p-5 min-h-56 flex items-center">
+                        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div ref={step1Ref} className="rounded-lg border border-border bg-card p-3.5 shadow-2xs space-y-1">
+                                <p className="text-xs font-medium text-foreground">1. Header Badge</p>
+                                <span className="block font-mono text-[11px] text-muted-foreground">{getStepOffsetLabel(0)}</span>
+                            </div>
+                            <div ref={step2Ref} className="rounded-lg border border-border bg-card p-3.5 shadow-2xs space-y-1">
+                                <p className="text-xs font-medium text-foreground">2. Title Block</p>
+                                <span className="block font-mono text-[11px] text-muted-foreground">{getStepOffsetLabel(1)}</span>
+                            </div>
+                            <div ref={step3Ref} className="rounded-lg border border-border bg-card p-3.5 shadow-2xs space-y-1">
+                                <p className="text-xs font-medium text-foreground">3. Metric Cards</p>
+                                <span className="block font-mono text-[11px] text-muted-foreground">{getStepOffsetLabel(2)}</span>
+                            </div>
+                            <div ref={step4Ref} className="rounded-lg border border-border bg-card p-3.5 shadow-2xs space-y-1">
+                                <p className="text-xs font-medium text-foreground">4. Primary Action</p>
+                                <span className="block font-mono text-[11px] text-muted-foreground">{getStepOffsetLabel(3)}</span>
+                            </div>
+                        </div>
                     </div>
-                    <div ref={step2Ref} className="rounded-lg border border-border bg-muted/40 p-3 text-xs font-medium text-foreground">
-                        2. Title Block
-                    </div>
-                    <div ref={step3Ref} className="rounded-lg border border-border bg-muted/40 p-3 text-xs font-medium text-foreground">
-                        3. Metric Cards
-                    </div>
-                    <div ref={step4Ref} className="rounded-lg border border-border bg-muted/40 p-3 text-xs font-medium text-foreground">
-                        4. Primary Action
+
+                    <div className="rounded-xl border border-border bg-card overflow-hidden">
+                        <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/40">
+                            <span className="text-xs font-mono text-muted-foreground">VibeMotion.sequence()</span>
+                            <Button variant="secondary" size="sm" onClick={handleCopy}>
+                                {copied ? 'Copied' : 'Copy Snippet'}
+                            </Button>
+                        </div>
+                        <div className="p-4 font-mono text-xs whitespace-pre overflow-x-auto text-foreground leading-relaxed">
+                            {generatedJs}
+                        </div>
                     </div>
                 </div>
             </div>

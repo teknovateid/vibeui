@@ -100,12 +100,12 @@ export type MotionPresetFactory =
     | ((opts?: { distance?: number; scale?: number; [key: string]: unknown }) => MotionPresetDefinition);
 
 export type MotionSequenceStep =
-    | [MotionTarget, MotionPresetName | 'count' | Record<string, unknown>, MotionOptions?]
+    | [MotionTarget, MotionPresetName | 'count' | Record<string, unknown>, (MotionOptions & { at?: number | string })?]
     | {
           target: MotionTarget;
           preset?: MotionPresetName | 'count';
           keyframes?: Record<string, unknown>;
-          options?: MotionOptions & { from?: number | string; to?: number | string };
+          options?: MotionOptions & { at?: number | string; from?: number | string; to?: number | string };
           wait?: boolean;
       };
 
@@ -192,6 +192,7 @@ export declare const getMotionPresets: VibeMotionApi['presets'];
 export declare const presetMotion: VibeMotionApi['preset'];
 export declare const staggerMotion: VibeMotionApi['stagger'];
 export declare const sequenceMotion: VibeMotionApi['sequence'];
+export declare const animateTableBody: (tbody: Element | null | undefined, opts?: { force?: boolean }) => MotionControlGroup | null;
 export declare const onRevealMotion: VibeMotionApi['onReveal'];
 export declare const scrollMotion: VibeMotionApi['scroll'];
 export declare const countMotionTo: VibeMotionApi['countTo'];

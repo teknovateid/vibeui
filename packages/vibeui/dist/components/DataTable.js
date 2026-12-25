@@ -3,6 +3,8 @@ import { cn } from "../lib/cn.js";
 import { useOptionalVibeAlert } from "../lib/alert-context.js";
 import { Button } from "./Button.js";
 import { Empty } from "./Empty.js";
+import { animateTableBody } from "../lib/motion-engine.js";
+import "../lib/motion.js";
 import { Checkbox } from "./Checkbox.js";
 import { Modal } from "./Modal.js";
 import "./Alert.js";
@@ -11,7 +13,7 @@ import { usePinnedColumns } from "./datatable/usePinnedColumns.js";
 import { useTableColumnResize } from "./datatable/useTableColumnResize.js";
 import { Dropdown, DropdownItem, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger, handleMenuKeyDown } from "./Dropdown.js";
 import { DataTableBulkDock } from "./datatable/DataTableBulkDock.js";
-import { applyDataTableQuery, getDefaultFilterValues, resolveColumnRawValue } from "./datatable/query-engine.js";
+import { filterAndSortDataTableRows, getDefaultFilterValues, resolveColumnRawValue } from "./datatable/query-engine.js";
 import { DataTableCellEditor } from "./datatable/DataTableCellEditor.js";
 import { DataTablePagination } from "./datatable/DataTablePagination.js";
 import { DataTableLazySkeleton, DataTableLoadingRows } from "./datatable/DataTableSkeleton.js";
@@ -343,7 +345,7 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 	25,
 	50,
 	100
-], showPerPage = true, showPaginationDetails = true, onStateChange, keyboardShortcuts = true, emptyTitle, emptyDescription, emptyIcon, emptyActions, emptyState, slots, labels: customLabels, className, wrapperClassName, tableClassName, theadClassName, tbodyClassName, trClassName, thClassName, tdClassName }) {
+], showPerPage = true, showPaginationDetails = true, onStateChange, keyboardShortcuts = true, animation = true, emptyTitle, emptyDescription, emptyIcon, emptyActions, emptyState, slots, labels: customLabels, className, wrapperClassName, tableClassName, theadClassName, tbodyClassName, trClassName, thClassName, tdClassName }) {
 	const tableId = `vibe-dt-${React$1.useId().replace(/:/g, "")}`;
 	const labels = React$1.useMemo(() => ({
 		...DEFAULT_LABELS,
@@ -360,6 +362,7 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 	const optionalAlert = useOptionalVibeAlert();
 	const rootRef = React$1.useRef(null);
 	const tableRef = React$1.useRef(null);
+	const tbodyRef = React$1.useRef(null);
 	const lazySentinelRef = React$1.useRef(null);
 	const contextMenuRef = React$1.useRef(null);
 	const masterCheckboxRef = React$1.useRef(null);
@@ -430,6 +433,22 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 	const activeSorts = controlledSorts !== void 0 ? controlledSorts : uncontrolledSorts;
 	const [uncontrolledPage, setUncontrolledPage] = React$1.useState(defaultPage);
 	const activePage = controlledPage !== void 0 ? controlledPage : uncontrolledPage;
+	const prevAnimPageRef = React$1.useRef(activePage);
+	React$1.useLayoutEffect(() => {
+		if (!animation || !lazyMounted) return;
+		const tbody = tbodyRef.current;
+		if (!tbody) return;
+		if (prevAnimPageRef.current !== activePage) {
+			prevAnimPageRef.current = activePage;
+			animateTableBody(tbody, { force: true });
+			return;
+		}
+		animateTableBody(tbody);
+	}, [
+		activePage,
+		animation,
+		lazyMounted
+	]);
 	const [uncontrolledPerPage, setUncontrolledPerPage] = React$1.useState(defaultPerPage);
 	const activePerPage = controlledPerPage !== void 0 ? controlledPerPage : uncontrolledPerPage;
 	const allDefaultVisibleKeys = React$1.useMemo(() => defaultVisibleColumns ?? columns.filter((c) => !c.hide).map((c) => c.key), [columns, defaultVisibleColumns]);
@@ -824,16 +843,44 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 		columnSelect,
 		orderedColumns
 	]);
-	const queryResult = React$1.useMemo(() => {
+	const filteredAndSorted = React$1.useMemo(() => {
 		if (reordering) return {
 			filteredRows: draftOrderRows,
-			sortedRows: draftOrderRows,
-			pagedRows: draftOrderRows,
-			totalItems: draftOrderRows.length,
+			sortedRows: draftOrderRows
+		};
+		if (mode === "server") return {
+			filteredRows: rows,
+			sortedRows: rows
+		};
+		return filterAndSortDataTableRows(rows, columns, filters, {
+			search: activeSearch,
+			columnSearch: activeColumnSearch,
+			filters: activeFilterValues,
+			sorts: activeSorts
+		});
+	}, [
+		activeColumnSearch,
+		activeFilterValues,
+		activeSearch,
+		activeSorts,
+		columns,
+		draftOrderRows,
+		filters,
+		mode,
+		reordering,
+		rows
+	]);
+	const queryResult = React$1.useMemo(() => {
+		const { filteredRows, sortedRows } = filteredAndSorted;
+		if (reordering) return {
+			filteredRows,
+			sortedRows,
+			pagedRows: sortedRows,
+			totalItems: sortedRows.length,
 			totalPages: 1,
 			currentPage: 1,
-			from: draftOrderRows.length > 0 ? 1 : 0,
-			to: draftOrderRows.length
+			from: sortedRows.length > 0 ? 1 : 0,
+			to: sortedRows.length
 		};
 		if (mode === "server") {
 			const total = externalTotalItems ?? rows.length;
@@ -842,9 +889,9 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 			const currentPage = Math.min(Math.max(1, activePage), totalPages);
 			const from = total === 0 ? 0 : (currentPage - 1) * effectivePerPage + 1;
 			return {
-				filteredRows: rows,
-				sortedRows: rows,
-				pagedRows: rows,
+				filteredRows,
+				sortedRows,
+				pagedRows: sortedRows,
 				totalItems: total,
 				totalPages,
 				currentPage,
@@ -852,29 +899,32 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 				to: total === 0 ? 0 : Math.min(total, from + rows.length - 1)
 			};
 		}
-		return applyDataTableQuery(rows, columns, filters, {
-			search: activeSearch,
-			columnSearch: activeColumnSearch,
-			filters: activeFilterValues,
-			sorts: activeSorts,
-			page: activePage,
-			perPage: pagination ? activePerPage : -1
-		});
+		const totalItems = sortedRows.length;
+		const isShowAll = !pagination || activePerPage <= 0;
+		const effectivePerPage = isShowAll ? Math.max(1, totalItems) : Math.max(1, activePerPage);
+		const totalPages = Math.max(1, isShowAll ? 1 : Math.ceil(totalItems / effectivePerPage));
+		const currentPage = Math.min(Math.max(1, activePage), totalPages);
+		const startIdx = isShowAll ? 0 : (currentPage - 1) * effectivePerPage;
+		const pagedRows = isShowAll ? sortedRows : sortedRows.slice(startIdx, startIdx + effectivePerPage);
+		return {
+			filteredRows,
+			sortedRows,
+			pagedRows,
+			totalItems,
+			totalPages,
+			currentPage,
+			from: totalItems === 0 ? 0 : startIdx + 1,
+			to: totalItems === 0 ? 0 : startIdx + pagedRows.length
+		};
 	}, [
-		activeColumnSearch,
-		activeFilterValues,
 		activePage,
 		activePerPage,
-		activeSearch,
-		activeSorts,
-		columns,
-		draftOrderRows,
 		externalTotalItems,
-		filters,
+		filteredAndSorted,
 		mode,
 		pagination,
 		reordering,
-		rows
+		rows.length
 	]);
 	const currentRows = queryResult.pagedRows;
 	const currentRowKeys = React$1.useMemo(() => currentRows.map((row, idx) => resolveRowPk(row, idx)), [currentRows, resolveRowPk]);
@@ -1760,6 +1810,7 @@ function DataTable({ rows, columns, primaryKey = "id", getRowKey, caption, mode 
 							] })
 						}),
 						/* @__PURE__ */ jsxs("tbody", {
+							ref: tbodyRef,
 							className: cn("divide-y divide-table-border text-sm", tbodyClassName),
 							children: [hasSecondaryHeader ? /* @__PURE__ */ jsxs("tr", {
 								className: "border-b border-table-border bg-muted/20",

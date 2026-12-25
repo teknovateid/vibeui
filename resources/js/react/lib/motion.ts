@@ -13,6 +13,7 @@ export {
     MOTION_SPRING,
     VibeMotion,
     animatePage,
+    animateTableBody,
     countMotionTo,
     destroyVibeMotion,
     getMotionPresets,

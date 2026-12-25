@@ -1,5 +1,5 @@
 import { getVibeConfig } from "../config.js";
-import { MOTION_EASE, MOTION_SPRING, VibeMotion, animatePage, countMotionTo, destroyVibeMotion, getMotionPresets, initVibeMotion, isReducedMotion, onRevealMotion, playMotion, presetMotion, registerMotion, safeAnimate, scrollMotion, sequenceMotion, staggerMotion, unregisterMotion } from "./motion-engine.js";
+import { MOTION_EASE, MOTION_SPRING, VibeMotion, animatePage, animateTableBody, countMotionTo, destroyVibeMotion, getMotionPresets, initVibeMotion, isReducedMotion, onRevealMotion, playMotion, presetMotion, registerMotion, safeAnimate, scrollMotion, sequenceMotion, staggerMotion, unregisterMotion } from "./motion-engine.js";
 import * as React$1 from "react";
 //#region src/lib/motion.ts
 function usePageMotion(containerRef, deps = []) {
@@ -41,4 +41,4 @@ function presetManagedMotion(name, el, options = {}) {
 	return ctrl;
 }
 //#endregion
-export { MOTION_EASE, MOTION_SPRING, VibeMotion, animatePage, canAnimateElement, countMotionTo, destroyVibeMotion, getMotionPresets, hasWaapiSupport, initVibeMotion, isReducedMotion, onRevealMotion, playManagedMotion, playMotion, presetManagedMotion, presetMotion, registerMotion, safeAnimate, scrollMotion, sequenceMotion, staggerMotion, unregisterMotion, usePageMotion };
+export { MOTION_EASE, MOTION_SPRING, VibeMotion, animatePage, animateTableBody, canAnimateElement, countMotionTo, destroyVibeMotion, getMotionPresets, hasWaapiSupport, initVibeMotion, isReducedMotion, onRevealMotion, playManagedMotion, playMotion, presetManagedMotion, presetMotion, registerMotion, safeAnimate, scrollMotion, sequenceMotion, staggerMotion, unregisterMotion, usePageMotion };

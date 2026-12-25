@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { animateTableBody } from '../lib/motion';
 import { useOptionalVibeAlert } from './Alert';
 import { Button } from './Button';
 import { Empty, type EmptyIconPreset, type EmptySize, type EmptyVariant } from './Empty';
@@ -81,6 +82,7 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
         selecting?: string;
         deselecting?: string;
     };
+    animation?: boolean;
 }
 
 function moveDomNodeBefore(container: Element, item: Element, refNode: Element | null) {
@@ -197,6 +199,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
         maxHeight,
         confirmUnselectLabels,
         dragLabels,
+        animation = true,
         children,
         ...props
     },
@@ -698,6 +701,11 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
     });
 
     React.useLayoutEffect(() => {
+        if (!animation) return;
+        animateTableBody(tableRef.current?.tBodies?.[0]);
+    }, [animation]);
+
+    React.useLayoutEffect(() => {
         const table = tableRef.current;
         if (!table || !selectable) return;
 
@@ -959,6 +967,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
                 <table
                     ref={mergeRefs(tableRef, ref)}
                     onChange={handleNativeChange}
+                    {...(animation ? {} : ({ 'vibe:table:animation': 'false' } as Record<string, string>))}
                     className={cn(
                         'vibe-table w-full text-left caption-bottom select-text',
                         `vibe-table-size-${activeSize}`,

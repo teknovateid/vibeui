@@ -441,6 +441,9 @@ export interface DataTableProps<T = Record<string, unknown>> {
     /** Keyboard shortcuts ('/' or Ctrl+F search focus, Alt+Arrow pagination, Escape unselect) */
     keyboardShortcuts?: boolean;
 
+    /** Subtle compositor fade-up on initial mount and page change (default true) */
+    animation?: boolean;
+
     /** Empty state & Slots */
     emptyTitle?: string;
     emptyDescription?: string;

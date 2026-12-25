@@ -17,6 +17,7 @@
     'stickyHeader' => false,
     'stickyFooter' => false,
     'maxHeight' => null,
+    'animation' => true,
 ])
 
 @php
@@ -139,6 +140,9 @@
         @endif
         @if($storageKey)
             vibe:table:storage-key="{{ $storageKey }}"
+        @endif
+        @if(! $animation)
+            vibe:table:animation="false"
         @endif
     >
         @if ($caption)

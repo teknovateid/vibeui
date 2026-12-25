@@ -680,38 +680,122 @@ function staggerMotion(targets, presetOrFn = "fade-up", options = {}) {
 		});
 	}));
 }
+function resolveSequenceAt(at, cursor) {
+	if (typeof at === "number" && Number.isFinite(at)) return Math.max(0, at);
+	if (typeof at === "string") {
+		const trimmed = at.trim();
+		if (/^[+-]\d*\.?\d+$/.test(trimmed)) return Math.max(0, cursor + Number.parseFloat(trimmed));
+		const parsed = Number.parseFloat(trimmed);
+		if (Number.isFinite(parsed)) return Math.max(0, parsed);
+	}
+	return Math.max(0, cursor);
+}
+function estimateSequenceStepDuration(step) {
+	if (typeof step.options?.duration === "number" && Number.isFinite(step.options.duration)) return Math.max(0, step.options.duration);
+	if (step.options?.type === spring) return .36;
+	if (step.preset) {
+		const key = PRESET_ALIASES[step.preset] || step.preset;
+		const def = presetRegistry.get(key);
+		const opts = {
+			...(typeof def === "function" ? def(step.options || {}) : def)?.options || {},
+			...customPresetOptions.get(key) || {},
+			...step.options || {}
+		};
+		if (typeof opts.duration === "number" && Number.isFinite(opts.duration)) return Math.max(0, opts.duration);
+		if (opts.type === spring) return .36;
+	}
+	return .32;
+}
 function sequenceMotion(steps = []) {
 	let cancelled = false;
 	const running = [];
+	const lastCtrlByEl = /* @__PURE__ */ new WeakMap();
+	const seenEls = /* @__PURE__ */ new WeakSet();
+	const pendingPromises = [];
+	let timelineCursor = 0;
+	const launchStep = (step, delayOffset = 0) => {
+		const { at: _ignoredAt, ...cleanOpts } = step.options || {};
+		const baseDelay = Number(cleanOpts.delay);
+		const totalDelay = (Number.isFinite(baseDelay) ? baseDelay : 0) + delayOffset;
+		if (totalDelay > 0) cleanOpts.delay = totalDelay;
+		if (step.keyframes) return playMotion(step.target, step.keyframes, cleanOpts);
+		if (step.preset === "count") {
+			const { from = 0, to, ...countOpts } = cleanOpts;
+			return countMotionTo(step.target, from, to, countOpts);
+		}
+		if (step.preset) return presetMotion(step.preset, step.target, cleanOpts);
+		return null;
+	};
+	const parsedSteps = steps.map((rawStep) => Array.isArray(rawStep) ? {
+		target: rawStep[0],
+		...typeof rawStep[1] === "object" && rawStep[1] !== null ? { keyframes: rawStep[1] } : { preset: rawStep[1] },
+		options: rawStep[2] || {}
+	} : rawStep).filter((step) => step?.target);
 	return {
 		finished: (async () => {
-			for (const rawStep of steps) {
+			for (const step of parsedSteps) {
 				if (cancelled) break;
-				const step = Array.isArray(rawStep) ? {
-					target: rawStep[0],
-					...typeof rawStep[1] === "object" && rawStep[1] !== null ? { keyframes: rawStep[1] } : { preset: rawStep[1] },
-					options: rawStep[2] || {}
-				} : rawStep;
-				if (!step?.target) continue;
-				let ctrl = null;
-				if (step.keyframes) ctrl = playMotion(step.target, step.keyframes, step.options || {});
-				else if (step.preset === "count") {
-					const { from = 0, to, ...countOpts } = step.options || {};
-					ctrl = countMotionTo(step.target, from, to, countOpts);
-				} else if (step.preset) ctrl = presetMotion(step.preset, step.target, step.options || {});
+				const elements = resolveElements(step.target);
+				const hasCount = step.preset === "count";
+				const overlapsEl = elements.some((el) => seenEls.has(el));
+				const startAt = resolveSequenceAt(step.options?.at, timelineCursor);
+				const duration = estimateSequenceStepDuration(step);
+				if (!hasCount && !overlapsEl) {
+					if (step.wait !== false) timelineCursor = Math.max(timelineCursor, startAt + duration);
+					const ctrl = launchStep(step, startAt);
+					if (ctrl) {
+						running.push(ctrl);
+						elements.forEach((el) => {
+							seenEls.add(el);
+							lastCtrlByEl.set(el, ctrl);
+						});
+						if (step.wait !== false && ctrl.finished) pendingPromises.push(Promise.resolve(ctrl.finished).catch(() => {}));
+					}
+					continue;
+				}
+				if (overlapsEl) {
+					const prevEntries = elements.map((el) => ({
+						el,
+						ctrl: lastCtrlByEl.get(el)
+					})).filter((entry) => entry.ctrl?.finished);
+					if (prevEntries.length > 0) await Promise.all(prevEntries.map((entry) => Promise.resolve(entry.ctrl.finished).catch(() => {})));
+					if (cancelled) break;
+				}
+				const ctrl = launchStep(step, 0);
 				if (ctrl) {
 					running.push(ctrl);
+					elements.forEach((el) => {
+						seenEls.add(el);
+						lastCtrlByEl.set(el, ctrl);
+					});
 					if (step.wait !== false && ctrl.finished) try {
 						await ctrl.finished;
 					} catch {}
 				}
 			}
+			if (pendingPromises.length > 0) await Promise.all(pendingPromises);
 		})(),
 		stop() {
 			cancelled = true;
 			running.forEach((ctrl) => ctrl?.stop?.());
 		}
 	};
+}
+var animatedTableBodies = /* @__PURE__ */ new WeakSet();
+function animateTableBody(tbody, { force = false } = {}) {
+	if (!tbody || typeof window === "undefined" || !tbody.isConnected) return null;
+	const table = tbody.closest?.("table");
+	if (table?.getAttribute?.("vibe:table:animation") === "false" || table?.getAttribute?.("vibe:datatable:animation") === "false") return null;
+	if (typeof Element === "undefined" || typeof Element.prototype?.animate !== "function") return null;
+	if (!force && animatedTableBodies.has(tbody)) return null;
+	animatedTableBodies.add(tbody);
+	return playMotion(tbody, {
+		opacity: [.001, 1],
+		y: [6, 0]
+	}, {
+		duration: .22,
+		ease: "outExpo"
+	});
 }
 function onRevealMotion(target, callback, { once = true, threshold = .1, rootMargin = "0px" } = {}) {
 	const elements = resolveElements(target);
@@ -1392,4 +1476,4 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
 	}
 }
 //#endregion
-export { MOTION_EASE, MOTION_SPRING, VibeMotion, VibeMotion as default, animatePage, configureMotion, countMotionTo, destroyVibeMotion, getMotionConfig, getMotionPresets, initVibeMotion, isReducedMotion, onRevealMotion, playMotion, presetMotion, registerMotion, resetMotionElement, resolveElements, safeAnimate, scrollMotion, sequenceMotion, staggerMotion, unregisterMotion };
+export { MOTION_EASE, MOTION_SPRING, VibeMotion, VibeMotion as default, animatePage, animateTableBody, configureMotion, countMotionTo, destroyVibeMotion, getMotionConfig, getMotionPresets, initVibeMotion, isReducedMotion, onRevealMotion, playMotion, presetMotion, registerMotion, resetMotionElement, resolveElements, safeAnimate, scrollMotion, sequenceMotion, staggerMotion, unregisterMotion };
