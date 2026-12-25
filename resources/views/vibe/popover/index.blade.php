@@ -152,7 +152,7 @@
             @if ($bare)
                 {{ $slot }}
             @else
-                <div class="max-h-[75dvh] overflow-y-auto scrollbar p-4">
+                <div x-ref="body" class="relative z-10 max-h-[75dvh] p-4" :class="bodyScrollable ? 'overflow-y-auto scrollbar' : 'overflow-visible'">
                     {{ $slot }}
                 </div>
             @endif

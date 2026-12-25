@@ -121,6 +121,7 @@ export function vibePopover(config = {}) {
         closeOutside: true,
         closeOnEscape: true,
         open: false,
+        bodyScrollable: false,
         resolvedPlacement: 'bottom',
         _lastTriggerTime: 0,
         _hoverOpenTimer: null,
@@ -263,6 +264,9 @@ export function vibePopover(config = {}) {
         _hidePanelImmediate() {
             const panel = this.panelEl;
             if (!panel) return;
+            panel.querySelectorAll?.('[popover]:popover-open').forEach((child) => {
+                try { child.hidePopover(); } catch {}
+            });
             panel.removeAttribute('data-open');
             panel.removeAttribute('data-closing');
             if (this._usingNativePopover && typeof panel.hidePopover === 'function') {
@@ -458,6 +462,11 @@ export function vibePopover(config = {}) {
             panel.style.left = `${Math.round(left)}px`;
             panel.dataset.placement = side;
             this.resolvedPlacement = side;
+
+            const body = this.$refs.body;
+            if (body) {
+                this.bodyScrollable = body.scrollHeight > Math.round(vh * 0.75) + 1;
+            }
 
             if (this.arrow) {
                 const arrowX = clamp((tr.left + tr.width / 2) - left, ARROW_EDGE_PADDING, pr.width - ARROW_EDGE_PADDING);
