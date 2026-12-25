@@ -57,7 +57,7 @@ export { Slider, SliderItem, SliderCaption, SliderPrev, SliderNext, SliderIndica
 export { VibeImage, ImageGallery, ImageLightbox, type VibeImageProps, type ImageGalleryProps, type ImageLightboxProps, } from './components/Image';
 export { Skeleton, type SkeletonProps, type SkeletonVariant } from './components/Skeleton';
 export { Empty, type EmptyProps, type EmptyVariant, type EmptySize, type EmptyIconPreset, type EmptyTitleTag, } from './components/Empty';
-export { Stat, type StatProps, type StatVariant, type StatTrend } from './components/Stat';
+export { Stat, type StatProps, type StatVariant, type StatTrend, type StatChartType, type StatChartColor, } from './components/Stat';
 export { Header, HeaderHeading, HeaderSubheading, HeaderActions, type HeaderProps, type HeaderVariant, type HeaderSize, } from './components/Header';
 export { Nav, NavLabel, NavGroup, NavItem, NavPinned, NavHistory, type NavProps, type NavLabelProps, type NavGroupProps, type NavItemProps, type NavPinnedProps, type NavHistoryProps, type PinnedNavEntry, type NavHistoryEntry, type NavVariant, type NavDensity, type NavBadgeColor, } from './components/Nav';
 export { Breadcrumb, BreadcrumbItem, type BreadcrumbProps, type BreadcrumbItemProps, type BreadcrumbItemData, type BreadcrumbSeparatorType, } from './components/Breadcrumb';

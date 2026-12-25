@@ -57,6 +57,21 @@ return [
         'quota_change' => '78% of 500 GB',
     ],
 
+    'chart' => [
+        'title' => 'Sparkline Charts',
+        'desc' => 'Pass numeric series via `chart` with `chartType` (`area`, `line`, `bar`) to render lightweight inline SVG sparklines (zero JS library overhead, dark-mode native). For interactive tooltips, place `<vibe:chart sparkline>` in the default slot.',
+        'preview_title' => 'Area, Line & Bar Sparkline Stat Cards',
+        'area_label' => 'Monthly Revenue',
+        'area_value' => '$48,920',
+        'area_desc' => 'area sparkline',
+        'line_label' => 'Response Latency',
+        'line_value' => '38 ms',
+        'line_desc' => 'line sparkline',
+        'bar_label' => 'Daily Signups',
+        'bar_value' => '1,482',
+        'bar_desc' => 'bar sparkline',
+    ],
+
     'api' => [
         'title' => 'API Reference',
         'desc' => 'Complete prop and slot reference verified from `resources/views/vibe/stat/index.blade.php`.',
@@ -70,6 +85,11 @@ return [
             ['trend', "'up' | 'down' | 'neutral' | 'positive' | 'negative' | 'success' | 'destructive'", "'neutral'", 'Colors and icon arrow inside the `change` trend pill.'],
             ['description', 'string | null', 'null', 'Helper context string rendered next to the trend pill.'],
             ['variant', "'default' | 'outline' | 'flat' | 'muted' | 'elevated'", "'default'", 'Outer surface treatment ranging from subtle borderless `flat` to shadowed `elevated`.'],
+            ['chart', 'array<int|float> | null', 'null', 'Optional numeric array (at least 2 finite values) rendered as a lightweight inline SVG sparkline.'],
+            ['chartType', "'area' | 'line' | 'bar'", "'area'", 'Visual style of the inline sparkline chart.'],
+            ['chartColor', "'primary' | 'success' | 'destructive' | 'warning' | 'info' | 'muted' | null", 'null', 'Overrides stroke/fill token color; defaults to matching `trend`.'],
+            ['chartHeight', 'int', '44', 'Sparkline SVG height in pixels (clamped `20`–`160`).'],
+            ['chartLabel', 'string | null', 'null', 'Accessible `aria-label` applied to `role="img"` on the sparkline SVG.'],
             ['href', 'string | null', 'null', 'Turns the card into an accessible `<a>` link with `wire:navigate` and hover border feedback.'],
             ['class', 'string | null', 'null', 'Additional Tailwind utility classes merged onto the stat container.'],
         ],

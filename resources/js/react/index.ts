@@ -506,7 +506,14 @@ export {
     type EmptyIconPreset,
     type EmptyTitleTag,
 } from './components/Empty';
-export { Stat, type StatProps, type StatVariant, type StatTrend } from './components/Stat';
+export {
+    Stat,
+    type StatProps,
+    type StatVariant,
+    type StatTrend,
+    type StatChartType,
+    type StatChartColor,
+} from './components/Stat';
 export {
     Header,
     HeaderHeading,

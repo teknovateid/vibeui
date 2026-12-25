@@ -363,6 +363,41 @@ export function StatVariantsDemo() {
     );
 }
 
+export function StatChartDemo() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
+            <Stat
+                label="Monthly Revenue"
+                value="$48,920"
+                change="+14.2%"
+                trend="up"
+                description="area sparkline"
+                chart={[18, 26, 22, 31, 35, 33, 48, 52, 49, 64]}
+                chartType="area"
+            />
+            <Stat
+                label="Response Latency"
+                value="38 ms"
+                change="-6.4%"
+                trend="down"
+                description="line sparkline"
+                chart={[62, 58, 54, 49, 53, 46, 44, 41, 39, 38]}
+                chartType="line"
+            />
+            <Stat
+                label="Daily Signups"
+                value="1,482"
+                change="+9.8%"
+                trend="up"
+                description="bar sparkline"
+                chart={[120, 148, 132, 165, 190, 174, 212, 238, 221, 264]}
+                chartType="bar"
+                chartColor="primary"
+            />
+        </div>
+    );
+}
+
 export function AlertOverviewDemo() {
     const { alert, confirm } = useVibeAlert();
     const toast = useVibeToast();

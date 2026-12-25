@@ -57,6 +57,21 @@ return [
         'quota_change' => '78% dari 500 GB',
     ],
 
+    'chart' => [
+        'title' => 'Grafik Sparkline',
+        'desc' => 'Kirim deret angka lewat `chart` dengan `chartType` (`area`, `line`, `bar`) untuk menampilkan sparkline SVG ringan (tanpa overhead library JS, native dark mode). Untuk tooltip interaktif, sisipkan `<vibe:chart sparkline>` di slot default.',
+        'preview_title' => 'Kartu Stat Sparkline Area, Line & Bar',
+        'area_label' => 'Pendapatan Bulanan',
+        'area_value' => 'Rp 748 jt',
+        'area_desc' => 'sparkline area',
+        'line_label' => 'Latensi Respons',
+        'line_value' => '38 ms',
+        'line_desc' => 'sparkline line',
+        'bar_label' => 'Pendaftar Harian',
+        'bar_value' => '1.482',
+        'bar_desc' => 'sparkline bar',
+    ],
+
     'api' => [
         'title' => 'Referensi API',
         'desc' => 'Daftar lengkap prop dan slot terverifikasi dari `resources/views/vibe/stat/index.blade.php`.',
@@ -70,6 +85,11 @@ return [
             ['trend', "'up' | 'down' | 'neutral' | 'positive' | 'negative' | 'success' | 'destructive'", "'neutral'", 'Mengatur skema warna dan arah panah pada pil delta `change`.'],
             ['description', 'string | null', 'null', 'Keterangan konteks di samping pil perubahan tren.'],
             ['variant', "'default' | 'outline' | 'flat' | 'muted' | 'elevated'", "'default'", 'Permukaan kartu dari tanpa tepi `flat` hingga kartu terangkat `elevated`.'],
+            ['chart', 'array<int|float> | null', 'null', 'Deret angka opsional (minimal 2 nilai valid) yang dirender sebagai sparkline SVG ringan.'],
+            ['chartType', "'area' | 'line' | 'bar'", "'area'", 'Tipe visual grafik sparkline inline.'],
+            ['chartColor', "'primary' | 'success' | 'destructive' | 'warning' | 'info' | 'muted' | null", 'null', 'Menimpa token warna garis/isi grafik; default mengikuti `trend`.'],
+            ['chartHeight', 'int', '44', 'Tinggi grafik SVG dalam piksel (`20`–`160`).'],
+            ['chartLabel', 'string | null', 'null', 'Label aksesibel `aria-label` untuk `role="img"` pada SVG sparkline.'],
             ['href', 'string | null', 'null', 'Mengubah seluruh kartu menjadi tautan `<a href>` dengan `wire:navigate`.'],
             ['class', 'string | null', 'null', 'Class Tailwind tambahan pada kontainer akar kartu stat.'],
         ],

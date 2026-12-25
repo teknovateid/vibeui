@@ -26,15 +26,80 @@ function resolveTrendStyle(trend) {
 		dir: "neutral"
 	};
 }
-function Stat({ label, title, value, change, trend = "neutral", description, icon, variant = "default", animation = "auto", href, target, rel, ref, renderAnchor, className, children, ...props }) {
+function resolveChartColorClass(chartColor, trend) {
+	switch (chartColor) {
+		case "primary": return "text-primary";
+		case "success": return "text-success";
+		case "destructive": return "text-destructive";
+		case "warning": return "text-warning";
+		case "info": return "text-info";
+		case "muted": return "text-muted-foreground";
+	}
+	if (trend === "up" || trend === "positive" || trend === "success") return "text-success";
+	if (trend === "down" || trend === "negative" || trend === "destructive") return "text-destructive";
+	return "text-primary";
+}
+function Stat({ label, title, value, change, trend = "neutral", description, icon, variant = "default", chart, chartType = "area", chartColor, chartHeight = 44, chartLabel, animation = "auto", href, target, rel, ref, renderAnchor, className, children, ...props }) {
+	const chartGradId = `vibe-stat-grad-${React$1.useId().replace(/:/g, "")}`;
 	const displayLabel = label ?? title;
 	const trendStyle = resolveTrendStyle(trend);
 	const hasChange = change !== void 0 && change !== null;
 	const hasDescription = description !== void 0 && description !== null && description !== "";
+	const resolvedChartHeight = Math.max(20, Math.min(160, Math.round(chartHeight)));
+	const chartGeometry = React$1.useMemo(() => {
+		const pts = Array.isArray(chart) ? chart.filter((v) => typeof v === "number" && Number.isFinite(v)) : [];
+		if (pts.length < 2) return null;
+		const vw = 160;
+		const vh = resolvedChartHeight;
+		const padX = 1;
+		const padY = 4;
+		const innerW = vw - padX * 2;
+		const innerH = Math.max(8, vh - padY * 2);
+		const minVal = Math.min(...pts);
+		const maxVal = Math.max(...pts);
+		const isFlat = Math.abs(maxVal - minVal) < 1e-9;
+		const span = isFlat ? 1 : maxVal - minVal;
+		if (chartType === "bar") {
+			const gap = pts.length > 16 ? 1.5 : 3;
+			const barW = Math.max(1.5, (innerW - gap * (pts.length - 1)) / pts.length);
+			return {
+				type: "bar",
+				vw,
+				vh,
+				bars: pts.map((pt, idx) => {
+					const barH = isFlat ? innerH * .5 : Math.max(4, (pt - minVal) / span * innerH);
+					return {
+						x: Number((padX + idx * (barW + gap)).toFixed(1)),
+						y: Number((vh - barH).toFixed(1)),
+						w: Number(barW.toFixed(1)),
+						h: Number(barH.toFixed(1)),
+						last: idx === pts.length - 1
+					};
+				})
+			};
+		}
+		const linePath = `M ${pts.map((pt, idx) => {
+			return `${(padX + idx / (pts.length - 1) * innerW).toFixed(1)} ${isFlat ? (vh / 2).toFixed(1) : (padY + innerH - (pt - minVal) / span * innerH).toFixed(1)}`;
+		}).join(" L ")}`;
+		return {
+			type: chartType,
+			vw,
+			vh,
+			linePath,
+			areaPath: `${linePath} L ${159 .toFixed(1)} ${vh} L ${padX} ${vh} Z`
+		};
+	}, [
+		chart,
+		chartType,
+		resolvedChartHeight
+	]);
+	const chartColorClass = resolveChartColorClass(chartColor, trend);
+	const chartAriaLabel = chartLabel !== void 0 && chartLabel !== "" ? chartLabel : typeof displayLabel === "string" && displayLabel !== "" ? `${displayLabel} chart` : void 0;
 	const rootRef = React$1.useRef(null);
 	const valueRef = React$1.useRef(null);
 	const iconRef = React$1.useRef(null);
 	const trendRef = React$1.useRef(null);
+	const chartRef = React$1.useRef(null);
 	React$1.useEffect(() => {
 		const root = rootRef.current;
 		if (!root || !canAnimateElement(animation) || !hasWaapiSupport()) return;
@@ -42,6 +107,7 @@ function Stat({ label, title, value, change, trend = "neutral", description, ico
 		let countCtrl = null;
 		let iconCtrl = null;
 		let trendCtrl = null;
+		let chartCtrl = null;
 		stopReveal = VibeMotion.onReveal(root, () => {
 			const v = valueRef.current;
 			if (v && /\d/.test(v.textContent ?? "")) countCtrl = VibeMotion.countTo(v);
@@ -61,12 +127,21 @@ function Stat({ label, title, value, change, trend = "neutral", description, ico
 				ease: "outExpo",
 				delay: .12
 			});
+			if (chartRef.current) chartCtrl = playManagedMotion(chartRef.current, {
+				opacity: [.001, 1],
+				y: [4, 0]
+			}, {
+				duration: .32,
+				ease: "outExpo",
+				delay: .08
+			});
 		});
 		return () => {
 			stopReveal?.();
 			countCtrl?.stop?.();
 			iconCtrl?.stop?.();
 			trendCtrl?.stop?.();
+			chartCtrl?.stop?.();
 		};
 	}, [animation, value]);
 	const content = /* @__PURE__ */ jsxs(Fragment, { children: [
@@ -119,6 +194,54 @@ function Stat({ label, title, value, change, trend = "neutral", description, ico
 				className: "vibe-stat-description text-muted-foreground",
 				children: description
 			}) : null]
+		}) : null,
+		chartGeometry ? /* @__PURE__ */ jsx("div", {
+			ref: chartRef,
+			className: cn("vibe-stat-chart w-full pt-0.5", chartColorClass),
+			style: { height: resolvedChartHeight },
+			children: /* @__PURE__ */ jsx("svg", {
+				className: "block h-full w-full overflow-visible",
+				viewBox: `0 0 ${chartGeometry.vw} ${chartGeometry.vh}`,
+				preserveAspectRatio: "none",
+				role: chartAriaLabel ? "img" : void 0,
+				"aria-label": chartAriaLabel,
+				"aria-hidden": chartAriaLabel ? void 0 : true,
+				children: chartGeometry.type === "bar" ? chartGeometry.bars.map((bar, idx) => /* @__PURE__ */ jsx("rect", {
+					x: bar.x,
+					y: bar.y,
+					width: bar.w,
+					height: bar.h,
+					rx: "2",
+					fill: "currentColor",
+					fillOpacity: bar.last ? .95 : .38
+				}, idx)) : /* @__PURE__ */ jsxs(Fragment, { children: [chartGeometry.type === "area" ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("linearGradient", {
+					id: chartGradId,
+					x1: "0",
+					y1: "0",
+					x2: "0",
+					y2: "1",
+					children: [/* @__PURE__ */ jsx("stop", {
+						offset: "0%",
+						stopColor: "currentColor",
+						stopOpacity: "0.24"
+					}), /* @__PURE__ */ jsx("stop", {
+						offset: "100%",
+						stopColor: "currentColor",
+						stopOpacity: "0.01"
+					})]
+				}) }), /* @__PURE__ */ jsx("path", {
+					d: chartGeometry.areaPath,
+					fill: `url(#${chartGradId})`
+				})] }) : null, /* @__PURE__ */ jsx("path", {
+					d: chartGeometry.linePath,
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "2",
+					strokeLinecap: "round",
+					strokeLinejoin: "round",
+					vectorEffect: "non-scaling-stroke"
+				})] })
+			})
 		}) : null,
 		children ? /* @__PURE__ */ jsx("div", {
 			className: "vibe-stat-extra pt-1",

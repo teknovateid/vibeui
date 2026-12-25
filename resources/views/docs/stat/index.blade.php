@@ -150,6 +150,79 @@
         </vibe:preview>
     </x-docs.ui.section>
 
+    {{-- 3. Sparkline Charts --}}
+    <x-docs.ui.section
+        id="chart"
+        :title="__('docs/stat.chart.title')"
+        :description="__('docs/stat.chart.desc')"
+        divider
+    >
+        <vibe:preview :title="__('docs/stat.chart.preview_title')">
+            <vibe:preview.code>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <\vibe:stat
+        :label="__('docs/stat.chart.area_label')"
+        :value="__('docs/stat.chart.area_value')"
+        change="+14.2%"
+        trend="up"
+        :description="__('docs/stat.chart.area_desc')"
+        :chart="[18, 26, 22, 31, 35, 33, 48, 52, 49, 64]"
+        chartType="area"
+    />
+    <\vibe:stat
+        :label="__('docs/stat.chart.line_label')"
+        :value="__('docs/stat.chart.line_value')"
+        change="-6.4%"
+        trend="down"
+        :description="__('docs/stat.chart.line_desc')"
+        :chart="[62, 58, 54, 49, 53, 46, 44, 41, 39, 38]"
+        chartType="line"
+    />
+    <\vibe:stat
+        :label="__('docs/stat.chart.bar_label')"
+        :value="__('docs/stat.chart.bar_value')"
+        change="+9.8%"
+        trend="up"
+        :description="__('docs/stat.chart.bar_desc')"
+        :chart="[120, 148, 132, 165, 190, 174, 212, 238, 221, 264]"
+        chartType="bar"
+        chartColor="primary"
+    />
+</div>
+            </vibe:preview.code>
+            <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
+                <vibe:stat
+                    :label="__('docs/stat.chart.area_label')"
+                    :value="__('docs/stat.chart.area_value')"
+                    change="+14.2%"
+                    trend="up"
+                    :description="__('docs/stat.chart.area_desc')"
+                    :chart="[18, 26, 22, 31, 35, 33, 48, 52, 49, 64]"
+                    chartType="area"
+                />
+                <vibe:stat
+                    :label="__('docs/stat.chart.line_label')"
+                    :value="__('docs/stat.chart.line_value')"
+                    change="-6.4%"
+                    trend="down"
+                    :description="__('docs/stat.chart.line_desc')"
+                    :chart="[62, 58, 54, 49, 53, 46, 44, 41, 39, 38]"
+                    chartType="line"
+                />
+                <vibe:stat
+                    :label="__('docs/stat.chart.bar_label')"
+                    :value="__('docs/stat.chart.bar_value')"
+                    change="+9.8%"
+                    trend="up"
+                    :description="__('docs/stat.chart.bar_desc')"
+                    :chart="[120, 148, 132, 165, 190, 174, 212, 238, 221, 264]"
+                    chartType="bar"
+                    chartColor="primary"
+                />
+            </div>
+        </vibe:preview>
+    </x-docs.ui.section>
+
     {{-- API Reference --}}
     <x-docs.ui.section
         id="api-reference"

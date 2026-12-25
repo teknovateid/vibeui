@@ -761,6 +761,7 @@ return [
         'sections' => [
             'variants' => ['title' => 'Container Surface Variants', 'desc' => 'Available across `default`, `outline`, `flat`, and `elevated` card frames.'],
             'trends' => ['title' => 'Semantic Up, Down & Neutral Trends', 'desc' => 'Pair directional growth deltas cleanly with timeframe descriptions and surface variants.'],
+            'charts' => ['title' => 'Sparkline Charts', 'desc' => 'Pass numeric series via `chart` with `chartType` (`area`, `line`, `bar`) to render lightweight inline SVG sparklines with zero Chart.js overhead.'],
         ],
         'props' => [
             'label' => 'Metric title caption rendered top-left.',
@@ -770,6 +771,11 @@ return [
             'description' => 'Comparison timeframe or context subtitle below the figure.',
             'icon' => 'Optional top-right icon rendered inside a compact rounded box.',
             'variant' => 'Card elevation and border surface treatment.',
+            'chart' => 'Optional numeric array (`number[]`, ≥ 2 finite values) rendered as an inline SVG sparkline.',
+            'chartType' => 'Inline sparkline geometry (`area`, `line`, or `bar`).',
+            'chartColor' => 'Overrides chart stroke/fill token color; defaults to matching `trend`.',
+            'chartHeight' => 'Sparkline height in pixels (clamped `20`–`160`).',
+            'chartLabel' => 'Accessible `aria-label` exposed on the sparkline SVG (`role="img"`).',
             'className' => 'Extra Tailwind classes on the outer stat card.',
         ],
     ],

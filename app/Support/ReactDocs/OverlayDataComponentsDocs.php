@@ -3426,6 +3426,47 @@ export function StatTrends() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'charts',
+                        'titleKey' => 'components.stat.sections.charts.title',
+                        'descKey' => 'components.stat.sections.charts.desc',
+                        'demo' => 'stat-charts',
+                        'code' => <<<'TSX'
+import { Stat } from '@teknovate/vibeui';
+
+export function StatCharts() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <Stat
+        label="Monthly Revenue"
+        value="$48,920"
+        change="+14.2%"
+        trend="up"
+        chart={[18, 26, 22, 31, 35, 33, 48, 52, 49, 64]}
+        chartType="area"
+      />
+      <Stat
+        label="Response Latency"
+        value="38 ms"
+        change="-6.4%"
+        trend="down"
+        chart={[62, 58, 54, 49, 53, 46, 44, 41, 39, 38]}
+        chartType="line"
+      />
+      <Stat
+        label="Daily Signups"
+        value="1,482"
+        change="+9.8%"
+        trend="up"
+        chart={[120, 148, 132, 165, 190, 174, 212, 238, 221, 264]}
+        chartType="bar"
+        chartColor="primary"
+      />
+    </div>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['label', 'ReactNode', 'required', 'components.stat.props.label'],
@@ -3435,6 +3476,11 @@ TSX,
                     ['description', 'ReactNode', '—', 'components.stat.props.description'],
                     ['icon', 'ReactNode', '—', 'components.stat.props.icon'],
                     ['variant', "'default' | 'outline' | 'flat' | 'elevated'", "'default'", 'components.stat.props.variant'],
+                    ['chart', 'number[]', '—', 'components.stat.props.chart'],
+                    ['chartType', "'area' | 'line' | 'bar'", "'area'", 'components.stat.props.chartType'],
+                    ['chartColor', "'primary' | 'success' | 'destructive' | 'warning' | 'info' | 'muted'", '—', 'components.stat.props.chartColor'],
+                    ['chartHeight', 'number', '44', 'components.stat.props.chartHeight'],
+                    ['chartLabel', 'string', '—', 'components.stat.props.chartLabel'],
                     ['className', 'string', '—', 'components.stat.props.className'],
                 ],
             ],

@@ -761,6 +761,7 @@ return [
         'sections' => [
             'variants' => ['title' => 'Varian Permukaan Kartu', 'desc' => 'Tersedia dalam bingkai kartu `default`, `outline`, `flat`, maupun `elevated`.'],
             'trends' => ['title' => 'Tren Naik, Turun & Netral Semantik', 'desc' => 'Padukan warna arah tren pertumbuhan bersama deskripsi periode dan ikon tambahan.'],
+            'charts' => ['title' => 'Grafik Sparkline', 'desc' => 'Kirim deret angka lewat `chart` dengan `chartType` (`area`, `line`, `bar`) untuk menampilkan sparkline SVG ringan tanpa overhead Chart.js.'],
         ],
         'props' => [
             'label' => 'Judul metrik ringkas di kiri atas kartu.',
@@ -770,6 +771,11 @@ return [
             'description' => 'Subjudul periode atau konteks pembanding di bagian bawah.',
             'icon' => 'Ikon opsional di pojok kanan atas dalam kotak bundar.',
             'variant' => 'Varian bingkai permukaan kartu metrik.',
+            'chart' => 'Array angka opsional (`number[]`, minimal 2 nilai) untuk sparkline SVG inline.',
+            'chartType' => 'Tipe visual sparkline inline (`area`, `line`, atau `bar`).',
+            'chartColor' => 'Menimpa token warna garis/isi grafik; default mengikuti `trend`.',
+            'chartHeight' => 'Tinggi grafik SVG dalam piksel (`20`–`160`).',
+            'chartLabel' => 'Label aksesibel `aria-label` pada SVG sparkline (`role="img"`).',
             'className' => 'Class Tailwind tambahan pada wadah luar kartu.',
         ],
     ],
