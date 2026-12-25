@@ -133,7 +133,7 @@
                         @click.stop="revealed = !revealed"
                         :aria-pressed="revealed"
                         :aria-label="revealed ? @js($hideLabel) : @js($showLabel)"
-                        :title="revealed ? @js($hideLabel) : @js($showLabel)"
+                        :vibe:tooltip="revealed ? @js($hideLabel) : @js($showLabel)"
                         aria-label="{{ $showLabel }}"
                         class="relative {{ $triggerBtnSize }} inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:content-[''] before:absolute before:inset-1/2 before:-translate-1/2 before:size-6"
                     >
@@ -166,7 +166,7 @@
             vibe:clipboard:duration="{{ $resolvedDuration }}"
             :disabled="$isDisabled"
             :aria-label="!$hasButtonText ? $resolvedAriaLabel : null"
-            :title="$tooltip ?? (!$hasButtonText ? ($copyLabel ?? $resolvedAriaLabel) : null)"
+            :vibe:tooltip="$tooltip ?? (!$hasButtonText ? ($copyLabel ?? $resolvedAriaLabel) : null)"
             :class="$triggerButtonClasses"
             :attributes="$buttonForwardedAttributes->merge(array_filter([
                 'vibe:clipboard:value' => $rawValue !== '' ? $rawValue : null,

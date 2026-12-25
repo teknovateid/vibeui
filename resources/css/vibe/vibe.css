@@ -874,6 +874,147 @@ textarea:user-invalid {
         border-top: 0;
     }
 
+    [popover].vibe-tooltip-panel {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        overflow: visible;
+        inset: auto;
+        margin: 0;
+        pointer-events: auto;
+    }
+
+    @supports not selector(:popover-open) {
+        [popover].vibe-tooltip-panel:not(.\:popover-open) {
+            display: none;
+        }
+    }
+
+    .vibe-tooltip-panel {
+        opacity: 0;
+        transition-property: opacity, transform, display, overlay;
+        transition-duration: 0.14s;
+        transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        transition-behavior: allow-discrete;
+        z-index: 9999;
+    }
+
+    .vibe-tooltip-panel:is([data-open="true"], :popover-open, .\:popover-open):where(:not([data-closing])) {
+        opacity: 1;
+
+        @starting-style {
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .vibe-tooltip-panel {
+            transform: scale(0.96);
+        }
+
+        .vibe-tooltip-panel[data-placement="top"] {
+            transform: translate3d(0, 3px, 0) scale(0.96);
+        }
+
+        .vibe-tooltip-panel[data-placement="bottom"] {
+            transform: translate3d(0, -3px, 0) scale(0.96);
+        }
+
+        .vibe-tooltip-panel[data-placement="left"] {
+            transform: translate3d(3px, 0, 0) scale(0.96);
+        }
+
+        .vibe-tooltip-panel[data-placement="right"] {
+            transform: translate3d(-3px, 0, 0) scale(0.96);
+        }
+
+        .vibe-tooltip-panel:is([data-open="true"], :popover-open, .\:popover-open):where(:not([data-closing])) {
+            transform: translate3d(0, 0, 0) scale(1);
+
+            @starting-style {
+                transform: scale(0.96);
+            }
+        }
+    }
+
+    .vibe-tooltip-surface {
+        position: relative;
+        max-width: 20rem;
+        padding: 0.375rem 0.625rem;
+        border-radius: var(--radius-md, calc(var(--radius, 0.5rem) * 0.75));
+        font-size: 0.75rem;
+        line-height: 1.35;
+        font-weight: 500;
+        box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.25), 0 4px 10px -4px rgb(0 0 0 / 0.15);
+        background-color: var(--foreground);
+        color: var(--background);
+    }
+
+    .vibe-tooltip-panel[data-variant="surface"] .vibe-tooltip-surface {
+        background-color: var(--popover);
+        color: var(--popover-foreground);
+        border: 1px solid var(--border);
+    }
+
+    .vibe-tooltip-arrow {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        transform: rotate(45deg);
+        background-color: var(--foreground);
+        pointer-events: none;
+    }
+
+    .vibe-tooltip-panel[data-variant="surface"] .vibe-tooltip-arrow {
+        background-color: var(--popover);
+        border: 1px solid var(--border);
+    }
+
+    .vibe-tooltip-panel[data-placement="top"] .vibe-tooltip-arrow {
+        bottom: -4px;
+        left: calc(var(--vibe-tooltip-arrow-x, 50%) - 4px);
+    }
+
+    .vibe-tooltip-panel[data-placement="bottom"] .vibe-tooltip-arrow {
+        top: -4px;
+        left: calc(var(--vibe-tooltip-arrow-x, 50%) - 4px);
+    }
+
+    .vibe-tooltip-panel[data-placement="left"] .vibe-tooltip-arrow {
+        right: -4px;
+        top: calc(var(--vibe-tooltip-arrow-y, 50%) - 4px);
+    }
+
+    .vibe-tooltip-panel[data-placement="right"] .vibe-tooltip-arrow {
+        left: -4px;
+        top: calc(var(--vibe-tooltip-arrow-y, 50%) - 4px);
+    }
+
+    .vibe-tooltip-panel[data-variant="surface"][data-placement="top"] .vibe-tooltip-arrow {
+        border-left: 0;
+        border-top: 0;
+        bottom: -4.5px;
+    }
+
+    .vibe-tooltip-panel[data-variant="surface"][data-placement="bottom"] .vibe-tooltip-arrow {
+        border-right: 0;
+        border-bottom: 0;
+        top: -4.5px;
+    }
+
+    .vibe-tooltip-panel[data-variant="surface"][data-placement="left"] .vibe-tooltip-arrow {
+        border-left: 0;
+        border-bottom: 0;
+        right: -4.5px;
+    }
+
+    .vibe-tooltip-panel[data-variant="surface"][data-placement="right"] .vibe-tooltip-arrow {
+        border-right: 0;
+        border-top: 0;
+        left: -4.5px;
+    }
+
     :where(.vibe-select-dropdown, .vibe-date-time-panel)[popover] {
         padding: 0;
         margin: 0;
@@ -1059,7 +1200,8 @@ textarea:user-invalid {
         .vibe-sheet,
         .vibe-sheet-body > div,
         .vibe-sheet-backdrop,
-        .vibe-popover-panel {
+        .vibe-popover-panel,
+        .vibe-tooltip-panel {
             transition-duration: 0.1s !important;
         }
 
