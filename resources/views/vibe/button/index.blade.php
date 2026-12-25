@@ -169,7 +169,7 @@
             :disabled="Boolean({{ $alpineExpr }})"
         @endif
     @endif
-    @if(!$hasCustomXData) x-data @endif
+    @if(!$hasCustomXData && $alpineExpr) x-data @endif
     vibe:loading="{{ $isStaticLoading ? 'true' : 'false' }}"
     @if($isStaticLoading) aria-busy="true" @endif
     @if($alpineExpr)

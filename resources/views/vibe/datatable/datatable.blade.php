@@ -131,14 +131,14 @@
                                     <x-livewire-tables::table.td.reorder x-cloak x-show="currentlyReorderingStatus" wire:key="{{ $tableName }}-row-reorder-{{ $row->{$primaryKey} }}" :rowID="$tableName.'-'.$row->{$this->getPrimaryKey()}" :$rowIndex />
                                 @endif
                                 @if($showBulkActionsSections)
-                                    <x-livewire-tables::table.td.bulk-actions wire:key="{{ $tableName }}-row-bulk-act-{{ $row->{$primaryKey} }}" :$row :$rowIndex />
+                                    <x-livewire-tables::table.td.bulk-actions :$row :$rowIndex />
                                 @endif
                                 @if ($showCollapsingColumnSections)
                                     <x-livewire-tables::table.td.collapsed-columns wire:key="{{ $tableName }}-row-collapsed-{{ $row->{$primaryKey} }}" :$rowIndex />
                                 @endif
 
                                 @tableloop($selectedVisibleColumns as $colIndex => $column)
-                                    <x-livewire-tables::table.td wire:key="{{ $tableName . '-' . $row->{$primaryKey} . '-datatable-td-' . $column->getSlug() }}" :$column :$colIndex>
+                                    <x-livewire-tables::table.td :$column :$colIndex>
                                         @if($column->isHtml())
                                             {!! $column->setIndexes($rowIndex, $colIndex)->renderContents($row) !!}
                                         @else
