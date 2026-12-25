@@ -50,6 +50,7 @@ class AssetPublisher
         'datatable' => ['js' => ['datatable.js']],
         'date-time' => ['js' => ['date-time.js']],
         'display' => ['js' => ['qrcode.js']],
+        'document-editor' => ['css' => ['document-editor.css'], 'js' => ['document-editor.js']],
         'dynamic-form' => ['js' => ['dynamic-form.js']],
         'editable' => ['js' => ['editable.js']],
         'editor' => ['css' => ['editor.css'], 'js' => ['editor.js']],
