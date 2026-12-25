@@ -501,6 +501,16 @@ class DocsSearchCatalog
                     'keywords' => 'dropdown menu popup flyout popover opsi menu pop-up floating list',
                 ],
                 [
+                    'id' => 'menu-popover',
+                    'title' => __('docs/sidebar.nav.popover') ?: __('docs/search.menu_items.popover.title'),
+                    'subtitle' => __('docs/search.menu_items.popover.subtitle'),
+                    'category' => $catMenu,
+                    'section' => $navSections['ui'],
+                    'url' => route('docs.popover.index'),
+                    'icon' => 'popover',
+                    'keywords' => 'popover hovercard overlay floating panel arrow filter tooltip interactive kartu melayang',
+                ],
+                [
                     'id' => 'menu-context',
                     'title' => __('docs/sidebar.nav.context') ?: __('docs/search.menu_items.context.title'),
                     'subtitle' => __('docs/search.menu_items.context.subtitle'),

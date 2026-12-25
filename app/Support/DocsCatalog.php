@@ -96,6 +96,7 @@ class DocsCatalog
             ['route' => 'docs.stat.index', 'label_key' => 'docs/sidebar.nav.stat', 'desc_key' => 'docs/search.menu_items.stat.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:stat>'],
             ['route' => 'docs.toc.index', 'label_key' => 'docs/sidebar.nav.toc', 'desc_key' => 'docs/search.menu_items.toc.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:toc>'],
             ['route' => 'docs.modal.index', 'label_key' => 'docs/sidebar.nav.modal', 'desc_key' => 'docs/search.menu_items.modal.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:modal>'],
+            ['route' => 'docs.popover.index', 'label_key' => 'docs/sidebar.nav.popover', 'desc_key' => 'docs/search.menu_items.popover.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:popover>'],
             ['route' => 'docs.sheet.index', 'label_key' => 'docs/sidebar.nav.sheet', 'desc_key' => 'docs/search.menu_items.sheet.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:sheet>'],
             ['route' => 'docs.tabs.index', 'label_key' => 'docs/sidebar.nav.tabs', 'desc_key' => 'docs/search.menu_items.tabs.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:tabs>'],
             ['route' => 'docs.accordion.index', 'label_key' => 'docs/sidebar.nav.accordion', 'desc_key' => 'docs/search.menu_items.accordion.subtitle', 'group' => 'data_nav', 'tag' => '<vibe:accordion>'],

@@ -183,6 +183,10 @@ return [
             'title' => 'Dropdown',
             'subtitle' => 'Menu dropdown kontekstual & keyboard navigate',
         ],
+        'popover' => [
+            'title' => 'Popover',
+            'subtitle' => 'Panel interaktif melayang, hovercard & panah arah',
+        ],
         'context' => [
             'title' => 'Context Menu',
             'subtitle' => 'Menu kontekstual klik kanan dengan positioning dinamis',

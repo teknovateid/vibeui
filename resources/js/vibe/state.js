@@ -242,6 +242,12 @@ const vibeManager = {
         close() { closeAllOverlay('close-dropdown'); },
     },
 
+    // POPOVER (open-popover / close-popover / toggle-popover)
+    popover: makeOverlayController('popover'),
+    popovers: {
+        close() { closeAllOverlay('close-popover'); },
+    },
+
     // TOAST
     toast: Object.assign((payload, type = 'info', opts = {}) => {
         const data = typeof payload === 'string'

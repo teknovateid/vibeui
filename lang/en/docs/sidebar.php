@@ -64,6 +64,7 @@ return [
         'swipe' => 'Swipe Button',
         'show' => 'Show',
         'dropdown' => 'Dropdown',
+        'popover' => 'Popover',
         'context' => 'Context Menu',
         'badge' => 'Badge',
         'avatar' => 'Avatar',

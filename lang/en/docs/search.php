@@ -183,6 +183,10 @@ return [
             'title' => 'Dropdown',
             'subtitle' => 'Contextual dropdown menus & keyboard navigation',
         ],
+        'popover' => [
+            'title' => 'Popover',
+            'subtitle' => 'Floating interactive panels, hovercards & directional arrows',
+        ],
         'context' => [
             'title' => 'Context Menu',
             'subtitle' => 'Right-click contextual menu with dynamic positioning',
