@@ -4,7 +4,7 @@
  * and opt-in Shift+Drag multi-row selection for <vibe:table selectable>.
  */
 
-import { attachShiftDragRowSelection, syncPinnedTableColumns } from './core.js';
+import { animateTableBody, attachShiftDragRowSelection, syncPinnedTableColumns } from './core.js';
 
 const SELECTED_ROW_CLASSES = [
     'is-selected',
@@ -951,6 +951,11 @@ export function initTables(root = document) {
     initResizableTables(root);
     initReorderableTables(root);
     initPinnedTables(root);
+    if (typeof document !== 'undefined') {
+        const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+        const tables = scope.matches?.('table.vibe-table') ? [scope] : Array.from(scope.querySelectorAll('table.vibe-table'));
+        tables.forEach((tableEl) => animateTableBody(tableEl.tBodies?.[0]));
+    }
 }
 
 export function vibeSortTable(el) {
@@ -1000,9 +1005,10 @@ export function vibeSortTable(el) {
         if (neutralIcon) neutralIcon.style.display = 'none';
     }
 
-    // 3. Collect rows from tbody
-    var rows = Array.from(tbody.querySelectorAll('tr')).filter(function(r) {
-        return !r.hasAttribute('vibe:table:empty') && !r.classList.contains('vibe-table-empty') && !r.closest('tfoot');
+    // 3. Collect direct body rows once and precompute sort keys (O(N)) without forced-layout innerText reads
+    var sourceRows = tbody.children ? Array.from(tbody.children) : Array.from(tbody.querySelectorAll('tr'));
+    var rows = sourceRows.filter(function(r) {
+        return (!r.tagName || r.tagName === 'TR') && !r.hasAttribute('vibe:table:empty') && !r.classList.contains('vibe-table-empty');
     });
     if (rows.length <= 1) return;
 
@@ -1017,35 +1023,37 @@ export function vibeSortTable(el) {
             var dt = timeEl.getAttribute('datetime');
             if (dt !== null && dt !== '') return dt.trim();
         }
-        return (cell.innerText || cell.textContent || '').trim();
+        return (cell.textContent || '').trim();
     };
 
-    var cleanVal = function(v) {
-        return v.replace(/[$€£¥%,\s]/g, '');
-    };
-
-    var isNumeric = function(v) {
-        if (!v || v.trim() === '') return false;
-        var cleaned = cleanVal(v);
-        return !isNaN(cleaned) && !isNaN(parseFloat(cleaned));
-    };
-
-    var isColNumeric = rows.length > 0 && rows.every(function(r) {
-        var v = getVal(r);
-        return v === '' || isNumeric(v);
-    });
-
-    rows.sort(function(a, b) {
-        var valA = getVal(a);
-        var valB = getVal(b);
-        if (isColNumeric) {
-            var numA = isNumeric(valA) ? parseFloat(cleanVal(valA)) : 0;
-            var numB = isNumeric(valB) ? parseFloat(cleanVal(valB)) : 0;
-            return newDir === 'asc' ? numA - numB : numB - numA;
+    var isColNumeric = true;
+    var decorated = new Array(rows.length);
+    for (var i = 0; i < rows.length; i++) {
+        var raw = getVal(rows[i]);
+        var num = 0;
+        var hasNum = false;
+        if (raw !== '') {
+            var cleaned = raw.replace(/[$€£¥%,\s]/g, '');
+            if (cleaned !== '' && !isNaN(cleaned)) {
+                var parsed = parseFloat(cleaned);
+                if (!isNaN(parsed)) {
+                    num = parsed;
+                    hasNum = true;
+                }
+            }
+            if (!hasNum) isColNumeric = false;
         }
-        var cmp = TABLE_TEXT_COLLATOR.compare(valA, valB);
-        return newDir === 'asc' ? cmp : -cmp;
+        decorated[i] = { row: rows[i], raw: raw, num: num };
+    }
+
+    var dirMul = newDir === 'asc' ? 1 : -1;
+    decorated.sort(function(a, b) {
+        if (isColNumeric) {
+            return (a.num - b.num) * dirMul;
+        }
+        return TABLE_TEXT_COLLATOR.compare(a.raw, b.raw) * dirMul;
     });
+    rows = decorated.map(function(entry) { return entry.row; });
 
     // 4. Batch reorder rows cleanly (moveBefore preserves active state where supported)
     if ('moveBefore' in Element.prototype) {
@@ -1063,7 +1071,7 @@ export function vibeSortTable(el) {
     var region = table.closest('[role="region"]');
     var statusEl = region ? region.querySelector('[vibe\\:table\\:status], .vibe-table-status') : null;
     if (statusEl) {
-        var headerText = (th.innerText || th.textContent || '').trim() || ('Column ' + (colIndex + 1));
+        var headerText = (th.textContent || '').trim() || ('Column ' + (colIndex + 1));
         statusEl.textContent = 'Sorted by ' + headerText + ', ' + (newDir === 'asc' ? 'ascending' : 'descending') + ', ' + rows.length + ' rows';
     }
 

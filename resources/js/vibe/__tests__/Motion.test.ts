@@ -5,6 +5,7 @@ import {
     MOTION_EASE,
     MOTION_SPRING,
     VibeMotion,
+    animateTableBody,
     countMotionTo,
     destroyVibeMotion,
     getMotionPresets,
@@ -697,6 +698,192 @@ describe('VibeMotion engine', () => {
             expect(el.style.opacity).toBe('0.001');
             await enterCtrl.finished;
             expect(el.style.opacity).toBe('');
+        } finally {
+            if (originalAnimate === undefined) {
+                delete (Element.prototype as unknown as { animate?: unknown }).animate;
+            } else {
+                Element.prototype.animate = originalAnimate;
+            }
+            (globalThis as Record<string, unknown>).Animation = originalAnimation;
+            (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+        }
+    });
+
+    it('launches distinct sequenceMotion targets together with resolved `at` delays so cards do not pop out one by one', async () => {
+        const s1 = document.createElement('div');
+        const s2 = document.createElement('div');
+        const s3 = document.createElement('div');
+        document.body.append(s1, s2, s3);
+
+        const originalAnimate = Element.prototype.animate;
+        const originalAnimation = (globalThis as Record<string, unknown>).Animation;
+        const originalKeyframeEffect = (globalThis as Record<string, unknown>).KeyframeEffect;
+
+        const recordedDelays = new Map<Element, number>();
+        (globalThis as Record<string, unknown>).KeyframeEffect = class {
+            target: Element;
+            constructor(target: Element, _kf?: unknown, opts?: KeyframeAnimationOptions) {
+                this.target = target;
+                if (opts?.delay !== undefined) {
+                    recordedDelays.set(target, Number(opts.delay));
+                }
+            }
+            getTiming() {
+                return {};
+            }
+            getKeyframes() {
+                return [];
+            }
+        };
+        (globalThis as Record<string, unknown>).Animation = class {
+            effect: { target?: Element };
+            onfinish: (() => void) | null = null;
+            finished: Promise<void>;
+            constructor(effect: { target?: Element }) {
+                this.effect = effect;
+                this.finished = new Promise<void>((resolve) => {
+                    setTimeout(() => {
+                        this.onfinish?.();
+                        resolve();
+                    }, 20);
+                });
+            }
+            play() {}
+            cancel() {}
+            pause() {}
+            commitStyles() {}
+            addEventListener() {}
+        };
+        Element.prototype.animate = vi.fn().mockImplementation(function (this: Element, _kf: unknown, opts?: KeyframeAnimationOptions) {
+            recordedDelays.set(this, Number(opts?.delay ?? 0));
+            const anim: Record<string, unknown> = {
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+                commitStyles: vi.fn(),
+                addEventListener: vi.fn(),
+            };
+            anim.finished = new Promise<void>((resolve) => {
+                setTimeout(() => {
+                    if (typeof anim.onfinish === 'function') (anim.onfinish as () => void)();
+                    resolve();
+                }, 20);
+            });
+            return anim;
+        }) as unknown as typeof Element.prototype.animate;
+
+        try {
+            const seq = sequenceMotion([
+                [s1, { opacity: [0.001, 1] }, { duration: 0.25, ease: 'outExpo' }],
+                [s2, { opacity: [0.001, 1] }, { at: '-0.08', duration: 0.3, ease: 'outExpo' }],
+                [s3, { opacity: [0.001, 1] }, { at: '+0.04', ...MOTION_SPRING.popover }],
+            ]);
+
+            // All distinct targets are primed synchronously on frame 0 so none sit at opacity:1 and flicker later.
+            await Promise.resolve();
+            expect(s1.style.opacity).toBe('0.001');
+            expect(s2.style.opacity).toBe('0.001');
+            expect(s3.style.opacity).toBe('0.001');
+
+            await new Promise((r) => setTimeout(r, 40));
+            expect(recordedDelays.get(s1)).toBeCloseTo(0, 0);
+            expect(recordedDelays.get(s2)).toBeCloseTo(170, 0);
+            expect(recordedDelays.get(s3)).toBeCloseTo(510, 0);
+
+            await seq.finished;
+            expect(s1.style.opacity).toBe('');
+            expect(s2.style.opacity).toBe('');
+            expect(s3.style.opacity).toBe('');
+        } finally {
+            if (originalAnimate === undefined) {
+                delete (Element.prototype as unknown as { animate?: unknown }).animate;
+            } else {
+                Element.prototype.animate = originalAnimate;
+            }
+            (globalThis as Record<string, unknown>).Animation = originalAnimation;
+            (globalThis as Record<string, unknown>).KeyframeEffect = originalKeyframeEffect;
+        }
+    });
+
+    it('animateTableBody runs once per tbody, respects opt-out attribute, and replays only when forced', async () => {
+        const table = document.createElement('table');
+        const tbody = document.createElement('tbody');
+        table.appendChild(tbody);
+        document.body.appendChild(table);
+
+        const originalAnimate = Element.prototype.animate;
+        const originalAnimation = (globalThis as Record<string, unknown>).Animation;
+        const originalKeyframeEffect = (globalThis as Record<string, unknown>).KeyframeEffect;
+
+        let animCalls = 0;
+        (globalThis as Record<string, unknown>).KeyframeEffect = class {
+            target: Element;
+            constructor(target: Element) {
+                this.target = target;
+            }
+            getTiming() {
+                return {};
+            }
+            getKeyframes() {
+                return [];
+            }
+        };
+        (globalThis as Record<string, unknown>).Animation = class {
+            effect: unknown;
+            onfinish: (() => void) | null = null;
+            finished = new Promise<void>((resolve) => {
+                setTimeout(() => {
+                    this.onfinish?.();
+                    resolve();
+                }, 15);
+            });
+            constructor(effect: unknown) {
+                animCalls += 1;
+                this.effect = effect;
+            }
+            play() {}
+            cancel() {}
+            pause() {}
+            commitStyles() {}
+            addEventListener() {}
+        };
+        Element.prototype.animate = vi.fn().mockImplementation(() => {
+            animCalls += 1;
+            const anim: Record<string, unknown> = {
+                cancel: vi.fn(),
+                pause: vi.fn(),
+                play: vi.fn(),
+                commitStyles: vi.fn(),
+                addEventListener: vi.fn(),
+            };
+            anim.finished = new Promise<void>((resolve) => {
+                setTimeout(() => {
+                    if (typeof anim.onfinish === 'function') (anim.onfinish as () => void)();
+                    resolve();
+                }, 15);
+            });
+            return anim;
+        }) as unknown as typeof Element.prototype.animate;
+
+        try {
+            const first = animateTableBody(tbody);
+            expect(first).toBeTruthy();
+            expect(tbody.style.opacity).toBe('0.001');
+            await first?.finished;
+            expect(tbody.style.opacity).toBe('');
+
+            // Repeated init/morph call without force must be a no-op
+            expect(animateTableBody(tbody)).toBeNull();
+
+            // Page change uses force: true
+            const forced = animateTableBody(tbody, { force: true });
+            expect(forced).toBeTruthy();
+            await forced?.finished;
+            expect(animCalls).toBeGreaterThanOrEqual(2);
+
+            // Opt-out via vibe:table:animation="false"
+            table.setAttribute('vibe:table:animation', 'false');
+            expect(animateTableBody(tbody, { force: true })).toBeNull();
         } finally {
             if (originalAnimate === undefined) {
                 delete (Element.prototype as unknown as { animate?: unknown }).animate;

@@ -21,6 +21,7 @@ import {
     MOTION_EASE,
     MOTION_SPRING,
     VibeMotion,
+    animateTableBody,
     countMotionTo,
     destroyVibeMotion,
     getMotionPresets,
@@ -159,6 +160,7 @@ export {
     MOTION_EASE,
     MOTION_SPRING,
     VibeMotion,
+    animateTableBody,
     countMotionTo,
     destroyVibeMotion,
     getMotionPresets,
@@ -2717,6 +2719,8 @@ function syncPinnedWrapperScrollEdges(wrapper) {
     wrapper.classList.toggle('vibe-table-scroll-end', maxScroll > 2 && (maxScroll - absLeft) > 2);
 }
 
+const pendingPinnedRafs = new WeakMap();
+
 export function syncPinnedTableColumns(tableEl, options = {}) {
     if (!tableEl) return;
     const pinAttr = options.pinAttr || 'vibe:table:pin';
@@ -2726,6 +2730,7 @@ export function syncPinnedTableColumns(tableEl, options = {}) {
     const ths = headerRow ? Array.from(headerRow.children).filter((el) => el.tagName === 'TH') : [];
     if (ths.length === 0) return;
 
+    // Read all layout metrics BEFORE any DOM writes to avoid forced synchronous reflow.
     const specs = ths.map((th, idx) => {
         const raw = th.getAttribute(pinAttr);
         const side = raw === 'left' || raw === 'right'
@@ -2735,6 +2740,11 @@ export function syncPinnedTableColumns(tableEl, options = {}) {
         const width = hidden ? 0 : (th.getBoundingClientRect().width || th.offsetWidth || 0);
         return { idx, side, hidden, width, offset: 0, edge: false };
     });
+
+    const wrapper = tableEl.parentElement;
+    const isScrollableWrapper = Boolean(wrapper && wrapper.classList.contains('vibe-table-scrollable'));
+    const theadH = isScrollableWrapper ? (headerRow?.parentElement?.getBoundingClientRect().height || 0) : 0;
+    const tfootH = isScrollableWrapper ? (tableEl.querySelector(':scope > tfoot')?.getBoundingClientRect().height || 0) : 0;
 
     let leftAcc = 0;
     let lastLeftIdx = -1;
@@ -2761,34 +2771,59 @@ export function syncPinnedTableColumns(tableEl, options = {}) {
     if (firstRightIdx >= 0) specs[firstRightIdx].edge = true;
 
     const hasAnyPinned = specs.some((s) => s.side === 'left' || s.side === 'right');
-    tableEl.classList.toggle(hasPinnedClass, hasAnyPinned);
+    if (tableEl.classList.contains(hasPinnedClass) !== hasAnyPinned) {
+        tableEl.classList.toggle(hasPinnedClass, hasAnyPinned);
+    }
 
-    const rows = Array.from(tableEl.querySelectorAll(':scope > thead > tr, :scope > tbody > tr, :scope > tfoot > tr'));
-    rows.forEach((tr) => {
-        const cells = Array.from(tr.children);
-        if (cells.some((c) => Number(c.getAttribute('colspan') || 1) > 1)) return;
-        for (let i = 0; i < specs.length && i < cells.length; i++) {
+    const rows = tableEl.querySelectorAll(':scope > thead > tr, :scope > tbody > tr, :scope > tfoot > tr');
+    for (let r = 0; r < rows.length; r++) {
+        const cells = rows[r].children;
+        let hasColspan = false;
+        for (let c = 0; c < cells.length; c++) {
+            if (Number(cells[c].getAttribute('colspan') || 1) > 1) {
+                hasColspan = true;
+                break;
+            }
+        }
+        if (hasColspan) continue;
+        const limit = Math.min(specs.length, cells.length);
+        for (let i = 0; i < limit; i++) {
             const cell = cells[i];
             const spec = specs[i];
-            cell.classList.toggle('vibe-table-pin-left', spec.side === 'left');
-            cell.classList.toggle('vibe-table-pin-right', spec.side === 'right');
-            cell.classList.toggle('vibe-table-pin-left-edge', spec.side === 'left' && spec.edge);
-            cell.classList.toggle('vibe-table-pin-right-edge', spec.side === 'right' && spec.edge);
+            const wantLeft = spec.side === 'left';
+            const wantRight = spec.side === 'right';
+            const wantLeftEdge = wantLeft && spec.edge;
+            const wantRightEdge = wantRight && spec.edge;
+            const cl = cell.classList;
+            if (cl.contains('vibe-table-pin-left') !== wantLeft) cl.toggle('vibe-table-pin-left', wantLeft);
+            if (cl.contains('vibe-table-pin-right') !== wantRight) cl.toggle('vibe-table-pin-right', wantRight);
+            if (cl.contains('vibe-table-pin-left-edge') !== wantLeftEdge) cl.toggle('vibe-table-pin-left-edge', wantLeftEdge);
+            if (cl.contains('vibe-table-pin-right-edge') !== wantRightEdge) cl.toggle('vibe-table-pin-right-edge', wantRightEdge);
             if (spec.side) {
-                cell.style.setProperty('--vibe-pin-offset', `${spec.offset}px`);
-            } else {
+                const nextOffset = `${spec.offset}px`;
+                if (cell.style.getPropertyValue('--vibe-pin-offset') !== nextOffset) {
+                    cell.style.setProperty('--vibe-pin-offset', nextOffset);
+                }
+            } else if (cell.style.getPropertyValue('--vibe-pin-offset') !== '') {
                 cell.style.removeProperty('--vibe-pin-offset');
             }
         }
-    });
+    }
 
-    const wrapper = tableEl.parentElement;
     if (wrapper) {
-        if (wrapper.classList.contains('vibe-table-scrollable')) {
-            const theadH = headerRow?.parentElement?.getBoundingClientRect().height || 0;
-            const tfootH = tableEl.querySelector(':scope > tfoot')?.getBoundingClientRect().height || 0;
-            if (theadH > 0) wrapper.style.setProperty('--vibe-table-sticky-top', `${Math.ceil(theadH)}px`);
-            if (tfootH > 0) wrapper.style.setProperty('--vibe-table-sticky-bottom', `${Math.ceil(tfootH)}px`);
+        if (isScrollableWrapper) {
+            if (theadH > 0) {
+                const nextTop = `${Math.ceil(theadH)}px`;
+                if (wrapper.style.getPropertyValue('--vibe-table-sticky-top') !== nextTop) {
+                    wrapper.style.setProperty('--vibe-table-sticky-top', nextTop);
+                }
+            }
+            if (tfootH > 0) {
+                const nextBottom = `${Math.ceil(tfootH)}px`;
+                if (wrapper.style.getPropertyValue('--vibe-table-sticky-bottom') !== nextBottom) {
+                    wrapper.style.setProperty('--vibe-table-sticky-bottom', nextBottom);
+                }
+            }
         }
         if (hasAnyPinned) {
             syncPinnedWrapperScrollEdges(wrapper);
@@ -2800,7 +2835,20 @@ export function syncPinnedTableColumns(tableEl, options = {}) {
     }
 
     if (hasAnyPinned && typeof ResizeObserver !== 'undefined' && !pinnedColumnObservers.has(tableEl)) {
-        const ro = new ResizeObserver(() => syncPinnedTableColumns(tableEl, options));
+        const ro = new ResizeObserver(() => {
+            if (pendingPinnedRafs.has(tableEl)) return;
+            const raf = typeof requestAnimationFrame === 'function'
+                ? requestAnimationFrame(() => {
+                      pendingPinnedRafs.delete(tableEl);
+                      syncPinnedTableColumns(tableEl, options);
+                  })
+                : null;
+            if (raf !== null) {
+                pendingPinnedRafs.set(tableEl, raf);
+            } else {
+                syncPinnedTableColumns(tableEl, options);
+            }
+        });
         ro.observe(tableEl);
         pinnedColumnObservers.set(tableEl, ro);
     }

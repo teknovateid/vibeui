@@ -696,14 +696,76 @@ export function staggerMotion(targets, presetOrFn = 'fade-up', options = {}) {
     );
 }
 
+function resolveSequenceAt(at, cursor) {
+    if (typeof at === 'number' && Number.isFinite(at)) {
+        return Math.max(0, at);
+    }
+    if (typeof at === 'string') {
+        const trimmed = at.trim();
+        if (/^[+-]\d*\.?\d+$/.test(trimmed)) {
+            return Math.max(0, cursor + Number.parseFloat(trimmed));
+        }
+        const parsed = Number.parseFloat(trimmed);
+        if (Number.isFinite(parsed)) {
+            return Math.max(0, parsed);
+        }
+    }
+    return Math.max(0, cursor);
+}
+
+function estimateSequenceStepDuration(step) {
+    if (typeof step.options?.duration === 'number' && Number.isFinite(step.options.duration)) {
+        return Math.max(0, step.options.duration);
+    }
+    if (step.options?.type === spring) {
+        return 0.36;
+    }
+    if (step.preset) {
+        const key = PRESET_ALIASES[step.preset] || step.preset;
+        const def = presetRegistry.get(key);
+        const resolved = typeof def === 'function' ? def(step.options || {}) : def;
+        const opts = { ...(resolved?.options || {}), ...(customPresetOptions.get(key) || {}), ...(step.options || {}) };
+        if (typeof opts.duration === 'number' && Number.isFinite(opts.duration)) {
+            return Math.max(0, opts.duration);
+        }
+        if (opts.type === spring) {
+            return 0.36;
+        }
+    }
+    return 0.32;
+}
+
 export function sequenceMotion(steps = []) {
     let cancelled = false;
     const running = [];
+    const lastCtrlByEl = new WeakMap();
+    const seenEls = new WeakSet();
+    const pendingPromises = [];
+    let timelineCursor = 0;
 
-    const finished = (async () => {
-        for (const rawStep of steps) {
-            if (cancelled) break;
-            const step = Array.isArray(rawStep)
+    const launchStep = (step, delayOffset = 0) => {
+        const { at: _ignoredAt, ...cleanOpts } = step.options || {};
+        const baseDelay = Number(cleanOpts.delay);
+        const totalDelay = (Number.isFinite(baseDelay) ? baseDelay : 0) + delayOffset;
+        if (totalDelay > 0) {
+            cleanOpts.delay = totalDelay;
+        }
+        if (step.keyframes) {
+            return playMotion(step.target, step.keyframes, cleanOpts);
+        }
+        if (step.preset === 'count') {
+            const { from = 0, to, ...countOpts } = cleanOpts;
+            return countMotionTo(step.target, from, to, countOpts);
+        }
+        if (step.preset) {
+            return presetMotion(step.preset, step.target, cleanOpts);
+        }
+        return null;
+    };
+
+    const parsedSteps = steps
+        .map((rawStep) =>
+            Array.isArray(rawStep)
                 ? {
                       target: rawStep[0],
                       ...(typeof rawStep[1] === 'object' && rawStep[1] !== null
@@ -711,21 +773,56 @@ export function sequenceMotion(steps = []) {
                           : { preset: rawStep[1] }),
                       options: rawStep[2] || {},
                   }
-                : rawStep;
-            if (!step?.target) continue;
+                : rawStep,
+        )
+        .filter((step) => step?.target);
 
-            let ctrl = null;
-            if (step.keyframes) {
-                ctrl = playMotion(step.target, step.keyframes, step.options || {});
-            } else if (step.preset === 'count') {
-                const { from = 0, to, ...countOpts } = step.options || {};
-                ctrl = countMotionTo(step.target, from, to, countOpts);
-            } else if (step.preset) {
-                ctrl = presetMotion(step.preset, step.target, step.options || {});
+    const finished = (async () => {
+        for (const step of parsedSteps) {
+            if (cancelled) break;
+            const elements = resolveElements(step.target);
+            const hasCount = step.preset === 'count';
+            const overlapsEl = elements.some((el) => seenEls.has(el));
+            const startAt = resolveSequenceAt(step.options?.at, timelineCursor);
+            const duration = estimateSequenceStepDuration(step);
+
+            if (!hasCount && !overlapsEl) {
+                if (step.wait !== false) {
+                    timelineCursor = Math.max(timelineCursor, startAt + duration);
+                }
+                // Launch distinct targets together on the compositor clock with `delay`
+                // so later steps are primed immediately instead of popping out one-by-one.
+                const ctrl = launchStep(step, startAt);
+                if (ctrl) {
+                    running.push(ctrl);
+                    elements.forEach((el) => {
+                        seenEls.add(el);
+                        lastCtrlByEl.set(el, ctrl);
+                    });
+                    if (step.wait !== false && ctrl.finished) {
+                        pendingPromises.push(Promise.resolve(ctrl.finished).catch(() => {}));
+                    }
+                }
+                continue;
             }
 
+            if (overlapsEl) {
+                const prevEntries = elements
+                    .map((el) => ({ el, ctrl: lastCtrlByEl.get(el) }))
+                    .filter((entry) => entry.ctrl?.finished);
+                if (prevEntries.length > 0) {
+                    await Promise.all(prevEntries.map((entry) => Promise.resolve(entry.ctrl.finished).catch(() => {})));
+                }
+                if (cancelled) break;
+            }
+
+            const ctrl = launchStep(step, 0);
             if (ctrl) {
                 running.push(ctrl);
+                elements.forEach((el) => {
+                    seenEls.add(el);
+                    lastCtrlByEl.set(el, ctrl);
+                });
                 if (step.wait !== false && ctrl.finished) {
                     try {
                         await ctrl.finished;
@@ -734,6 +831,10 @@ export function sequenceMotion(steps = []) {
                     }
                 }
             }
+        }
+
+        if (pendingPromises.length > 0) {
+            await Promise.all(pendingPromises);
         }
     })();
 
@@ -744,6 +845,23 @@ export function sequenceMotion(steps = []) {
             running.forEach((ctrl) => ctrl?.stop?.());
         },
     };
+}
+
+const animatedTableBodies = new WeakSet();
+
+export function animateTableBody(tbody, { force = false } = {}) {
+    if (!tbody || typeof window === 'undefined' || !tbody.isConnected) return null;
+    const table = tbody.closest?.('table');
+    if (
+        table?.getAttribute?.('vibe:table:animation') === 'false' ||
+        table?.getAttribute?.('vibe:datatable:animation') === 'false'
+    ) {
+        return null;
+    }
+    if (typeof Element === 'undefined' || typeof Element.prototype?.animate !== 'function') return null;
+    if (!force && animatedTableBodies.has(tbody)) return null;
+    animatedTableBodies.add(tbody);
+    return playMotion(tbody, { opacity: [0.001, 1], y: [6, 0] }, { duration: 0.22, ease: 'outExpo' });
 }
 
 export function onRevealMotion(target, callback, { once = true, threshold = 0.1, rootMargin = '0px' } = {}) {

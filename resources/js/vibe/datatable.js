@@ -3,7 +3,25 @@
  * Self-contained module loaded via @pushOnce('head', 'vibe-datatable-scripts').
  */
 
-import { attachShiftDragRowSelection, syncPinnedTableColumns } from './core.js';
+import { animateTableBody, attachShiftDragRowSelection, syncPinnedTableColumns } from './core.js';
+
+const pendingPageAnimTables = new WeakSet();
+let pendingPageAnimCount = 0;
+
+const bindPageClickTracker = () => {
+    if (typeof document === 'undefined' || window.__vibeDatatablePageClickBound) return;
+    window.__vibeDatatablePageClickBound = true;
+    document.addEventListener('click', (event) => {
+        const trigger = event.target?.closest?.('.vibe-datatable-pagination button, .vibe-datatable-pagination a');
+        if (!trigger || trigger.hasAttribute('disabled') || trigger.getAttribute('aria-disabled') === 'true') return;
+        const root = trigger.closest('[x-data*="laravellivewiretable"]') || trigger.closest('.vibe-datatable-root');
+        const tableEl = root?.querySelector?.('table');
+        if (tableEl && !pendingPageAnimTables.has(tableEl)) {
+            pendingPageAnimTables.add(tableEl);
+            pendingPageAnimCount += 1;
+        }
+    }, true);
+};
 
 export function registerLivewireTableComponents(Alpine = window.Alpine, force = false) {
     if (!Alpine || typeof Alpine.data !== 'function') return;
@@ -1084,6 +1102,10 @@ export function ensureDatatablesReady(root = document) {
             const dtTable = Array.from(el.querySelectorAll('table[vibe\\:datatable\\:bulk-select="true"], table[vibe\\:datatable\\:drag-select="true"]')).find(
                 (t) => t.closest('[x-data*="laravellivewiretable"]') === el
             );
+            const firstTable = dtTable || el.querySelector('table');
+            if (firstTable?.tBodies?.[0]) {
+                animateTableBody(firstTable.tBodies[0]);
+            }
             if (dtTable) {
                 const resolveScope = () => el._x_dataStack?.find(
                     (s) => s && typeof s.setTableId === 'function' && typeof s.setAlpineBulkActions === 'function'
@@ -1892,8 +1914,21 @@ const bindLivewireHooks = () => {
 
     window.Livewire.hook('morphed', ({ el }) => {
         queueMorphReady(el, false);
+        if (pendingPageAnimCount === 0) return;
+        const scope = el instanceof Element ? (el.closest('[wire\\:id]') || el) : document;
+        const tables = scope.matches?.('table') ? [scope] : Array.from(scope.querySelectorAll?.('table') || []);
+        tables.forEach((tbl) => {
+            if (!pendingPageAnimTables.has(tbl)) return;
+            pendingPageAnimTables.delete(tbl);
+            pendingPageAnimCount = Math.max(0, pendingPageAnimCount - 1);
+            if (tbl.tBodies?.[0]) {
+                animateTableBody(tbl.tBodies[0], { force: true });
+            }
+        });
     });
 };
+
+bindPageClickTracker();
 
 // Register Alpine component definitions BEFORE Livewire/Alpine walks the DOM tree
 document.addEventListener('alpine:init', () => {
