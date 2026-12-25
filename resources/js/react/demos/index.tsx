@@ -25,6 +25,12 @@ import {
     MotionSequenceDemo,
 } from './motion';
 import {
+    DocumentEditorImageUploadDemo,
+    DocumentEditorOverviewDemo,
+    DocumentEditorPageSetupDemo,
+    DocumentEditorReadonlyDemo,
+} from './document-editor';
+import {
     PaginationCustomLabelsDemo,
     PaginationModesDemo,
     PaginationOverviewDemo,
@@ -1133,4 +1139,8 @@ export const REACT_DEMO_REGISTRY: Record<string, React.ComponentType> = {
     'motion-sequence': MotionSequenceDemo,
     'motion-scroll': MotionScrollDemo,
     'motion-defaults': MotionComponentDefaultsDemo,
+    'document-editor-overview': DocumentEditorOverviewDemo,
+    'document-editor-page-setup': DocumentEditorPageSetupDemo,
+    'document-editor-image-upload': DocumentEditorImageUploadDemo,
+    'document-editor-readonly': DocumentEditorReadonlyDemo,
 };

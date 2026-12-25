@@ -849,3 +849,12 @@ export {
     type UseVibeMotionOptions,
     type VibeMotionTrigger,
 } from './hooks/useVibeMotion';
+export {
+    DocumentEditor,
+    type DocumentEditorHandle,
+    type DocumentEditorProps,
+    type DocumentImageMode,
+    type DocumentMargins,
+    type DocumentOrientation,
+    type DocumentPageFormat,
+} from './components/DocumentEditor';

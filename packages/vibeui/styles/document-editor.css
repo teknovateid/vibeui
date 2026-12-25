@@ -1,0 +1,381 @@
+/* ==========================================================================
+   Vibe UI — Document Editor (TipTap v3)
+   Word / Google Docs-style paper canvas, toolbar, drawer, split preview & print
+   ========================================================================== */
+
+.vibe-doc-editor {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--vibe-component-radius, var(--radius-xl, 0.75rem));
+    background-color: var(--card);
+    color: var(--card-foreground);
+    overflow: hidden;
+}
+
+.vibe-doc-editor.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    margin: 0;
+    padding: 0;
+    width: auto;
+    max-width: none;
+    height: 100dvh !important;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+    overscroll-behavior: contain;
+}
+
+.vibe-doc-editor.is-fullscreen .vibe-doc-canvas-scroll,
+.vibe-doc-editor.is-fullscreen .vibe-doc-split-pane {
+    overscroll-behavior: contain;
+}
+
+.vibe-doc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.625rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--card);
+}
+
+.vibe-doc-toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding-right: 0.375rem;
+    margin-right: 0.125rem;
+    border-right: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.vibe-doc-toolbar-group:last-child {
+    border-right: 0;
+    margin-right: 0;
+    padding-right: 0;
+}
+
+.vibe-doc-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 1.875rem;
+    height: 1.875rem;
+    padding: 0 0.375rem;
+    border-radius: var(--radius-md, 0.375rem);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.vibe-doc-tool-btn:hover:not(:disabled) {
+    background-color: var(--muted);
+    color: var(--foreground);
+}
+
+.vibe-doc-tool-btn.is-active {
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--foreground);
+    border-color: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.vibe-doc-tool-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.vibe-doc-tool-select {
+    height: 1.875rem;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-md, 0.375rem);
+    border: 1px solid var(--border);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.vibe-doc-workspace {
+    display: flex;
+    flex: 1 1 0%;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--muted) 55%, var(--background));
+}
+
+.vibe-doc-canvas-scroll {
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow: auto;
+    padding: 1.75rem 1.25rem 3rem;
+}
+
+.vibe-doc-zoom-wrap {
+    display: flex;
+    justify-content: center;
+    transform-origin: top center;
+}
+
+.vibe-doc-paper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background-color: #ffffff;
+    color: #111827;
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.18), 0 1px 4px rgb(0 0 0 / 0.08);
+    border: 1px solid rgb(0 0 0 / 0.06);
+    border-radius: 2px;
+    box-sizing: border-box;
+}
+
+.vibe-doc-header,
+.vibe-doc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 1.5rem;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    color: #6b7280;
+    user-select: none;
+}
+
+.vibe-doc-header {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f3f4f6;
+    margin-bottom: 0.75rem;
+}
+
+.vibe-doc-footer {
+    padding-top: 0.5rem;
+    border-top: 1px solid #f3f4f6;
+    margin-top: auto;
+}
+
+.vibe-doc-content-host {
+    flex: 1 1 auto;
+    min-height: 240px;
+}
+
+.vibe-doc-prose,
+.vibe-doc-preview-body {
+    outline: none;
+    font-size: 11pt;
+    line-height: 1.6;
+    color: #111827;
+    word-break: break-word;
+}
+
+.vibe-doc-prose p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    color: #9ca3af;
+    pointer-events: none;
+    height: 0;
+}
+
+.vibe-doc-prose h1,
+.vibe-doc-preview-body h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0.9em 0 0.45em;
+    letter-spacing: -0.02em;
+}
+
+.vibe-doc-prose h2,
+.vibe-doc-preview-body h2 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0.85em 0 0.4em;
+}
+
+.vibe-doc-prose h3,
+.vibe-doc-preview-body h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0.75em 0 0.35em;
+}
+
+.vibe-doc-prose p,
+.vibe-doc-preview-body p {
+    margin: 0.55em 0;
+}
+
+.vibe-doc-prose blockquote,
+.vibe-doc-preview-body blockquote {
+    border-left: 3px solid #d1d5db;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    margin: 0.85em 0;
+    color: #4b5563;
+    font-style: italic;
+}
+
+.vibe-doc-prose ul,
+.vibe-doc-preview-body ul {
+    list-style: disc;
+    padding-left: 1.4rem;
+    margin: 0.5em 0;
+}
+
+.vibe-doc-prose ol,
+.vibe-doc-preview-body ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
+    margin: 0.5em 0;
+}
+
+.vibe-doc-prose ul[data-type="taskList"],
+.vibe-doc-preview-body ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0;
+}
+
+.vibe-doc-prose ul[data-type="taskList"] li,
+.vibe-doc-preview-body ul[data-type="taskList"] li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0.3rem 0;
+}
+
+.vibe-doc-prose table,
+.vibe-doc-preview-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.9em 0;
+    table-layout: fixed;
+    font-size: 0.92em;
+}
+
+.vibe-doc-prose th,
+.vibe-doc-prose td,
+.vibe-doc-preview-body th,
+.vibe-doc-preview-body td {
+    border: 1px solid #d1d5db;
+    padding: 0.5rem 0.65rem;
+    vertical-align: top;
+    text-align: left;
+}
+
+.vibe-doc-prose th,
+.vibe-doc-preview-body th {
+    background-color: #f3f4f6;
+    font-weight: 600;
+}
+
+.vibe-doc-prose hr[data-page-break="true"],
+.vibe-doc-preview-body hr[data-page-break="true"] {
+    border: 0;
+    border-top: 2px dashed #94a3b8;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.vibe-doc-prose hr[data-page-break="true"]::after,
+.vibe-doc-preview-body hr[data-page-break="true"]::after {
+    content: "Page Break";
+    position: absolute;
+    left: 50%;
+    top: -0.65rem;
+    transform: translateX(-50%);
+    background: #ffffff;
+    color: #64748b;
+    padding: 0 0.5rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.vibe-doc-prose img,
+.vibe-doc-preview-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    margin: 0.6rem 0;
+}
+
+.vibe-doc-prose img.ProseMirror-selectednode {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.vibe-doc-prose a,
+.vibe-doc-preview-body a {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.vibe-doc-prose code,
+.vibe-doc-preview-body code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    background-color: #f3f4f6;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+}
+
+.vibe-doc-split-pane {
+    width: 46%;
+    min-width: 260px;
+    border-left: 1px solid var(--border);
+    background-color: color-mix(in srgb, var(--muted) 35%, var(--background));
+    overflow: auto;
+    padding: 1.25rem;
+}
+
+.vibe-doc-drawer {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 20rem;
+    max-width: 92vw;
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border-left: 1px solid var(--border);
+    box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+}
+
+.vibe-doc-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    border-top: 1px solid var(--border);
+    background-color: var(--card);
+    font-size: 0.72rem;
+    color: var(--muted-foreground);
+}
+
+@media print {
+    .vibe-doc-prose hr[data-page-break="true"],
+    .vibe-doc-preview-body hr[data-page-break="true"] {
+        border: 0;
+        page-break-after: always;
+        break-after: page;
+        margin: 0;
+    }
+
+    .vibe-doc-prose hr[data-page-break="true"]::after,
+    .vibe-doc-preview-body hr[data-page-break="true"]::after {
+        display: none;
+    }
+}

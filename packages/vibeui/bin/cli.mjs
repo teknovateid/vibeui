@@ -101,6 +101,7 @@ const COMPONENT_MAP = {
         'lib/sound.ts',
     ],
     editor: ['components/Editor.tsx', 'components/Field.tsx', 'components/Form.tsx'],
+    'document-editor': ['components/DocumentEditor.tsx'],
     empty: ['components/Empty.tsx'],
     field: ['components/Field.tsx'],
     filepond: ['components/Filepond.tsx', 'components/Field.tsx', 'components/Form.tsx'],

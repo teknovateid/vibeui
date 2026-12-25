@@ -112,4 +112,5 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/display/qrcode', $renderReactDocs)->defaults('pageKey', 'qrcode')->name('display.qrcode');
     Route::get('/show', $renderReactDocs)->defaults('pageKey', 'show')->name('show.index');
     Route::get('/chart', $renderReactDocs)->defaults('pageKey', 'chart')->name('chart.index');
+    Route::get('/document-editor', $renderReactDocs)->defaults('pageKey', 'document-editor')->name('document-editor.index');
 });

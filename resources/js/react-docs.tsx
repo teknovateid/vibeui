@@ -9,6 +9,7 @@ import {
 import { REACT_DEMO_REGISTRY } from './react/demos';
 import { ReactDocsApp } from './react-docs/App';
 import type { DocsPayload } from './react-docs/types';
+import '../css/vibe/document-editor.css';
 
 registerVibeHighlightEngine(hljs);
 if (typeof window !== 'undefined' && !(window as unknown as { hljs?: unknown }).hljs) {

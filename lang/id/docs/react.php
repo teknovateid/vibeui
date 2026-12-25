@@ -89,6 +89,7 @@ return [
         'qrcode' => 'QR Code',
         'show' => 'Show',
         'chart' => 'Chart',
+        'document-editor' => 'Document Editor',
     ],
     'search' => [
         'overview' => 'Suite komponen UI React 19 + TypeScript untuk Vite, Next.js, Inertia, dan backend REST mana pun',
@@ -162,6 +163,7 @@ return [
         'qrcode' => 'Generator kode QR SVG murni standar ISO 18004 tanpa dependensi pihak ketiga',
         'show' => 'Kisi baca-saja ShowList dan modal inspeksi data ShowModal di Top-Layer',
         'chart' => 'Grafik Bar, Line, dan Doughnut interaktif terpadu dengan tema gelap OKLCH otomatis',
+        'document-editor' => 'Editor dokumen TipTap v3 kertas A4/Letter/Legal/A5 dengan upload gambar, import/export DOCX, print PDF, dan fullscreen top-layer',
     ],
     'pages' => [
         'badge' => 'React 19 · TypeScript',

@@ -4526,6 +4526,181 @@ TSX,
                 ],
             ],
 
+            'document-editor' => [
+                'route' => 'docs.react.document-editor.index',
+                'groupKey' => 'data_nav',
+                'secondaryBadge' => '<DocumentEditor>',
+                'installSlug' => 'document-editor',
+                'heroPreview' => [
+                    'demo' => 'document-editor-overview',
+                    'code' => <<<'TSX'
+import { useState } from 'react';
+import { DocumentEditor } from '@teknovate/vibeui';
+
+export function ContractEditor() {
+  const [html, setHtml] = useState('<h1>NON-DISCLOSURE AGREEMENT</h1><p>Start writing...</p>');
+
+  return (
+    <DocumentEditor
+      name="document_html"
+      filename="non-disclosure-agreement"
+      value={html}
+      onChange={setHtml}
+      pageFormat="A4"
+      height={520}
+      headerLeft="CONFIDENTIAL"
+      headerRight="Ref: NDA-2026-01"
+      footerLeft="Vibe UI Legal"
+      footerCenter="Non-Disclosure Agreement"
+      footerRight="Page 1"
+      uploadUrl="/api/documents/upload-image"
+    />
+  );
+}
+TSX,
+                ],
+                'usage' => [
+                    'descKey' => 'components.document-editor.usage.desc',
+                    'code' => <<<'TSX'
+import { DocumentEditor } from '@teknovate/vibeui';
+
+export function Example() {
+  return (
+    <DocumentEditor
+      name="content"
+      filename="project-brief"
+      pageFormat="A4"
+      defaultValue="<h1>Project Brief</h1><p>Outline goals and milestones.</p>"
+    />
+  );
+}
+TSX,
+                ],
+                'sections' => [
+                    [
+                        'id' => 'page-setup',
+                        'titleKey' => 'components.document-editor.sections.page_setup.title',
+                        'descKey' => 'components.document-editor.sections.page_setup.desc',
+                        'demo' => 'document-editor-page-setup',
+                        'code' => <<<'TSX'
+import { DocumentEditor } from '@teknovate/vibeui';
+
+export function QuarterlyReport() {
+  return (
+    <DocumentEditor
+      filename="quarterly-report"
+      pageFormat="Letter"
+      orientation="landscape"
+      margins={{ top: 1.5, right: 1.8, bottom: 1.5, left: 1.8 }}
+      headerLeft="Quarterly Report"
+      headerRight="Q4 2026"
+      footerLeft="Internal Use"
+      footerCenter="Acme Corp"
+      footerRight="Draft"
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'image-upload',
+                        'titleKey' => 'components.document-editor.sections.image_upload.title',
+                        'descKey' => 'components.document-editor.sections.image_upload.desc',
+                        'demo' => 'document-editor-image-upload',
+                        'code' => <<<'TSX'
+import { DocumentEditor } from '@teknovate/vibeui';
+
+export function EditorWithUpload() {
+  return (
+    <DocumentEditor
+      filename="image-demo"
+      imageMode="both"
+      maxImageSize={5}
+      onImageUpload={async (file) => {
+        const body = new FormData();
+        body.append('image', file);
+        const res = await fetch('/api/documents/upload-image', { method: 'POST', body });
+        const data = (await res.json()) as { url: string };
+        return data.url;
+      }}
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'readonly',
+                        'titleKey' => 'components.document-editor.sections.readonly.title',
+                        'descKey' => 'components.document-editor.sections.readonly.desc',
+                        'demo' => 'document-editor-readonly',
+                        'code' => <<<'TSX'
+import { DocumentEditor } from '@teknovate/vibeui';
+
+export function ApprovedContract({ html }: { html: string }) {
+  return (
+    <DocumentEditor
+      readonly
+      value={html}
+      headerLeft="APPROVED"
+      headerRight="v2.1"
+    />
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'imperative-ref',
+                        'titleKey' => 'components.document-editor.sections.imperative_ref.title',
+                        'descKey' => 'components.document-editor.sections.imperative_ref.desc',
+                        'code' => <<<'TSX'
+import { useRef } from 'react';
+import { Button, DocumentEditor, type DocumentEditorHandle } from '@teknovate/vibeui';
+
+export function ControlledActions() {
+  const editorRef = useRef<DocumentEditorHandle>(null);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <Button variant="secondary" onClick={() => editorRef.current?.exportDocx('contract')}>Export DOCX</Button>
+        <Button variant="secondary" onClick={() => editorRef.current?.printPdf()}>Print PDF</Button>
+        <Button variant="secondary" onClick={() => editorRef.current?.setFullscreen(true)}>Fullscreen</Button>
+      </div>
+      <DocumentEditor ref={editorRef} filename="contract" />
+    </div>
+  );
+}
+TSX,
+                    ],
+                ],
+                'props' => [
+                    ['value', 'string', '—', 'components.document-editor.props.value'],
+                    ['defaultValue', 'string', "''", 'components.document-editor.props.defaultValue'],
+                    ['onChange', '(html: string) => void', '—', 'components.document-editor.props.onChange'],
+                    ['name', 'string', '—', 'components.document-editor.props.name'],
+                    ['filename', 'string', "'document'", 'components.document-editor.props.filename'],
+                    ['pageFormat', "'A4' | 'Letter' | 'Legal' | 'A5'", "'A4'", 'components.document-editor.props.pageFormat'],
+                    ['orientation', "'portrait' | 'landscape'", "'portrait'", 'components.document-editor.props.orientation'],
+                    ['margins', 'Partial<DocumentMargins>', '{ top: 2.54, ... }', 'components.document-editor.props.margins'],
+                    ['headerLeft', 'string', "''", 'components.document-editor.props.headerLeft'],
+                    ['headerRight', 'string', "''", 'components.document-editor.props.headerRight'],
+                    ['footerLeft', 'string', "''", 'components.document-editor.props.footerLeft'],
+                    ['footerCenter', 'string', "''", 'components.document-editor.props.footerCenter'],
+                    ['footerRight', 'string', "''", 'components.document-editor.props.footerRight'],
+                    ['uploadUrl', 'string', '—', 'components.document-editor.props.uploadUrl'],
+                    ['uploadField', 'string', "'image'", 'components.document-editor.props.uploadField'],
+                    ['imageMode', "'url' | 'upload' | 'both'", "'url' / 'both'", 'components.document-editor.props.imageMode'],
+                    ['maxImageSize', 'number', '5', 'components.document-editor.props.maxImageSize'],
+                    ['onImageUpload', '(file: File) => Promise<string>', '—', 'components.document-editor.props.onImageUpload'],
+                    ['height', 'number | string', "'760px'", 'components.document-editor.props.height'],
+                    ['allowImportDocx', 'boolean', 'true', 'components.document-editor.props.allowImportDocx'],
+                    ['allowExportDocx', 'boolean', 'true', 'components.document-editor.props.allowExportDocx'],
+                    ['allowExportPdf', 'boolean', 'true', 'components.document-editor.props.allowExportPdf'],
+                    ['disabled', 'boolean', 'false', 'components.document-editor.props.disabled'],
+                    ['readonly', 'boolean', 'false', 'components.document-editor.props.readonly'],
+                ],
+            ],
+
         ];
     }
 }

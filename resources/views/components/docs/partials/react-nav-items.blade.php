@@ -215,6 +215,7 @@
             'routes' => [
                 'docs.react.highlight.index' => 'highlight',
                 'docs.react.chart.index' => 'chart',
+                'docs.react.document-editor.index' => 'document-editor',
             ],
         ],
     ];

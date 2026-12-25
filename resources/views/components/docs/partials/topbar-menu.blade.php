@@ -112,6 +112,7 @@
             __('docs/react.component_groups.external') => [
                 ['route' => 'docs.react.highlight.index', 'match' => 'docs.react.highlight.index', 'label' => __('docs/react.nav.highlight')],
                 ['route' => 'docs.react.chart.index', 'match' => 'docs.react.chart.index', 'label' => __('docs/react.nav.chart')],
+                ['route' => 'docs.react.document-editor.index', 'match' => 'docs.react.document-editor.index', 'label' => __('docs/react.nav.document-editor')],
             ],
         ]
         : [

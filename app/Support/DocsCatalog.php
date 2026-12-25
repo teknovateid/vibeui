@@ -199,6 +199,7 @@ class DocsCatalog
             ['route' => 'docs.react.clipboard.index', 'label_key' => 'docs/react.nav.clipboard', 'desc_key' => 'docs/react.search.clipboard', 'group' => 'actions', 'tag' => '<Clipboard>'],
             ['route' => 'docs.react.display.qrcode', 'label_key' => 'docs/react.nav.qrcode', 'desc_key' => 'docs/react.search.qrcode', 'group' => 'data_nav', 'tag' => '<QrCode>'],
             ['route' => 'docs.react.chart.index', 'label_key' => 'docs/react.nav.chart', 'desc_key' => 'docs/react.search.chart', 'group' => 'data_nav', 'tag' => '<VibeChart>'],
+            ['route' => 'docs.react.document-editor.index', 'label_key' => 'docs/react.nav.document-editor', 'desc_key' => 'docs/react.search.document-editor', 'group' => 'data_nav', 'tag' => '<DocumentEditor>'],
         ];
     }
 

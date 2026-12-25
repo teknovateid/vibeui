@@ -89,6 +89,7 @@ return [
         'qrcode' => 'QR Code',
         'show' => 'Show',
         'chart' => 'Chart',
+        'document-editor' => 'Document Editor',
     ],
     'search' => [
         'overview' => 'React 19 + TypeScript UI component suite for Vite, Next.js, Inertia, and any REST backend',
@@ -162,6 +163,7 @@ return [
         'qrcode' => 'Zero-dependency ISO/IEC 18004 crisp SVG QR generator with SVG export',
         'show' => 'Key/value ShowList readout grid and Top-Layer ShowModal record inspector',
         'chart' => 'Unified interactive Bar, Line, and Doughnut charts with OKLCH dark-mode observer',
+        'document-editor' => 'TipTap v3 A4/Letter/Legal/A5 document editor with image upload, DOCX import/export, PDF print, and top-layer fullscreen',
     ],
     'pages' => [
         'badge' => 'React 19 · TypeScript',
