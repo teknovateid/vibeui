@@ -75,6 +75,7 @@ Route::prefix('docs/react')->name('docs.react.')->group(function () use ($render
     Route::get('/swipe', $renderReactDocs)->defaults('pageKey', 'swipe')->name('swipe.index');
     Route::get('/dropdown', $renderReactDocs)->defaults('pageKey', 'dropdown')->name('dropdown.index');
     Route::get('/popover', $renderReactDocs)->defaults('pageKey', 'popover')->name('popover.index');
+    Route::get('/tooltip', $renderReactDocs)->defaults('pageKey', 'tooltip')->name('tooltip.index');
     Route::get('/context', $renderReactDocs)->defaults('pageKey', 'context')->name('context.index');
     Route::get('/clipboard', $renderReactDocs)->defaults('pageKey', 'clipboard')->name('clipboard.index');
     Route::get('/badge', $renderReactDocs)->defaults('pageKey', 'badge')->name('badge.index');

@@ -187,6 +187,10 @@ return [
             'title' => 'Popover',
             'subtitle' => 'Floating interactive panels, hovercards & directional arrows',
         ],
+        'tooltip' => [
+            'title' => 'Tooltip',
+            'subtitle' => 'Accessible hover & focus hints, toggletips & vibe:tooltip attribute',
+        ],
         'context' => [
             'title' => 'Context Menu',
             'subtitle' => 'Right-click contextual menu with dynamic positioning',

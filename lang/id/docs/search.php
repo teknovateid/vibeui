@@ -187,6 +187,10 @@ return [
             'title' => 'Popover',
             'subtitle' => 'Panel interaktif melayang, hovercard & panah arah',
         ],
+        'tooltip' => [
+            'title' => 'Tooltip',
+            'subtitle' => 'Petunjuk hover & fokus aksesibel, toggletip & atribut vibe:tooltip',
+        ],
         'context' => [
             'title' => 'Context Menu',
             'subtitle' => 'Menu kontekstual klik kanan dengan positioning dinamis',

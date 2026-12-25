@@ -582,7 +582,7 @@
 
                             <div class="flex flex-wrap items-center gap-3 pt-1">
                                 <template x-for="(val, key) in presets" :key="key">
-                                    <button type="button" @click="selectPreset(key)" :title="val.name" class="size-10 rounded-2xl transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center relative shadow-xs group" :class="selectedPreset === key ? 'ring-2 ring-primary ring-offset-2 ring-offset-background scale-105 shadow-sm' : 'hover:shadow-md'" :style="{ backgroundColor: val.color }">
+                                    <button type="button" @click="selectPreset(key)" :aria-label="val.name" :vibe:tooltip="val.name" class="size-10 rounded-2xl transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center relative shadow-xs group" :class="selectedPreset === key ? 'ring-2 ring-primary ring-offset-2 ring-offset-background scale-105 shadow-sm' : 'hover:shadow-md'" :style="{ backgroundColor: val.color }">
                                         <svg x-show="selectedPreset === key" class="size-4 text-white drop-shadow-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                             <polyline points="20 6 9 17 4 12" />
                                         </svg>

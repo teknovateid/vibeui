@@ -447,6 +447,12 @@ export {
     type PopoverTriggerMode,
 } from './components/Popover';
 export {
+    Tooltip,
+    type TooltipProps,
+    type TooltipPosition,
+    type TooltipVariant,
+} from './components/Tooltip';
+export {
     ContextMenu,
     ContextMenuTrigger,
     ContextMenuContent,

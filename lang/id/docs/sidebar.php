@@ -65,6 +65,7 @@ return [
         'show' => 'Show',
         'dropdown' => 'Dropdown',
         'popover' => 'Popover',
+        'tooltip' => 'Tooltip',
         'context' => 'Context Menu',
         'badge' => 'Badge',
         'avatar' => 'Avatar',

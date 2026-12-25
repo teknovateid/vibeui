@@ -56,7 +56,8 @@
                             @click.stop="$dispatch('toggle-sheet', 'topbar-menu-sheet')"
                             aria-controls="topbar-menu-sheet"
                             aria-label="Toggle navigation menu"
-                            title="Menu"
+                            vibe:tooltip="Menu"
+                            vibe:tooltip:position="bottom"
                         >
                             <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
                                 <rect width="18" height="18" x="3" y="3" rx="4" />

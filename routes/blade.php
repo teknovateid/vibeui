@@ -188,6 +188,7 @@ Route::prefix('docs/blade')->name('docs.')->group(function () {
     Route::view('/show', 'docs.show.index')->name('show.index');
     Route::view('/dropdown', 'docs.dropdown.index')->name('dropdown.index');
     Route::view('/popover', 'docs.popover.index')->name('popover.index');
+    Route::view('/tooltip', 'docs.tooltip.index')->name('tooltip.index');
     Route::view('/context', 'docs.context.index')->name('context.index');
     Route::view('/badge', 'docs.badge.index')->name('badge.index');
     Route::view('/avatar', 'docs.avatar.index')->name('avatar.index');

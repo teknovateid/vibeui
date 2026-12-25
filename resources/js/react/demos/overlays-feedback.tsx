@@ -44,6 +44,7 @@ import {
     SheetHeader,
     SheetTitle,
     SheetClose,
+    Tooltip,
     VibeForm,
     bindContextMenu,
     closeAllDropdowns,
@@ -1800,6 +1801,86 @@ export function PopoverProgrammaticDemo() {
                     Controlled externally via openPopover(), togglePopover(), closePopover(), and closeAllPopovers().
                 </p>
             </Popover>
+        </div>
+    );
+}
+
+export function TooltipOverviewDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Tooltip content="Save changes to your workspace (Ctrl+S)">
+                <Button>Save changes</Button>
+            </Tooltip>
+            <Tooltip variant="surface" content="Matches popover card surface with subtle border.">
+                <Button variant="secondary">Surface variant</Button>
+            </Tooltip>
+            <Tooltip
+                toggletip
+                variant="surface"
+                content="Requests are limited to 120 per minute per token."
+            >
+                <Button variant="ghost" size="icon-sm" className="rounded-full border border-border" aria-label="More about API rate limits">
+                    ?
+                </Button>
+            </Tooltip>
+        </div>
+    );
+}
+
+export function TooltipPositionsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Tooltip position="top" content="Appears above the trigger">
+                <Button variant="secondary">Top</Button>
+            </Tooltip>
+            <Tooltip position="bottom" content="Appears below the trigger">
+                <Button variant="secondary">Bottom</Button>
+            </Tooltip>
+            <Tooltip position="left" content="Appears to the left">
+                <Button variant="secondary">Left</Button>
+            </Tooltip>
+            <Tooltip position="right" content="Appears to the right">
+                <Button variant="secondary">Right</Button>
+            </Tooltip>
+        </div>
+    );
+}
+
+export function TooltipVariantsDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Tooltip variant="default" content="High-contrast default tooltip">
+                <Button variant="secondary">Default</Button>
+            </Tooltip>
+            <Tooltip variant="surface" content="Bordered popover surface tooltip">
+                <Button variant="secondary">Surface</Button>
+            </Tooltip>
+            <Tooltip arrow={false} content="Clean tooltip without arrow">
+                <Button variant="secondary">No arrow</Button>
+            </Tooltip>
+        </div>
+    );
+}
+
+export function TooltipToggletipDemo() {
+    return (
+        <div className="flex items-center justify-center gap-2">
+            <span className="text-sm font-medium text-foreground">Webhook signing secret</span>
+            <Tooltip
+                toggletip
+                variant="surface"
+                position="right"
+                content={(
+                    <div className="space-y-1 p-0.5">
+                        <p className="font-semibold text-foreground">Signature verification</p>
+                        <p className="text-muted-foreground">Every webhook request includes an X-Vibe-Signature HMAC-SHA256 header.</p>
+                    </div>
+                )}
+            >
+                <Button variant="ghost" size="icon-xs" className="rounded-full border border-border" aria-label="Learn how webhook signing works">
+                    ?
+                </Button>
+            </Tooltip>
         </div>
     );
 }

@@ -250,12 +250,13 @@
             'overlay' => [
                 'title' => __('docs/sidebar.component_groups.overlay'),
                 'icon' => '<path d="m12 2 9 4.5-9 4.5-9-4.5L12 2Z" /><path d="m3 11.5 9 4.5 9-4.5" /><path d="m3 16.5 9 4.5 9-4.5" />',
-                'matches' => ['docs.modal.*', 'docs.sheet.*', 'docs.dropdown.*', 'docs.popover.*', 'docs.context.*', 'docs.alert.*', 'docs.toast.*'],
+                'matches' => ['docs.modal.*', 'docs.sheet.*', 'docs.dropdown.*', 'docs.popover.*', 'docs.tooltip.*', 'docs.context.*', 'docs.alert.*', 'docs.toast.*'],
                 'items' => [
                     ['route' => 'docs.modal.index', 'match' => ['docs.modal.*'], 'label' => __('docs/sidebar.nav.modal')],
                     ['route' => 'docs.sheet.index', 'match' => ['docs.sheet.*'], 'label' => __('docs/sidebar.nav.sheet')],
                     ['route' => 'docs.dropdown.index', 'match' => ['docs.dropdown.*'], 'label' => __('docs/sidebar.nav.dropdown')],
                     ['route' => 'docs.popover.index', 'match' => ['docs.popover.*'], 'label' => __('docs/sidebar.nav.popover')],
+                    ['route' => 'docs.tooltip.index', 'match' => ['docs.tooltip.*'], 'label' => __('docs/sidebar.nav.tooltip')],
                     ['route' => 'docs.context.index', 'match' => ['docs.context.*'], 'label' => __('docs/sidebar.nav.context')],
                     ['route' => 'docs.alert.index', 'match' => ['docs.alert.*'], 'label' => __('docs/sidebar.nav.alert')],
                     ['route' => 'docs.toast.index', 'match' => ['docs.toast.*'], 'label' => __('docs/sidebar.nav.toast')],

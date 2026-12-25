@@ -515,6 +515,134 @@ TSX,
                 ],
             ],
 
+            'tooltip' => [
+                'route' => 'docs.react.tooltip.index',
+                'groupKey' => 'data_nav',
+                'secondaryBadge' => '<Tooltip>',
+                'installSlug' => 'tooltip',
+                'heroPreview' => [
+                    'demo' => 'tooltip-overview',
+                    'code' => <<<'TSX'
+import { Button, Tooltip } from '@teknovate/vibeui';
+
+export function TooltipOverview() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Tooltip content="Save changes to your workspace (Ctrl+S)">
+        <Button>Save changes</Button>
+      </Tooltip>
+      <Tooltip variant="surface" content="Matches popover card surface with subtle border.">
+        <Button variant="secondary">Surface variant</Button>
+      </Tooltip>
+      <Tooltip toggletip variant="surface" content="Requests are limited to 120 per minute per token.">
+        <Button variant="ghost" size="icon-sm" className="rounded-full border border-border" aria-label="More about API rate limits">?</Button>
+      </Tooltip>
+    </div>
+  );
+}
+TSX,
+                ],
+                'usage' => [
+                    'descKey' => 'components.tooltip.usage.desc',
+                    'code' => <<<'TSX'
+import { Button, Tooltip } from '@teknovate/vibeui';
+
+export function Example() {
+  return (
+    <Tooltip content="Helpful clarification without leaving context.">
+      <Button variant="secondary">Hover or focus me</Button>
+    </Tooltip>
+  );
+}
+TSX,
+                ],
+                'sections' => [
+                    [
+                        'id' => 'positions',
+                        'titleKey' => 'components.tooltip.sections.positions.title',
+                        'descKey' => 'components.tooltip.sections.positions.desc',
+                        'demo' => 'tooltip-positions',
+                        'code' => <<<'TSX'
+import { Button, Tooltip } from '@teknovate/vibeui';
+
+export function TooltipPositions() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Tooltip position="top" content="Appears above the trigger"><Button variant="secondary">Top</Button></Tooltip>
+      <Tooltip position="bottom" content="Appears below the trigger"><Button variant="secondary">Bottom</Button></Tooltip>
+      <Tooltip position="left" content="Appears to the left"><Button variant="secondary">Left</Button></Tooltip>
+      <Tooltip position="right" content="Appears to the right"><Button variant="secondary">Right</Button></Tooltip>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'variants',
+                        'titleKey' => 'components.tooltip.sections.variants.title',
+                        'descKey' => 'components.tooltip.sections.variants.desc',
+                        'demo' => 'tooltip-variants',
+                        'code' => <<<'TSX'
+import { Button, Tooltip } from '@teknovate/vibeui';
+
+export function TooltipVariants() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Tooltip variant="default" content="High-contrast default tooltip"><Button variant="secondary">Default</Button></Tooltip>
+      <Tooltip variant="surface" content="Bordered popover surface tooltip"><Button variant="secondary">Surface</Button></Tooltip>
+      <Tooltip arrow={false} content="Clean tooltip without arrow"><Button variant="secondary">No arrow</Button></Tooltip>
+    </div>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'toggletip',
+                        'titleKey' => 'components.tooltip.sections.toggletip.title',
+                        'descKey' => 'components.tooltip.sections.toggletip.desc',
+                        'demo' => 'tooltip-toggletip',
+                        'code' => <<<'TSX'
+import { Button, Tooltip } from '@teknovate/vibeui';
+
+export function TooltipToggletip() {
+  return (
+    <Tooltip
+      toggletip
+      variant="surface"
+      position="right"
+      content={(
+        <div className="space-y-1 p-0.5">
+          <p className="font-semibold text-foreground">Signature verification</p>
+          <p className="text-muted-foreground">Every webhook request includes an X-Vibe-Signature header.</p>
+        </div>
+      )}
+    >
+      <Button variant="ghost" size="icon-xs" className="rounded-full border border-border" aria-label="Learn how webhook signing works">?</Button>
+    </Tooltip>
+  );
+}
+TSX,
+                    ],
+                ],
+                'props' => [
+                    ['id', 'string', 'React.useId()', 'components.tooltip.props.id'],
+                    ['content', 'ReactNode', 'required', 'components.tooltip.props.content'],
+                    ['position', "'top' | 'bottom' | 'left' | 'right'", "'top'", 'components.tooltip.props.position'],
+                    ['variant', "'default' | 'surface'", "'default'", 'components.tooltip.props.variant'],
+                    ['delay', 'number', '180', 'components.tooltip.props.delay'],
+                    ['offset', 'number', '6', 'components.tooltip.props.offset'],
+                    ['arrow', 'boolean', 'true', 'components.tooltip.props.arrow'],
+                    ['toggletip', 'boolean', 'false', 'components.tooltip.props.toggletip'],
+                    ['disabled', 'boolean', 'false', 'components.tooltip.props.disabled'],
+                    ['open', 'boolean', '—', 'components.tooltip.props.open'],
+                    ['defaultOpen', 'boolean', 'false', 'components.tooltip.props.defaultOpen'],
+                    ['onOpenChange', '(open: boolean) => void', '—', 'components.tooltip.props.onOpenChange'],
+                    ['className', 'string', '—', 'components.tooltip.props.className'],
+                    ['panelClassName', 'string', '—', 'components.tooltip.props.panelClassName'],
+                    ['children', 'ReactNode', 'required', 'components.tooltip.props.children'],
+                ],
+            ],
+
             'context' => [
                 'route' => 'docs.react.context.index',
                 'groupKey' => 'data_nav',

@@ -511,6 +511,16 @@ class DocsSearchCatalog
                     'keywords' => 'popover hovercard overlay floating panel arrow filter tooltip interactive kartu melayang',
                 ],
                 [
+                    'id' => 'menu-tooltip',
+                    'title' => __('docs/sidebar.nav.tooltip') ?: __('docs/search.menu_items.tooltip.title'),
+                    'subtitle' => __('docs/search.menu_items.tooltip.subtitle'),
+                    'category' => $catMenu,
+                    'section' => $navSections['ui'],
+                    'url' => route('docs.tooltip.index'),
+                    'icon' => 'tooltip',
+                    'keywords' => 'tooltip toggletip hint title hover focus aria petunjuk',
+                ],
+                [
                     'id' => 'menu-context',
                     'title' => __('docs/sidebar.nav.context') ?: __('docs/search.menu_items.context.title'),
                     'subtitle' => __('docs/search.menu_items.context.subtitle'),

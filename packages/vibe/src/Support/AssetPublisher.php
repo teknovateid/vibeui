@@ -25,6 +25,7 @@ class AssetPublisher
         'shortcut.js',
         'idle.js',
         'appearance.js',
+        'tooltip.js',
     ];
 
     public const BUILTIN_LAYOUTS = [
@@ -59,6 +60,7 @@ class AssetPublisher
         'image' => ['js' => ['image-lightbox.js']],
         'modal' => ['js' => ['modal.js']],
         'popover' => ['js' => ['popover.js']],
+        'tooltip' => ['js' => ['tooltip.js']],
         'select' => ['js' => ['select.js']],
         'sheet' => ['js' => ['sheet.js']],
         'show' => ['js' => ['show.js']],
