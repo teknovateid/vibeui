@@ -58,6 +58,7 @@ class AssetPublisher
         'highlight' => ['css' => ['highlightjs.css'], 'js' => ['highlightjs.js']],
         'image' => ['js' => ['image-lightbox.js']],
         'modal' => ['js' => ['modal.js']],
+        'popover' => ['js' => ['popover.js']],
         'select' => ['js' => ['select.js']],
         'sheet' => ['js' => ['sheet.js']],
         'show' => ['js' => ['show.js']],
