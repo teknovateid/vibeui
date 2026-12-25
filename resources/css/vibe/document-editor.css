@@ -18,9 +18,20 @@
     position: fixed;
     inset: 0;
     z-index: 9990;
+    margin: 0;
+    padding: 0;
+    width: auto;
+    max-width: none;
     height: 100dvh !important;
+    max-height: none;
     border-radius: 0;
     border: 0;
+    overscroll-behavior: contain;
+}
+
+.vibe-doc-editor.is-fullscreen .vibe-doc-canvas-scroll,
+.vibe-doc-editor.is-fullscreen .vibe-doc-split-pane {
+    overscroll-behavior: contain;
 }
 
 .vibe-doc-toolbar {

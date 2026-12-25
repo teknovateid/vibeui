@@ -4,7 +4,7 @@
  * margins, headers/footers, zoom, split preview, fullscreen, image uploads,
  * lazy-loaded Mammoth DOCX import, lazy-loaded docx export, and PDF print view.
  */
-import { Editor, Node, mergeAttributes } from '@tiptap/core';
+import { Editor, Node as TipTapNode, mergeAttributes } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Highlight from '@tiptap/extension-highlight';
 import Image from '@tiptap/extension-image';
@@ -45,6 +45,8 @@ const SAFE_STYLE_PROPS = new Set([
 ]);
 
 const instances = new Map();
+const rawEditors = new Map();
+let uidSeq = 0;
 
 function isSafeUrl(url, allowDataImage = false) {
     const trimmed = String(url || '').trim();
@@ -126,7 +128,7 @@ function stripUploadPlaceholders(html) {
     return String(html || '').replace(/<img[^>]*data-vibe-uploading="true"[^>]*>/gi, '');
 }
 
-const PageBreak = Node.create({
+const PageBreak = TipTapNode.create({
     name: 'pageBreak',
     group: 'block',
     selectable: true,
@@ -304,16 +306,74 @@ async function buildAndDownloadDocx(html, opts) {
 
     const fmt = PAGE_MM[opts.pageFormat] || PAGE_MM.A4;
     const isLandscape = opts.orientation === 'landscape';
-    const headerText = [opts.headerLeft, opts.headerRight].filter(Boolean).join('     ');
-    const footerText = [opts.footerLeft, opts.footerCenter, opts.footerRight].filter(Boolean).join('     ');
+    const defaultFont = (opts.fontFamily || '').replace(/['"]/g, '').split(',')[0].trim() || 'Arial';
+    const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+    const dividerBorder = { style: BorderStyle.SINGLE, size: 4, color: 'E5E7EB', space: 4 };
+
+    const buildHfTable = (items, borderSide) => new DocxTable({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: {
+            top: borderSide === 'top' ? dividerBorder : noBorder,
+            bottom: borderSide === 'bottom' ? dividerBorder : noBorder,
+            left: noBorder,
+            right: noBorder,
+            insideHorizontal: noBorder,
+            insideVertical: noBorder,
+        },
+        rows: [new DocxRow({
+            children: items.map(({ text, align }) => new DocxCell({
+                width: { size: Math.round(100 / items.length), type: WidthType.PERCENTAGE },
+                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+                margins: {
+                    top: borderSide === 'top' ? 120 : 0,
+                    bottom: borderSide === 'bottom' ? 120 : 0,
+                    left: 0,
+                    right: 0,
+                },
+                children: [new Paragraph({
+                    alignment: align,
+                    spacing: { before: 0, after: 0 },
+                    children: [new TextRun({ text: text || '', size: 16, color: '6B7280', font: defaultFont })],
+                })],
+            })),
+        })],
+    });
+
+    const hasHeader = Boolean(opts.headerLeft || opts.headerRight);
+    const hasFooter = Boolean(opts.footerLeft || opts.footerCenter || opts.footerRight);
 
     const doc = new Document({
+        styles: {
+            default: {
+                document: {
+                    run: { font: defaultFont, size: 22 },
+                    paragraph: { spacing: { line: 340, after: 120 } },
+                },
+                heading1: {
+                    run: { font: defaultFont, size: 42, bold: true, color: 'auto' },
+                    paragraph: { spacing: { before: 240, after: 120 } },
+                },
+                heading2: {
+                    run: { font: defaultFont, size: 32, bold: true, color: 'auto' },
+                    paragraph: { spacing: { before: 220, after: 100 } },
+                },
+                heading3: {
+                    run: { font: defaultFont, size: 26, bold: true, color: 'auto' },
+                    paragraph: { spacing: { before: 180, after: 80 } },
+                },
+                heading4: {
+                    run: { font: defaultFont, size: 22, bold: true, color: 'auto' },
+                    paragraph: { spacing: { before: 160, after: 60 } },
+                },
+            },
+        },
         sections: [{
             properties: {
                 page: {
+                    // docx swaps width/height internally when orientation is LANDSCAPE
                     size: {
-                        width: Math.round((isLandscape ? fmt.h : fmt.w) * 56.6929),
-                        height: Math.round((isLandscape ? fmt.w : fmt.h) * 56.6929),
+                        width: Math.round(fmt.w * 56.6929),
+                        height: Math.round(fmt.h * 56.6929),
                         orientation: isLandscape ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
                     },
                     margin: {
@@ -324,19 +384,21 @@ async function buildAndDownloadDocx(html, opts) {
                     },
                 },
             },
-            headers: headerText ? {
+            headers: hasHeader ? {
                 default: new Header({
-                    children: [new Paragraph({
-                        children: [new TextRun({ text: headerText, size: 16, color: '6B7280' })],
-                    })],
+                    children: [buildHfTable([
+                        { text: opts.headerLeft, align: AlignmentType.LEFT },
+                        { text: opts.headerRight, align: AlignmentType.RIGHT },
+                    ], 'bottom')],
                 }),
             } : undefined,
-            footers: footerText ? {
+            footers: hasFooter ? {
                 default: new Footer({
-                    children: [new Paragraph({
-                        alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: footerText, size: 16, color: '6B7280' })],
-                    })],
+                    children: [buildHfTable([
+                        { text: opts.footerLeft, align: AlignmentType.LEFT },
+                        { text: opts.footerCenter, align: AlignmentType.CENTER },
+                        { text: opts.footerRight, align: AlignmentType.RIGHT },
+                    ], 'top')],
                 }),
             } : undefined,
             children: children.length ? children : [new Paragraph('')],
@@ -356,7 +418,7 @@ async function buildAndDownloadDocx(html, opts) {
 
 function getHandle(inst) {
     return {
-        get editor() { return inst.editor; },
+        get editor() { return rawEditors.get(inst._uid) || null; },
         getHTML: () => inst.getHTML(),
         getText: () => inst.getText(),
         setContent: (html) => inst.setContent(html),
@@ -404,10 +466,27 @@ export function vibeDocumentEditor(config = {}) {
         activeFont: '',
         activeSize: '',
         activeHeading: 'p',
-        editor: null,
+        activeMarks: {},
+        _uid: 0,
         _listeners: new Map(),
         _navHandler: null,
+        _escHandler: null,
         ...config,
+
+        _ed() {
+            return rawEditors.get(this._uid) || null;
+        },
+
+        cmd(method, arg) {
+            const ed = this._ed();
+            if (!ed || this.disabled || this.readonly) return;
+            const chain = ed.chain().focus();
+            if (typeof chain[method] === 'function') {
+                if (arg !== undefined) chain[method](arg).run();
+                else chain[method]().run();
+            }
+            this.syncToolbarState();
+        },
 
         get paperSizeStyle() {
             const fmt = PAGE_MM[this.pageFormat] || PAGE_MM.A4;
@@ -424,10 +503,14 @@ export function vibeDocumentEditor(config = {}) {
             const host = this.$refs.editorHost;
             if (!host) return;
 
+            if (this._uid) {
+                this.destroy();
+            }
+            this._uid = ++uidSeq;
             const inputEl = this.$refs.hiddenInput;
             const initialHtml = inputEl?.value || '';
 
-            this.editor = new Editor({
+            const ed = new Editor({
                 element: host,
                 editable: !this.disabled && !this.readonly,
                 content: initialHtml,
@@ -464,12 +547,17 @@ export function vibeDocumentEditor(config = {}) {
                 ],
                 onUpdate: () => this.syncOutput(),
                 onSelectionUpdate: () => this.syncToolbarState(),
-                onCreate: () => {
+                onTransaction: () => this.syncToolbarState(),
+                onCreate: ({ editor }) => {
+                    rawEditors.set(this._uid, editor);
                     this.syncCounts();
                     this.syncPreview();
                     this.syncToolbarState();
                 },
             });
+
+            // Keep raw TipTap/ProseMirror Editor outside Alpine reactive Proxy
+            rawEditors.set(this._uid, ed);
 
             if (this.id) {
                 instances.set(this.id, this);
@@ -484,14 +572,18 @@ export function vibeDocumentEditor(config = {}) {
         },
 
         destroy() {
+            if (this.fullscreen) {
+                this.setFullscreen(false);
+            }
             if (this._navHandler) {
                 document.removeEventListener('livewire:navigating', this._navHandler);
                 this._navHandler = null;
             }
-            if (this.editor && !this.editor.isDestroyed) {
-                this.editor.destroy();
-                this.editor = null;
+            const ed = rawEditors.get(this._uid);
+            if (ed && !ed.isDestroyed) {
+                ed.destroy();
             }
+            rawEditors.delete(this._uid);
             if (this.id && instances.get(this.id) === this) {
                 instances.delete(this.id);
             }
@@ -511,17 +603,20 @@ export function vibeDocumentEditor(config = {}) {
         },
 
         getHTML() {
-            if (!this.editor || this.editor.isEmpty) return '';
-            return stripUploadPlaceholders(this.editor.getHTML());
+            const ed = this._ed();
+            if (!ed || ed.isEmpty) return '';
+            return stripUploadPlaceholders(ed.getHTML());
         },
 
         getText() {
-            return this.editor ? this.editor.getText() : '';
+            const ed = this._ed();
+            return ed ? ed.getText() : '';
         },
 
         setContent(html) {
-            if (!this.editor) return;
-            this.editor.commands.setContent(html || '', { emitUpdate: true });
+            const ed = this._ed();
+            if (!ed) return;
+            ed.commands.setContent(html || '', { emitUpdate: true });
             this.syncOutput();
         },
 
@@ -538,14 +633,29 @@ export function vibeDocumentEditor(config = {}) {
         },
 
         syncToolbarState() {
-            if (!this.editor) return;
-            if (this.editor.isActive('heading', { level: 1 })) this.activeHeading = '1';
-            else if (this.editor.isActive('heading', { level: 2 })) this.activeHeading = '2';
-            else if (this.editor.isActive('heading', { level: 3 })) this.activeHeading = '3';
+            const ed = this._ed();
+            if (!ed || ed.isDestroyed) return;
+            if (ed.isActive('heading', { level: 1 })) this.activeHeading = '1';
+            else if (ed.isActive('heading', { level: 2 })) this.activeHeading = '2';
+            else if (ed.isActive('heading', { level: 3 })) this.activeHeading = '3';
             else this.activeHeading = 'p';
-            const style = this.editor.getAttributes('textStyle') || {};
+            const style = ed.getAttributes('textStyle') || {};
             this.activeFont = style.fontFamily || '';
             this.activeSize = style.fontSize || '';
+            this.activeMarks = {
+                bold: ed.isActive('bold'),
+                italic: ed.isActive('italic'),
+                underline: ed.isActive('underline'),
+                strike: ed.isActive('strike'),
+                highlight: ed.isActive('highlight'),
+                alignLeft: ed.isActive({ textAlign: 'left' }),
+                alignCenter: ed.isActive({ textAlign: 'center' }),
+                alignRight: ed.isActive({ textAlign: 'right' }),
+                bulletList: ed.isActive('bulletList'),
+                orderedList: ed.isActive('orderedList'),
+                taskList: ed.isActive('taskList'),
+                blockquote: ed.isActive('blockquote'),
+            };
         },
 
         syncOutput() {
@@ -563,44 +673,49 @@ export function vibeDocumentEditor(config = {}) {
         },
 
         setHeading(value) {
-            if (!this.editor) return;
-            if (value === 'p') this.editor.chain().focus().setParagraph().run();
-            else this.editor.chain().focus().toggleHeading({ level: Number(value) }).run();
+            const ed = this._ed();
+            if (!ed) return;
+            if (value === 'p') ed.chain().focus().setParagraph().run();
+            else ed.chain().focus().toggleHeading({ level: Number(value) }).run();
             this.syncToolbarState();
         },
 
         setFontFamily(font) {
-            if (!this.editor) return;
-            if (!font) this.editor.chain().focus().unsetFontFamily().run();
-            else this.editor.chain().focus().setFontFamily(font).run();
+            const ed = this._ed();
+            if (!ed) return;
+            if (!font) ed.chain().focus().unsetFontFamily().run();
+            else ed.chain().focus().setFontFamily(font).run();
         },
 
         setFontSize(size) {
-            if (!this.editor) return;
-            if (!size) this.editor.chain().focus().unsetFontSize().run();
-            else this.editor.chain().focus().setFontSize(size).run();
+            const ed = this._ed();
+            if (!ed) return;
+            if (!size) ed.chain().focus().unsetFontSize().run();
+            else ed.chain().focus().setFontSize(size).run();
         },
 
         setColor(color) {
-            if (!this.editor) return;
-            if (!color) this.editor.chain().focus().unsetColor().run();
-            else this.editor.chain().focus().setColor(color).run();
+            const ed = this._ed();
+            if (!ed) return;
+            if (!color) ed.chain().focus().unsetColor().run();
+            else ed.chain().focus().setColor(color).run();
         },
 
         promptLink() {
-            if (!this.editor) return;
-            const prev = this.editor.getAttributes('link')?.href || '';
+            const ed = this._ed();
+            if (!ed) return;
+            const prev = ed.getAttributes('link')?.href || '';
             const url = window.prompt('Enter URL (leave empty to remove link):', prev);
             if (url === null) return;
             if (url.trim() === '') {
-                this.editor.chain().focus().extendMarkRange('link').unsetLink().run();
+                ed.chain().focus().extendMarkRange('link').unsetLink().run();
                 return;
             }
             if (!isSafeUrl(url, false)) {
                 this.statusMessage = 'Unsafe URL rejected.';
                 return;
             }
-            this.editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim(), target: '_blank' }).run();
+            ed.chain().focus().extendMarkRange('link').setLink({ href: url.trim(), target: '_blank' }).run();
         },
 
         insertImageFromUrl() {
@@ -609,7 +724,7 @@ export function vibeDocumentEditor(config = {}) {
                 this.statusMessage = 'Please provide a valid http(s) or image URL.';
                 return;
             }
-            this.editor?.chain().focus().setImage({ src: url }).run();
+            this._ed()?.chain().focus().setImage({ src: url }).run();
             this.imageUrlInput = '';
             this.imageModalOpen = false;
         },
@@ -636,7 +751,7 @@ export function vibeDocumentEditor(config = {}) {
                 if (!res.ok || !json?.url || !isSafeUrl(json.url, true)) {
                     throw new Error(json?.message || 'Upload failed.');
                 }
-                this.editor?.chain().focus().setImage({ src: json.url, alt: file.name }).run();
+                this._ed()?.chain().focus().setImage({ src: json.url, alt: file.name }).run();
                 this.imageModalOpen = false;
                 this.statusMessage = 'Image inserted.';
             } catch (err) {
@@ -647,11 +762,11 @@ export function vibeDocumentEditor(config = {}) {
         },
 
         insertTable() {
-            this.editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+            this._ed()?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
         },
 
         insertPageBreak() {
-            this.editor?.chain().focus().setPageBreak().run();
+            this._ed()?.chain().focus().setPageBreak().run();
         },
 
         setZoom(pct) {
@@ -661,6 +776,51 @@ export function vibeDocumentEditor(config = {}) {
             else {
                 const num = Number(pct);
                 if (Number.isFinite(num)) this.zoom = Math.max(50, Math.min(150, Math.round(num)));
+            }
+        },
+
+        toggleFullscreen() {
+            this.setFullscreen(!this.fullscreen);
+        },
+
+        setFullscreen(next) {
+            const enable = Boolean(next);
+            const el = this.$root || (this.id ? document.getElementById(this.id) : null);
+            this.fullscreen = enable;
+            if (!el) return;
+
+            const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover') && typeof el.showPopover === 'function';
+
+            if (enable) {
+                // Promote into top layer in-place so ancestor @container / sticky z-index cannot overlap
+                if (supportsPopover) {
+                    el.setAttribute('popover', 'manual');
+                    try {
+                        if (!el.matches(':popover-open')) el.showPopover();
+                    } catch {
+                        el.removeAttribute('popover');
+                    }
+                }
+                if (!this._escHandler) {
+                    this._escHandler = (e) => {
+                        if (e.key === 'Escape' && this.fullscreen && !this.imageModalOpen) {
+                            e.preventDefault();
+                            this.setFullscreen(false);
+                        }
+                    };
+                    document.addEventListener('keydown', this._escHandler);
+                }
+            } else {
+                if (this._escHandler) {
+                    document.removeEventListener('keydown', this._escHandler);
+                    this._escHandler = null;
+                }
+                if (supportsPopover) {
+                    try {
+                        if (el.matches(':popover-open')) el.hidePopover();
+                    } catch {}
+                    el.removeAttribute('popover');
+                }
             }
         },
 
@@ -700,6 +860,7 @@ export function vibeDocumentEditor(config = {}) {
                     pageFormat: this.pageFormat,
                     orientation: this.orientation,
                     margins: this.margins,
+                    fontFamily: getComputedStyle(this.$refs.editorHost || document.body).fontFamily,
                     headerLeft: this.headerLeft,
                     headerRight: this.headerRight,
                     footerLeft: this.footerLeft,
@@ -716,7 +877,10 @@ export function vibeDocumentEditor(config = {}) {
 
         printPdf() {
             const fmt = PAGE_MM[this.pageFormat] || PAGE_MM.A4;
+            const wMm = this.orientation === 'landscape' ? fmt.h : fmt.w;
+            const hMm = this.orientation === 'landscape' ? fmt.w : fmt.h;
             const sizeCss = `${this.pageFormat} ${this.orientation}`;
+            const editorFontFamily = getComputedStyle(this.$refs.editorHost || document.body).fontFamily || 'Inter, Arial, sans-serif';
             const headerHtml = (this.headerLeft || this.headerRight)
                 ? `<div class="print-hf print-header"><span></span><span></span></div>`
                 : '';
@@ -725,7 +889,8 @@ export function vibeDocumentEditor(config = {}) {
                 : '';
 
             const iframe = document.createElement('iframe');
-            iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+            // Match actual paper dimensions offscreen so Chromium print preview matches canvas layout
+            iframe.style.cssText = `position:fixed;left:-10000px;top:0;width:${wMm}mm;height:${hMm}mm;border:0;visibility:hidden;`;
             document.body.appendChild(iframe);
 
             const doc = iframe.contentDocument || iframe.contentWindow?.document;
@@ -736,23 +901,64 @@ export function vibeDocumentEditor(config = {}) {
 
             doc.open();
             doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title></title><style>
-                @page { size: ${sizeCss}; margin: ${this.margins.top}cm ${this.margins.right}cm ${this.margins.bottom}cm ${this.margins.left}cm; }
-                body { font-family: Inter, Arial, sans-serif; color: #111827; font-size: 11pt; line-height: 1.6; margin: 0; }
-                .print-hf { display: flex; justify-content: space-between; font-size: 9pt; color: #6b7280; }
-                .print-header { border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 14px; }
-                .print-footer { border-top: 1px solid #e5e7eb; padding-top: 6px; margin-top: 14px; }
-                table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-                th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
-                th { background: #f3f4f6; }
-                blockquote { border-left: 3px solid #d1d5db; padding-left: 12px; color: #4b5563; font-style: italic; }
-                hr[data-page-break="true"] { border: 0; break-after: page; page-break-after: always; }
-                img { max-width: 100%; height: auto; }
-            </style></head><body>${headerHtml}<main id="doc-main"></main>${footerHtml}</body></html>`);
+                @page { size: ${sizeCss}; margin: 0; }
+                *, *::before, *::after { box-sizing: border-box; }
+                html, body { margin: 0; padding: 0; background: #ffffff; color: #111827; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .print-page {
+                    display: flex;
+                    flex-direction: column;
+                    width: 100%;
+                    min-height: calc(${hMm}mm - 0.5mm);
+                    padding: ${this.margins.top}cm ${this.margins.right}cm ${this.margins.bottom}cm ${this.margins.left}cm;
+                    background: #ffffff;
+                }
+                .print-hf {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 0.75rem;
+                    min-height: 1.5rem;
+                    font-size: 0.72rem;
+                    line-height: 1.3;
+                    color: #6b7280;
+                }
+                .print-header { padding-bottom: 0.5rem; border-bottom: 1px solid #f3f4f6; margin-bottom: 0.75rem; }
+                .print-footer { padding-top: 0.5rem; border-top: 1px solid #f3f4f6; margin-top: auto; }
+                .print-prose { flex: 1 1 auto; font-size: 11pt; line-height: 1.6; color: #111827; word-break: break-word; }
+                .print-prose h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.25; margin: 0.9em 0 0.45em; letter-spacing: -0.02em; }
+                .print-prose h2 { font-size: 1.35rem; font-weight: 600; line-height: 1.3; margin: 0.85em 0 0.4em; }
+                .print-prose h3 { font-size: 1.1rem; font-weight: 600; line-height: 1.35; margin: 0.75em 0 0.35em; }
+                .print-prose p { margin: 0.55em 0; }
+                .print-prose ul { list-style: disc; padding-left: 1.4rem; margin: 0.5em 0; }
+                .print-prose ol { list-style: decimal; padding-left: 1.4rem; margin: 0.5em 0; }
+                .print-prose ul[data-type="taskList"] { list-style: none; padding-left: 0; }
+                .print-prose ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0.3rem 0; }
+                .print-prose blockquote { border-left: 3px solid #d1d5db; padding: 0.35rem 0 0.35rem 0.9rem; margin: 0.85em 0; color: #4b5563; font-style: italic; }
+                .print-prose table { width: 100%; border-collapse: collapse; margin: 0.9em 0; table-layout: fixed; font-size: 0.92em; }
+                .print-prose th, .print-prose td { border: 1px solid #d1d5db; padding: 0.5rem 0.65rem; vertical-align: top; text-align: left; }
+                .print-prose th { background-color: #f3f4f6; font-weight: 600; }
+                .print-prose a { color: #2563eb; text-decoration: underline; }
+                .print-prose code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.88em; background-color: #f3f4f6; padding: 0.1em 0.35em; border-radius: 4px; }
+                .print-prose hr[data-page-break="true"] { border: 0; break-after: page; page-break-after: always; margin: 0; }
+                .print-prose img { max-width: 100%; height: auto; border-radius: 4px; margin: 0.6rem 0; }
+            </style></head><body><div class="print-page">${headerHtml}<main id="doc-main" class="print-prose"></main>${footerHtml}</div></body></html>`);
             doc.close();
 
+            // Forward loaded webfont stylesheets so printed typography matches the editor
+            document.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
+                const href = link.getAttribute('href') || '';
+                if (/fonts\.(googleapis|bunny)\.com/i.test(href)) {
+                    const clone = doc.createElement('link');
+                    clone.rel = 'stylesheet';
+                    clone.href = href;
+                    doc.head.appendChild(clone);
+                }
+            });
+
             doc.title = this.filename || 'document';
+            doc.body.style.fontFamily = editorFontFamily;
             const main = doc.getElementById('doc-main');
-            main?.replaceChildren(sanitizeDocumentFragment(this.getHTML()));
+            main?.replaceChildren(doc.importNode(sanitizeDocumentFragment(this.getHTML()), true));
 
             const hdr = doc.querySelectorAll('.print-header span');
             if (hdr.length === 2) {
@@ -766,13 +972,32 @@ export function vibeDocumentEditor(config = {}) {
                 ftr[2].textContent = this.footerRight || '';
             }
 
-            iframe.contentWindow?.focus();
-            setTimeout(() => {
-                iframe.contentWindow?.print();
-                setTimeout(() => iframe.remove(), 1000);
-            }, 150);
+            const win = iframe.contentWindow;
+            let cleaned = false;
+            const cleanup = () => {
+                if (cleaned) return;
+                cleaned = true;
+                clearTimeout(fallbackTimer);
+                iframe.remove();
+            };
+            const fallbackTimer = setTimeout(cleanup, 60000);
+            win?.addEventListener('afterprint', cleanup, { once: true });
 
-            void fmt;
+            const imgs = Array.from(doc.images || []).filter((img) => !img.complete);
+            const waitImages = imgs.length > 0
+                ? Promise.all(imgs.map((img) => new Promise((resolve) => {
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                })))
+                : Promise.resolve();
+            const waitFonts = doc.fonts?.ready || Promise.resolve();
+
+            Promise.all([waitImages, waitFonts]).then(() => {
+                setTimeout(() => {
+                    win?.focus();
+                    win?.print();
+                }, 50);
+            });
         },
     };
 }
