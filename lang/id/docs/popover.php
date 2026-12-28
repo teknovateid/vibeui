@@ -70,6 +70,38 @@ return [
         'bio' => 'Mengelola edge deployment, queue worker, dan observabilitas runtime di 3 region.',
     ],
 
+    'mega_menu' => [
+        'title' => 'Mega Menu',
+        'desc' => 'Susun panel navigasi multi-kolom dengan memadukan `<vibe:popover.content class="p-0">` dan `<vibe:popover.footer>`. Gunakan `position="bottom-start"` serta panel lebih lebar seperti `w-[680px]` (otomatis dibatasi lebar viewport di layar kecil).',
+        'preview_title' => 'Mega Menu Produk',
+        'trigger' => 'Produk',
+        'group_label' => 'Platform',
+        'items' => [
+            'deployments' => [
+                'title' => 'Deployments',
+                'desc' => 'Rilis tanpa downtime dengan rollback instan.',
+            ],
+            'observability' => [
+                'title' => 'Observability',
+                'desc' => 'Trace, log, dan alert latensi dalam satu tampilan.',
+            ],
+            'queues' => [
+                'title' => 'Queues',
+                'desc' => 'Background job terkelola dengan aturan retry.',
+            ],
+            'storage' => [
+                'title' => 'Object Storage',
+                'desc' => 'Media edge-cache dan backup terenkripsi.',
+            ],
+        ],
+        'featured_label' => 'Changelog',
+        'featured_title' => 'Regional failover v2',
+        'featured_desc' => 'Alihkan trafik otomatis ke region sehat terdekat dalam waktu kurang dari 30 detik.',
+        'featured_cta' => 'Baca catatan rilis',
+        'footer_hint' => 'Butuh bantuan memilih paket?',
+        'footer_cta' => 'Hubungi tim sales',
+    ],
+
     'js_api' => [
         'title' => 'Kontrol Programatik & Event',
         'desc' => 'Kendalikan popover secara imperatif melalui helper global `$vibe.popover` atau API instance `window.VibePopover`. Membuka satu popover otomatis menutup popover aktif lainnya dan membersihkan state saat `livewire:navigating`.',

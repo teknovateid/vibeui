@@ -38,6 +38,7 @@ test('docs popover page renders cleanly with full en/id parity and canonical sec
         $usagePos = strpos($html, 'id="usage"');
         $placementsPos = strpos($html, 'id="placements"');
         $hoverPos = strpos($html, 'id="hover-bare"');
+        $megaMenuPos = strpos($html, 'id="mega-menu"');
         $jsApiPos = strpos($html, 'id="js-api"');
         $apiPos = strpos($html, 'id="api-reference"');
 
@@ -45,7 +46,8 @@ test('docs popover page renders cleanly with full en/id parity and canonical sec
             ->and($usagePos)->toBeGreaterThan($installPos)
             ->and($placementsPos)->toBeGreaterThan($usagePos)
             ->and($hoverPos)->toBeGreaterThan($placementsPos)
-            ->and($jsApiPos)->toBeGreaterThan($hoverPos)
+            ->and($megaMenuPos)->toBeGreaterThan($hoverPos)
+            ->and($jsApiPos)->toBeGreaterThan($megaMenuPos)
             ->and($apiPos)->toBeGreaterThan($jsApiPos);
     }
 });
@@ -99,6 +101,67 @@ test('vibe popover renders hover and bare mode cleanly', function () {
         ->not->toContain('aria-expanded=')
         ->not->toContain('Ignored')
         ->not->toContain('Ignored footer');
+});
+
+test('vibe popover supports compound header, content, footer, and close subcomponents without double wrapping', function () {
+    $html = Blade::render(<<<'BLADE'
+        <vibe:popover id="test-compound" width="w-80">
+            <x-slot:trigger>
+                <vibe:button variant="secondary">Filters</vibe:button>
+            </x-slot:trigger>
+
+            <vibe:popover.header class="flex-row items-start justify-between gap-3">
+                <div>
+                    <h3>Filter deployments</h3>
+                    <p>Narrow down results.</p>
+                </div>
+                <vibe:popover.close />
+            </vibe:popover.header>
+
+            <vibe:popover.content id="test-compound-body" class="space-y-3">
+                <p>Compound content</p>
+            </vibe:popover.content>
+
+            <vibe:popover.footer>
+                <vibe:button variant="secondary" vibe:popover-close>Reset</vibe:button>
+                <vibe:button vibe:popover-close>Apply</vibe:button>
+            </vibe:popover.footer>
+        </vibe:popover>
+    BLADE);
+
+    expect($html)
+        ->toContain('vibe-popover-header')
+        ->toContain('vibe-popover-content')
+        ->toContain('id="test-compound-body"')
+        ->toContain('vibe-popover-footer')
+        ->toContain('vibe-popover-close')
+        ->not->toContain('x-ref="body"');
+
+    expect(substr_count($html, 'class="vibe-popover-content'))->toBe(1);
+});
+
+test('vibe popover renders floating close button when closeButton is set with compound slots', function () {
+    $html = Blade::render(<<<'BLADE'
+        <vibe:popover id="test-compound-close" closeButton>
+            <x-slot:trigger>
+                <vibe:button variant="secondary">Open</vibe:button>
+            </x-slot:trigger>
+
+            <vibe:popover.header>
+                <h3>Heading</h3>
+            </vibe:popover.header>
+
+            <vibe:popover.content>
+                <p>Body</p>
+            </vibe:popover.content>
+        </vibe:popover>
+    BLADE);
+
+    expect($html)
+        ->toContain('vibe-popover-close')
+        ->toContain('vibe:popover-close="test-compound-close"')
+        ->toContain('absolute top-2.5 inset-e-2.5 z-20')
+        ->not->toContain('x-ref="body"');
 });
 
 test('asset publisher maps popover component to popover.js', function () {

@@ -74,6 +74,7 @@ return [
         'sections' => [
             'placements' => ['title' => 'Placements & Arrow', 'desc' => 'Supports 8 placement directions (`bottom`, `bottom-start`, `bottom-end`, `top`, `top-start`, `top-end`, `left`, `right`) with automatic viewport flipping and a trigger-centered directional `arrow`.'],
             'hover_bare' => ['title' => 'Hover Trigger & Bare Mode', 'desc' => 'Enable `hover` (or `on="hover"`) to open on hover and keyboard focus with built-in intent delays that never steal focus. Combine with `bare` to remove header, body padding, and footer wrappers.'],
+            'mega_menu' => ['title' => 'Mega Menu', 'desc' => 'Compose multi-column navigation panels by combining `<PopoverContent className="p-0">` with `<PopoverFooter>` and `<PopoverClose>`. Use `position="bottom-start"` and a wider width such as `w-[680px]` (clamped to viewport width on small screens).'],
             'programmatic' => ['title' => 'Programmatic Control', 'desc' => 'Open, toggle, or close popovers by `id` from anywhere via `openPopover()`, `togglePopover()`, `closePopover()`, and `closeAllPopovers()`, or close the enclosing popover using `usePopoverClose()`.'],
         ],
         'props' => [

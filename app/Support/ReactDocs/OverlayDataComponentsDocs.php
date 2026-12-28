@@ -448,6 +448,51 @@ export function PopoverHoverBare() {
 TSX,
                     ],
                     [
+                        'id' => 'mega-menu',
+                        'titleKey' => 'components.popover.sections.mega_menu.title',
+                        'descKey' => 'components.popover.sections.mega_menu.desc',
+                        'demo' => 'popover-mega-menu',
+                        'code' => <<<'TSX'
+import { Button, Popover, PopoverClose, PopoverContent, PopoverFooter } from '@teknovate/vibeui';
+
+export function PopoverMegaMenu() {
+  return (
+    <Popover
+      id="mega-menu-popover"
+      position="bottom-start"
+      offset={10}
+      width="w-[680px]"
+      trigger={<Button variant="secondary">Products</Button>}
+    >
+      <PopoverContent className="p-0">
+        <div className="grid grid-cols-1 sm:grid-cols-12">
+          <div className="p-4 sm:col-span-8">
+            <p className="mb-2.5 px-2 text-xs font-medium text-muted-foreground">Platform</p>
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              <a href="/deployments" className="rounded-lg p-2.5 hover:bg-muted/70">
+                <span className="block text-sm font-medium text-foreground">Deployments</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">Zero-downtime rollouts with instant rollback.</span>
+              </a>
+              {/* ...more links */}
+            </div>
+          </div>
+          <div className="border-t border-border/60 bg-muted/30 p-4 sm:col-span-4 sm:border-t-0 sm:border-l">
+            <p className="text-xs font-medium text-muted-foreground">Changelog</p>
+            <h4 className="mt-2 text-sm font-semibold text-foreground">Regional failover v2</h4>
+            <p className="mt-1 text-xs text-muted-foreground">Automatic failover in under 30 seconds.</p>
+          </div>
+        </div>
+      </PopoverContent>
+      <PopoverFooter className="justify-between">
+        <span className="text-xs text-muted-foreground">Need help choosing a plan?</span>
+        <PopoverClose>Talk to sales</PopoverClose>
+      </PopoverFooter>
+    </Popover>
+  );
+}
+TSX,
+                    ],
+                    [
                         'id' => 'programmatic',
                         'titleKey' => 'components.popover.sections.programmatic.title',
                         'descKey' => 'components.popover.sections.programmatic.desc',

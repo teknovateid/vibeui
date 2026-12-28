@@ -437,6 +437,12 @@ export {
 } from './components/Dropdown';
 export {
     Popover,
+    PopoverHeader,
+    PopoverTitle,
+    PopoverDescription,
+    PopoverContent,
+    PopoverFooter,
+    PopoverClose,
     openPopover,
     closePopover,
     togglePopover,

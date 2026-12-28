@@ -74,6 +74,7 @@ return [
         'sections' => [
             'placements' => ['title' => 'Posisi & Panah', 'desc' => 'Mendukung 8 arah posisi (`bottom`, `bottom-start`, `bottom-end`, `top`, `top-start`, `top-end`, `left`, `right`) dengan auto-flip viewport dan `arrow` penunjuk yang sejajar dengan tengah trigger.'],
             'hover_bare' => ['title' => 'Trigger Hover & Mode Bare', 'desc' => 'Aktifkan `hover` (atau `on="hover"`) agar popover terbuka saat hover maupun fokus keyboard dengan jeda intent bawaan tanpa mencuri fokus. Padukan dengan `bare` untuk menghapus header, padding body, dan footer bawaan.'],
+            'mega_menu' => ['title' => 'Mega Menu', 'desc' => 'Susun panel navigasi multi-kolom dengan memadukan `<PopoverContent className="p-0">`, `<PopoverFooter>`, dan `<PopoverClose>`. Gunakan `position="bottom-start"` serta lebar lebih luas seperti `w-[680px]` (dibatasi lebar viewport di layar kecil).'],
             'programmatic' => ['title' => 'Kontrol Programatik', 'desc' => 'Buka, toggle, atau tutup popover berdasarkan `id` dari mana saja via `openPopover()`, `togglePopover()`, `closePopover()`, dan `closeAllPopovers()`, atau tutup popover pembungkus memakai `usePopoverClose()`.'],
         ],
         'props' => [

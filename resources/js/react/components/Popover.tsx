@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/cn';
+import { Button } from './Button';
 
 export type PopoverPosition =
     | 'bottom'
@@ -102,6 +103,7 @@ export function closeAllPopovers(): void {
 
 interface PopoverContextValue {
     close: (restoreFocus?: boolean) => void;
+    bodyScrollable: boolean;
 }
 
 const PopoverContext = React.createContext<PopoverContextValue | null>(null);
@@ -109,6 +111,20 @@ const PopoverContext = React.createContext<PopoverContextValue | null>(null);
 export function usePopoverClose(): () => void {
     const ctx = React.useContext(PopoverContext);
     return React.useCallback(() => ctx?.close(false), [ctx]);
+}
+
+function hasPopoverLayoutSlots(children: React.ReactNode, depth = 0): boolean {
+    if (depth > 2) return false;
+    return React.Children.toArray(children).some((child) => {
+        if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return false;
+        if (child.type === PopoverHeader || child.type === PopoverContent || child.type === PopoverFooter) {
+            return true;
+        }
+        if ((child.type === React.Fragment || child.type === 'form') && child.props?.children) {
+            return hasPopoverLayoutSlots(child.props.children, depth + 1);
+        }
+        return false;
+    });
 }
 
 function supportsNativePopover(): boolean {
@@ -147,7 +163,9 @@ export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function P
     const titleId = `${popoverId}-title`;
     const mode: PopoverTriggerMode = hover || on === 'hover' ? 'hover' : 'click';
     const widthClass = width.startsWith('w-') || width.startsWith('max-w-') ? width : `w-${width}`;
-    const hasHeader = !bare && (closeButton || Boolean(title) || Boolean(description));
+    const hasCompoundSlots = !bare && hasPopoverLayoutSlots(children);
+    const hasPropHeader = !bare && (Boolean(title) || Boolean(description) || (closeButton && !hasCompoundSlots));
+    const showFloatingClose = !bare && closeButton && hasCompoundSlots && !hasPropHeader;
     const hasFooter = !bare && Boolean(footer);
 
     const rootRef = React.useRef<HTMLDivElement | null>(null);
@@ -280,8 +298,9 @@ export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function P
         panelEl.dataset.placement = side;
         setResolvedPlacement(side);
 
-        if (bodyRef.current) {
-            setBodyScrollable(bodyRef.current.scrollHeight > Math.round(vh * 0.75) + 1);
+        const bodyEl = bodyRef.current ?? panelEl.querySelector<HTMLElement>('.vibe-popover-content');
+        if (bodyEl) {
+            setBodyScrollable(bodyEl.scrollHeight > Math.round(vh * 0.75) + 1);
         }
 
         if (arrow) {
@@ -311,6 +330,17 @@ export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function P
                 }
             }
             positionPanel();
+            if (!panelEl.hasAttribute('aria-labelledby') && !panelEl.hasAttribute('aria-label')) {
+                const headerEl = panelEl.querySelector<HTMLElement>('.vibe-popover-header');
+                if (headerEl) {
+                    if (!headerEl.id) headerEl.id = titleId;
+                    panelEl.setAttribute('aria-labelledby', headerEl.id);
+                }
+            }
+            if (!panelEl.hasAttribute('aria-describedby')) {
+                const contentEl = panelEl.querySelector<HTMLElement>('.vibe-popover-content[id]');
+                if (contentEl) panelEl.setAttribute('aria-describedby', contentEl.id);
+            }
             panelEl.setAttribute('data-open', 'true');
             activePopover = {
                 id: popoverId,
@@ -345,7 +375,7 @@ export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function P
         }
         panelEl.hidden = true;
         if (activePopover?.id === popoverId) activePopover = null;
-    }, [close, isOpen, popoverId, positionPanel]);
+    }, [close, isOpen, popoverId, positionPanel, titleId]);
 
     // Outside click & Escape dismissal
     React.useEffect(() => {
@@ -448,7 +478,10 @@ export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function P
               })
         : trigger;
 
-    const contextValue = React.useMemo<PopoverContextValue>(() => ({ close }), [close]);
+    const contextValue = React.useMemo<PopoverContextValue>(
+        () => ({ close, bodyScrollable }),
+        [bodyScrollable, close],
+    );
 
     return (
         <PopoverContext.Provider value={contextValue}>
@@ -498,56 +531,56 @@ export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function P
                     onBlur={handleFocusOut}
                     className={cn('vibe-popover-panel fixed z-50', widthClass, panelClassName)}
                 >
-                    <div className="vibe-popover-surface relative bg-popover border border-border text-popover-foreground shadow-xl">
-                        {hasHeader && (
-                            <div className="flex items-start justify-between gap-3 px-4 pt-3.5 pb-2.5 border-b border-border/60">
+                    <div className="vibe-popover-surface relative flex flex-col bg-popover border border-border text-popover-foreground shadow-xl">
+                        {showFloatingClose && (
+                            <div className="absolute top-2.5 inset-e-2.5 z-20">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    onClick={() => close(false)}
+                                    aria-label="Close popover"
+                                    className="vibe-popover-close size-6 shrink-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                                >
+                                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M18 6 6 18" />
+                                        <path d="m6 6 12 12" />
+                                    </svg>
+                                </Button>
+                            </div>
+                        )}
+
+                        {hasPropHeader && (
+                            <PopoverHeader className="flex-row items-start justify-between gap-3">
                                 <div className="min-w-0 flex-1 space-y-0.5">
-                                    {title && (
-                                        <h3 id={titleId} className="text-sm font-semibold leading-snug text-popover-foreground truncate">
-                                            {title}
-                                        </h3>
-                                    )}
-                                    {description && (
-                                        <p className="text-xs leading-relaxed text-muted-foreground">
-                                            {description}
-                                        </p>
-                                    )}
+                                    {title && <PopoverTitle id={titleId}>{title}</PopoverTitle>}
+                                    {description && <PopoverDescription>{description}</PopoverDescription>}
                                 </div>
                                 {closeButton && (
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
                                         onClick={() => close(false)}
                                         aria-label="Close popover"
-                                        className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="vibe-popover-close size-6 shrink-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                                     >
                                         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                             <path d="M18 6 6 18" />
                                             <path d="m6 6 12 12" />
                                         </svg>
-                                    </button>
+                                    </Button>
                                 )}
-                            </div>
+                            </PopoverHeader>
                         )}
 
-                        {bare ? (
+                        {bare || hasCompoundSlots ? (
                             children
                         ) : (
-                            <div
-                                ref={bodyRef}
-                                className={cn(
-                                    'relative z-10 max-h-[75dvh] p-4',
-                                    bodyScrollable ? 'overflow-y-auto scrollbar' : 'overflow-visible',
-                                )}
-                            >
-                                {children}
-                            </div>
+                            <PopoverContent ref={bodyRef}>{children}</PopoverContent>
                         )}
 
-                        {hasFooter && (
-                            <div className="px-4 py-2.5 border-t border-border/60 bg-muted/30 rounded-b-[inherit]">
-                                {footer}
-                            </div>
-                        )}
+                        {hasFooter && <PopoverFooter>{footer}</PopoverFooter>}
 
                         {arrow && <span className="vibe-popover-arrow" aria-hidden="true" />}
                     </div>
@@ -556,3 +589,102 @@ export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function P
         </PopoverContext.Provider>
     );
 });
+Popover.displayName = 'Popover';
+
+export const PopoverHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function PopoverHeader({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-popover-header relative z-10 flex flex-col gap-0.5 px-4 pt-3.5 pb-2.5 border-b border-border/60 rounded-t-[inherit] shrink-0',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+PopoverHeader.displayName = 'PopoverHeader';
+
+export const PopoverTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
+    function PopoverTitle({ className, ...props }, ref) {
+        return (
+            <h3
+                ref={ref}
+                className={cn('text-sm font-semibold leading-snug text-popover-foreground truncate', className)}
+                {...props}
+            />
+        );
+    },
+);
+PopoverTitle.displayName = 'PopoverTitle';
+
+export const PopoverDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
+    function PopoverDescription({ className, ...props }, ref) {
+        return (
+            <p
+                ref={ref}
+                className={cn('text-xs leading-relaxed text-muted-foreground', className)}
+                {...props}
+            />
+        );
+    },
+);
+PopoverDescription.displayName = 'PopoverDescription';
+
+export const PopoverContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function PopoverContent({ className, ...props }, ref) {
+        const ctx = React.useContext(PopoverContext);
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-popover-content relative z-10 flex-1 min-h-0 max-h-[75dvh] p-4 text-sm text-popover-foreground',
+                    ctx?.bodyScrollable ? 'overflow-y-auto scrollbar' : 'overflow-visible',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+PopoverContent.displayName = 'PopoverContent';
+
+export const PopoverFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    function PopoverFooter({ className, ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    'vibe-popover-footer relative z-10 px-4 py-2.5 flex items-center justify-end gap-2 border-t border-border/60 bg-muted/30 rounded-b-[inherit] shrink-0',
+                    className,
+                )}
+                {...props}
+            />
+        );
+    },
+);
+PopoverFooter.displayName = 'PopoverFooter';
+
+export const PopoverClose = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
+    function PopoverClose({ children, onClick, className, ...props }, ref) {
+        const ctx = React.useContext(PopoverContext);
+        return (
+            <Button
+                ref={ref}
+                type="button"
+                variant="secondary"
+                onClick={(e) => {
+                    onClick?.(e);
+                    if (!e.defaultPrevented) ctx?.close(false);
+                }}
+                className={className}
+                {...props}
+            >
+                {children ?? 'Close'}
+            </Button>
+        );
+    },
+);
+PopoverClose.displayName = 'PopoverClose';

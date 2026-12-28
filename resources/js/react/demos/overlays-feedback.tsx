@@ -39,6 +39,9 @@ import {
     ModalHeader,
     ModalTitle,
     Popover,
+    PopoverClose,
+    PopoverContent,
+    PopoverFooter,
     Select,
     SelectOption,
     Switch,
@@ -1784,6 +1787,133 @@ export function PopoverHoverBareDemo() {
                         Maintaining edge deployments, queue workers, and runtime observability across 3 regions.
                     </p>
                 </div>
+            </Popover>
+        </div>
+    );
+}
+
+const MEGA_MENU_ITEMS = [
+    {
+        title: 'Deployments',
+        desc: 'Zero-downtime rollouts with instant rollback.',
+        icon: (
+            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z" />
+                <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z" />
+            </svg>
+        ),
+    },
+    {
+        title: 'Observability',
+        desc: 'Traces, logs, and latency alerts in one view.',
+        icon: (
+            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+            </svg>
+        ),
+    },
+    {
+        title: 'Queues',
+        desc: 'Managed background jobs with retry policies.',
+        icon: (
+            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+                <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+                <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+            </svg>
+        ),
+    },
+    {
+        title: 'Object Storage',
+        desc: 'Edge-cached media and encrypted backups.',
+        icon: (
+            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+                <path d="M3 12A9 3 0 0 0 21 12" />
+            </svg>
+        ),
+    },
+];
+
+function MegaMenuLinks() {
+    const close = usePopoverClose();
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-12">
+            <div className="p-4 sm:col-span-8">
+                <p className="mb-2.5 px-2 text-xs font-medium text-muted-foreground">Platform</p>
+                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                    {MEGA_MENU_ITEMS.map((item) => (
+                        <a
+                            key={item.title}
+                            href="#mega-menu"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                close();
+                            }}
+                            className="group flex items-start gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted/70"
+                        >
+                            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/40 text-foreground transition-colors group-hover:bg-background">
+                                {item.icon}
+                            </span>
+                            <span className="min-w-0">
+                                <span className="block text-sm font-medium text-foreground">{item.title}</span>
+                                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{item.desc}</span>
+                            </span>
+                        </a>
+                    ))}
+                </div>
+            </div>
+            <div className="flex flex-col justify-between border-t border-border/60 bg-muted/30 p-4 sm:col-span-4 sm:border-t-0 sm:border-l">
+                <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">Changelog</p>
+                    <h4 className="text-sm font-semibold text-foreground">Regional failover v2</h4>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                        Route traffic automatically to the nearest healthy region in under 30 seconds.
+                    </p>
+                </div>
+                <a
+                    href="#mega-menu"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        close();
+                    }}
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-foreground hover:underline"
+                >
+                    <span>Read release notes</span>
+                    <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    );
+}
+
+export function PopoverMegaMenuDemo() {
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+            <Popover
+                id="react-mega-menu-popover"
+                position="bottom-start"
+                offset={10}
+                width="w-[680px]"
+                trigger={
+                    <Button variant="secondary">
+                        <span>Products</span>
+                        <svg className="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </Button>
+                }
+            >
+                <PopoverContent className="p-0">
+                    <MegaMenuLinks />
+                </PopoverContent>
+                <PopoverFooter className="justify-between">
+                    <span className="text-xs text-muted-foreground">Need help choosing a plan?</span>
+                    <PopoverClose>Talk to sales</PopoverClose>
+                </PopoverFooter>
             </Popover>
         </div>
     );

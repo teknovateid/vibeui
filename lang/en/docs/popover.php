@@ -70,6 +70,38 @@ return [
         'bio' => 'Maintaining edge deployments, queue workers, and runtime observability across 3 regions.',
     ],
 
+    'mega_menu' => [
+        'title' => 'Mega Menu',
+        'desc' => 'Compose multi-column navigation panels by combining `<vibe:popover.content class="p-0">` with `<vibe:popover.footer>`. Use `position="bottom-start"` and a wider panel such as `w-[680px]` (automatically clamped to viewport width on small screens).',
+        'preview_title' => 'Product Mega Menu',
+        'trigger' => 'Products',
+        'group_label' => 'Platform',
+        'items' => [
+            'deployments' => [
+                'title' => 'Deployments',
+                'desc' => 'Zero-downtime rollouts with instant rollback.',
+            ],
+            'observability' => [
+                'title' => 'Observability',
+                'desc' => 'Traces, logs, and latency alerts in one view.',
+            ],
+            'queues' => [
+                'title' => 'Queues',
+                'desc' => 'Managed background jobs with retry policies.',
+            ],
+            'storage' => [
+                'title' => 'Object Storage',
+                'desc' => 'Edge-cached media and encrypted backups.',
+            ],
+        ],
+        'featured_label' => 'Changelog',
+        'featured_title' => 'Regional failover v2',
+        'featured_desc' => 'Route traffic automatically to the nearest healthy region in under 30 seconds.',
+        'featured_cta' => 'Read release notes',
+        'footer_hint' => 'Need help choosing a plan?',
+        'footer_cta' => 'Talk to sales',
+    ],
+
     'js_api' => [
         'title' => 'Programmatic Control & Events',
         'desc' => 'Control popovers imperatively through Vibe UI’s global `$vibe.popover` helper or the `window.VibePopover` instance API. Opening a popover automatically closes any other active popover and cleans up on `livewire:navigating`.',

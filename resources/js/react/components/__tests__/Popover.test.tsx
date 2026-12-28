@@ -1,7 +1,18 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Button } from '../Button';
-import { Popover, closePopover, openPopover, usePopoverClose } from '../Popover';
+import {
+    Popover,
+    PopoverClose,
+    PopoverContent,
+    PopoverDescription,
+    PopoverFooter,
+    PopoverHeader,
+    PopoverTitle,
+    closePopover,
+    openPopover,
+    usePopoverClose,
+} from '../Popover';
 
 function CloseFooter() {
     const close = usePopoverClose();
@@ -73,6 +84,37 @@ describe('Popover', () => {
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
         act(() => closePopover('rc-prog'));
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('supports compound PopoverHeader, PopoverContent, PopoverFooter, and PopoverClose without double wrapping', () => {
+        render(
+            <Popover id="rc-compound" width="w-80" trigger={<Button variant="secondary">Filters</Button>}>
+                <PopoverHeader>
+                    <PopoverTitle>Filter deployments</PopoverTitle>
+                    <PopoverDescription>Narrow down results.</PopoverDescription>
+                </PopoverHeader>
+                <PopoverContent id="rc-compound-body">
+                    <p>Compound body</p>
+                </PopoverContent>
+                <PopoverFooter>
+                    <PopoverClose>Reset</PopoverClose>
+                </PopoverFooter>
+            </Popover>,
+        );
+
+        const trigger = screen.getByRole('button', { name: 'Filters' });
+        fireEvent.click(trigger);
+
+        const panel = document.getElementById('rc-compound-panel');
+        expect(panel).toBeInTheDocument();
+        expect(panel?.querySelectorAll('.vibe-popover-content')).toHaveLength(1);
+        expect(panel?.querySelector('.vibe-popover-header')).toBeInTheDocument();
+        expect(panel?.querySelector('.vibe-popover-footer')).toBeInTheDocument();
+        expect(panel).toHaveAttribute('aria-labelledby', panel?.querySelector('.vibe-popover-header')?.id);
+        expect(panel).toHaveAttribute('aria-describedby', 'rc-compound-body');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 });

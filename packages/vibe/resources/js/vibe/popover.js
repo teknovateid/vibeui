@@ -463,7 +463,7 @@ export function vibePopover(config = {}) {
             panel.dataset.placement = side;
             this.resolvedPlacement = side;
 
-            const body = this.$refs.body;
+            const body = this.$refs.body || panel.querySelector('.vibe-popover-content');
             if (body) {
                 this.bodyScrollable = body.scrollHeight > Math.round(vh * 0.75) + 1;
             }
