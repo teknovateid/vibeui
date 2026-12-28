@@ -1,5 +1,6 @@
 'use client';
 import { cn } from "../lib/cn.js";
+import { Button } from "./Button.js";
 import * as React$1 from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 //#region src/components/Popover.tsx
@@ -63,6 +64,15 @@ function usePopoverClose() {
 	const ctx = React$1.useContext(PopoverContext);
 	return React$1.useCallback(() => ctx?.close(false), [ctx]);
 }
+function hasPopoverLayoutSlots(children, depth = 0) {
+	if (depth > 2) return false;
+	return React$1.Children.toArray(children).some((child) => {
+		if (!React$1.isValidElement(child)) return false;
+		if (child.type === PopoverHeader || child.type === PopoverContent || child.type === PopoverFooter) return true;
+		if ((child.type === React$1.Fragment || child.type === "form") && child.props?.children) return hasPopoverLayoutSlots(child.props.children, depth + 1);
+		return false;
+	});
+}
 function supportsNativePopover() {
 	return typeof HTMLElement !== "undefined" && Object.hasOwn(HTMLElement.prototype, "popover");
 }
@@ -73,7 +83,9 @@ var Popover = React$1.forwardRef(function Popover({ id, title, description, trig
 	const titleId = `${popoverId}-title`;
 	const mode = hover || on === "hover" ? "hover" : "click";
 	const widthClass = width.startsWith("w-") || width.startsWith("max-w-") ? width : `w-${width}`;
-	const hasHeader = !bare && (closeButton || Boolean(title) || Boolean(description));
+	const hasCompoundSlots = !bare && hasPopoverLayoutSlots(children);
+	const hasPropHeader = !bare && (Boolean(title) || Boolean(description) || closeButton && !hasCompoundSlots);
+	const showFloatingClose = !bare && closeButton && hasCompoundSlots && !hasPropHeader;
 	const hasFooter = !bare && Boolean(footer);
 	const rootRef = React$1.useRef(null);
 	const triggerRef = React$1.useRef(null);
@@ -171,7 +183,8 @@ var Popover = React$1.forwardRef(function Popover({ id, title, description, trig
 		panelEl.style.left = `${Math.round(left)}px`;
 		panelEl.dataset.placement = side;
 		setResolvedPlacement(side);
-		if (bodyRef.current) setBodyScrollable(bodyRef.current.scrollHeight > Math.round(vh * .75) + 1);
+		const bodyEl = bodyRef.current ?? panelEl.querySelector(".vibe-popover-content");
+		if (bodyEl) setBodyScrollable(bodyEl.scrollHeight > Math.round(vh * .75) + 1);
 		if (arrow) {
 			const arrowX = clamp(tr.left + tr.width / 2 - left, ARROW_EDGE_PADDING, pr.width - ARROW_EDGE_PADDING);
 			const arrowY = clamp(tr.top + tr.height / 2 - top, ARROW_EDGE_PADDING, pr.height - ARROW_EDGE_PADDING);
@@ -198,6 +211,17 @@ var Popover = React$1.forwardRef(function Popover({ id, title, description, trig
 				}
 			}
 			positionPanel();
+			if (!panelEl.hasAttribute("aria-labelledby") && !panelEl.hasAttribute("aria-label")) {
+				const headerEl = panelEl.querySelector(".vibe-popover-header");
+				if (headerEl) {
+					if (!headerEl.id) headerEl.id = titleId;
+					panelEl.setAttribute("aria-labelledby", headerEl.id);
+				}
+			}
+			if (!panelEl.hasAttribute("aria-describedby")) {
+				const contentEl = panelEl.querySelector(".vibe-popover-content[id]");
+				if (contentEl) panelEl.setAttribute("aria-describedby", contentEl.id);
+			}
 			panelEl.setAttribute("data-open", "true");
 			activePopover = {
 				id: popoverId,
@@ -230,7 +254,8 @@ var Popover = React$1.forwardRef(function Popover({ id, title, description, trig
 		close,
 		isOpen,
 		popoverId,
-		positionPanel
+		positionPanel,
+		titleId
 	]);
 	React$1.useEffect(() => {
 		if (!isOpen || typeof document === "undefined") return;
@@ -323,7 +348,10 @@ var Popover = React$1.forwardRef(function Popover({ id, title, description, trig
 		"aria-expanded": isOpen,
 		"aria-controls": panelId
 	} : { "aria-describedby": panelId }) : trigger;
-	const contextValue = React$1.useMemo(() => ({ close }), [close]);
+	const contextValue = React$1.useMemo(() => ({
+		close,
+		bodyScrollable
+	}), [bodyScrollable, close]);
 	return /* @__PURE__ */ jsx(PopoverContext.Provider, {
 		value: contextValue,
 		children: /* @__PURE__ */ jsxs("div", {
@@ -372,25 +400,45 @@ var Popover = React$1.forwardRef(function Popover({ id, title, description, trig
 				onBlur: handleFocusOut,
 				className: cn("vibe-popover-panel fixed z-50", widthClass, panelClassName),
 				children: /* @__PURE__ */ jsxs("div", {
-					className: "vibe-popover-surface relative bg-popover border border-border text-popover-foreground shadow-xl",
+					className: "vibe-popover-surface relative flex flex-col bg-popover border border-border text-popover-foreground shadow-xl",
 					children: [
-						hasHeader && /* @__PURE__ */ jsxs("div", {
-							className: "flex items-start justify-between gap-3 px-4 pt-3.5 pb-2.5 border-b border-border/60",
-							children: [/* @__PURE__ */ jsxs("div", {
-								className: "min-w-0 flex-1 space-y-0.5",
-								children: [title && /* @__PURE__ */ jsx("h3", {
-									id: titleId,
-									className: "text-sm font-semibold leading-snug text-popover-foreground truncate",
-									children: title
-								}), description && /* @__PURE__ */ jsx("p", {
-									className: "text-xs leading-relaxed text-muted-foreground",
-									children: description
-								})]
-							}), closeButton && /* @__PURE__ */ jsx("button", {
+						showFloatingClose && /* @__PURE__ */ jsx("div", {
+							className: "absolute top-2.5 inset-e-2.5 z-20",
+							children: /* @__PURE__ */ jsx(Button, {
 								type: "button",
+								variant: "ghost",
+								size: "icon-sm",
 								onClick: () => close(false),
 								"aria-label": "Close popover",
-								className: "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+								className: "vibe-popover-close size-6 shrink-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground",
+								children: /* @__PURE__ */ jsxs("svg", {
+									className: "size-3.5",
+									viewBox: "0 0 24 24",
+									fill: "none",
+									stroke: "currentColor",
+									strokeWidth: "2",
+									strokeLinecap: "round",
+									strokeLinejoin: "round",
+									"aria-hidden": "true",
+									children: [/* @__PURE__ */ jsx("path", { d: "M18 6 6 18" }), /* @__PURE__ */ jsx("path", { d: "m6 6 12 12" })]
+								})
+							})
+						}),
+						hasPropHeader && /* @__PURE__ */ jsxs(PopoverHeader, {
+							className: "flex-row items-start justify-between gap-3",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "min-w-0 flex-1 space-y-0.5",
+								children: [title && /* @__PURE__ */ jsx(PopoverTitle, {
+									id: titleId,
+									children: title
+								}), description && /* @__PURE__ */ jsx(PopoverDescription, { children: description })]
+							}), closeButton && /* @__PURE__ */ jsx(Button, {
+								type: "button",
+								variant: "ghost",
+								size: "icon-sm",
+								onClick: () => close(false),
+								"aria-label": "Close popover",
+								className: "vibe-popover-close size-6 shrink-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground",
 								children: /* @__PURE__ */ jsxs("svg", {
 									className: "size-3.5",
 									viewBox: "0 0 24 24",
@@ -404,15 +452,11 @@ var Popover = React$1.forwardRef(function Popover({ id, title, description, trig
 								})
 							})]
 						}),
-						bare ? children : /* @__PURE__ */ jsx("div", {
+						bare || hasCompoundSlots ? children : /* @__PURE__ */ jsx(PopoverContent, {
 							ref: bodyRef,
-							className: cn("relative z-10 max-h-[75dvh] p-4", bodyScrollable ? "overflow-y-auto scrollbar" : "overflow-visible"),
 							children
 						}),
-						hasFooter && /* @__PURE__ */ jsx("div", {
-							className: "px-4 py-2.5 border-t border-border/60 bg-muted/30 rounded-b-[inherit]",
-							children: footer
-						}),
+						hasFooter && /* @__PURE__ */ jsx(PopoverFooter, { children: footer }),
 						arrow && /* @__PURE__ */ jsx("span", {
 							className: "vibe-popover-arrow",
 							"aria-hidden": "true"
@@ -423,5 +467,62 @@ var Popover = React$1.forwardRef(function Popover({ id, title, description, trig
 		})
 	});
 });
+Popover.displayName = "Popover";
+var PopoverHeader = React$1.forwardRef(function PopoverHeader({ className, ...props }, ref) {
+	return /* @__PURE__ */ jsx("div", {
+		ref,
+		className: cn("vibe-popover-header relative z-10 flex flex-col gap-0.5 px-4 pt-3.5 pb-2.5 border-b border-border/60 rounded-t-[inherit] shrink-0", className),
+		...props
+	});
+});
+PopoverHeader.displayName = "PopoverHeader";
+var PopoverTitle = React$1.forwardRef(function PopoverTitle({ className, ...props }, ref) {
+	return /* @__PURE__ */ jsx("h3", {
+		ref,
+		className: cn("text-sm font-semibold leading-snug text-popover-foreground truncate", className),
+		...props
+	});
+});
+PopoverTitle.displayName = "PopoverTitle";
+var PopoverDescription = React$1.forwardRef(function PopoverDescription({ className, ...props }, ref) {
+	return /* @__PURE__ */ jsx("p", {
+		ref,
+		className: cn("text-xs leading-relaxed text-muted-foreground", className),
+		...props
+	});
+});
+PopoverDescription.displayName = "PopoverDescription";
+var PopoverContent = React$1.forwardRef(function PopoverContent({ className, ...props }, ref) {
+	return /* @__PURE__ */ jsx("div", {
+		ref,
+		className: cn("vibe-popover-content relative z-10 flex-1 min-h-0 max-h-[75dvh] p-4 text-sm text-popover-foreground", React$1.useContext(PopoverContext)?.bodyScrollable ? "overflow-y-auto scrollbar" : "overflow-visible", className),
+		...props
+	});
+});
+PopoverContent.displayName = "PopoverContent";
+var PopoverFooter = React$1.forwardRef(function PopoverFooter({ className, ...props }, ref) {
+	return /* @__PURE__ */ jsx("div", {
+		ref,
+		className: cn("vibe-popover-footer relative z-10 px-4 py-2.5 flex items-center justify-end gap-2 border-t border-border/60 bg-muted/30 rounded-b-[inherit] shrink-0", className),
+		...props
+	});
+});
+PopoverFooter.displayName = "PopoverFooter";
+var PopoverClose = React$1.forwardRef(function PopoverClose({ children, onClick, className, ...props }, ref) {
+	const ctx = React$1.useContext(PopoverContext);
+	return /* @__PURE__ */ jsx(Button, {
+		ref,
+		type: "button",
+		variant: "secondary",
+		onClick: (e) => {
+			onClick?.(e);
+			if (!e.defaultPrevented) ctx?.close(false);
+		},
+		className,
+		...props,
+		children: children ?? "Close"
+	});
+});
+PopoverClose.displayName = "PopoverClose";
 //#endregion
-export { Popover, closeAllPopovers, closePopover, openPopover, togglePopover, usePopoverClose };
+export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverFooter, PopoverHeader, PopoverTitle, closeAllPopovers, closePopover, openPopover, togglePopover, usePopoverClose };

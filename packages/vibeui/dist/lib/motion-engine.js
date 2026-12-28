@@ -501,6 +501,8 @@ function resetMotionVisualElement(el) {
 		const ve = visualElementStore?.get?.(el);
 		if (ve) {
 			if (typeof ve.render === "function") cancelFrame(ve.render);
+			if ("numPending" in ve) ve.numPending = 0;
+			if ("isAllPending" in ve) ve.isAllPending = false;
 			ve.unmount?.();
 			visualElementStore.delete(el);
 		}

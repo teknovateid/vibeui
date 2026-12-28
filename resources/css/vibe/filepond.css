@@ -1122,12 +1122,16 @@
     display: none !important;
 }
 
-/* Hide file info text (filename, size), status & complete checkmark in avatar mode */
+/* Hide file info text (filename, size), status, complete checkmark, and manual process arrow in avatar mode */
 .vibe-filepond-avatar .filepond--file-info,
 .vibe-filepond-avatar .filepond--file-info-main,
 .vibe-filepond-avatar .filepond--file-info-sub,
 .vibe-filepond-avatar .filepond--file-status,
 .vibe-filepond-avatar .filepond--processing-complete-indicator,
+.vibe-filepond-avatar .filepond--action-process-item,
+.vibe-filepond-avatar .filepond--action-abort-item-processing,
+.vibe-filepond-avatar .filepond--action-abort-item-load,
+.vibe-filepond-avatar .filepond--action-download-item,
 .vibe-filepond-avatar .filepond--custom-file-icon {
     display: none !important;
 }
@@ -1191,7 +1195,7 @@
     margin: 0 auto !important;
     width: 28px !important;
     height: 28px !important;
-    padding: 5px !important;
+    padding: 0 !important;
     border-radius: 9999px !important;
     background-color: rgba(15, 23, 42, 0.75) !important;
     border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
@@ -1205,19 +1209,37 @@
     z-index: 35 !important;
 }
 
+/* FilePond sizes its SVG path from outer element width without a viewBox, which clips inside padded/bordered badges */
 .vibe-filepond-avatar .filepond--progress-indicator svg,
 .vibe-filepond-avatar .filepond--load-indicator svg,
 .vibe-filepond-avatar .filepond--process-indicator svg {
-    width: 100% !important;
-    height: 100% !important;
-    display: block !important;
-    transform-box: fill-box !important;
-    transform-origin: center center !important;
+    display: none !important;
 }
 
-.vibe-filepond-avatar [data-filepond-item-state*='busy'] .filepond--progress-indicator svg,
-.vibe-filepond-avatar [data-filepond-item-state='loading'] .filepond--progress-indicator svg {
-    animation: spin 0.85s linear infinite !important;
+.vibe-filepond-avatar .filepond--progress-indicator::after,
+.vibe-filepond-avatar .filepond--load-indicator::after,
+.vibe-filepond-avatar .filepond--process-indicator::after {
+    content: '' !important;
+    width: 14px !important;
+    height: 14px !important;
+    flex-shrink: 0 !important;
+    border-radius: 9999px !important;
+    border: 2px solid rgba(255, 255, 255, 0.28) !important;
+    border-top-color: #ffffff !important;
+}
+
+.vibe-filepond-avatar [data-filepond-item-state*='busy'] .filepond--progress-indicator::after,
+.vibe-filepond-avatar [data-filepond-item-state='loading'] .filepond--progress-indicator::after,
+.vibe-filepond-avatar [data-filepond-item-state='processing'] .filepond--progress-indicator::after {
+    animation: spin 0.75s linear infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vibe-filepond-avatar [data-filepond-item-state*='busy'] .filepond--progress-indicator::after,
+    .vibe-filepond-avatar [data-filepond-item-state='loading'] .filepond--progress-indicator::after,
+    .vibe-filepond-avatar [data-filepond-item-state='processing'] .filepond--progress-indicator::after {
+        animation: none !important;
+    }
 }
 
 /* While loading/uploading: show only the spinner in the bottom-center slot */
@@ -1237,6 +1259,12 @@
 /* On upload/load error: replace X with Retry button in the bottom-center slot */
 .vibe-filepond-avatar [data-filepond-item-state*='error'] .filepond--action-remove-item,
 .vibe-filepond-avatar [data-filepond-item-state*='error'] .filepond--action-revert-item-processing {
+    display: none !important;
+}
+
+/* Keep only one X button visible between idle (remove) and processing-complete (revert) */
+.vibe-filepond-avatar [data-filepond-item-state='processing-complete'] .filepond--action-remove-item,
+.vibe-filepond-avatar [data-filepond-item-state='idle'] .filepond--action-revert-item-processing {
     display: none !important;
 }
 

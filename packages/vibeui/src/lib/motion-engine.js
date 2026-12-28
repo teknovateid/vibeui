@@ -438,6 +438,13 @@ function resetMotionVisualElement(el) {
             if (typeof ve.render === 'function') {
                 cancelFrame(ve.render);
             }
+            // Motion v15 stores MotionNode instances without unmount(); drop queued flushes so stale styles do not re-apply on the next frame.
+            if ('numPending' in ve) {
+                ve.numPending = 0;
+            }
+            if ('isAllPending' in ve) {
+                ve.isAllPending = false;
+            }
             ve.unmount?.();
             visualElementStore.delete(el);
         }
