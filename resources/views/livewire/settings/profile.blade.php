@@ -74,7 +74,7 @@
 
                 <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
                     <div class="space-y-1">
-                        <p class="text-sm font-semibold text-foreground truncate">{{ $name }}</p>
+                        <p class="text-base sm:text-lg font-semibold leading-snug text-foreground truncate">{{ $name }}</p>
                         <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                             {{ $avatarUrl ? __('vibe/settings.profile.avatar_desc') : __('vibe/settings.profile.avatar_empty_hint') }}
                         </p>
