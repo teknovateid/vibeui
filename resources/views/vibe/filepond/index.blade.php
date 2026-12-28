@@ -358,23 +358,30 @@
     vibe:error-message="{{ $errorMessage ?? '' }}"
     {{ $attributes->only('class')->twMerge(['class' => trim("vibe-filepond drag-handle-{$dragHandleMode} w-full {$wrapperClass} " . ($isAvatar ? 'vibe-filepond-avatar ' : '') . ($isCompact ? 'vibe-filepond-compact ' : '') . ($dashed ? 'vibe-filepond-dashed ' : 'vibe-filepond-solid ') . "vibe-filepond-size-{$size} " . ($hasError ? 'vibe-filepond-has-error' : ''))]) }}
     :class="{ 'vibe-filepond-has-error': hasError || Boolean(serverError) }"
-    x-data="typeof window.vibeFilepond === 'function' ? window.vibeFilepond(@js($config)) : {
+    x-data="{
         pond: null,
         input: null,
         isUploading: false,
         fileCount: 0,
         files: [],
-        hasError: {{ $hasError ? 'true' : 'false' }},
-        serverError: @js($errorMessage),
+        hasError: false,
+        serverError: null,
         init() {
             var self = this;
+            self.hasError = self.$el.getAttribute('vibe:has-error') === '1';
+            self.serverError = self.$el.getAttribute('vibe:error-message') || null;
             var mount = function() {
                 if (self.pond) return;
                 if (typeof window.vibeFilepond === 'function') {
-                    var comp = window.vibeFilepond(@js($config));
+                    var cfg = {};
+                    try {
+                        var cfgEl = self.$refs.config;
+                        if (cfgEl && cfgEl.textContent) {
+                            cfg = JSON.parse(cfgEl.textContent);
+                        }
+                    } catch (e) {}
+                    var comp = window.vibeFilepond(cfg);
                     Object.assign(self, comp);
-                    self.$el = self.$el;
-                    self.$refs = self.$refs;
                     self.init();
                 }
             };
@@ -385,16 +392,18 @@
             }
         },
         destroy() {
-            if (this.pond) {
+            if (this.input && window.FilePond && typeof window.FilePond.destroy === 'function') {
+                try { window.FilePond.destroy(this.input); } catch (e) {}
+            } else if (this.pond) {
                 try { this.pond.destroy(); } catch (e) {}
-                this.pond = null;
             }
+            this.pond = null;
         },
         browse() {
             if (this.pond && typeof this.pond.browse === 'function') {
                 this.pond.browse();
             } else {
-                var el = document.getElementById('{{ $id }}');
+                var el = this.$refs.input;
                 if (el) el.click();
             }
         },
@@ -421,6 +430,8 @@
             return this.pond && typeof this.pond.getFiles === 'function' ? this.pond.getFiles() : [];
         }
     }">
+
+    <script type="application/json" x-ref="config" wire:key="{{ $id }}-config">{!! json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) !!}</script>
 
     @if ($label)
         <label for="{{ $id }}" class="block text-xs font-semibold text-foreground mb-1.5 select-none cursor-pointer {{ $isAvatar ? 'text-center' : '' }}" @click.prevent="browse()">

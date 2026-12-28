@@ -37,7 +37,7 @@
             class="xl:col-span-8 space-y-3 w-full min-w-0"
             x-data="{
                 handleCircleRemoveClick(event) {
-                    const removeBtn = event.target?.closest?.('.filepond--action-remove-item');
+                    const removeBtn = event.target?.closest?.('.filepond--action-remove-item, .filepond--action-revert-item-processing');
                     if (!removeBtn) return;
 
                     const itemEl = removeBtn.closest('.filepond--item');

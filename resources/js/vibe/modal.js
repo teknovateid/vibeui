@@ -334,19 +334,22 @@ export async function closeDialog(dialog, options = {}) {
         dialog.classList.add('is-closing');
 
         if (shouldMotionExit) {
+            const rawOpacity = Number.parseFloat(typeof getComputedStyle === 'function' ? getComputedStyle(dialog).opacity : '1');
+            const startOpacity = Number.isFinite(rawOpacity) && rawOpacity > 0 ? Math.min(1, rawOpacity) : 1;
+
             dialog.classList.add('vibe-motion-managed');
             activeDialogControls.get(dialog)?.stop?.();
             const exitCtrl = VibeMotion.play(
                 dialog,
-                { opacity: [1, 0], scale: [1, 0.97], y: [0, 6] },
-                { duration: 0.14, ease: VibeMotion.EASE.exit, keepTransform: true },
+                { opacity: [startOpacity, 0], scale: [1, 0.96], y: [0, 8] },
+                { duration: 0.38, ease: [0.4, 0, 0.2, 1], keepTransform: true },
             );
             activeDialogControls.set(dialog, exitCtrl);
 
             try {
-                backdropAnim = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
-                    duration: 140,
-                    easing: 'ease-out',
+                backdropAnim = dialog.animate([{ opacity: startOpacity }, { opacity: 0 }], {
+                    duration: 380,
+                    easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
                     fill: 'forwards',
                     pseudoElement: '::backdrop',
                 });
@@ -354,7 +357,7 @@ export async function closeDialog(dialog, options = {}) {
 
             await Promise.race([
                 Promise.allSettled([exitCtrl?.finished, backdropAnim?.finished].filter(Boolean)),
-                new Promise((resolve) => setTimeout(resolve, 260)),
+                new Promise((resolve) => setTimeout(resolve, 550)),
             ]);
         } else if (typeof dialog.getAnimations === 'function') {
             const animations = dialog.getAnimations().filter((a) => {
@@ -380,15 +383,9 @@ export async function closeDialog(dialog, options = {}) {
             options.onAfterClose?.();
             return;
         }
-        dialog.classList.remove('is-closing');
-        if (dialog.style) {
-            dialog.style.opacity = '';
-            dialog.style.transform = '';
-        }
-    } else {
-        dialog.classList.remove('is-closing');
     }
 
+    // Close the top-layer dialog while .is-closing and final opacity: 0 are still active to avoid a 1-frame flash.
     if (dialog.open || dialog.hasAttribute('open')) {
         if (typeof dialog.close === 'function') {
             dialog.close();
@@ -398,7 +395,11 @@ export async function closeDialog(dialog, options = {}) {
     }
 
     try { backdropAnim?.cancel?.(); } catch {}
-    dialog.classList.remove('vibe-motion-managed');
+    dialog.classList.remove('is-closing', 'vibe-motion-managed');
+    if (dialog.style) {
+        dialog.style.opacity = '';
+        dialog.style.transform = '';
+    }
 
     if ('returnValue' in dialog) {
         dialog.returnValue = '';

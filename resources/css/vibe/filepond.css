@@ -1122,56 +1122,32 @@
     display: none !important;
 }
 
-/* Hide file info text (filename, size) & status in avatar mode */
+/* Hide file info text (filename, size), status & complete checkmark in avatar mode */
 .vibe-filepond-avatar .filepond--file-info,
 .vibe-filepond-avatar .filepond--file-info-main,
 .vibe-filepond-avatar .filepond--file-info-sub,
 .vibe-filepond-avatar .filepond--file-status,
+.vibe-filepond-avatar .filepond--processing-complete-indicator,
 .vibe-filepond-avatar .filepond--custom-file-icon {
     display: none !important;
 }
 
-/* Action button (remove photo) in avatar mode */
+/* Shared bottom-center action slot for avatar mode: spinner -> retry (on error) -> remove X (on success/idle) */
 .vibe-filepond-avatar .filepond--file-action-button {
     cursor: pointer !important;
     z-index: 30 !important;
 }
 
-.vibe-filepond-avatar .filepond--action-remove-item {
-    position: absolute !important;
-    bottom: 8px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 9999px !important;
-    background-color: rgba(15, 23, 42, 0.75) !important;
-    color: #ffffff !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
-    backdrop-filter: blur(6px) !important;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    opacity: 0.9 !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.vibe-filepond-avatar .filepond--action-remove-item:hover {
-    opacity: 1 !important;
-    background-color: rgba(220, 38, 38, 0.9) !important;
-    border-color: rgba(255, 255, 255, 0.9) !important;
-    transform: translateX(-50%) scale(1.12) !important;
-}
-
+.vibe-filepond-avatar .filepond--action-remove-item,
+.vibe-filepond-avatar .filepond--action-revert-item-processing,
 .vibe-filepond-avatar .filepond--action-retry-item-processing,
 .vibe-filepond-avatar .filepond--action-retry-item-load {
     position: absolute !important;
     bottom: 8px !important;
-    right: 8px !important;
-    left: auto !important;
-    transform: none !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
     width: 28px !important;
     height: 28px !important;
     border-radius: 9999px !important;
@@ -1185,7 +1161,15 @@
     justify-content: center !important;
     cursor: pointer !important;
     opacity: 0.9 !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.vibe-filepond-avatar .filepond--action-remove-item:hover,
+.vibe-filepond-avatar .filepond--action-revert-item-processing:hover {
+    opacity: 1 !important;
+    background-color: rgba(220, 38, 38, 0.9) !important;
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    transform: scale(1.12) !important;
 }
 
 .vibe-filepond-avatar .filepond--action-retry-item-processing:hover,
@@ -1194,6 +1178,76 @@
     background-color: rgba(37, 99, 235, 0.9) !important;
     border-color: rgba(255, 255, 255, 0.9) !important;
     transform: scale(1.12) !important;
+}
+
+.vibe-filepond-avatar .filepond--progress-indicator,
+.vibe-filepond-avatar .filepond--load-indicator,
+.vibe-filepond-avatar .filepond--process-indicator {
+    position: absolute !important;
+    bottom: 8px !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: 28px !important;
+    height: 28px !important;
+    padding: 5px !important;
+    border-radius: 9999px !important;
+    background-color: rgba(15, 23, 42, 0.75) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    backdrop-filter: blur(6px) !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3) !important;
+    color: #ffffff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: none !important;
+    z-index: 35 !important;
+}
+
+.vibe-filepond-avatar .filepond--progress-indicator svg,
+.vibe-filepond-avatar .filepond--load-indicator svg,
+.vibe-filepond-avatar .filepond--process-indicator svg {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    transform-box: fill-box !important;
+    transform-origin: center center !important;
+}
+
+.vibe-filepond-avatar [data-filepond-item-state*='busy'] .filepond--progress-indicator svg,
+.vibe-filepond-avatar [data-filepond-item-state='loading'] .filepond--progress-indicator svg {
+    animation: spin 0.85s linear infinite !important;
+}
+
+/* While loading/uploading: show only the spinner in the bottom-center slot */
+.vibe-filepond-avatar [data-filepond-item-state*='busy'] .filepond--action-remove-item,
+.vibe-filepond-avatar [data-filepond-item-state*='busy'] .filepond--action-revert-item-processing,
+.vibe-filepond-avatar [data-filepond-item-state*='busy'] .filepond--action-abort-item-processing,
+.vibe-filepond-avatar [data-filepond-item-state*='busy'] .filepond--action-abort-item-load,
+.vibe-filepond-avatar [data-filepond-item-state='loading'] .filepond--action-remove-item,
+.vibe-filepond-avatar [data-filepond-item-state='loading'] .filepond--action-abort-item-load,
+.vibe-filepond-avatar [data-filepond-item-state='processing'] .filepond--action-remove-item,
+.vibe-filepond-avatar [data-filepond-item-state='processing'] .filepond--action-abort-item-processing {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* On upload/load error: replace X with Retry button in the bottom-center slot */
+.vibe-filepond-avatar [data-filepond-item-state*='error'] .filepond--action-remove-item,
+.vibe-filepond-avatar [data-filepond-item-state*='error'] .filepond--action-revert-item-processing {
+    display: none !important;
+}
+
+/* On idle, error, invalid, or success: hide the spinner so only Retry or X shows */
+.vibe-filepond-avatar [data-filepond-item-state='idle'] .filepond--progress-indicator,
+.vibe-filepond-avatar [data-filepond-item-state*='error'] .filepond--progress-indicator,
+.vibe-filepond-avatar [data-filepond-item-state*='invalid'] .filepond--progress-indicator,
+.vibe-filepond-avatar [data-filepond-item-state='processing-complete'] .filepond--progress-indicator {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 
 /* =========================================================================
