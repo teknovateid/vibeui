@@ -442,11 +442,11 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         return { x: ['100%', '0%'], opacity: [0.6, 1] };
     }, [position]);
 
-    const getSlideExitKeyframes = React.useCallback(() => {
-        if (position === 'left') return { x: ['0%', '-100%'], opacity: [1, 0.4] };
-        if (position === 'top') return { y: ['0%', '-100%'], opacity: [1, 0.4] };
-        if (position === 'bottom') return { y: ['0%', '100%'], opacity: [1, 0.4] };
-        return { x: ['0%', '100%'], opacity: [1, 0.4] };
+    const getSlideExitKeyframes = React.useCallback((startOpacity = 1) => {
+        if (position === 'left') return { x: ['0%', '-100%'], opacity: [startOpacity, 0] };
+        if (position === 'top') return { y: ['0%', '-100%'], opacity: [startOpacity, 0] };
+        if (position === 'bottom') return { y: ['0%', '100%'], opacity: [startOpacity, 0] };
+        return { x: ['0%', '100%'], opacity: [startOpacity, 0] };
     }, [position]);
 
     const getSheetEntrySpec = React.useCallback(() => {
@@ -557,14 +557,16 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             if (!canAnimateElement(normalizedAnimation) || !hasWaapiSupport()) return false;
             const rect = dialog.getBoundingClientRect();
             if (rect.width === 0) return false;
+            const rawOpacity = Number.parseFloat(window.getComputedStyle(dialog).opacity);
+            const startOpacity = Number.isFinite(rawOpacity) && rawOpacity > 0 ? Math.min(1, rawOpacity) : 1;
             dialog.style.transformOrigin = '';
-            dialog.classList.add('is-closing');
+            dialog.classList.add('is-closing', 'vibe-motion-managed');
             let backdropAnim: Animation | null = null;
             if (backdrop && typeof dialog.animate === 'function') {
                 try {
-                    backdropAnim = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
-                        duration: 240,
-                        easing: 'ease-out',
+                    backdropAnim = dialog.animate([{ opacity: startOpacity }, { opacity: 0 }], {
+                        duration: 420,
+                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
                         fill: 'forwards',
                         pseudoElement: '::backdrop',
                     });
@@ -572,22 +574,22 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                     backdropAnim = null;
                 }
             }
-            const exitCtrl = playManagedMotion(dialog, getSlideExitKeyframes(), {
-                duration: 0.24,
-                ease: 'exit',
+            const exitCtrl = playManagedMotion(dialog, getSlideExitKeyframes(startOpacity), {
+                duration: 0.42,
+                ease: [0.4, 0, 0.2, 1],
                 keepTransform: true,
                 keepManagedClass: true,
             });
             Promise.race([
                 Promise.allSettled([exitCtrl?.finished, backdropAnim?.finished].filter(Boolean)),
-                new Promise((resolve) => window.setTimeout(resolve, 340)),
+                new Promise((resolve) => window.setTimeout(resolve, 600)),
             ]).finally(() => {
+                finishClose();
                 try {
                     backdropAnim?.cancel?.();
                 } catch {
                     // ignore unsupported pseudo-element cancel
                 }
-                finishClose();
                 VibeMotion.reset?.(dialog);
             });
             return true;
@@ -600,31 +602,76 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     });
     const absRef = React.useRef<HTMLDivElement | null>(null);
     const previousFocusRef = React.useRef<HTMLElement | null>(null);
+    const [absMounted, setAbsMounted] = React.useState(isAbsolute && effectiveOpen);
 
     React.useLayoutEffect(() => {
-        if (!isAbsolute || !effectiveOpen || !absRef.current || !shouldWaapiEntry) return;
+        if (!isAbsolute) return;
+        if (effectiveOpen) {
+            setAbsMounted(true);
+        }
         const node = absRef.current;
-        const spec = getSheetEntrySpec();
-        if (!spec) {
-            const ctrl = presetManagedMotion(normalizedAnimation as string, node, { keepManagedClass: true });
-            return () => ctrl?.stop?.();
-        }
-        VibeMotion.reset?.(node);
-        if (spec.centerOrigin) {
-            node.style.transformOrigin = 'center';
-        }
-        const ctrl = playManagedMotion(node, spec.keyframes, {
-            ...spec.options,
-            keepManagedClass: true,
-            onSettled: () => {
+
+        if (effectiveOpen) {
+            if (!node || !shouldWaapiEntry) return;
+            node.classList.remove('is-closing');
+            const spec = getSheetEntrySpec();
+            if (!spec) {
+                const ctrl = presetManagedMotion(normalizedAnimation as string, node, { keepManagedClass: true });
+                return () => ctrl?.stop?.();
+            }
+            VibeMotion.reset?.(node);
+            if (spec.centerOrigin) {
+                node.style.transformOrigin = 'center';
+            }
+            const ctrl = playManagedMotion(node, spec.keyframes, {
+                ...spec.options,
+                keepManagedClass: true,
+                onSettled: () => {
+                    node.style.transformOrigin = '';
+                },
+            });
+            return () => {
                 node.style.transformOrigin = '';
-            },
+                ctrl?.stop?.();
+            };
+        }
+
+        if (!absMounted || !node || !shouldWaapiEntry || !canAnimateElement(normalizedAnimation)) {
+            if (absMounted) setAbsMounted(false);
+            return;
+        }
+
+        const rect = node.getBoundingClientRect();
+        if (rect.width === 0) {
+            setAbsMounted(false);
+            return;
+        }
+
+        let cancelled = false;
+        const rawOpacity = Number.parseFloat(window.getComputedStyle(node).opacity);
+        const startOpacity = Number.isFinite(rawOpacity) && rawOpacity > 0 ? Math.min(1, rawOpacity) : 1;
+        node.style.transformOrigin = '';
+        node.classList.add('is-closing', 'vibe-motion-managed');
+        const exitCtrl = playManagedMotion(node, getSlideExitKeyframes(startOpacity), {
+            duration: 0.42,
+            ease: [0.4, 0, 0.2, 1],
+            keepTransform: true,
+            keepManagedClass: true,
+        });
+        Promise.race([
+            Promise.resolve(exitCtrl?.finished).catch(() => {}),
+            new Promise((resolve) => window.setTimeout(resolve, 600)),
+        ]).finally(() => {
+            if (cancelled) return;
+            node.classList.remove('is-closing');
+            VibeMotion.reset?.(node);
+            setAbsMounted(false);
         });
         return () => {
-            node.style.transformOrigin = '';
-            ctrl?.stop?.();
+            cancelled = true;
+            exitCtrl?.stop?.();
         };
-    }, [effectiveOpen, getSheetEntrySpec, isAbsolute, normalizedAnimation, shouldWaapiEntry]);
+    }, [absMounted, effectiveOpen, getSheetEntrySpec, getSlideExitKeyframes, isAbsolute, normalizedAnimation, shouldWaapiEntry]);
 
     React.useEffect(() => {
         if (!isAbsolute || !effectiveOpen) return;
@@ -947,7 +994,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     }
 
     if (isAbsolute) {
-        if (!effectiveOpen) return null;
+        if (!effectiveOpen && !absMounted) return null;
         const absPositionClasses =
             position === 'left'
                 ? 'left-0 top-0 bottom-0 h-full border-r'
@@ -977,14 +1024,14 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                         `vibe-sheet-variant-${variant}`,
                         variant === 'sidebar' && 'vibe-sheet-sidebar',
                         dimensionLimitClasses,
-                        'is-expanded',
+                        effectiveOpen ? 'is-expanded' : 'is-closing pointer-events-none',
                         SHEET_VARIANT_CLASSES[variant],
                         absPositionClasses,
                         !resizable &&
                             typeof size !== 'number' &&
                             (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                        isManagedMotion && effectiveOpen && 'vibe-motion-managed',
-                        useCssEntryFallback && slideAnimClass,
+                        isManagedMotion && 'vibe-motion-managed',
+                        useCssEntryFallback && effectiveOpen && slideAnimClass,
                         className,
                     )}
                 >
@@ -1026,7 +1073,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
                         !resizable &&
                             typeof size !== 'number' &&
                             (isHorizontal ? (HORIZONTAL_SIZES[size] ?? HORIZONTAL_SIZES.md) : (VERTICAL_SIZES[size] ?? VERTICAL_SIZES.md)),
-                        isManagedMotion && effectiveOpen && 'vibe-motion-managed',
+                        isManagedMotion && 'vibe-motion-managed',
                         useCssEntryFallback &&
                             effectiveOpen &&
                             (normalizedAnimation === 'pulse' || !entranceSettled) &&

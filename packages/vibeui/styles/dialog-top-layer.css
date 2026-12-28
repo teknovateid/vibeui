@@ -32,7 +32,7 @@
         opacity: 0;
         transition-property: opacity, transform, display, overlay;
         transition-duration: 0.38s;
-        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
         transition-behavior: allow-discrete;
 
         @media (prefers-reduced-motion: no-preference) {
@@ -49,15 +49,15 @@
     dialog.vibe-sheet::backdrop {
         opacity: 0;
         transition-property: opacity, display, overlay;
-        transition-duration: 0.24s;
-        transition-timing-function: ease-out;
+        transition-duration: 0.42s;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
         transition-behavior: allow-discrete;
     }
 
     dialog.vibe-modal::backdrop {
         background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(4px);
-        transition-duration: 0.28s;
+        transition-duration: 0.38s;
     }
 
     :is(dialog.vibe-modal, dialog.vibe-sheet)[open]:where(:not(.is-closing))::backdrop {

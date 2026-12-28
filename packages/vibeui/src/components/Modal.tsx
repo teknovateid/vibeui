@@ -303,13 +303,15 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(function Mo
             if (!canAnimateElement(normalizedAnimation) || !hasWaapiSupport()) return false;
             const rect = dialog.getBoundingClientRect();
             if (rect.width === 0) return false;
-            dialog.classList.add('is-closing');
+            const rawOpacity = Number.parseFloat(window.getComputedStyle(dialog).opacity);
+            const startOpacity = Number.isFinite(rawOpacity) && rawOpacity > 0 ? Math.min(1, rawOpacity) : 1;
+            dialog.classList.add('is-closing', 'vibe-motion-managed');
             let backdropAnim: Animation | null = null;
             if (typeof dialog.animate === 'function') {
                 try {
-                    backdropAnim = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
-                        duration: 140,
-                        easing: 'ease-out',
+                    backdropAnim = dialog.animate([{ opacity: startOpacity }, { opacity: 0 }], {
+                        duration: 380,
+                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
                         fill: 'forwards',
                         pseudoElement: '::backdrop',
                     });
@@ -319,19 +321,19 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(function Mo
             }
             const exitCtrl = playManagedMotion(
                 dialog,
-                { opacity: [1, 0], scale: [1, 0.96], y: [0, 6] },
-                { duration: 0.14, ease: 'exit', keepManagedClass: true },
+                { opacity: [startOpacity, 0], scale: [1, 0.96], y: [0, 8] },
+                { duration: 0.38, ease: [0.4, 0, 0.2, 1], keepTransform: true, keepManagedClass: true },
             );
             Promise.race([
                 Promise.allSettled([exitCtrl?.finished, backdropAnim?.finished].filter(Boolean)),
-                new Promise((resolve) => window.setTimeout(resolve, 260)),
+                new Promise((resolve) => window.setTimeout(resolve, 550)),
             ]).finally(() => {
+                finishClose();
                 try {
                     backdropAnim?.cancel?.();
                 } catch {
                     // ignore unsupported pseudo-element cancel
                 }
-                finishClose();
             });
             return true;
         },
@@ -393,7 +395,7 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(function Mo
                     MODAL_POSITIONS[position] ?? MODAL_POSITIONS.center,
                     MODAL_VARIANTS[variant] ?? MODAL_VARIANTS.default,
                     dismissible && 'vibe-modal-dismissible',
-                    isManagedMotion && open && 'vibe-motion-managed',
+                    isManagedMotion && 'vibe-motion-managed',
                     useCssEntryFallback &&
                         open &&
                         normalizedAnimation &&

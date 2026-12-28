@@ -123,11 +123,13 @@ function useDialogController({ open, onOpenChange, dismissible = true, escapeDis
 			if (dialog.open) {
 				const finishClose = () => {
 					if (cancelled) return;
-					dialog.classList.remove("is-closing", "vibe-motion-managed");
 					if (dialog.open) {
 						pendingProgrammaticClosesRef.current += 1;
 						dialog.close();
 					}
+					dialog.classList.remove("is-closing", "vibe-motion-managed");
+					dialog.style.opacity = "";
+					dialog.style.transform = "";
 				};
 				if (!(onExitRef.current?.(dialog, finishClose) === true)) {
 					const rect = dialog.getBoundingClientRect();
@@ -138,7 +140,7 @@ function useDialogController({ open, onOpenChange, dismissible = true, escapeDis
 						closeTimerRef.current = window.setTimeout(() => {
 							closeTimerRef.current = null;
 							finishClose();
-						}, 380);
+						}, 550);
 					} else finishClose();
 				}
 			}

@@ -183,12 +183,14 @@ var Modal = React$1.forwardRef(function Modal({ id, open: controlledOpen, defaul
 		onExit: (dialog, finishClose) => {
 			if (!canAnimateElement(normalizedAnimation) || !hasWaapiSupport()) return false;
 			if (dialog.getBoundingClientRect().width === 0) return false;
-			dialog.classList.add("is-closing");
+			const rawOpacity = Number.parseFloat(window.getComputedStyle(dialog).opacity);
+			const startOpacity = Number.isFinite(rawOpacity) && rawOpacity > 0 ? Math.min(1, rawOpacity) : 1;
+			dialog.classList.add("is-closing", "vibe-motion-managed");
 			let backdropAnim = null;
 			if (typeof dialog.animate === "function") try {
-				backdropAnim = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
-					duration: 140,
-					easing: "ease-out",
+				backdropAnim = dialog.animate([{ opacity: startOpacity }, { opacity: 0 }], {
+					duration: 380,
+					easing: "cubic-bezier(0.4, 0, 0.2, 1)",
 					fill: "forwards",
 					pseudoElement: "::backdrop"
 				});
@@ -196,19 +198,25 @@ var Modal = React$1.forwardRef(function Modal({ id, open: controlledOpen, defaul
 				backdropAnim = null;
 			}
 			const exitCtrl = playManagedMotion(dialog, {
-				opacity: [1, 0],
+				opacity: [startOpacity, 0],
 				scale: [1, .96],
-				y: [0, 6]
+				y: [0, 8]
 			}, {
-				duration: .14,
-				ease: "exit",
+				duration: .38,
+				ease: [
+					.4,
+					0,
+					.2,
+					1
+				],
+				keepTransform: true,
 				keepManagedClass: true
 			});
-			Promise.race([Promise.allSettled([exitCtrl?.finished, backdropAnim?.finished].filter(Boolean)), new Promise((resolve) => window.setTimeout(resolve, 260))]).finally(() => {
+			Promise.race([Promise.allSettled([exitCtrl?.finished, backdropAnim?.finished].filter(Boolean)), new Promise((resolve) => window.setTimeout(resolve, 550))]).finally(() => {
+				finishClose();
 				try {
 					backdropAnim?.cancel?.();
 				} catch {}
-				finishClose();
 			});
 			return true;
 		},
@@ -250,7 +258,7 @@ var Modal = React$1.forwardRef(function Modal({ id, open: controlledOpen, defaul
 			"aria-describedby": ariaDescribedBy,
 			...dialogAttrs,
 			...dialogEventProps,
-			className: cn("vibe-modal vibe-modal-container relative p-0 overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground backdrop:bg-black/60 backdrop:backdrop-blur-xs", resolvedSizeClass, MODAL_POSITIONS[position] ?? MODAL_POSITIONS.center, MODAL_VARIANTS[variant] ?? MODAL_VARIANTS.default, dismissible && "vibe-modal-dismissible", isManagedMotion && open && "vibe-motion-managed", useCssEntryFallback && open && normalizedAnimation && (normalizedAnimation === "pulse" || !entranceSettled) && `animate-vibe-${normalizedAnimation}`, popping && "animate-vibe-dismiss-pop", backdropClassName, className),
+			className: cn("vibe-modal vibe-modal-container relative p-0 overflow-hidden text-left shadow-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto text-card-foreground backdrop:bg-black/60 backdrop:backdrop-blur-xs", resolvedSizeClass, MODAL_POSITIONS[position] ?? MODAL_POSITIONS.center, MODAL_VARIANTS[variant] ?? MODAL_VARIANTS.default, dismissible && "vibe-modal-dismissible", isManagedMotion && "vibe-motion-managed", useCssEntryFallback && open && normalizedAnimation && (normalizedAnimation === "pulse" || !entranceSettled) && `animate-vibe-${normalizedAnimation}`, popping && "animate-vibe-dismiss-pop", backdropClassName, className),
 			...restProps,
 			children: [
 				resolvedShowClose ? /* @__PURE__ */ jsx("div", {
