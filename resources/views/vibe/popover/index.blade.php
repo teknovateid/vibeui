@@ -26,7 +26,15 @@
     $widthClass = (str_starts_with((string) $width, 'w-') || str_starts_with((string) $width, 'max-w-'))
         ? (string) $width
         : "w-{$width}";
-    $hasHeader = ! $bare && ($closeButton || filled($title) || filled($description));
+    $slotHtml = (string) $slot;
+    $hasCompoundSlots = ! $bare && (
+        str_contains($slotHtml, 'vibe-popover-header')
+        || str_contains($slotHtml, 'vibe-popover-content')
+        || str_contains($slotHtml, 'vibe-popover-footer')
+    );
+    $hasCustomCloseButton = str_contains($slotHtml, 'vibe-popover-close');
+    $hasPropHeader = ! $bare && (filled($title) || filled($description) || ($closeButton && ! $hasCompoundSlots));
+    $showFloatingClose = ! $bare && $closeButton && $hasCompoundSlots && ! $hasCustomCloseButton && ! $hasPropHeader;
     $hasFooter = ! $bare && isset($footer);
 
     $triggerHtml = isset($trigger) ? (string) $trigger : '';
@@ -113,14 +121,21 @@
         @if (filled($title) && ! $bare)
             aria-labelledby="{{ $titleId }}"
         @endif
+        x-init="$nextTick(() => { if (!$el.hasAttribute('aria-labelledby') && !$el.hasAttribute('aria-label')) { const h = $el.querySelector('.vibe-popover-header'); if (h) { if (!h.id) h.id = '{{ $titleId }}'; $el.setAttribute('aria-labelledby', h.id); } } if (!$el.hasAttribute('aria-describedby')) { const c = $el.querySelector('.vibe-popover-content[id]'); if (c) $el.setAttribute('aria-describedby', c.id); } })"
         @mouseenter="handleMouseEnter()"
         @mouseleave="handleMouseLeave()"
         @focusout="handleFocusOut($event)"
         class="vibe-popover-panel fixed z-50 {{ $widthClass }}"
     >
-        <div class="vibe-popover-surface relative bg-popover border border-border text-popover-foreground shadow-xl">
-            @if ($hasHeader)
-                <div class="flex items-start justify-between gap-3 px-4 pt-3.5 pb-2.5 border-b border-border/60">
+        <div class="vibe-popover-surface relative flex flex-col bg-popover border border-border text-popover-foreground shadow-xl">
+            @if ($showFloatingClose)
+                <div class="absolute top-2.5 inset-e-2.5 z-20">
+                    <vibe:popover.close :popover-id="$popoverId" />
+                </div>
+            @endif
+
+            @if ($hasPropHeader)
+                <vibe:popover.header class="flex-row items-start justify-between gap-3">
                     <div class="min-w-0 flex-1 space-y-0.5">
                         @if (filled($title))
                             <h3 id="{{ $titleId }}" vibe:toc:ignore class="text-sm font-semibold leading-snug text-popover-foreground truncate">
@@ -134,33 +149,23 @@
                         @endif
                     </div>
                     @if ($closeButton)
-                        <button
-                            type="button"
-                            vibe:popover-close="{{ $popoverId }}"
-                            aria-label="Close popover"
-                            class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M18 6 6 18" />
-                                <path d="m6 6 12 12" />
-                            </svg>
-                        </button>
+                        <vibe:popover.close :popover-id="$popoverId" />
                     @endif
-                </div>
+                </vibe:popover.header>
             @endif
 
-            @if ($bare)
+            @if ($bare || $hasCompoundSlots)
                 {{ $slot }}
             @else
-                <div x-ref="body" class="relative z-10 max-h-[75dvh] p-4" :class="bodyScrollable ? 'overflow-y-auto scrollbar' : 'overflow-visible'">
+                <div x-ref="body" class="vibe-popover-content relative z-10 flex-1 min-h-0 max-h-[75dvh] p-4 text-sm text-popover-foreground" :class="bodyScrollable ? 'overflow-y-auto scrollbar' : 'overflow-visible'">
                     {{ $slot }}
                 </div>
             @endif
 
             @if ($hasFooter)
-                <div class="px-4 py-2.5 border-t border-border/60 bg-muted/30 rounded-b-[inherit]">
+                <vibe:popover.footer>
                     {{ $footer }}
-                </div>
+                </vibe:popover.footer>
             @endif
 
             @if ($arrow)
