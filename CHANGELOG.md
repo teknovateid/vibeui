@@ -2,6 +2,18 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.20.1] - 2026-12-28
+
+### 🚀 Features
+- feat: enhance Popover component with new layout slots and accessibility features (99aa476c)
+- feat(popover): introduce compound components and mega menu demo (64770ff5)
+- feat: Improve modal and sheet animations; enhance motion handling and cleanup (2054c85b)
+- feat: Enhance FilePond component and modal transitions (a3992009)
+
+### 🧰 Maintenance & Documentation
+- chore: update package name and version; add new peer dependencies with optional flags (bc6a9b71)
+
+
 ## [0.20.0] - 2026-12-25
 
 ### 🚀 Features
