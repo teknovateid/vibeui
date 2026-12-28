@@ -79,6 +79,7 @@ export function vibeSheet(config = {}) {
         _expandTimer: null,
         _enterTimer: null,
         _popTimer: null,
+        _releaseManagedRaf: null,
         _motionCtrl: null,
         _previousFocus: null,
         _resizeMoveHandler: null,
@@ -148,6 +149,10 @@ export function vibeSheet(config = {}) {
 
         startEntryAnimation() {
             clearTimeout(this._enterTimer);
+            if (this._releaseManagedRaf !== null && typeof cancelAnimationFrame === 'function') {
+                cancelAnimationFrame(this._releaseManagedRaf);
+                this._releaseManagedRaf = null;
+            }
             this._motionCtrl?.stop?.();
             this._motionCtrl = null;
             this.isClosing = false;
@@ -216,6 +221,15 @@ export function vibeSheet(config = {}) {
             const anim = this.normalizedAnimation;
             const isOverlay = (this.layout === 'fixed' || this.layout === 'absolute') && this.behavior === 'collapsible';
             const sheetEl = this.getSheetElement();
+            if (this._releaseManagedRaf !== null && typeof cancelAnimationFrame === 'function') {
+                cancelAnimationFrame(this._releaseManagedRaf);
+                this._releaseManagedRaf = null;
+            }
+            const rawOpacity = sheetEl && typeof getComputedStyle === 'function'
+                ? Number.parseFloat(getComputedStyle(sheetEl).opacity)
+                : 1;
+            const startOpacity = Number.isFinite(rawOpacity) && rawOpacity > 0 ? Math.min(1, rawOpacity) : 1;
+
             this._motionCtrl?.stop?.();
             this._motionCtrl = null;
             if (sheetEl?.style) {
@@ -234,16 +248,28 @@ export function vibeSheet(config = {}) {
             const { prop, from } = getSlideAxis(this.position);
             const ctrl = VibeMotion.play(
                 sheetEl,
-                { [prop]: ['0%', from], opacity: [1, 0.4] },
-                { duration: 0.24, ease: VibeMotion.EASE.exit, keepTransform: true },
+                { [prop]: ['0%', from], opacity: [startOpacity, 0] },
+                { duration: 0.42, ease: [0.4, 0, 0.2, 1], keepTransform: true },
             );
             this._motionCtrl = ctrl;
             ctrl?.finished?.finally?.(() => {
-                if (this._motionCtrl === ctrl) {
-                    this._motionCtrl = null;
-                    this.isClosing = false;
-                    sheetEl.classList.remove('is-closing', 'vibe-motion-managed');
-                    VibeMotion.reset?.(sheetEl);
+                if (this._motionCtrl !== ctrl) return;
+                this._motionCtrl = null;
+                this.isClosing = false;
+                // Keep vibe-motion-managed active across style flush so .vibe-sheet-transition-gpu does not rebound on close.
+                sheetEl.classList.remove('is-closing');
+                VibeMotion.reset?.(sheetEl);
+                void sheetEl.offsetWidth;
+                const releaseManaged = () => {
+                    this._releaseManagedRaf = null;
+                    if (this.state === 'collapsed' && !this.isClosing) {
+                        sheetEl.classList.remove('vibe-motion-managed');
+                    }
+                };
+                if (typeof requestAnimationFrame === 'function') {
+                    this._releaseManagedRaf = requestAnimationFrame(releaseManaged);
+                } else {
+                    releaseManaged();
                 }
             });
         },
@@ -420,6 +446,10 @@ export function vibeSheet(config = {}) {
                     clearTimeout(this._expandTimer);
                     clearTimeout(this._enterTimer);
                     clearTimeout(this._popTimer);
+                    if (this._releaseManagedRaf !== null && typeof cancelAnimationFrame === 'function') {
+                        cancelAnimationFrame(this._releaseManagedRaf);
+                        this._releaseManagedRaf = null;
+                    }
                     this.detachResizeListeners();
                     if (this._onWindowResize) {
                         window.removeEventListener('resize', this._onWindowResize);

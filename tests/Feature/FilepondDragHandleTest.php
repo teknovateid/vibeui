@@ -57,3 +57,16 @@ test('vibe:filepond renders deterministic id, wire:key, and server error sync at
         ->toContain('vibe:has-error="1"')
         ->toContain('vibe:error-message="media gagal diunggah."');
 });
+
+test('vibe:filepond keeps x-data identical when :files changes across Livewire morphs', function () {
+    $empty = Blade::render('<vibe:filepond variant="avatar" name="avatar_tmp" :files="[]" />');
+    $loaded = Blade::render('<vibe:filepond variant="avatar" name="avatar_tmp" :files="[\'http://localhost:8000/storage/avatars/test.png\']" />');
+
+    preg_match('/x-data="([^"]*)"/s', $empty, $emptyMatch);
+    preg_match('/x-data="([^"]*)"/s', $loaded, $loadedMatch);
+
+    expect($emptyMatch[1] ?? null)->not->toBeNull()
+        ->and($emptyMatch[1])->toBe($loadedMatch[1] ?? null)
+        ->and($empty)->toContain('type="application/json" x-ref="config"')
+        ->and($loaded)->toContain('http://localhost:8000/storage/avatars/test.png');
+});

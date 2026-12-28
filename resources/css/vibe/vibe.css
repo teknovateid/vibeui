@@ -1111,15 +1111,15 @@ textarea:user-invalid {
         overscroll-behavior: contain;
         opacity: 0;
         transition-property: opacity, display, overlay;
-        transition-duration: 0.24s;
-        transition-timing-function: ease-out;
+        transition-duration: 0.42s;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
         transition-behavior: allow-discrete;
     }
 
     dialog.vibe-modal::backdrop {
         background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(4px);
-        transition-duration: 0.28s;
+        transition-duration: 0.38s;
     }
 
     :is(dialog.vibe-modal, dialog.vibe-sheet)[open]:where(:not(.is-closing))::backdrop {
@@ -1136,7 +1136,7 @@ textarea:user-invalid {
         opacity: 0;
         transition-property: opacity, transform, display, overlay;
         transition-duration: 0.38s;
-        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
         transition-behavior: allow-discrete;
     }
 
@@ -1226,8 +1226,8 @@ textarea:user-invalid {
         overflow: hidden;
         overscroll-behavior: contain;
         transition-property: opacity, visibility;
-        transition-duration: 0.28s, 0.28s;
-        transition-timing-function: ease-out, linear;
+        transition-duration: 0.42s, 0.42s;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1), linear;
     }
 
     .vibe-sheet.vibe-sheet-overlay-gpu:is(.is-expanded, .is-entering, .is-popping, .is-shaking) {
@@ -1238,6 +1238,11 @@ textarea:user-invalid {
         transition-property: transform, opacity, visibility;
         transition-duration: 0.42s, 0.32s, 0.42s;
         transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-out, linear;
+    }
+
+    .vibe-sheet.vibe-sheet-overlay-gpu.vibe-sheet-transition-gpu.is-collapsed {
+        transition-duration: 0.42s, 0.42s, 0.42s;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), linear;
     }
 
     .vibe-sheet.vibe-sheet-overlay-gpu.is-collapsed:where(:not(.is-closing)) {

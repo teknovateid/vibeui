@@ -179,11 +179,14 @@ export function useDialogController({
             if (dialog.open) {
                 const finishClose = () => {
                     if (cancelled) return;
-                    dialog.classList.remove('is-closing', 'vibe-motion-managed');
+                    // Close before stripping .is-closing / .vibe-motion-managed / inline styles to prevent a 1-frame flash.
                     if (dialog.open) {
                         pendingProgrammaticClosesRef.current += 1;
                         dialog.close();
                     }
+                    dialog.classList.remove('is-closing', 'vibe-motion-managed');
+                    dialog.style.opacity = '';
+                    dialog.style.transform = '';
                 };
 
                 const customExitHandled = onExitRef.current?.(dialog, finishClose) === true;
@@ -199,7 +202,7 @@ export function useDialogController({
                         closeTimerRef.current = window.setTimeout(() => {
                             closeTimerRef.current = null;
                             finishClose();
-                        }, 380);
+                        }, 550);
                     } else {
                         finishClose();
                     }

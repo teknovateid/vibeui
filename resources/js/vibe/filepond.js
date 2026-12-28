@@ -1036,14 +1036,26 @@ export function vibeFilepond(config = {}) {
             // [FIX WARN-4] Always destroy pond on Livewire navigation to prevent memory leaks.
             // Previous condition was too restrictive and could leave FilePond instances alive.
             this._cleanupHandler = () => {
-                if (this.pond) {
-                    try {
-                        this.pond.destroy();
-                    } catch (e) {}
-                    this.pond = null;
-                }
+                this.destroyPondSync();
             };
             document.addEventListener('livewire:navigating', this._cleanupHandler);
+        },
+
+        destroyPondSync() {
+            if (!this.pond && !this.input) return;
+            // FilePond instance .destroy() is async (rAF); static FilePond.destroy(input) removes it synchronously.
+            let destroyed = false;
+            if (this.input && FilePond && typeof FilePond.destroy === 'function') {
+                try {
+                    destroyed = Boolean(FilePond.destroy(this.input));
+                } catch (e) {}
+            }
+            if (!destroyed && this.pond) {
+                try {
+                    this.pond.destroy();
+                } catch (e) {}
+            }
+            this.pond = null;
         },
 
         destroy() {
@@ -1067,12 +1079,7 @@ export function vibeFilepond(config = {}) {
                 });
                 this._cleanupListeners = [];
             }
-            if (this.pond) {
-                try {
-                    this.pond.destroy();
-                } catch (e) {}
-                this.pond = null;
-            }
+            this.destroyPondSync();
         },
 
         // Public Programmatic API
@@ -1089,10 +1096,11 @@ export function vibeFilepond(config = {}) {
             this.hasError = false;
             this._lastNotifiedKey = null;
             this._lastNotifiedTime = 0;
+            // Clear uploadedKeys before removeFiles() so onremovefile won't trigger a redundant wire:model revert.
+            this.uploadedKeys = [];
             if (this.pond && typeof this.pond.removeFiles === 'function') {
                 this.pond.removeFiles();
             }
-            this.uploadedKeys = [];
             this.updateHiddenInputs(config);
             this.updateReactiveState();
         },
@@ -1560,9 +1568,9 @@ export function vibeFilepond(config = {}) {
                 // Avatar / Circle styling
                 stylePanelLayout: cfg.avatar ? 'compact circle' : (cfg.panelLayout || null),
                 styleLoadIndicatorPosition: cfg.avatar ? 'center bottom' : (cfg.loadIndicatorPosition || 'right'),
-                styleProgressIndicatorPosition: cfg.avatar ? 'right bottom' : (cfg.progressIndicatorPosition || 'right'),
-                styleButtonRemoveItemPosition: cfg.avatar ? 'left bottom' : (cfg.buttonRemoveItemPosition || 'right'),
-                styleButtonProcessItemPosition: cfg.avatar ? 'right bottom' : (cfg.buttonProcessItemPosition || 'right'),
+                styleProgressIndicatorPosition: cfg.avatar ? 'center bottom' : (cfg.progressIndicatorPosition || 'right'),
+                styleButtonRemoveItemPosition: cfg.avatar ? 'center bottom' : (cfg.buttonRemoveItemPosition || 'right'),
+                styleButtonProcessItemPosition: cfg.avatar ? 'center bottom' : (cfg.buttonProcessItemPosition || 'right'),
 
                 // Modern crisp SVG icons (replaces FilePond's tiny 8px padded icons)
                 iconRemove: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
