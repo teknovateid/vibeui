@@ -235,6 +235,16 @@ const vibeManager = {
     sheets: {
         close() { closeAllOverlay('close-sheet'); },
     },
+    sheetGroup: (id) => ({
+        closeAll() {
+            if (window.vibeSheetGroups?.closeAll) window.vibeSheetGroups.closeAll(id);
+            else dispatchVibe('close-sheet-group', id);
+        },
+        closeTop() { window.vibeSheetGroups?.closeTop?.(id); },
+        stack() { return window.vibeSheetGroups?.getStack?.(id) || []; },
+        count() { return window.vibeSheetGroups?.count?.(id) || 0; },
+        top() { return window.vibeSheetGroups?.top?.(id) ?? null; },
+    }),
 
     // DROPDOWN (open-dropdown / close-dropdown / toggle-dropdown)
     dropdown: makeOverlayController('dropdown'),

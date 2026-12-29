@@ -193,7 +193,23 @@
                 window.addEventListener('vibe-modal-ready', bindInteractions, { once: true });
             }
             if (this.open) {
-                this.syncDialog(true);
+                const openPersisted = () => {
+                    if (this.open) this.syncDialog(true);
+                };
+                if (this.persist && !window.VibeModalCore) {
+                    let opened = false;
+                    const run = () => {
+                        if (opened) return;
+                        opened = true;
+                        openPersisted();
+                    };
+                    window.addEventListener('vibe-modal-ready', run, { once: true });
+                    setTimeout(run, 150);
+                } else if (this.persist && typeof requestAnimationFrame === 'function') {
+                    requestAnimationFrame(openPersisted);
+                } else {
+                    openPersisted();
+                }
             }
         });
 

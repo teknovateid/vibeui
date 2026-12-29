@@ -65,15 +65,19 @@
                                     currentSize = Math.max(0, maxMobile);
                                 }
                             }
-                            if ('{{ $behavior }}' !== 'static' && !('{{ $behavior }}' === 'collapsible' && ('{{ $layout }}' === 'fixed' || '{{ $layout }}' === 'absolute'))) {
+                            let isOverlayCollapsible = ('{{ $behavior }}' === 'collapsible' && ('{{ $layout }}' === 'fixed' || '{{ $layout }}' === 'absolute'));
+                            if ('{{ $behavior }}' !== 'static' && !isOverlayCollapsible) {
                                 if (state === 'collapsed') currentSize = 0;
                                 else if (state === 'minified') currentSize = isMobile ? 0 : {{ $minifiedSize }};
                             }
                             let sizeStyle = typeof currentSize === 'string' ? currentSize : currentSize + 'px';
                             el.style[isHorizontal ? 'width' : 'height'] = sizeStyle;
                             if (currentSize === 0) el.style.borderWidth = '0px';
-                            el.classList.remove('is-expanded', 'is-collapsed', 'is-minified');
-                            el.classList.add('is-' + state, 'group/sheet');
+                            // Overlay collapsible sheets animate open after Alpine boots instead of snapping in pre-hydration.
+                            if (!isOverlayCollapsible || state === 'collapsed') {
+                                el.classList.remove('is-expanded', 'is-collapsed', 'is-minified');
+                                el.classList.add('is-' + state, 'group/sheet');
+                            }
                         }
                     }
                 }
