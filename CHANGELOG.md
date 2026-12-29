@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.20.4] - 2026-12-29
+
+### 🚀 Features
+- feat: enhance Vibe editor and components with Alpine integration (6a0269c4)
+
+
 ## [0.20.3] - 2026-12-29
 
 ### 🚀 Features
