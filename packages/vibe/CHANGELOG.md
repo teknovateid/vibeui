@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI** (`teknovate/vibeui`) will be documented in this file.
 
+## [0.20.2] - 2026-12-29
+
+### 🧰 Maintenance & Documentation
+- Refactor Vibe Sheet Component: Enhance Backdrop Handling and State Management (b4ec4f64)
+
+
 ## [0.20.1] - 2026-12-28
 
 ### 🚀 Features
