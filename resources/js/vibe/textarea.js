@@ -1294,8 +1294,17 @@ export function vibePromptTextarea(config = {}) {
     };
 }
 
+function registerVibePromptTextarea() {
+    if (typeof window !== 'undefined' && window.Alpine && typeof window.Alpine.data === 'function') {
+        window.Alpine.data('vibePromptTextarea', vibePromptTextarea);
+    }
+}
+
 if (typeof window !== 'undefined') {
     window.vibePromptTextarea = vibePromptTextarea;
+    registerVibePromptTextarea();
+    document.addEventListener('alpine:init', registerVibePromptTextarea);
+    document.addEventListener('livewire:init', registerVibePromptTextarea);
     window.dispatchEvent(new CustomEvent('vibe-prompt-ready'));
 }
 

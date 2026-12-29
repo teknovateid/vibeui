@@ -315,18 +315,11 @@
             var self = this;
             var bound = false;
             var bindPrompt = function () {
-                if (bound) return;
-                if (typeof window.vibePromptTextarea === 'function') {
-                    bound = true;
-                    clearInterval(timer);
-                    if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
-                        var el = self.$el;
-                        if (typeof window.Alpine.destroyTree === 'function') {
-                            try { window.Alpine.destroyTree(el); } catch (e) {}
-                        }
-                        delete el._x_dataStack;
-                        window.Alpine.initTree(el);
-                    }
+                if (bound || typeof window.vibePromptTextarea !== 'function') return;
+                bound = true;
+                clearInterval(timer);
+                if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                    window.VibeCore.upgradeAlpineComponent(self, window.vibePromptTextarea(@js($promptConfig)));
                 }
             };
             window.addEventListener('vibe-prompt-ready', bindPrompt, { once: true });

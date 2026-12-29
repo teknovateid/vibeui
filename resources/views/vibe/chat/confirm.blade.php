@@ -241,7 +241,7 @@
 
 @pushOnce('head', 'vibe-chat-scripts')
     @vite(['resources/js/vibe/chat.js'])
-    <script>
+    <script data-navigate-once="true">
         window.VibeChatI18n = @js($chatI18n);
     </script>
 @endPushOnce
@@ -311,13 +311,8 @@
                 if (typeof window.vibeChatConfirm === 'function') {
                     bound = true;
                     clearInterval(timer);
-                    if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
-                        var el = self.$el;
-                        if (typeof window.Alpine.destroyTree === 'function') {
-                            try { window.Alpine.destroyTree(el); } catch (e) {}
-                        }
-                        delete el._x_dataStack;
-                        window.Alpine.initTree(el);
+                    if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                        window.VibeCore.upgradeAlpineComponent(self, window.vibeChatConfirm(@js($confirmConfig)));
                     }
                 }
             };

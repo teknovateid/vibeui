@@ -75,7 +75,7 @@
 
 @pushOnce('head', 'vibe-calendar-scripts')
     @vite(['resources/js/vibe/calendar.js'])
-    <script>
+    <script data-navigate-once="true">
         window.VibeCalendarI18n = @js($i18n);
     </script>
 @endPushOnce
@@ -108,17 +108,13 @@
         isModalOpen: false,
         init() {
             var self = this;
+            var bound = false;
             var bindCal = function () {
-                if (typeof window.vibeCalendar === 'function') {
-                    clearInterval(timer);
-                    if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
-                        var el = self.$el;
-                        if (typeof window.Alpine.destroyTree === 'function') {
-                            try { window.Alpine.destroyTree(el); } catch (e) {}
-                        }
-                        delete el._x_dataStack;
-                        window.Alpine.initTree(el);
-                    }
+                if (bound || typeof window.vibeCalendar !== 'function') return;
+                bound = true;
+                clearInterval(timer);
+                if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                    window.VibeCore.upgradeAlpineComponent(self, window.vibeCalendar(@js($config)));
                 }
             };
             window.addEventListener('vibe-calendar-ready', bindCal, { once: true });

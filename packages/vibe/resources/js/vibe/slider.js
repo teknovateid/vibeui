@@ -1318,8 +1318,17 @@ export function vibeSlider(config = {}) {
     };
 }
 
+function registerVibeSlider() {
+    if (typeof window !== 'undefined' && window.Alpine && typeof window.Alpine.data === 'function') {
+        window.Alpine.data('vibeSlider', vibeSlider);
+    }
+}
+
 if (typeof window !== 'undefined') {
     window.vibeSlider = vibeSlider;
+    registerVibeSlider();
+    document.addEventListener('alpine:init', registerVibeSlider);
+    document.addEventListener('livewire:init', registerVibeSlider);
     window.dispatchEvent(new CustomEvent('vibe-slider-ready'));
 }
 

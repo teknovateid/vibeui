@@ -100,7 +100,7 @@
 
 @pushOnce('head', 'vibe-chat-scripts')
     @vite(['resources/js/vibe/chat.js'])
-    <script>
+    <script data-navigate-once="true">
         window.VibeChatI18n = @js($i18n);
     </script>
 @endPushOnce
@@ -114,21 +114,11 @@
             var self = this;
             var bound = false;
             var bindChat = function () {
-                if (bound) return;
-                if (typeof window.vibeChat === 'function') {
-                    bound = true;
-                    clearInterval(timer);
-                    if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
-                        var el = self.$el;
-                        if (typeof window.Alpine.destroyTree === 'function') {
-                            try { window.Alpine.destroyTree(el); } catch (e) {}
-                        }
-                        delete el._x_dataStack;
-                        el.querySelectorAll('[x-data]').forEach(function (child) {
-                            delete child._x_dataStack;
-                        });
-                        window.Alpine.initTree(el);
-                    }
+                if (bound || typeof window.vibeChat !== 'function') return;
+                bound = true;
+                clearInterval(timer);
+                if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                    window.VibeCore.upgradeAlpineComponent(self, window.vibeChat({ id: @js($chatId), autoScroll: @js((bool) $autoScroll), i18n: @js($i18n) }));
                 }
             };
             window.addEventListener('vibe-chat-ready', bindChat, { once: true });

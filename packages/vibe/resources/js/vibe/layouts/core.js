@@ -49,13 +49,19 @@ const syncActiveLayoutStylesheets = (layoutClass) => {
         if (!styleName || (!BUILTIN_LAYOUT_STYLES.includes(styleName) && !link.getAttribute('href')?.includes('/layouts/'))) {
             return;
         }
-        link.disabled = !isMatchingLayout(styleName);
+        const shouldDisable = !isMatchingLayout(styleName);
+        if (link.disabled !== shouldDisable) {
+            link.disabled = shouldDisable;
+        }
     });
 
     document.querySelectorAll('style[data-vite-dev-id*="/layouts/"]').forEach((styleEl) => {
         const styleName = resolveLayoutStyle(styleEl.getAttribute('data-vite-dev-id'));
         if (!styleName) return;
-        styleEl.disabled = !isMatchingLayout(styleName);
+        const shouldDisable = !isMatchingLayout(styleName);
+        if (styleEl.disabled !== shouldDisable) {
+            styleEl.disabled = shouldDisable;
+        }
     });
 };
 

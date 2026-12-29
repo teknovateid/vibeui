@@ -969,8 +969,6 @@ const initScrollRestoration = () => {
         } else {
             resetPageScrollToTop();
             requestAnimationFrame(resetPageScrollToTop);
-            setTimeout(resetPageScrollToTop, 30);
-            setTimeout(resetPageScrollToTop, 80);
         }
 
         setTimeout(() => {

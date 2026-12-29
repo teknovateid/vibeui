@@ -317,13 +317,8 @@
                 if (bound || typeof window.vibeSlider !== 'function') return;
                 bound = true;
                 clearInterval(timer);
-                if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.\$el) {
-                    var el = self.\$el;
-                    if (typeof window.Alpine.destroyTree === 'function') {
-                        try { window.Alpine.destroyTree(el); } catch (e) {}
-                    }
-                    delete el._x_dataStack;
-                    window.Alpine.initTree(el);
+                if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                    window.VibeCore.upgradeAlpineComponent(self, window.vibeSlider({$sliderConfigJson}));
                 }
             };
             window.addEventListener('vibe-slider-ready', bindSlider, { once: true });

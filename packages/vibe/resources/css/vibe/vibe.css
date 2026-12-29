@@ -258,7 +258,7 @@
 }
 
 .page-enter {
-    animation: vibePageFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: vibePageFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 html:is(.vibe-reduce-motion, .vibe-no-page-motion) .page-enter,

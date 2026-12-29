@@ -600,12 +600,12 @@ document.addEventListener('livewire:navigated', () => {
 
     const mainEl = document.querySelector('main');
     if (mainEl && !window.VibeMotion) {
+        const clearPageEnter = () => mainEl.classList.remove('page-enter');
         mainEl.classList.remove('page-enter');
         void mainEl.offsetWidth;
         mainEl.classList.add('page-enter');
-        mainEl.addEventListener('animationend', () => {
-            mainEl.classList.remove('page-enter');
-        }, { once: true });
+        mainEl.addEventListener('animationend', clearPageEnter, { once: true });
+        mainEl.addEventListener('animationcancel', clearPageEnter, { once: true });
     }
 
     if (typeof window.VibeInitDataTable === 'function') {

@@ -75,17 +75,32 @@
         submitted: false,
         init() {
             var self = this;
+            var bound = false;
             var bindForm = function() {
-                if (typeof window.vibeForm === 'function') {
-                    clearInterval(timer);
-                    if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
-                        var el = self.$el;
-                        if (typeof window.Alpine.destroyTree === 'function') {
-                            try { window.Alpine.destroyTree(el); } catch (e) {}
-                        }
-                        delete el._x_dataStack;
-                        window.Alpine.initTree(el);
-                    }
+                if (bound || typeof window.vibeForm !== 'function') return;
+                bound = true;
+                clearInterval(timer);
+                if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                    window.VibeCore.upgradeAlpineComponent(self, window.vibeForm({
+                        id: '{{ $id }}',
+                        ajax: {{ $ajax ? 'true' : 'false' }},
+                        saveToStorage: {{ ($saveToStorage && $id) ? 'true' : 'false' }},
+                        storageType: '{{ $storageType }}',
+                        expireHours: {{ $expireHours }},
+                        status: {{ $status ? (is_string($status) ? "'" . $status . "'" : 'true') : 'false' }},
+                        delay: {{ $delay !== null ? (int)$delay : 'null' }},
+                        redirectTo: {{ $redirectTo ? "'" . $redirectTo . "'" : 'null' }},
+                        onSuccess: {{ $onSuccess ? "'" . addslashes($onSuccess) . "'" : 'null' }},
+                        onError: {{ $onError ? "'" . addslashes($onError) . "'" : 'null' }},
+                        confirmPassword: {{ $confirmPassword ? 'true' : 'false' }},
+                        confirmPasswordUrl: '{{ $confirmPasswordPostUrl }}',
+                        headers: {{ \Illuminate\Support\Js::from($normalizeMapProp($headers)) }},
+                        params: {{ \Illuminate\Support\Js::from($normalizeMapProp($params)) }},
+                        credentials: {{ \Illuminate\Support\Js::from($credentials) }},
+                        beforeRequest: {{ \Illuminate\Support\Js::from($beforeRequest) }},
+                        request: {{ \Illuminate\Support\Js::from($normalizeMapProp($request)) }},
+                        i18n: {{ \Illuminate\Support\Js::from($i18n) }}
+                    }));
                 }
             };
             window.addEventListener('vibe-form-ready', bindForm, { once: true });

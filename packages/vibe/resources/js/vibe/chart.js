@@ -1060,8 +1060,17 @@ export const VibeChart = {
     }
 };
 
+function registerVibeChart() {
+    if (typeof window !== 'undefined' && window.Alpine && typeof window.Alpine.data === 'function') {
+        window.Alpine.data('vibeChart', vibeChart);
+    }
+}
+
 window.vibeChart = vibeChart;
 window.VibeChart = VibeChart;
+registerVibeChart();
+document.addEventListener('alpine:init', registerVibeChart);
+document.addEventListener('livewire:init', registerVibeChart);
 
 // Dispatch global ready event
 window.dispatchEvent(new CustomEvent('vibe-chart-ready'));
