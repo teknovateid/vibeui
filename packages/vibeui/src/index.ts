@@ -197,6 +197,7 @@ export {
 } from './components/Modal';
 export {
     Sheet,
+    SheetGroup,
     SheetHeader,
     SheetTitle,
     SheetDescription,
@@ -209,7 +210,15 @@ export {
     closeSheet,
     toggleSheet,
     closeAllSheets,
+    closeSheetGroup,
+    closeTopSheet,
+    getSheetGroupStack,
+    getSheetGroupCount,
+    getSheetGroupTop,
     type SheetProps,
+    type SheetGroupProps,
+    type SheetGroupCloseMode,
+    type SheetGroupUnderlayClick,
     type SheetHandleProps,
     type SheetResizeHandleProps,
     type SheetPosition,

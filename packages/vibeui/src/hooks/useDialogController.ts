@@ -45,6 +45,7 @@ function hasOpenAutoPopover(dialog: HTMLDialogElement | null): boolean {
 export interface UseDialogControllerOptions {
     open: boolean;
     onOpenChange?: (open: boolean) => void;
+    onDismiss?: (reason: 'backdrop' | 'escape', point?: { clientX: number; clientY: number }) => boolean | void;
     dismissible?: boolean;
     escapeDismissible?: boolean;
     autoFocusFirstField?: boolean;
@@ -62,6 +63,7 @@ export interface UseDialogControllerOptions {
 export function useDialogController({
     open,
     onOpenChange,
+    onDismiss,
     dismissible = true,
     escapeDismissible,
     autoFocusFirstField = false,
@@ -104,6 +106,8 @@ export function useDialogController({
     onExitRef.current = onExit;
     const onPopRef = React.useRef(onPop);
     onPopRef.current = onPop;
+    const onDismissRef = React.useRef(onDismiss);
+    onDismissRef.current = onDismiss;
 
     const triggerPop = React.useCallback(() => {
         clearFeedbackTimers();
@@ -226,6 +230,7 @@ export function useDialogController({
                 event.preventDefault();
                 event.stopPropagation();
                 if (canEscapeDismiss) {
+                    if (onDismissRef.current?.('escape') === true) return;
                     requestClose();
                 } else {
                     triggerPop();
@@ -283,6 +288,7 @@ export function useDialogController({
             event.preventDefault();
             event.stopPropagation();
             if (canEscapeDismiss) {
+                if (onDismissRef.current?.('escape') === true) return;
                 requestClose();
             } else {
                 triggerPop();
@@ -340,6 +346,7 @@ export function useDialogController({
 
             if (!startedAndEndedOnBackdrop) return;
             if (dismissible) {
+                if (onDismissRef.current?.('backdrop', { clientX: event.clientX, clientY: event.clientY }) === true) return;
                 requestClose();
             } else {
                 triggerPop();
@@ -355,6 +362,7 @@ export function useDialogController({
             if (!dialog || !dialog.open || dialog.classList.contains('is-closing')) return;
             if (!isPointerOutsideDialog(event, dialog)) return;
             if (dismissible) {
+                if (onDismissRef.current?.('backdrop', { clientX: event.clientX, clientY: event.clientY }) === true) return;
                 requestClose();
             } else {
                 triggerPop();

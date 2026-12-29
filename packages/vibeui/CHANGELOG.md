@@ -2,6 +2,12 @@
 
 All notable changes to **Vibe UI React** (`vibeui`) will be documented in this file.
 
+## [0.20.3] - 2026-12-29
+
+### 🚀 Features
+- feat(sheet): implement sheet group component with close modes and stacking behavior (a35439d4)
+
+
 ## [0.20.2] - 2026-12-29
 
 ### 🧰 Maintenance & Documentation

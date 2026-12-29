@@ -3,6 +3,10 @@ export declare function supportsTopLayerExit(): boolean;
 export interface UseDialogControllerOptions {
     open: boolean;
     onOpenChange?: (open: boolean) => void;
+    onDismiss?: (reason: 'backdrop' | 'escape', point?: {
+        clientX: number;
+        clientY: number;
+    }) => boolean | void;
     dismissible?: boolean;
     escapeDismissible?: boolean;
     autoFocusFirstField?: boolean;
@@ -16,7 +20,7 @@ export interface UseDialogControllerOptions {
  * Uses closedby="any"|"closerequest"|"none" where supported, bounding-rect light-dismiss guard,
  * returnValue reset before showModal(), autofocus recovery, and transition exit fallback.
  */
-export declare function useDialogController({ open, onOpenChange, dismissible, escapeDismissible, autoFocusFirstField, shouldUseManagedMotion, onEnter, onExit, onPop, }: UseDialogControllerOptions): {
+export declare function useDialogController({ open, onOpenChange, onDismiss, dismissible, escapeDismissible, autoFocusFirstField, shouldUseManagedMotion, onEnter, onExit, onPop, }: UseDialogControllerOptions): {
     dialogRef: React.RefObject<HTMLDialogElement | null>;
     popping: boolean;
     shaking: boolean;

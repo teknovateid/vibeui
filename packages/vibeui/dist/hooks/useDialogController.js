@@ -38,7 +38,7 @@ function hasOpenAutoPopover(dialog) {
 * Uses closedby="any"|"closerequest"|"none" where supported, bounding-rect light-dismiss guard,
 * returnValue reset before showModal(), autofocus recovery, and transition exit fallback.
 */
-function useDialogController({ open, onOpenChange, dismissible = true, escapeDismissible, autoFocusFirstField = false, shouldUseManagedMotion = false, onEnter, onExit, onPop }) {
+function useDialogController({ open, onOpenChange, onDismiss, dismissible = true, escapeDismissible, autoFocusFirstField = false, shouldUseManagedMotion = false, onEnter, onExit, onPop }) {
 	const canEscapeDismiss = escapeDismissible ?? dismissible;
 	const dialogRef = React$1.useRef(null);
 	const pointerDownOnBackdrop = React$1.useRef(false);
@@ -70,6 +70,8 @@ function useDialogController({ open, onOpenChange, dismissible = true, escapeDis
 	onExitRef.current = onExit;
 	const onPopRef = React$1.useRef(onPop);
 	onPopRef.current = onPop;
+	const onDismissRef = React$1.useRef(onDismiss);
+	onDismissRef.current = onDismiss;
 	const triggerPop = React$1.useCallback(() => {
 		clearFeedbackTimers();
 		setEntranceSettled(true);
@@ -157,8 +159,10 @@ function useDialogController({ open, onOpenChange, dismissible = true, escapeDis
 				if (hasOpenAutoPopover(dialog)) return;
 				event.preventDefault();
 				event.stopPropagation();
-				if (canEscapeDismiss) requestClose();
-				else triggerPop();
+				if (canEscapeDismiss) {
+					if (onDismissRef.current?.("escape") === true) return;
+					requestClose();
+				} else triggerPop();
 			}
 		};
 		dialog.addEventListener("keydown", onKeyDown);
@@ -221,8 +225,10 @@ function useDialogController({ open, onOpenChange, dismissible = true, escapeDis
 		}
 		event.preventDefault();
 		event.stopPropagation();
-		if (canEscapeDismiss) requestClose();
-		else triggerPop();
+		if (canEscapeDismiss) {
+			if (onDismissRef.current?.("escape") === true) return;
+			requestClose();
+		} else triggerPop();
 	}, [
 		canEscapeDismiss,
 		requestClose,
@@ -272,8 +278,13 @@ function useDialogController({ open, onOpenChange, dismissible = true, escapeDis
 				pointerDownInsideRef.current = false;
 				clearInsideReleaseListener();
 				if (!startedAndEndedOnBackdrop) return;
-				if (dismissible) requestClose();
-				else triggerPop();
+				if (dismissible) {
+					if (onDismissRef.current?.("backdrop", {
+						clientX: event.clientX,
+						clientY: event.clientY
+					}) === true) return;
+					requestClose();
+				} else triggerPop();
 			}, [
 				clearInsideReleaseListener,
 				dismissible,
@@ -285,8 +296,13 @@ function useDialogController({ open, onOpenChange, dismissible = true, escapeDis
 				const dialog = dialogRef.current;
 				if (!dialog || !dialog.open || dialog.classList.contains("is-closing")) return;
 				if (!isPointerOutsideDialog(event, dialog)) return;
-				if (dismissible) requestClose();
-				else triggerPop();
+				if (dismissible) {
+					if (onDismissRef.current?.("backdrop", {
+						clientX: event.clientX,
+						clientY: event.clientY
+					}) === true) return;
+					requestClose();
+				} else triggerPop();
 			}, [
 				dismissible,
 				requestClose,

@@ -29,9 +29,339 @@ export type SheetAnimation =
     | 'false'
     | boolean;
 
+export type SheetGroupCloseMode = 'one' | 'all';
+export type SheetGroupUnderlayClick = 'dismiss' | 'focus';
+
 const OPEN_SHEET_EVENT = 'vibe:sheet:open';
 const CLOSE_SHEET_EVENT = 'vibe:sheet:close';
 const TOGGLE_SHEET_EVENT = 'vibe:sheet:toggle';
+const CLOSE_SHEET_GROUP_EVENT = 'close-sheet-group';
+const SHEET_GROUP_CHANGE_EVENT = 'sheet-group-change';
+
+interface SheetGroupConfig {
+    id: string;
+    closeMode: SheetGroupCloseMode;
+    escapeMode: SheetGroupCloseMode;
+    stackedEffect: boolean;
+    singleBackdrop: boolean;
+    underlayClick: SheetGroupUnderlayClick;
+    offset: number;
+    maxVisibleDepth: number;
+    baseZIndex: number;
+    zStep: number;
+}
+
+interface SheetGroupEntry {
+    id: string;
+    isOpen: () => boolean;
+    isDismissible: () => boolean;
+    close: () => void;
+    triggerPop: () => void;
+    getElement: () => HTMLElement | null;
+    reopenOnTop?: () => void;
+}
+
+interface SheetGroupRecord {
+    id: string;
+    config: SheetGroupConfig;
+    entries: Map<string, SheetGroupEntry>;
+    stack: string[];
+    _lastSig: string;
+    _dismissClickLock: boolean;
+    _dismissEscapeLock: boolean;
+}
+
+const DEFAULT_SHEET_GROUP_CONFIG: Omit<SheetGroupConfig, 'id'> = {
+    closeMode: 'one',
+    escapeMode: 'one',
+    stackedEffect: true,
+    singleBackdrop: true,
+    underlayClick: 'dismiss',
+    offset: 16,
+    maxVisibleDepth: 3,
+    baseZIndex: 60,
+    zStep: 10,
+};
+
+const reactSheetGroups = new Map<string, SheetGroupRecord>();
+const SheetGroupContext = React.createContext<SheetGroupConfig | null>(null);
+
+function lockReactGroupDismiss(group: SheetGroupRecord | null | undefined, channel: 'click' | 'escape'): void {
+    if (!group) return;
+    const key = channel === 'escape' ? '_dismissEscapeLock' : '_dismissClickLock';
+    group[key] = true;
+    window.setTimeout(() => {
+        group[key] = false;
+    }, 0);
+}
+
+function isReactGroupDismissLocked(group: SheetGroupRecord | null | undefined, channel: 'click' | 'escape'): boolean {
+    if (!group) return false;
+    return Boolean(channel === 'escape' ? group._dismissEscapeLock : group._dismissClickLock);
+}
+
+function ensureReactSheetGroup(groupId: string, configPatch?: Partial<SheetGroupConfig>): SheetGroupRecord {
+    let group = reactSheetGroups.get(groupId);
+    if (!group) {
+        group = {
+            id: groupId,
+            config: { id: groupId, ...DEFAULT_SHEET_GROUP_CONFIG },
+            entries: new Map(),
+            stack: [],
+            _lastSig: '',
+            _dismissClickLock: false,
+            _dismissEscapeLock: false,
+        };
+        reactSheetGroups.set(groupId, group);
+    }
+    if (configPatch) {
+        const nextCloseMode: SheetGroupCloseMode = configPatch.closeMode === 'all' ? 'all' : 'one';
+        const nextEscapeMode: SheetGroupCloseMode =
+            configPatch.escapeMode === 'all' || configPatch.escapeMode === 'one'
+                ? configPatch.escapeMode
+                : nextCloseMode;
+        group.config = {
+            ...group.config,
+            ...configPatch,
+            id: groupId,
+            closeMode: nextCloseMode,
+            escapeMode: nextEscapeMode,
+            maxVisibleDepth: Math.max(1, Number(configPatch.maxVisibleDepth ?? group.config.maxVisibleDepth) || 3),
+            baseZIndex: Number(configPatch.baseZIndex ?? group.config.baseZIndex) || 60,
+            zStep: Math.max(1, Number(configPatch.zStep ?? group.config.zStep) || 10),
+            offset: Number.isFinite(Number(configPatch.offset)) ? Number(configPatch.offset) : group.config.offset,
+            underlayClick: configPatch.underlayClick === 'focus' ? 'focus' : 'dismiss',
+        };
+        syncReactGroupVisuals(group);
+    }
+    return group;
+}
+
+function resetReactSheetGroupStyles(el: HTMLElement | null): void {
+    if (!el) return;
+    el.classList.remove('vibe-sheet-underlay', 'vibe-sheet-backdrop-ghost', 'vibe-sheet-backdrop-passthrough');
+    el.style.zIndex = '';
+    el.style.removeProperty('--vibe-sheet-depth');
+    el.style.removeProperty('--vibe-sheet-offset');
+}
+
+function syncReactGroupVisuals(group: SheetGroupRecord): void {
+    group.stack = group.stack.filter((id) => {
+        const entry = group.entries.get(id);
+        return Boolean(entry && entry.isOpen());
+    });
+
+    const activeIds = new Set(group.stack);
+    for (const [id, entry] of group.entries.entries()) {
+        if (!activeIds.has(id)) {
+            resetReactSheetGroupStyles(entry.getElement());
+        }
+    }
+
+    const total = group.stack.length;
+    group.stack.forEach((id, index) => {
+        const entry = group.entries.get(id);
+        const el = entry?.getElement() ?? null;
+        if (!el) return;
+        const depth = total - 1 - index;
+        const clampedDepth = Math.min(depth, Math.max(1, group.config.maxVisibleDepth));
+        const z = group.config.baseZIndex + index * group.config.zStep;
+        el.style.zIndex = String(z);
+
+        const isGhost = Boolean(group.config.singleBackdrop && index > 0);
+        el.classList.toggle('vibe-sheet-backdrop-ghost', isGhost);
+
+        const isUnderlay = Boolean(group.config.stackedEffect && depth > 0);
+        el.classList.toggle('vibe-sheet-underlay', isUnderlay);
+        if (isUnderlay) {
+            el.style.setProperty('--vibe-sheet-depth', String(clampedDepth));
+            el.style.setProperty('--vibe-sheet-offset', `${group.config.offset}px`);
+        } else {
+            el.style.removeProperty('--vibe-sheet-depth');
+            el.style.removeProperty('--vibe-sheet-offset');
+        }
+    });
+
+    const sig = group.stack.join('|');
+    if (sig !== group._lastSig) {
+        group._lastSig = sig;
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(
+                new CustomEvent(SHEET_GROUP_CHANGE_EVENT, {
+                    detail: {
+                        id: group.id,
+                        stack: [...group.stack],
+                        count: total,
+                        topId: total > 0 ? group.stack[total - 1] : null,
+                    },
+                }),
+            );
+        }
+    }
+}
+
+function promoteReactSheetInGroup(groupId: string, sheetId: string, reorderTopLayer = false): void {
+    const group = ensureReactSheetGroup(groupId);
+    if (!group.entries.has(sheetId)) return;
+    group.stack = group.stack.filter((id) => id !== sheetId);
+    group.stack.push(sheetId);
+    if (reorderTopLayer) {
+        group.entries.get(sheetId)?.reopenOnTop?.();
+    }
+    syncReactGroupVisuals(group);
+}
+
+function removeReactSheetFromGroup(groupId: string, sheetId: string): void {
+    const group = reactSheetGroups.get(groupId);
+    if (!group) return;
+    group.stack = group.stack.filter((id) => id !== sheetId);
+    resetReactSheetGroupStyles(group.entries.get(sheetId)?.getElement() ?? null);
+    syncReactGroupVisuals(group);
+}
+
+function isTopInReactGroup(groupId: string | null, sheetId: string): boolean {
+    if (!groupId) return true;
+    const group = reactSheetGroups.get(groupId);
+    if (!group || group.stack.length === 0) return true;
+    return group.stack[group.stack.length - 1] === sheetId;
+}
+
+function findUnderlayEntryByPoint(
+    group: SheetGroupRecord,
+    excludeId: string,
+    point?: { clientX: number; clientY: number },
+): SheetGroupEntry | null {
+    if (!point) return null;
+    for (let i = group.stack.length - 1; i >= 0; i--) {
+        const id = group.stack[i];
+        if (id === excludeId) continue;
+        const entry = group.entries.get(id);
+        const el = entry?.getElement();
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            point.clientX >= rect.left &&
+            point.clientX <= rect.right &&
+            point.clientY >= rect.top &&
+            point.clientY <= rect.bottom
+        ) {
+            return entry ?? null;
+        }
+    }
+    return null;
+}
+
+export function closeSheetGroup(groupId: string): void {
+    const group = reactSheetGroups.get(groupId);
+    if (!group) return;
+    const order = [...group.stack].reverse();
+    for (const id of order) {
+        const entry = group.entries.get(id);
+        if (!entry || !entry.isOpen()) continue;
+        if (!entry.isDismissible()) {
+            entry.triggerPop();
+            break;
+        }
+        entry.close();
+    }
+}
+
+export function closeTopSheet(groupId: string): void {
+    const group = reactSheetGroups.get(groupId);
+    if (!group || group.stack.length === 0) return;
+    const topId = group.stack[group.stack.length - 1];
+    group.entries.get(topId)?.close();
+}
+
+export function getSheetGroupStack(groupId: string): string[] {
+    const group = reactSheetGroups.get(groupId);
+    return group ? [...group.stack] : [];
+}
+
+export function getSheetGroupCount(groupId: string): number {
+    return reactSheetGroups.get(groupId)?.stack.length ?? 0;
+}
+
+export function getSheetGroupTop(groupId: string): string | null {
+    const group = reactSheetGroups.get(groupId);
+    if (!group || group.stack.length === 0) return null;
+    return group.stack[group.stack.length - 1];
+}
+
+export interface SheetGroupProps {
+    id?: string;
+    closeMode?: SheetGroupCloseMode;
+    escapeMode?: SheetGroupCloseMode;
+    stackedEffect?: boolean;
+    singleBackdrop?: boolean;
+    underlayClick?: SheetGroupUnderlayClick;
+    offset?: number;
+    maxVisibleDepth?: number;
+    baseZIndex?: number;
+    zStep?: number;
+    children?: React.ReactNode;
+}
+
+/** Coordinates stacked `<Sheet>` overlays with dynamic z-index/top-layer order, single backdrop, depth offset, and `one`/`all` dismissal. */
+export function SheetGroup({
+    id,
+    closeMode = 'one',
+    escapeMode,
+    stackedEffect = true,
+    singleBackdrop = true,
+    underlayClick = 'dismiss',
+    offset = 16,
+    maxVisibleDepth = 3,
+    baseZIndex = 60,
+    zStep = 10,
+    children,
+}: SheetGroupProps) {
+    const reactId = React.useId();
+    const groupId = id ?? `vibe-sheet-group-${reactId}`;
+    const resolvedEscapeMode: SheetGroupCloseMode = escapeMode ?? closeMode;
+
+    const config = React.useMemo<SheetGroupConfig>(
+        () => ({
+            id: groupId,
+            closeMode,
+            escapeMode: resolvedEscapeMode,
+            stackedEffect,
+            singleBackdrop,
+            underlayClick,
+            offset,
+            maxVisibleDepth,
+            baseZIndex,
+            zStep,
+        }),
+        [baseZIndex, closeMode, groupId, maxVisibleDepth, offset, resolvedEscapeMode, singleBackdrop, stackedEffect, underlayClick, zStep],
+    );
+
+    React.useLayoutEffect(() => {
+        ensureReactSheetGroup(groupId, config);
+    }, [config, groupId]);
+
+    React.useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const onCloseGroup = (e: Event) => {
+            if (extractSheetEventTarget((e as CustomEvent).detail) === groupId) {
+                closeSheetGroup(groupId);
+            }
+        };
+        window.addEventListener(CLOSE_SHEET_GROUP_EVENT, onCloseGroup);
+        return () => {
+            window.removeEventListener(CLOSE_SHEET_GROUP_EVENT, onCloseGroup);
+            const group = reactSheetGroups.get(groupId);
+            if (group && group.entries.size === 0) {
+                reactSheetGroups.delete(groupId);
+            }
+        };
+    }, [groupId]);
+
+    return <SheetGroupContext.Provider value={config}>{children}</SheetGroupContext.Provider>;
+}
+SheetGroup.displayName = 'SheetGroup';
 
 function extractSheetEventTarget(detail: unknown): string | undefined {
     if (typeof detail === 'string') return detail;
@@ -88,6 +418,7 @@ interface SheetContextValue {
 const SheetContext = React.createContext<SheetContextValue | null>(null);
 
 export interface SheetProps extends Omit<React.DialogHTMLAttributes<HTMLDialogElement>, 'title'> {
+    group?: string;
     open?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (open: boolean) => void;
@@ -275,6 +606,7 @@ function hasSheetHandleChild(children: React.ReactNode, depth = 0): boolean {
 export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     {
         id,
+        group: groupProp,
         open: controlledOpen,
         defaultOpen,
         onOpenChange,
@@ -311,6 +643,8 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
 ) {
     const reactId = React.useId();
     const sheetId = id ?? `vibe-sheet-${reactId}`;
+    const groupCtx = React.useContext(SheetGroupContext);
+    const resolvedGroupId = groupProp ?? groupCtx?.id ?? null;
     const titleId = `${sheetId}-title`;
     const descId = `${sheetId}-description`;
     const isHorizontal = position === 'left' || position === 'right';
@@ -507,9 +841,55 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     const isManagedMotion = shouldWaapiEntry || !normalizedAnimation;
     const useCssEntryFallback = Boolean(normalizedAnimation && (!shouldWaapiEntry || normalizedAnimation === 'pulse'));
 
+    const resolvedDismissibleRef = React.useRef(resolvedDismissible);
+    resolvedDismissibleRef.current = resolvedDismissible;
+
+    const triggerGroupPopRef = React.useRef<() => void>(() => {});
+    const setOpenRef = React.useRef(setOpen);
+    setOpenRef.current = setOpen;
+
+    const handleGroupDismiss = React.useCallback(
+        (reason: 'backdrop' | 'escape', point?: { clientX: number; clientY: number }): boolean => {
+            if (!resolvedGroupId) return false;
+            const group = reactSheetGroups.get(resolvedGroupId);
+            if (!group) return false;
+            const channel = reason === 'escape' ? 'escape' : 'click';
+            if (isReactGroupDismissLocked(group, channel)) return true;
+            if (!isTopInReactGroup(resolvedGroupId, sheetId)) return true;
+
+            if (reason === 'backdrop' && group.config.underlayClick === 'focus') {
+                const hit = findUnderlayEntryByPoint(group, sheetId, point);
+                if (hit) {
+                    lockReactGroupDismiss(group, 'click');
+                    promoteReactSheetInGroup(resolvedGroupId, hit.id, true);
+                    return true;
+                }
+            }
+
+            const mode = reason === 'escape' ? group.config.escapeMode : group.config.closeMode;
+            lockReactGroupDismiss(group, channel);
+            if (mode === 'all') {
+                closeSheetGroup(resolvedGroupId);
+                return true;
+            }
+            setOpenRef.current(false);
+            return true;
+        },
+        [resolvedGroupId, sheetId],
+    );
+
     const { dialogRef, popping, entranceSettled, requestClose, dialogEventProps } = useDialogController({
         open: isFixed ? effectiveOpen : false,
-        onOpenChange: setOpen,
+        onOpenChange: (next) => {
+            if (!next && resolvedGroupId) {
+                const group = reactSheetGroups.get(resolvedGroupId);
+                if (group && effectiveOpenRef.current) {
+                    lockReactGroupDismiss(group, 'click');
+                }
+            }
+            setOpen(next);
+        },
+        onDismiss: resolvedGroupId ? handleGroupDismiss : undefined,
         dismissible: resolvedDismissible,
         shouldUseManagedMotion: isManagedMotion,
         onEnter: (dialog, markSettled) => {
@@ -604,6 +984,64 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
     const previousFocusRef = React.useRef<HTMLElement | null>(null);
     const [absMounted, setAbsMounted] = React.useState(isAbsolute && effectiveOpen);
 
+    triggerGroupPopRef.current = () => {
+        const el = (isAbsolute ? absRef.current : dialogRef.current) as HTMLElement | null;
+        if (!el) return;
+        el.classList.remove('animate-vibe-dismiss-pop');
+        void el.offsetWidth;
+        el.classList.add('animate-vibe-dismiss-pop');
+        if (canAnimateElement(normalizedAnimation)) {
+            const popAxis = position === 'top' || position === 'bottom'
+                ? { y: [0, position === 'top' ? 6 : -6, 0] }
+                : { x: [0, position === 'left' ? 6 : -6, 0] };
+            playManagedMotion(el, popAxis, { duration: 0.28, ease: 'outExpo', keepManagedClass: true });
+        }
+        window.setTimeout(() => el.classList.remove('animate-vibe-dismiss-pop'), 450);
+    };
+
+    React.useLayoutEffect(() => {
+        if (!resolvedGroupId || !isOverlay) return;
+        const group = ensureReactSheetGroup(resolvedGroupId);
+        const entry: SheetGroupEntry = {
+            id: sheetId,
+            isOpen: () => effectiveOpenRef.current,
+            isDismissible: () => resolvedDismissibleRef.current,
+            close: () => setOpenRef.current(false),
+            triggerPop: () => triggerGroupPopRef.current(),
+            getElement: () => (isAbsolute ? absRef.current : dialogRef.current),
+            reopenOnTop: isFixed
+                ? () => {
+                      const dlg = dialogRef.current;
+                      if (dlg && dlg.open && typeof dlg.close === 'function' && typeof dlg.showModal === 'function') {
+                          dlg.close();
+                          dlg.showModal();
+                      }
+                  }
+                : undefined,
+        };
+        group.entries.set(sheetId, entry);
+        return () => {
+            const current = reactSheetGroups.get(resolvedGroupId);
+            if (!current) return;
+            current.entries.delete(sheetId);
+            current.stack = current.stack.filter((sid) => sid !== sheetId);
+            resetReactSheetGroupStyles(entry.getElement());
+            syncReactGroupVisuals(current);
+            if (current.entries.size === 0 && current.stack.length === 0) {
+                reactSheetGroups.delete(resolvedGroupId);
+            }
+        };
+    }, [dialogRef, isAbsolute, isFixed, isOverlay, resolvedGroupId, sheetId]);
+
+    React.useLayoutEffect(() => {
+        if (!resolvedGroupId || !isOverlay) return;
+        if (effectiveOpen) {
+            promoteReactSheetInGroup(resolvedGroupId, sheetId);
+        } else {
+            removeReactSheetFromGroup(resolvedGroupId, sheetId);
+        }
+    }, [effectiveOpen, isOverlay, resolvedGroupId, sheetId]);
+
     React.useLayoutEffect(() => {
         if (!isAbsolute) return;
         if (effectiveOpen) {
@@ -685,6 +1123,10 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         }
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && resolvedDismissible) {
+                if (resolvedGroupId && handleGroupDismiss('escape')) {
+                    e.preventDefault();
+                    return;
+                }
                 e.preventDefault();
                 setOpen(false);
             }
@@ -692,6 +1134,9 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
         const onPointerDown = (e: MouseEvent) => {
             if (!resolvedDismissible || !absRef.current) return;
             if (!absRef.current.contains(e.target as Node)) {
+                if (resolvedGroupId && handleGroupDismiss('backdrop', { clientX: e.clientX, clientY: e.clientY })) {
+                    return;
+                }
                 setOpen(false);
             }
         };
@@ -705,7 +1150,7 @@ export const Sheet = React.forwardRef<HTMLElement, SheetProps>(function Sheet(
             }
             previousFocusRef.current = null;
         };
-    }, [effectiveOpen, isAbsolute, setOpen, resolvedDismissible]);
+    }, [effectiveOpen, handleGroupDismiss, isAbsolute, resolvedDismissible, resolvedGroupId, setOpen]);
 
     React.useEffect(() => {
         if (!effectiveOpen || !isOverlay) return;
