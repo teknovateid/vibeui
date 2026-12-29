@@ -1774,9 +1774,107 @@ export function ProgrammaticSheet() {
 }
 TSX,
                     ],
+                    [
+                        'id' => 'sheet-group-one',
+                        'titleKey' => 'components.sheet.sections.group_one.title',
+                        'descKey' => 'components.sheet.sections.group_one.desc',
+                        'demo' => 'sheet-group-one',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button, Sheet, SheetGroup, closeSheetGroup, closeTopSheet } from '@teknovate/vibeui';
+
+export function StackedSheetsOne() {
+  const [order, setOrder] = useState(false);
+  const [customer, setCustomer] = useState(false);
+  const [address, setAddress] = useState(false);
+
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOrder(true)}>Open Order Stack</Button>
+      <Button variant="secondary" onClick={() => { setOrder(true); setCustomer(true); setAddress(true); }}>
+        Open All 3 Sheets
+      </Button>
+      <SheetGroup id="order-group" closeMode="one">
+        <Sheet open={order} onOpenChange={setOrder} size="lg" title="Order #1024">
+          <Button variant="secondary" onClick={() => setCustomer(true)}>View Customer</Button>
+        </Sheet>
+        <Sheet open={customer} onOpenChange={setCustomer} size="md" title="Customer Details">
+          <Button variant="secondary" onClick={() => setAddress(true)}>View Address</Button>
+        </Sheet>
+        <Sheet
+          open={address}
+          onOpenChange={setAddress}
+          size="sm"
+          title="Shipping Address"
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => closeTopSheet('order-group')}>Close Top</Button>
+              <Button variant="primary" onClick={() => closeSheetGroup('order-group')}>Close All</Button>
+            </>
+          }
+        />
+      </SheetGroup>
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'sheet-group-all',
+                        'titleKey' => 'components.sheet.sections.group_all.title',
+                        'descKey' => 'components.sheet.sections.group_all.desc',
+                        'demo' => 'sheet-group-all',
+                        'code' => <<<'TSX'
+import { useState } from 'react';
+import { Button, Sheet, SheetGroup } from '@teknovate/vibeui';
+
+export function StackedSheetsAll() {
+  const [filter, setFilter] = useState(false);
+  const [date, setDate] = useState(false);
+  const [sort, setSort] = useState(false);
+
+  return (
+    <>
+      <Button variant="primary" onClick={() => setFilter(true)}>Open Filter Stack</Button>
+      <Button variant="secondary" onClick={() => { setFilter(true); setDate(true); setSort(true); }}>
+        Open All 3 Sheets
+      </Button>
+      <SheetGroup id="filter-group" closeMode="all" escapeMode="one">
+        <Sheet open={filter} onOpenChange={setFilter} size="lg" title="Filters" />
+        <Sheet open={date} onOpenChange={setDate} size="md" title="Date Range" />
+        <Sheet open={sort} onOpenChange={setSort} size="sm" title="Sort Order" />
+      </SheetGroup>
+    </>
+  );
+}
+TSX,
+                    ],
+                    [
+                        'id' => 'sheet-group-sizing',
+                        'titleKey' => 'components.sheet.sections.group_sizing.title',
+                        'descKey' => 'components.sheet.sections.group_sizing.desc',
+                        'demo' => 'sheet-group-one',
+                        'code' => <<<'TSX'
+import { Sheet, SheetGroup } from '@teknovate/vibeui';
+
+export function SizedSheetStack({ s1, s2, s3, setS1, setS2, setS3 }) {
+  return (
+    <SheetGroup id="sized-stack" closeMode="one" offset={24} maxVisibleDepth={3}>
+      {/* Layer 1 (widest / back): 500px */}
+      <Sheet open={s1} onOpenChange={setS1} size="lg" title="Order" />
+      {/* Layer 2 (middle): custom 420px */}
+      <Sheet open={s2} onOpenChange={setS2} size={420} title="Customer" />
+      {/* Layer 3 (front): 300px */}
+      <Sheet open={s3} onOpenChange={setS3} size="sm" title="Address" />
+    </SheetGroup>
+  );
+}
+TSX,
+                    ],
                 ],
                 'props' => [
                     ['id', 'string', 'React.useId()', 'components.sheet.props.id'],
+                    ['group', 'string', '—', 'components.sheet.props.group'],
                     ['open', 'boolean', '—', 'components.sheet.props.open'],
                     ['defaultOpen', 'boolean', 'true', 'components.sheet.props.defaultOpen'],
                     ['onOpenChange', '(open: boolean) => void', '—', 'components.sheet.props.onOpenChange'],
@@ -1809,11 +1907,30 @@ TSX,
                 ],
                 'propGroups' => [
                     [
+                        'id' => 'sheet-group-props',
+                        'titleKey' => 'components.sheet.propGroups.groupProps.title',
+                        'descKey' => 'components.sheet.propGroups.groupProps.desc',
+                        'headersKey' => 'components.sheet.propGroups.groupProps.headers',
+                        'items' => [
+                            ['id', 'string', 'React.useId()', 'components.sheet.propGroups.groupProps.items.id'],
+                            ['closeMode', "'one' | 'all'", "'one'", 'components.sheet.propGroups.groupProps.items.closeMode'],
+                            ['escapeMode', "'one' | 'all'", 'closeMode', 'components.sheet.propGroups.groupProps.items.escapeMode'],
+                            ['stackedEffect', 'boolean', 'true', 'components.sheet.propGroups.groupProps.items.stackedEffect'],
+                            ['singleBackdrop', 'boolean', 'true', 'components.sheet.propGroups.groupProps.items.singleBackdrop'],
+                            ['underlayClick', "'dismiss' | 'focus'", "'dismiss'", 'components.sheet.propGroups.groupProps.items.underlayClick'],
+                            ['offset', 'number', '16', 'components.sheet.propGroups.groupProps.items.offset'],
+                            ['maxVisibleDepth', 'number', '3', 'components.sheet.propGroups.groupProps.items.maxVisibleDepth'],
+                            ['baseZIndex', 'number', '60', 'components.sheet.propGroups.groupProps.items.baseZIndex'],
+                            ['zStep', 'number', '10', 'components.sheet.propGroups.groupProps.items.zStep'],
+                        ],
+                    ],
+                    [
                         'id' => 'sheet-subcomponents',
                         'titleKey' => 'components.sheet.propGroups.subcomponents.title',
                         'descKey' => 'components.sheet.propGroups.subcomponents.desc',
                         'headersKey' => 'components.sheet.propGroups.subcomponents.headers',
                         'items' => [
+                            ['SheetGroup', 'SheetGroupProps', 'components.sheet.propGroups.subcomponents.items.SheetGroup'],
                             ['SheetHeader', 'HTMLAttributes<HTMLDivElement>', 'components.sheet.propGroups.subcomponents.items.SheetHeader'],
                             ['SheetTitle', 'HTMLAttributes<HTMLHeadingElement>', 'components.sheet.propGroups.subcomponents.items.SheetTitle'],
                             ['SheetDescription', 'HTMLAttributes<HTMLParagraphElement>', 'components.sheet.propGroups.subcomponents.items.SheetDescription'],
@@ -1834,6 +1951,11 @@ TSX,
                             ['closeSheet', '(id?: string) => void', 'components.sheet.propGroups.helpers.items.closeSheet'],
                             ['toggleSheet', '(id: string) => void', 'components.sheet.propGroups.helpers.items.toggleSheet'],
                             ['closeAllSheets', '() => void', 'components.sheet.propGroups.helpers.items.closeAllSheets'],
+                            ['closeSheetGroup', '(groupId: string) => void', 'components.sheet.propGroups.helpers.items.closeSheetGroup'],
+                            ['closeTopSheet', '(groupId: string) => void', 'components.sheet.propGroups.helpers.items.closeTopSheet'],
+                            ['getSheetGroupStack', '(groupId: string) => string[]', 'components.sheet.propGroups.helpers.items.getSheetGroupStack'],
+                            ['getSheetGroupCount', '(groupId: string) => number', 'components.sheet.propGroups.helpers.items.getSheetGroupCount'],
+                            ['getSheetGroupTop', '(groupId: string) => string | null', 'components.sheet.propGroups.helpers.items.getSheetGroupTop'],
                         ],
                     ],
                 ],

@@ -95,5 +95,6 @@
 
     @include('docs.sheet.partials.basics')
     @include('docs.sheet.partials.advanced')
+    @include('docs.sheet.partials.group')
     @include('docs.sheet.partials.api-reference')
 </x-docs.ui.page>

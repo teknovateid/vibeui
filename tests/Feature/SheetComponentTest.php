@@ -759,3 +759,127 @@ JS;
     }
 });
 
+test('persisted overlay sheet defers open restore so entry animation runs on refresh, and persisted modal waits for VibeModalCore', function () {
+    $sheetHtml = Blade::render(
+        '<vibe:sheet id="persist-anim-sheet" layout="fixed" :persist="true">Body</vibe:sheet>'
+    );
+    expect($sheetHtml)
+        ->toContain('isOverlayCollapsible')
+        ->toContain('if (!isOverlayCollapsible || state === \'collapsed\')');
+
+    $modalHtml = Blade::render(
+        '<vibe:modal id="persist-anim-modal" :persist="true">Body</vibe:modal>'
+    );
+    expect($modalHtml)
+        ->toContain("window.addEventListener('vibe-modal-ready', run, { once: true })")
+        ->toContain('requestAnimationFrame(openPersisted)');
+
+    $nvmNode = glob('/home/fahril/.nvm/versions/node/*/bin/node');
+    $nodeBin = $nvmNode ? end($nvmNode) : trim((string) shell_exec('command -v node 2>/dev/null'));
+    if ($nodeBin === '') {
+        $this->markTestSkipped('Node binary is not available for JS execution verification.');
+    }
+
+    $sheetPath = realpath(resource_path('js/vibe/sheet.js'));
+    expect($sheetPath)->not->toBeFalse();
+
+    $script = <<<'JS'
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const require = createRequire(process.argv[2]);
+const { JSDOM } = require('jsdom');
+
+const dom = new JSDOM('<!doctype html><html><body><div id="persist-anim-sheet" class="vibe-sheet vibe-sheet-fixed vibe-sheet-right is-collapsed" style="width:320px"></div><div id="persist-inline" class="vibe-sheet vibe-sheet-relative vibe-sheet-left is-collapsed" style="width:260px"></div></body></html>', { url: 'https://example.test' });
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.localStorage = dom.window.localStorage;
+globalThis.HTMLElement = dom.window.HTMLElement;
+globalThis.Element = dom.window.Element;
+globalThis.SVGElement = dom.window.SVGElement;
+globalThis.NodeList = dom.window.NodeList;
+globalThis.Node = dom.window.Node;
+globalThis.CustomEvent = dom.window.CustomEvent;
+globalThis.getComputedStyle = dom.window.getComputedStyle;
+globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
+
+localStorage.setItem('vibe-sheet', JSON.stringify([
+    { id: 'persist-anim-sheet', size: 420, status: 'expanded' },
+    { id: 'persist-inline', size: 300, status: 'expanded' },
+]));
+
+const { vibeSheet } = await import(pathToFileURL(process.argv[2]).href);
+
+// 1. Fixed collapsible overlay sheet starts collapsed, then transitions to expanded so animation fires
+const opened = [];
+window.addEventListener('sheet-opened', (e) => opened.push(e.detail.id));
+
+const watchedTransitions = [];
+const overlaySheet = vibeSheet({
+    id: 'persist-anim-sheet',
+    layout: 'fixed',
+    behavior: 'collapsible',
+    persist: true,
+    persistKey: 'vibe-sheet',
+    state: 'collapsed',
+});
+overlaySheet.$el = document.getElementById('persist-anim-sheet');
+overlaySheet.$nextTick = (cb) => Promise.resolve().then(cb);
+let _state = overlaySheet.state;
+let stateWatcher = null;
+Object.defineProperty(overlaySheet, 'state', {
+    get: () => _state,
+    set: (next) => {
+        const prev = _state;
+        _state = next;
+        if (stateWatcher && next !== prev) stateWatcher(next, prev);
+    },
+});
+overlaySheet.$watch = (prop, cb) => {
+    if (prop === 'state') {
+        stateWatcher = (val, old) => {
+            watchedTransitions.push([old, val]);
+            cb(val, old);
+        };
+    }
+};
+overlaySheet.init();
+assert.equal(overlaySheet.state, 'collapsed');
+assert.equal(overlaySheet.size, 420);
+
+await new Promise((r) => setTimeout(r, 25));
+assert.equal(overlaySheet.isInitialized, true);
+assert.equal(overlaySheet.state, 'expanded');
+assert.deepEqual(watchedTransitions, [['collapsed', 'expanded']]);
+assert.equal(opened.includes('persist-anim-sheet'), true);
+
+// 2. Relative inline sidebar restores immediately without overlay pop-in delay
+const inlineSheet = vibeSheet({
+    id: 'persist-inline',
+    layout: 'relative',
+    behavior: 'collapsible',
+    persist: true,
+    persistKey: 'vibe-sheet',
+    state: 'collapsed',
+});
+inlineSheet.$el = document.getElementById('persist-inline');
+inlineSheet.$nextTick = () => {};
+inlineSheet.$watch = () => {};
+inlineSheet.init();
+assert.equal(inlineSheet.state, 'expanded');
+assert.equal(inlineSheet.size, 300);
+
+console.log('PERSIST_ANIMATION_OK');
+JS;
+
+    $tmpFile = sys_get_temp_dir() . '/vibe_sheet_persist_anim_test_' . uniqid() . '.mjs';
+    file_put_contents($tmpFile, $script);
+    try {
+        $out = shell_exec(escapeshellarg($nodeBin) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($sheetPath) . ' 2>&1');
+        expect((string) $out)->toContain('PERSIST_ANIMATION_OK');
+    } finally {
+        @unlink($tmpFile);
+    }
+});
+

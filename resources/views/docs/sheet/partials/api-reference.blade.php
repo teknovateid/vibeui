@@ -10,6 +10,11 @@
         </div>
 
         <div class="space-y-3">
+            <h3 id="api-sheet-group-props" class="text-base font-semibold text-foreground">{{ __('docs/sheet.api.group_title') }}</h3>
+            <x-docs.ui.props-table :items="__('docs/sheet.api.group_props')" />
+        </div>
+
+        <div class="space-y-3">
             <h3 id="api-sheet-subcomponents" class="text-base font-semibold text-foreground">{{ __('docs/sheet.api.sub_title') }}</h3>
             <x-docs.ui.props-table mode="events" :headers="__('docs/sheet.api.sub_headers')" :items="__('docs/sheet.api.subcomponents')" />
         </div>

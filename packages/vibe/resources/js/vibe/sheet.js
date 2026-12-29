@@ -5,6 +5,287 @@
 import { VibeStorage } from './core.js';
 import { VibeMotion } from './motion.js';
 
+const DEFAULT_GROUP_CONFIG = {
+    closeMode: 'one',
+    escapeMode: 'one',
+    stackedEffect: true,
+    singleBackdrop: true,
+    underlayClick: 'dismiss',
+    offset: 16,
+    maxVisibleDepth: 3,
+    baseZIndex: 60,
+    zStep: 10,
+};
+
+const sheetGroups = new Map();
+
+function lockGroupDismiss(group, channel) {
+    if (!group) return;
+    const key = channel === 'escape' ? '_dismissEscapeLock' : '_dismissClickLock';
+    group[key] = true;
+    setTimeout(() => {
+        group[key] = false;
+    }, 0);
+}
+
+function isGroupDismissLocked(group, channel) {
+    if (!group) return false;
+    return Boolean(group[channel === 'escape' ? '_dismissEscapeLock' : '_dismissClickLock']);
+}
+
+function ensureSheetGroup(groupId, configPatch = null) {
+    let group = sheetGroups.get(groupId);
+    if (!group) {
+        group = {
+            id: groupId,
+            config: { ...DEFAULT_GROUP_CONFIG },
+            entries: new Map(),
+            stack: [],
+            _lastSig: '',
+        };
+        sheetGroups.set(groupId, group);
+    }
+    if (configPatch) {
+        const nextCloseMode = configPatch.closeMode === 'all' ? 'all' : 'one';
+        const nextEscapeMode = configPatch.escapeMode === 'all' || configPatch.escapeMode === 'one'
+            ? configPatch.escapeMode
+            : nextCloseMode;
+        group.config = {
+            ...group.config,
+            ...configPatch,
+            closeMode: nextCloseMode,
+            escapeMode: nextEscapeMode,
+            maxVisibleDepth: Math.max(1, Number(configPatch.maxVisibleDepth ?? group.config.maxVisibleDepth) || 3),
+            baseZIndex: Number(configPatch.baseZIndex ?? group.config.baseZIndex) || 60,
+            zStep: Math.max(1, Number(configPatch.zStep ?? group.config.zStep) || 10),
+            offset: Number.isFinite(Number(configPatch.offset)) ? Number(configPatch.offset) : group.config.offset,
+            underlayClick: configPatch.underlayClick === 'focus' ? 'focus' : 'dismiss',
+        };
+        syncGroupVisuals(group);
+    }
+    return group;
+}
+
+function resolveGroupId(sheet) {
+    if (sheet.group && typeof sheet.group === 'string') return sheet.group;
+    const sheetEl = sheet.getSheetElement();
+    const candidates = [
+        sheet.$el,
+        sheetEl?._x_teleportBack,
+        sheetEl,
+    ];
+    for (const node of candidates) {
+        const found = node?.closest?.('.vibe-sheet-group')?.id;
+        if (found) return found;
+    }
+    return null;
+}
+
+function getSheetOverlayElements(sheet) {
+    const sheetEl = sheet.getSheetElement();
+    const overlayEl = sheetEl?.closest?.('.vibe-sheet-overlay-container') || null;
+    const backdropScope = overlayEl || sheetEl?.closest?.('.vibe-sheet-root') || null;
+    const backdropEl = backdropScope?.querySelector?.('.vibe-sheet-backdrop') || null;
+    return { sheetEl, overlayEl, backdropEl };
+}
+
+function resetSheetGroupStyles(sheet) {
+    const { sheetEl, overlayEl, backdropEl } = getSheetOverlayElements(sheet);
+    if (overlayEl?.style) overlayEl.style.zIndex = '';
+    if (sheetEl) {
+        sheetEl.classList?.remove('vibe-sheet-underlay');
+        if (sheetEl.style) {
+            sheetEl.style.zIndex = '';
+            sheetEl.style.removeProperty('--vibe-sheet-depth');
+            sheetEl.style.removeProperty('--vibe-sheet-offset');
+        }
+    }
+    if (backdropEl) {
+        backdropEl.classList?.remove('vibe-sheet-backdrop-ghost', 'vibe-sheet-backdrop-passthrough');
+        if (backdropEl.style) backdropEl.style.zIndex = '';
+    }
+}
+
+function syncGroupVisuals(group) {
+    group.stack = group.stack.filter((id) => {
+        const entry = group.entries.get(id);
+        return entry && entry.state !== 'collapsed';
+    });
+
+    const activeIds = new Set(group.stack);
+    for (const [id, entry] of group.entries.entries()) {
+        if (!activeIds.has(id)) {
+            resetSheetGroupStyles(entry);
+        }
+    }
+
+    const total = group.stack.length;
+    group.stack.forEach((id, index) => {
+        const entry = group.entries.get(id);
+        if (!entry) return;
+        const { sheetEl, overlayEl, backdropEl } = getSheetOverlayElements(entry);
+        const depth = total - 1 - index;
+        const clampedDepth = Math.min(depth, Math.max(1, group.config.maxVisibleDepth));
+        const z = group.config.baseZIndex + index * group.config.zStep;
+
+        if (overlayEl?.style) {
+            overlayEl.style.zIndex = String(z);
+        } else if (sheetEl?.style) {
+            sheetEl.style.zIndex = String(z);
+        }
+
+        if (backdropEl) {
+            if (!overlayEl && backdropEl.style) {
+                backdropEl.style.zIndex = String(z - 1);
+            }
+            const isGhost = Boolean(group.config.singleBackdrop && index > 0);
+            const isPassthrough = Boolean(isGhost && group.config.underlayClick === 'focus');
+            backdropEl.classList?.toggle('vibe-sheet-backdrop-ghost', isGhost);
+            backdropEl.classList?.toggle('vibe-sheet-backdrop-passthrough', isPassthrough);
+        }
+
+        if (sheetEl) {
+            const isUnderlay = Boolean(group.config.stackedEffect && depth > 0);
+            sheetEl.classList?.toggle('vibe-sheet-underlay', isUnderlay);
+            if (sheetEl.style) {
+                if (isUnderlay) {
+                    sheetEl.style.setProperty('--vibe-sheet-depth', String(clampedDepth));
+                    sheetEl.style.setProperty('--vibe-sheet-offset', `${group.config.offset}px`);
+                } else {
+                    sheetEl.style.removeProperty('--vibe-sheet-depth');
+                    sheetEl.style.removeProperty('--vibe-sheet-offset');
+                }
+            }
+        }
+    });
+
+    const sig = group.stack.join('|');
+    if (sig !== group._lastSig) {
+        group._lastSig = sig;
+        if (typeof window !== 'undefined' && typeof CustomEvent === 'function' && typeof window.dispatchEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('sheet-group-change', {
+                detail: {
+                    id: group.id,
+                    stack: [...group.stack],
+                    count: total,
+                    topId: total > 0 ? group.stack[total - 1] : null,
+                },
+            }));
+        }
+    }
+}
+
+function registerSheetInGroup(sheet) {
+    const groupId = resolveGroupId(sheet);
+    sheet._groupId = groupId;
+    if (!groupId || !sheet.id) return null;
+    const group = ensureSheetGroup(groupId);
+    group.entries.set(sheet.id, sheet);
+    return group;
+}
+
+function promoteSheetInGroup(sheet) {
+    if (!sheet._groupId || !sheet.id) return;
+    const group = ensureSheetGroup(sheet._groupId);
+    group.entries.set(sheet.id, sheet);
+    group.stack = group.stack.filter((id) => id !== sheet.id);
+    group.stack.push(sheet.id);
+    syncGroupVisuals(group);
+}
+
+function removeSheetFromGroup(sheet) {
+    if (!sheet._groupId || !sheet.id) return;
+    const group = sheetGroups.get(sheet._groupId);
+    if (!group) return;
+    group.stack = group.stack.filter((id) => id !== sheet.id);
+    resetSheetGroupStyles(sheet);
+    syncGroupVisuals(group);
+}
+
+function unregisterSheetFromGroup(sheet) {
+    if (!sheet._groupId || !sheet.id) return;
+    const group = sheetGroups.get(sheet._groupId);
+    if (!group) return;
+    group.entries.delete(sheet.id);
+    group.stack = group.stack.filter((id) => id !== sheet.id);
+    resetSheetGroupStyles(sheet);
+    syncGroupVisuals(group);
+    if (group.entries.size === 0 && group.stack.length === 0) {
+        sheetGroups.delete(sheet._groupId);
+    }
+}
+
+function isTopInGroup(sheet) {
+    if (!sheet._groupId) return true;
+    const group = sheetGroups.get(sheet._groupId);
+    if (!group || group.stack.length === 0) return true;
+    return group.stack[group.stack.length - 1] === sheet.id;
+}
+
+function closeSheetGroup(groupId) {
+    const group = sheetGroups.get(groupId);
+    if (!group) return;
+    const order = [...group.stack].reverse();
+    for (const id of order) {
+        const entry = group.entries.get(id);
+        if (!entry || entry.state === 'collapsed') continue;
+        if (!entry.closeOnOutsideClick) {
+            entry.triggerPop();
+            break;
+        }
+        entry.close();
+    }
+}
+
+function findGroupSheetByTarget(group, target) {
+    if (!group || !target) return null;
+    for (let i = group.stack.length - 1; i >= 0; i--) {
+        const entry = group.entries.get(group.stack[i]);
+        const sheetEl = entry?.getSheetElement?.();
+        if (sheetEl && typeof sheetEl.contains === 'function' && sheetEl.contains(target)) {
+            return entry;
+        }
+    }
+    return null;
+}
+
+export function vibeSheetGroup(config = {}) {
+    const id = config.id || null;
+    const normalizedCloseMode = config.closeMode === 'all' ? 'all' : 'one';
+    const groupConfig = {
+        ...DEFAULT_GROUP_CONFIG,
+        ...config,
+        closeMode: normalizedCloseMode,
+        escapeMode: config.escapeMode === 'all' || config.escapeMode === 'one' ? config.escapeMode : normalizedCloseMode,
+    };
+
+    return {
+        id,
+        closeMode: groupConfig.closeMode,
+        escapeMode: groupConfig.escapeMode,
+        init() {
+            if (!this.id) return;
+            ensureSheetGroup(this.id, groupConfig);
+            if (typeof this.$cleanup === 'function') {
+                this.$cleanup(() => {
+                    const group = sheetGroups.get(this.id);
+                    if (group && group.entries.size === 0) {
+                        sheetGroups.delete(this.id);
+                    }
+                });
+            }
+        },
+        closeAll() {
+            if (this.id) closeSheetGroup(this.id);
+        },
+        closeTop() {
+            const group = this.id ? sheetGroups.get(this.id) : null;
+            const topId = group?.stack?.[group.stack.length - 1];
+            if (topId) group.entries.get(topId)?.close?.();
+        },
+    };
+}
+
 function getSlideAxis(position) {
     if (position === 'left') return { prop: 'x', from: '-100%' };
     if (position === 'top') return { prop: 'y', from: '-100%' };
@@ -63,6 +344,8 @@ function getSheetEntryMotion(anim, position) {
 export function vibeSheet(config = {}) {
     return {
         id: null,
+        group: null,
+        _groupId: null,
         layout: 'fixed',
         behavior: 'collapsible',
         position: 'right',
@@ -155,6 +438,13 @@ export function vibeSheet(config = {}) {
         notifyStateTransition(nextState, prevState = this._lastDispatchedState) {
             if (nextState === prevState) return;
             this._lastDispatchedState = nextState;
+            if (this._groupId) {
+                if (nextState === 'collapsed') {
+                    removeSheetFromGroup(this);
+                } else {
+                    promoteSheetInGroup(this);
+                }
+            }
             if (typeof window === 'undefined' || typeof CustomEvent !== 'function') return;
             const eventName = nextState === 'collapsed'
                 ? 'sheet-closed'
@@ -380,20 +670,22 @@ export function vibeSheet(config = {}) {
                 document.addEventListener('livewire:navigating', this._navigatingHandler);
             }
 
+            let persistedOverlayState = null;
             if (this.persist) {
                 try {
                     const stored = localStorage.getItem(this.persistKey);
                     if (stored) {
                         const data = JSON.parse(stored);
-                        if (Array.isArray(data)) {
-                            const item = data.find(i => i.id === this.id);
-                            if (item) {
-                                this.size = item.size ?? this.size;
-                                this.state = item.status ?? this.state;
+                        const item = Array.isArray(data) ? data.find(i => i.id === this.id) : (data && data[this.id] ? data[this.id] : null);
+                        if (item) {
+                            this.size = item.size ?? this.size;
+                            const storedState = item.status ?? this.state;
+                            const isOverlayCollapsible = (this.layout === 'fixed' || this.layout === 'absolute') && this.behavior === 'collapsible';
+                            if (isOverlayCollapsible && storedState !== 'collapsed' && this.state === 'collapsed') {
+                                persistedOverlayState = storedState;
+                            } else {
+                                this.state = storedState;
                             }
-                        } else if (data && data[this.id]) {
-                            this.size = data[this.id].size ?? this.size;
-                            this.state = data[this.id].status ?? this.state;
                         }
                     }
                 } catch (e) {}
@@ -404,6 +696,11 @@ export function vibeSheet(config = {}) {
             }
 
             this._lastDispatchedState = this.state;
+
+            registerSheetInGroup(this);
+            if (this._groupId && this.state !== 'collapsed') {
+                promoteSheetInGroup(this);
+            }
 
             this.$nextTick(() => {
                 const sheetEl = this.getSheetElement();
@@ -425,9 +722,23 @@ export function vibeSheet(config = {}) {
                         }
                     }
                 }
-                setTimeout(() => {
-                    this.isInitialized = true;
-                }, 50);
+                if (persistedOverlayState) {
+                    const openPersisted = () => {
+                        this.isInitialized = true;
+                        if (this.state === 'collapsed') {
+                            this.state = persistedOverlayState;
+                        }
+                    };
+                    if (typeof requestAnimationFrame === 'function') {
+                        requestAnimationFrame(openPersisted);
+                    } else {
+                        setTimeout(openPersisted, 0);
+                    }
+                } else {
+                    setTimeout(() => {
+                        this.isInitialized = true;
+                    }, 50);
+                }
             });
 
             this.$watch('state', (value, oldValue) => {
@@ -516,6 +827,7 @@ export function vibeSheet(config = {}) {
                         document.removeEventListener('livewire:navigating', this._navigatingHandler);
                         this._navigatingHandler = null;
                     }
+                    unregisterSheetFromGroup(this);
                 });
             }
         },
@@ -785,9 +1097,13 @@ export function vibeSheet(config = {}) {
             this.saveToStorage();
         },
 
-        close() {
+        close(_fromEscape = false) {
             if (this.behavior === 'static') return;
             this.clearResizeState();
+            const group = this._groupId ? sheetGroups.get(this._groupId) : null;
+            if (group && this.state !== 'collapsed' && !_fromEscape) {
+                lockGroupDismiss(group, 'click');
+            }
             const prevState = this.state;
             this.state = 'collapsed';
             this.notifyStateTransition(this.state, prevState);
@@ -807,16 +1123,34 @@ export function vibeSheet(config = {}) {
         handleBackdropClick() {
             if (this.state === 'collapsed') return;
             if (this.isResizing || Date.now() - this.lastTriggerTime <= 150) return;
-            if (this.closeOnOutsideClick) {
-                this.close();
-            } else if (this.behavior !== 'static') {
-                this.triggerPop();
+            const group = this._groupId ? sheetGroups.get(this._groupId) : null;
+            if (isGroupDismissLocked(group, 'click')) return;
+            if (!isTopInGroup(this)) return;
+            if (!this.closeOnOutsideClick) {
+                if (this.behavior !== 'static') this.triggerPop();
+                return;
             }
+            lockGroupDismiss(group, 'click');
+            if (group && group.config.closeMode === 'all') {
+                closeSheetGroup(this._groupId);
+                return;
+            }
+            this.close();
         },
 
         handleOutsideClick(event) {
             if (this.state === 'collapsed') return;
             if (this.isResizing || Date.now() - this.lastTriggerTime <= 150) return;
+            const group = this._groupId ? sheetGroups.get(this._groupId) : null;
+            if (isGroupDismissLocked(group, 'click')) return;
+            if (!isTopInGroup(this)) return;
+            if (group && event?.target) {
+                const hitSheet = findGroupSheetByTarget(group, event.target);
+                if (hitSheet && hitSheet.id !== this.id && group.config.underlayClick === 'focus') {
+                    promoteSheetInGroup(hitSheet);
+                    return;
+                }
+            }
             if (event && event.target && event.target.closest('dialog, [role=dialog], [role=alertdialog], [vibe\\:sheet\\:ignore], [vibe\\:portal], .vibe-sheet-ignore, .vibe-modal, .vibe-dropdown-menu, .vibe-select-dropdown, #vibe-alert-container, .flatpickr-calendar')) return;
             if (!this.closeOnOutsideClick) {
                 if (this.behavior !== 'static' && (this.layout === 'fixed' || this.layout === 'absolute')) {
@@ -824,11 +1158,19 @@ export function vibeSheet(config = {}) {
                 }
                 return;
             }
+            lockGroupDismiss(group, 'click');
+            if (group && group.config.closeMode === 'all') {
+                closeSheetGroup(this._groupId);
+                return;
+            }
             this.close();
         },
 
         handleEscape() {
             if (this.state === 'collapsed' || this.behavior === 'static') return;
+            const group = this._groupId ? sheetGroups.get(this._groupId) : null;
+            if (isGroupDismissLocked(group, 'escape')) return;
+            if (!isTopInGroup(this)) return;
             if (typeof document !== 'undefined') {
                 try {
                     if (document.querySelector('dialog.vibe-modal[open], [popover]:not([popover="manual"]):popover-open')) return;
@@ -836,26 +1178,53 @@ export function vibeSheet(config = {}) {
                     if (document.querySelector('dialog.vibe-modal[open]')) return;
                 }
             }
-            if (this.closeOnOutsideClick) {
-                this.close();
-            } else if (this.layout === 'fixed' || this.layout === 'absolute') {
-                this.triggerPop();
+            if (!this.closeOnOutsideClick) {
+                if (this.layout === 'fixed' || this.layout === 'absolute') {
+                    this.triggerPop();
+                }
+                return;
             }
+            lockGroupDismiss(group, 'escape');
+            if (group && group.config.escapeMode === 'all') {
+                closeSheetGroup(this._groupId);
+                return;
+            }
+            this.close(true);
         }
     };
 }
 
 if (typeof window !== 'undefined') {
     window.vibeSheet = vibeSheet;
+    window.vibeSheetGroup = vibeSheetGroup;
+    window.vibeSheetGroups = {
+        closeAll: (id) => closeSheetGroup(id),
+        closeTop: (id) => {
+            const group = sheetGroups.get(id);
+            const topId = group?.stack?.[group.stack.length - 1];
+            if (topId) group.entries.get(topId)?.close?.();
+        },
+        getStack: (id) => {
+            const group = sheetGroups.get(id);
+            return group ? [...group.stack] : [];
+        },
+        count: (id) => sheetGroups.get(id)?.stack?.length || 0,
+        top: (id) => {
+            const group = sheetGroups.get(id);
+            return group?.stack?.[group.stack.length - 1] ?? null;
+        },
+    };
 
     document.addEventListener('alpine:init', () => {
         if (window.Alpine && typeof window.Alpine.data === 'function') {
             window.Alpine.data('vibeSheet', vibeSheet);
+            window.Alpine.data('vibeSheetGroup', vibeSheetGroup);
         }
     });
 
     if (window.Alpine && typeof window.Alpine.data === 'function') {
         window.Alpine.data('vibeSheet', vibeSheet);
+        window.Alpine.data('vibeSheetGroup', vibeSheetGroup);
     }
 
     window.dispatchEvent(new CustomEvent('vibe-sheet-ready'));

@@ -46,6 +46,7 @@ import {
     SelectOption,
     Switch,
     Sheet,
+    SheetGroup,
     SheetContent,
     SheetDescription,
     SheetFooter,
@@ -60,6 +61,8 @@ import {
     closeAllModals,
     closeAllPopovers,
     closeAllSheets,
+    closeSheetGroup,
+    closeTopSheet,
     closeContextMenu,
     closeDropdown,
     closeModal,
@@ -878,6 +881,101 @@ export function SheetPersistAnimationsDemo() {
                     <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
                 </SheetFooter>
             </Sheet>
+        </div>
+    );
+}
+
+export function SheetGroupOneDemo() {
+    const [orderOpen, setOrderOpen] = React.useState(false);
+    const [customerOpen, setCustomerOpen] = React.useState(false);
+    const [addressOpen, setAddressOpen] = React.useState(false);
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button variant="primary" onClick={() => setOrderOpen(true)}>
+                Open Order Stack
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() => {
+                    setOrderOpen(true);
+                    setCustomerOpen(true);
+                    setAddressOpen(true);
+                }}
+            >
+                Open All 3 Sheets
+            </Button>
+
+            <SheetGroup id="react-grp-one" closeMode="one">
+                <Sheet open={orderOpen} onOpenChange={setOrderOpen} size="lg" title="Order #1024" description="Outside click / Escape closes one layer at a time.">
+                    <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground">Open a second sheet on top to see dynamic Top-Layer ordering, single shared blur, and subtle depth offset.</p>
+                        <Button variant="secondary" onClick={() => setCustomerOpen(true)}>View Customer</Button>
+                    </div>
+                </Sheet>
+                <Sheet open={customerOpen} onOpenChange={setCustomerOpen} size="md" title="Customer Details">
+                    <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground">Clicking outside closes only this layer.</p>
+                        <Button variant="secondary" onClick={() => setAddressOpen(true)}>View Address</Button>
+                    </div>
+                </Sheet>
+                <Sheet
+                    open={addressOpen}
+                    onOpenChange={setAddressOpen}
+                    size="sm"
+                    title="Shipping Address"
+                    footer={
+                        <div className="flex justify-end gap-2">
+                            <Button variant="secondary" onClick={() => closeTopSheet('react-grp-one')}>Close Top</Button>
+                            <Button variant="primary" onClick={() => closeSheetGroup('react-grp-one')}>Close All</Button>
+                        </div>
+                    }
+                >
+                    <p className="text-sm text-muted-foreground">Three stacked layers share a single dimmed backdrop without double-dimming.</p>
+                </Sheet>
+            </SheetGroup>
+        </div>
+    );
+}
+
+export function SheetGroupAllDemo() {
+    const [filterOpen, setFilterOpen] = React.useState(false);
+    const [dateOpen, setDateOpen] = React.useState(false);
+    const [sortOpen, setSortOpen] = React.useState(false);
+
+    return (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button variant="primary" onClick={() => setFilterOpen(true)}>
+                Open Filter Stack
+            </Button>
+            <Button
+                variant="secondary"
+                onClick={() => {
+                    setFilterOpen(true);
+                    setDateOpen(true);
+                    setSortOpen(true);
+                }}
+            >
+                Open All 3 Sheets
+            </Button>
+
+            <SheetGroup id="react-grp-all" closeMode="all" escapeMode="one">
+                <Sheet open={filterOpen} onOpenChange={setFilterOpen} size="lg" title="Filters" description="Outside click closes all layers; Escape closes one at a time.">
+                    <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground">Open nested filter layers, then click outside once to close all three together.</p>
+                        <Button variant="secondary" onClick={() => setDateOpen(true)}>Date Range</Button>
+                    </div>
+                </Sheet>
+                <Sheet open={dateOpen} onOpenChange={setDateOpen} size="md" title="Select Date Range">
+                    <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground">Open the sort sheet or click outside to close all layers; pressing Escape closes only the top sheet.</p>
+                        <Button variant="secondary" onClick={() => setSortOpen(true)}>Sort Options</Button>
+                    </div>
+                </Sheet>
+                <Sheet open={sortOpen} onOpenChange={setSortOpen} size="sm" title="Sort Order">
+                    <p className="text-sm text-muted-foreground">Top-most layer in a 3-sheet closeMode=&quot;all&quot; stack.</p>
+                </Sheet>
+            </SheetGroup>
         </div>
     );
 }

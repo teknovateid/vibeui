@@ -4,6 +4,7 @@
     'variant' => 'default',
     'layout' => 'fixed', // relative, fixed, sticky, absolute (default: fixed for slide-over drawer)
     'id' => null,
+    'group' => null,
     'position' => 'right', // left, right, top, bottom (default: right)
     'behavior' => 'collapsible', // static, collapsible, minify (default: collapsible)
     'resizable' => false,
@@ -182,6 +183,7 @@
 
     $sheetConfigJson = \Illuminate\Support\Js::from([
         'id' => $id,
+        'group' => $group,
         'layout' => $layout,
         'behavior' => $behavior,
         'position' => $position,

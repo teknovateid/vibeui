@@ -153,6 +153,78 @@
     </vibe:preview>
 </x-docs.ui.section>
 
+{{-- Sheet Sizes --}}
+<x-docs.ui.section
+    id="sizes"
+    :title="__('docs/sheet.sizes.title')"
+    :description="__('docs/sheet.sizes.desc')"
+    divider
+>
+    <vibe:preview :title="__('docs/sheet.sizes.preview_title')">
+        <vibe:preview.code>
+{{-- Preset sizes: sm (300px), md (380px), lg (500px), xl (640px), 2xl (768px) --}}
+<\vibe:sheet id="sheet-size-sm" size="sm">...</\vibe:sheet>
+<\vibe:sheet id="sheet-size-md" size="md">...</\vibe:sheet>
+<\vibe:sheet id="sheet-size-lg" size="lg">...</\vibe:sheet>
+<\vibe:sheet id="sheet-size-xl" size="xl">...</\vibe:sheet>
+<\vibe:sheet id="sheet-size-2xl" size="2xl">...</\vibe:sheet>
+
+{{-- Custom pixel width / height --}}
+<\vibe:sheet id="sheet-size-custom" :defaultSize="420">...</\vibe:sheet>
+
+{{-- Full width on mobile, capped on larger screens --}}
+<\vibe:sheet id="sheet-size-mobile-full" mobileSize="full" class="w-full sm:max-w-md">...</\vibe:sheet>
+        </vibe:preview.code>
+
+        <div class="w-full flex flex-wrap items-center justify-center gap-2">
+            @foreach ([
+                'sm' => 'sm (300px)',
+                'md' => 'md (380px)',
+                'lg' => 'lg (500px)',
+                'xl' => 'xl (640px)',
+                '2xl' => '2xl (768px)',
+            ] as $preset => $label)
+                <vibe:button variant="secondary" @click="$vibe.sheet('demo-sheet-size-{{ $preset }}').show()">
+                    {{ $label }}
+                </vibe:button>
+
+                <vibe:sheet id="demo-sheet-size-{{ $preset }}" position="right" size="{{ $preset }}">
+                    <vibe:sheet.header>
+                        <p vibe:toc:ignore class="font-semibold text-sm text-foreground">{{ __('docs/sheet.sizes.sheet_title', ['size' => $label]) }}</p>
+                    </vibe:sheet.header>
+                    <vibe:sheet.content>
+                        <p class="text-sm text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/sheet.sizes.preset_desc', ['preset' => $preset])) !!}</p>
+                    </vibe:sheet.content>
+                </vibe:sheet>
+            @endforeach
+
+            <vibe:button variant="secondary" @click="$vibe.sheet('demo-sheet-size-custom').show()">
+                {{ __('docs/sheet.sizes.custom_btn') }}
+            </vibe:button>
+            <vibe:sheet id="demo-sheet-size-custom" position="right" :defaultSize="420">
+                <vibe:sheet.header>
+                    <p vibe:toc:ignore class="font-semibold text-sm text-foreground">{{ __('docs/sheet.sizes.custom_btn') }}</p>
+                </vibe:sheet.header>
+                <vibe:sheet.content>
+                    <p class="text-sm text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/sheet.sizes.custom_desc')) !!}</p>
+                </vibe:sheet.content>
+            </vibe:sheet>
+
+            <vibe:button variant="primary" @click="$vibe.sheet('demo-sheet-size-mobile-full').show()">
+                {{ __('docs/sheet.sizes.mobile_full_btn') }}
+            </vibe:button>
+            <vibe:sheet id="demo-sheet-size-mobile-full" position="right" mobileSize="full" class="w-full sm:max-w-md">
+                <vibe:sheet.header>
+                    <p vibe:toc:ignore class="font-semibold text-sm text-foreground">{{ __('docs/sheet.sizes.mobile_full_btn') }}</p>
+                </vibe:sheet.header>
+                <vibe:sheet.content>
+                    <p class="text-sm text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/sheet.sizes.mobile_full_desc')) !!}</p>
+                </vibe:sheet.content>
+            </vibe:sheet>
+        </div>
+    </vibe:preview>
+</x-docs.ui.section>
+
 {{-- Theme Variants --}}
 <x-docs.ui.section
     id="variants"
@@ -344,10 +416,23 @@
 </\vibe:sheet>
         </vibe:preview.code>
 
-        <div class="flex justify-center">
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
             <vibe:button variant="secondary" @click="$dispatch('toggle-sheet', 'demo-mobile-sheet-live')">
                 {{ __('docs/sheet.bottom_sheet.btn_toggle') }}
             </vibe:button>
+            <vibe:button variant="primary" @click="$vibe.sheet('demo-bottom-tall').show()">
+                {{ __('docs/sheet.bottom_sheet_extra.open_tall_btn') }}
+            </vibe:button>
+
+            <vibe:sheet id="demo-bottom-tall" position="bottom" :defaultSize="460" :maxSize="700" mobileSize="full" class="rounded-t-3xl border-t border-x border-border shadow-2xl bg-card">
+                <vibe:sheet.header class="px-5 py-3 flex items-center justify-between">
+                    <p vibe:toc:ignore class="font-semibold text-sm text-foreground">{{ __('docs/sheet.bottom_sheet_extra.tall_title') }}</p>
+                    <vibe:sheet.close />
+                </vibe:sheet.header>
+                <vibe:sheet.content class="px-5 py-4">
+                    <p class="text-sm text-muted-foreground">{!! \App\Support\DocsText::inline(__('docs/sheet.bottom_sheet_extra.tall_desc')) !!}</p>
+                </vibe:sheet.content>
+            </vibe:sheet>
 
             <vibe:sheet
                 id="demo-mobile-sheet-live"
