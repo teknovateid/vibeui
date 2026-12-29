@@ -515,7 +515,7 @@ describe('VibeMotion engine', () => {
         }
     });
 
-    it('runs auto animatePage only after livewire:navigating precedes livewire:navigated', async () => {
+    it('runs auto animatePage only from pre-hidden html.vibe-page-pending state after livewire:navigating', async () => {
         document.body.innerHTML = `
             <main>
                 <div id="docs-content">
@@ -548,14 +548,36 @@ describe('VibeMotion engine', () => {
             await vi.advanceTimersByTimeAsync(80);
             expect(animatedEls.length).toBe(0);
 
-            // Real SPA navigation (livewire:navigating -> livewire:navigated) triggers animatePage
-            document.dispatchEvent(new Event('livewire:navigating'));
+            // Real SPA navigation with onSwap marks html.vibe-page-pending right before swap/paint,
+            // then livewire:navigated starts WAAPI synchronously WITHOUT re-hiding inline opacity to 0.001
+            let swapCallback: (() => void) | null = null;
+            document.dispatchEvent(new CustomEvent('livewire:navigating', {
+                detail: { onSwap: (cb: () => void) => { swapCallback = cb; } },
+            }));
+            expect(document.documentElement.classList.contains('vibe-page-pending')).toBe(false);
+            swapCallback?.();
+            expect(document.documentElement.classList.contains('vibe-page-pending')).toBe(true);
+
             document.dispatchEvent(new Event('livewire:navigated'));
-            expect(header.style.opacity).toBe('0.001');
-            await vi.advanceTimersByTimeAsync(80);
             expect(header.style.opacity).toBe('');
+            expect(document.documentElement.classList.contains('vibe-page-pending')).toBe(false);
             expect(animatedEls).toContain(header);
+
+            // If safety timeout already cleared vibe-page-pending (content already painted),
+            // livewire:navigated must NOT re-hide or re-animate blocks.
+            animatedEls.length = 0;
+            document.dispatchEvent(new CustomEvent('livewire:navigating', {
+                detail: { onSwap: (cb: () => void) => { swapCallback = cb; } },
+            }));
+            swapCallback?.();
+            await vi.advanceTimersByTimeAsync(950);
+            expect(document.documentElement.classList.contains('vibe-page-pending')).toBe(false);
+
+            document.dispatchEvent(new Event('livewire:navigated'));
+            expect(header.style.opacity).toBe('');
+            expect(animatedEls.length).toBe(0);
         } finally {
+            document.documentElement.classList.remove('vibe-page-pending');
             destroyVibeMotion();
             vi.useRealTimers();
             if (originalAnimate === undefined) {
@@ -563,6 +585,102 @@ describe('VibeMotion engine', () => {
             } else {
                 Element.prototype.animate = originalAnimate;
             }
+        }
+    });
+
+    it('upgrades Alpine stub component in place without destroying reactive target or accessors', async () => {
+        const { upgradeAlpineComponent } = await import('../core');
+        let entangledVal = '2026-12-29';
+        let initCalls = 0;
+
+        const raw: Record<string, unknown> = {
+            count: 0,
+            label: 'stub',
+            get summary() {
+                return 'stub-summary';
+            },
+            act() {
+                return 'stub-act';
+            },
+            init() {},
+        };
+        Object.defineProperty(raw, 'value', {
+            enumerable: true,
+            configurable: true,
+            get() {
+                return entangledVal;
+            },
+            set(v: string) {
+                entangledVal = v;
+            },
+        });
+
+        const assignedKeys: string[] = [];
+        const proxy = new Proxy(raw, {
+            set(target, prop, value, receiver) {
+                assignedKeys.push(String(prop));
+                return Reflect.set(target, prop, value, receiver);
+            },
+        });
+
+        upgradeAlpineComponent(proxy, {
+            count: 5,
+            value: 'should-not-overwrite-accessor',
+            get summary() {
+                return `real:${(this as Record<string, unknown>).count}`;
+            },
+            act() {
+                return 'real-act';
+            },
+            init() {
+                initCalls++;
+                (this as Record<string, unknown>).label = 'upgraded';
+            },
+        });
+
+        expect(initCalls).toBe(1);
+        expect(proxy.count).toBe(5);
+        expect(proxy.label).toBe('upgraded');
+        expect(proxy.summary).toBe('real:5');
+        expect((proxy.act as () => string)()).toBe('real-act');
+        expect(proxy.value).toBe('2026-12-29');
+        expect(entangledVal).toBe('2026-12-29');
+        expect(assignedKeys).toContain('count');
+        expect(assignedKeys).toContain('label');
+        expect(assignedKeys).not.toContain('value');
+    });
+
+    it('does not toggle link.disabled when layout stylesheet state is unchanged', () => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.setAttribute('href', '/resources/css/vibe/layouts/sidebar.css');
+        document.head.appendChild(link);
+
+        const sets: boolean[] = [];
+        let backing = false;
+        Object.defineProperty(link, 'disabled', {
+            configurable: true,
+            get() {
+                return backing;
+            },
+            set(val: boolean) {
+                sets.push(val);
+                backing = val;
+            },
+        });
+
+        document.body.innerHTML = `
+            <div class="layout-root layout-sidebar layout-group-panel shell-inset sidebar-state-expanded">
+                <main>Content</main>
+            </div>
+        `;
+
+        try {
+            syncRootAttributes();
+            syncRootAttributes();
+            expect(sets.length).toBe(0);
+        } finally {
+            link.remove();
         }
     });
 

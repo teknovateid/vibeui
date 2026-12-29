@@ -55,14 +55,48 @@
         'board', 'kanban' => 'flex flex-col md:flex-row items-stretch overflow-x-auto pb-2 gap-4 w-full h-full min-h-0',
         default => "flex flex-col w-full {$gapClass}",
     };
+
+    $todoConfig = [
+        'id' => $todoId,
+        'mode' => $mode,
+        'name' => $name,
+        'reorderable' => (bool) $reorderable,
+        'locked' => (bool) ($lock || $locked),
+        'lockable' => (bool) $lockable,
+        'persist' => (bool) $persist,
+        'storageKey' => $storageKey ?: '',
+        'expireHours' => $expireHours,
+        'endpoint' => $endpoint ?: '',
+        'reorderUrl' => $reorderUrl ?: '',
+        'toggleUrl' => $toggleUrl ?: '',
+        'deleteUrl' => $deleteUrl ?: '',
+        'addUrl' => $addUrl ?: '',
+        'updateUrl' => $updateUrl ?: '',
+        'headers' => $headers instanceof \Illuminate\Contracts\Support\Arrayable ? $headers->toArray() : $headers,
+        'params' => $params instanceof \Illuminate\Contracts\Support\Arrayable ? $params->toArray() : $params,
+        'credentials' => $credentials,
+        'beforeRequest' => $beforeRequest,
+        'request' => $request instanceof \Illuminate\Contracts\Support\Arrayable ? $request->toArray() : $request,
+        'wireReorder' => $wireReorder ?: '',
+        'wireToggle' => $wireToggle ?: '',
+        'wireDelete' => $wireDelete ?: '',
+        'wireAdd' => $wireAdd ?: '',
+        'wireUpdate' => $wireUpdate ?: '',
+        'wireLock' => $wireLock ?: '',
+        'editable' => (bool) $editable,
+        'searchable' => (bool) $searchable,
+        'keyboardNavigation' => (bool) $keyboardNavigation,
+    ];
 @endphp
 
 @pushOnce('head', 'vibe-todo-scripts')
     @vite('resources/js/vibe/todo.js')
 
-    <script>
+    <script data-navigate-once="true">
         (function () {
             'use strict';
+            if (window.__vibeTodoBootstrapBound) return;
+            window.__vibeTodoBootstrapBound = true;
 
             function resolveViteTodoUrl() {
                 var links = document.querySelectorAll('link[rel="modulepreload"]');
@@ -103,28 +137,23 @@
                 return todoModulePromise;
             }
 
-            function reinitTodoElements() {
-                if (!window.Alpine) return;
+            function upgradeTodoElements() {
+                if (typeof window.vibeTodo !== 'function') return;
                 var roots = document.querySelectorAll('.vibe-todo, [vibe\\:todo]');
                 roots.forEach(function (el) {
                     var stack = el._x_dataStack;
                     var data = stack && stack[0];
                     var isProperlyInit = data && typeof data.discoverItemsFromDom === 'function';
 
-                    if (!isProperlyInit) {
+                    if (!isProperlyInit && data) {
                         try {
-                            if (typeof window.Alpine.destroyTree === 'function') {
-                                window.Alpine.destroyTree(el);
-                            } else {
-                                ['_x_dataStack', '_x_effects', '_x_cleanups', '_x_attributeCleanups',
-                                 '_x_bindings', '_x_runEffects', '_x_ignore', '_x_refs'
-                                ].forEach(function (k) { try { delete el[k]; } catch(e){} });
-                            }
-                            if (typeof window.Alpine.initTree === 'function') {
-                                window.Alpine.initTree(el);
+                            if (typeof data._vibeUpgrade === 'function') {
+                                data._vibeUpgrade();
+                            } else if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                                window.VibeCore.upgradeAlpineComponent(data, window.vibeTodo(data._vibeTodoConfig || { id: data.id, mode: data.mode }));
                             }
                         } catch (e) {
-                            console.warn('[Vibe Todo] Re-init error:', e);
+                            console.warn('[Vibe Todo] Upgrade error:', e);
                         }
                     }
                     if (el.hasAttribute('x-cloak')) el.removeAttribute('x-cloak');
@@ -133,9 +162,7 @@
 
             document.addEventListener('alpine:init', function () {
                 loadTodoModule()
-                    .then(function () {
-                        setTimeout(reinitTodoElements, 0);
-                    })
+                    .then(upgradeTodoElements)
                     .catch(function (e) {
                         console.warn('[Vibe Todo] Module load error during alpine:init:', e);
                     });
@@ -143,19 +170,13 @@
 
             document.addEventListener('livewire:init', function () {
                 loadTodoModule()
-                    .then(function () {
-                        setTimeout(reinitTodoElements, 0);
-                    })
+                    .then(upgradeTodoElements)
                     .catch(function () {});
             });
 
             document.addEventListener('livewire:navigated', function () {
                 loadTodoModule()
-                    .then(function () {
-                        [50, 150, 300].forEach(function (d) {
-                            setTimeout(reinitTodoElements, d);
-                        });
-                    })
+                    .then(upgradeTodoElements)
                     .catch(function () {});
             });
 
@@ -181,9 +202,7 @@
 
                 if (hasNewTodo) {
                     loadTodoModule()
-                        .then(function () {
-                            setTimeout(reinitTodoElements, 50);
-                        })
+                        .then(upgradeTodoElements)
                         .catch(function () {});
                 }
             });
@@ -191,15 +210,11 @@
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', function () {
                     observer.observe(document.body, { childList: true, subtree: true });
-                    loadTodoModule().then(function () {
-                        setTimeout(reinitTodoElements, 0);
-                    });
+                    loadTodoModule().then(upgradeTodoElements).catch(function () {});
                 });
             } else {
                 observer.observe(document.body, { childList: true, subtree: true });
-                loadTodoModule().then(function () {
-                    setTimeout(reinitTodoElements, 0);
-                });
+                loadTodoModule().then(upgradeTodoElements).catch(function () {});
             }
         })();
     </script>
@@ -212,39 +227,11 @@
     @if ($lock || $locked) vibe:todo:locked="true" @endif
     @vibe:todo-item-update="typeof updateItem === 'function' ? updateItem($event.detail.id || $event.detail.itemId, $event.detail) : null"
     {{ $attributes->twMerge(['class' => "vibe-todo " . (($lock || $locked) ? 'is-locked ' : '') . "relative w-full {$layoutClass} transition-colors select-none"]) }}
-    x-data="typeof window.vibeTodo === 'function' ? window.vibeTodo({
+    x-data="typeof window.vibeTodo === 'function' ? window.vibeTodo(@js($todoConfig)) : {
         id: @js($todoId),
         mode: @js($mode),
-        name: @js($name),
-        reorderable: @js((bool) $reorderable),
-        locked: @js((bool) ($lock || $locked)),
-        lockable: @js((bool) $lockable),
-        persist: @js((bool) $persist),
-        storageKey: @js($storageKey ?: ''),
-        expireHours: @js($expireHours),
-        endpoint: @js($endpoint ?: ''),
-        reorderUrl: @js($reorderUrl ?: ''),
-        toggleUrl: @js($toggleUrl ?: ''),
-        deleteUrl: @js($deleteUrl ?: ''),
-        addUrl: @js($addUrl ?: ''),
-        updateUrl: @js($updateUrl ?: ''),
-        headers: @js($headers instanceof \Illuminate\Contracts\Support\Arrayable ? $headers->toArray() : $headers),
-        params: @js($params instanceof \Illuminate\Contracts\Support\Arrayable ? $params->toArray() : $params),
-        credentials: @js($credentials),
-        beforeRequest: @js($beforeRequest),
-        request: @js($request instanceof \Illuminate\Contracts\Support\Arrayable ? $request->toArray() : $request),
-        wireReorder: @js($wireReorder ?: ''),
-        wireToggle: @js($wireToggle ?: ''),
-        wireDelete: @js($wireDelete ?: ''),
-        wireAdd: @js($wireAdd ?: ''),
-        wireUpdate: @js($wireUpdate ?: ''),
-        wireLock: @js($wireLock ?: ''),
-        editable: @js((bool) $editable),
-        searchable: @js((bool) $searchable),
-        keyboardNavigation: @js((bool) $keyboardNavigation),
-    }) : {
-        id: @js($todoId),
-        mode: @js($mode),
+        _vibeTodoConfig: @js($todoConfig),
+        _vibeTodoBound: false,
         items: [],
         searchQuery: '',
         filterItems() {},
@@ -256,22 +243,20 @@
         dragOverPosition: null,
         dragOverGroup: null,
         newTitle: '',
+        _vibeUpgrade() {
+            if (this._vibeTodoBound || typeof window.vibeTodo !== 'function') return;
+            this._vibeTodoBound = true;
+            if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                window.VibeCore.upgradeAlpineComponent(this, window.vibeTodo(this._vibeTodoConfig));
+            }
+        },
         init() {
             var self = this;
-            var isBound = false;
             var bindTodo = function() {
-                if (isBound) return;
+                if (self._vibeTodoBound) return;
                 if (typeof window.vibeTodo === 'function') {
-                    isBound = true;
                     clearInterval(timer);
-                    if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
-                        var el = self.$el;
-                        if (typeof window.Alpine.destroyTree === 'function') {
-                            try { window.Alpine.destroyTree(el); } catch (e) {}
-                        }
-                        delete el._x_dataStack;
-                        window.Alpine.initTree(el);
-                    }
+                    self._vibeUpgrade();
                 }
             };
 

@@ -191,20 +191,11 @@
          rebind() {
              if (this._isDestroyed || this._rebound || typeof window.vibeEditor !== 'function') return;
              var el = this.$el;
-             if (!el || !el.isConnected || el._vibeEditorRebinding) return;
+             if (!el || !el.isConnected) return;
              this._rebound = true;
              this._cleanup();
-             if (window.Alpine && typeof window.Alpine.initTree === 'function') {
-                 el._vibeEditorRebinding = true;
-                 try {
-                     if (typeof window.Alpine.destroyTree === 'function') {
-                         try { window.Alpine.destroyTree(el); } catch (e) {}
-                     }
-                     delete el._x_dataStack;
-                     window.Alpine.initTree(el);
-                 } finally {
-                     delete el._vibeEditorRebinding;
-                 }
+             if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                 window.VibeCore.upgradeAlpineComponent(this, window.vibeEditor(@js($config)));
              }
          },
          destroy() {
@@ -250,6 +241,7 @@
         class="vibe-editor-wrapper"
         vibe:editor="{{ $name }}"
         :class="{
+            'is-mounted': isMounted,
             'is-focused': isFocused,
             'has-error': {{ $hasError ? 'true' : 'false' }},
             'is-disabled': {{ $disabled ? 'true' : 'false' }}

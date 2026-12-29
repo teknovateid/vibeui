@@ -2854,6 +2854,44 @@ export function syncPinnedTableColumns(tableEl, options = {}) {
     }
 }
 
+export function upgradeAlpineComponent(instance, real) {
+    if (!instance || !real || typeof real !== 'object') return false;
+    const rawTarget = (typeof window !== 'undefined' && window.Alpine?.raw)
+        ? window.Alpine.raw(instance)
+        : instance;
+    const descriptors = Object.getOwnPropertyDescriptors(real);
+    const dataUpdates = [];
+    let realInit = null;
+
+    for (const [key, desc] of Object.entries(descriptors)) {
+        if (key === 'init' && typeof desc.value === 'function') {
+            realInit = desc.value;
+            continue;
+        }
+        if (key.startsWith('$')) continue;
+        const isDataProp = 'value' in desc && typeof desc.value !== 'function';
+        const targetDesc = Object.getOwnPropertyDescriptor(rawTarget, key);
+        if (isDataProp && targetDesc) {
+            // Preserve existing accessor descriptors (e.g. Livewire $wire.entangle)
+            if ('value' in targetDesc) {
+                dataUpdates.push([key, desc.value]);
+            }
+        } else {
+            Object.defineProperty(rawTarget, key, desc);
+        }
+    }
+
+    for (const [key, val] of dataUpdates) {
+        instance[key] = val;
+    }
+
+    if (realInit) {
+        rawTarget.init = realInit;
+        instance.init();
+    }
+    return true;
+}
+
 export const VibeCore = {
     getPrefix,
     extractEventTarget,
@@ -2900,6 +2938,7 @@ export const VibeCore = {
     hasOpenBlockingOverlay,
     attachShiftDragRowSelection,
     syncPinnedTableColumns,
+    upgradeAlpineComponent,
     motion: VibeMotion,
 };
 

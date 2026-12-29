@@ -207,7 +207,7 @@
 
 @pushOnce('head', 'vibe-date-time')
     @vite(['resources/js/vibe/date-time.js'])
-    <script>
+    <script data-navigate-once="true">
         window.VibeDateTimeI18n = window.VibeDateTimeI18n || {};
         window.__vibeDateTimeStub = window.__vibeDateTimeStub || function (cfg, initialValue) {
             var dict = (window.VibeDateTimeI18n && cfg.locale && window.VibeDateTimeI18n[cfg.locale]) || {};
@@ -249,13 +249,9 @@
                         if (typeof window.vibeDateTime === 'function') {
                             isBound = true;
                             clearInterval(timer);
-                            if (window.Alpine && typeof window.Alpine.initTree === 'function' && self.$el) {
-                                var el = self.$el;
-                                if (typeof window.Alpine.destroyTree === 'function') {
-                                    try { window.Alpine.destroyTree(el); } catch (e) {}
-                                }
-                                delete el._x_dataStack;
-                                window.Alpine.initTree(el);
+                            if (window.VibeCore && typeof window.VibeCore.upgradeAlpineComponent === 'function') {
+                                var nextVal = self.value !== undefined ? self.value : initialValue;
+                                window.VibeCore.upgradeAlpineComponent(self, window.vibeDateTime(Object.assign({}, cfg, { value: nextVal })));
                             }
                         }
                     };
@@ -282,7 +278,7 @@
 @endPushOnce
 
 @pushOnce('head', 'vibe-date-time-i18n-' . md5((string) $resolvedLocale))
-    <script>
+    <script data-navigate-once="true">
         window.VibeDateTimeI18n = window.VibeDateTimeI18n || {};
         window.VibeDateTimeI18n[@js($resolvedLocale)] = @js($i18n);
     </script>

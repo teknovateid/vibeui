@@ -92,6 +92,16 @@
     inline-size: 100%;
 }
 
+/* Keep half-initialized TinyMCE hidden & overlaid behind skeleton until init finishes (prevents stacked double-box & jump) */
+.vibe-editor-wrapper:not(.is-mounted) > .tox-tinymce {
+    position: absolute !important;
+    inset-block-start: 0 !important;
+    inset-inline: 0 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
 .vibe-editor-wrapper .tox-tinymce {
     border: 1px solid var(--border, #e4e4e7) !important;
     border-radius: var(--vibe-editor-radius, var(--radius, 0.5rem)) !important;
