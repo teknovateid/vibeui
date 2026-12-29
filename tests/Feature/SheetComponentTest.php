@@ -557,3 +557,205 @@ JS;
     }
 });
 
+test('sheet renders backdrop consistently in teleport and non-teleport modes without static pointer-events conflicts', function (bool $teleport) {
+    $id = $teleport ? 'sheet-tp-on' : 'sheet-tp-off';
+    $html = Blade::render(
+        '<vibe:sheet id="' . $id . '" layout="fixed" :teleport="' . ($teleport ? 'true' : 'false') . '" :backdrop="true" :closeOnOutsideClick="true">Body</vibe:sheet>'
+    );
+
+    expect($html)
+        ->toContain('vibe-sheet-root contents')
+        ->toContain('wire:ignore.self')
+        ->toContain('wire:key="' . $id . '-backdrop"')
+        ->toContain('wire:key="' . $id . '-dialog"')
+        ->toContain('@click="handleBackdropClick()"')
+        ->toContain('data-state="collapsed"')
+        ->toContain(':data-state="state"')
+        ->toContain('{ open(); }')
+        ->toContain('{ close(); }')
+        ->not->toContain("state = 'expanded'; saveToStorage();")
+        ->not->toContain("state = 'collapsed'; saveToStorage();");
+
+    if ($teleport) {
+        expect($html)->toContain('x-teleport="body"')
+            ->toContain('wire:key="' . $id . '-overlay"');
+    } else {
+        expect($html)->not->toContain('x-teleport="body"')
+            ->toContain('z-50');
+    }
+
+    expect(preg_match('/<div[^>]*vibe-sheet-backdrop[^>]*>/', $html, $backdropMatch))->toBe(1);
+    expect(preg_match('/\sclass="([^"]*)"/', $backdropMatch[0], $classMatch))->toBe(1);
+    $staticBackdropClasses = preg_split('/\s+/', trim($classMatch[1]));
+
+    expect($staticBackdropClasses)
+        ->not->toContain('pointer-events-none')
+        ->not->toContain('pointer-events-auto')
+        ->not->toContain('opacity-0')
+        ->not->toContain('opacity-100')
+        ->not->toContain('invisible')
+        ->not->toContain('visible');
+
+    // Backdrop must appear BEFORE (outside) the sheet dialog element
+    $backdropPos = strpos($html, 'vibe-sheet-backdrop');
+    $dialogPos = strpos($html, 'id="' . $id . '"');
+    expect($backdropPos)->toBeLessThan($dialogPos);
+
+    $css = file_get_contents(resource_path('css/vibe/vibe.css'));
+    expect($css)
+        ->toContain('.vibe-sheet-backdrop.is-expanded')
+        ->not->toContain('.vibe-sheet-backdrop[data-state');
+})->with([true, false]);
+
+test('sheet backdrop and outside clicks dismiss reliably after open-sheet, pointercancel, window blur, and stale resize state, and emit open/close events', function () {
+    $nvmNode = glob('/home/fahril/.nvm/versions/node/*/bin/node');
+    $nodeBin = $nvmNode ? end($nvmNode) : trim((string) shell_exec('command -v node 2>/dev/null'));
+    if ($nodeBin === '') {
+        $this->markTestSkipped('Node binary is not available for JS execution verification.');
+    }
+
+    $sheetPath = realpath(resource_path('js/vibe/sheet.js'));
+    expect($sheetPath)->not->toBeFalse();
+
+    $script = <<<'JS'
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const require = createRequire(process.argv[2]);
+const { JSDOM } = require('jsdom');
+
+const dom = new JSDOM(`<!doctype html><html><body>
+    <div id="outside-el"></div>
+    <div id="backdrop-tp" class="vibe-sheet-backdrop"></div>
+    <div id="sheet-tp" class="vibe-sheet vibe-sheet-fixed vibe-sheet-right is-collapsed" style="width:320px"></div>
+    <div id="backdrop-inline" class="vibe-sheet-backdrop"></div>
+    <div id="sheet-inline" class="vibe-sheet vibe-sheet-fixed vibe-sheet-right is-collapsed" style="width:320px"></div>
+</body></html>`);
+
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.HTMLElement = dom.window.HTMLElement;
+globalThis.Element = dom.window.Element;
+globalThis.SVGElement = dom.window.SVGElement;
+globalThis.NodeList = dom.window.NodeList;
+globalThis.Node = dom.window.Node;
+globalThis.CustomEvent = dom.window.CustomEvent;
+globalThis.getComputedStyle = dom.window.getComputedStyle;
+globalThis.requestAnimationFrame = (fn) => fn();
+
+const { vibeSheet } = await import(pathToFileURL(process.argv[2]).href);
+
+const createSheet = (id, teleport) => {
+    const el = document.getElementById(id);
+    el.getBoundingClientRect = () => ({ width: 320, height: 800 });
+    const cleanups = [];
+    const sheet = vibeSheet({
+        id,
+        position: 'right',
+        layout: 'fixed',
+        teleport,
+        backdrop: true,
+        resizable: true,
+        closeOnOutsideClick: true,
+        size: 320,
+        minSize: 0,
+        maxSize: 500,
+        state: 'collapsed',
+    });
+    sheet.$el = el;
+    sheet.$nextTick = (cb) => cb();
+    sheet.$watch = () => {};
+    sheet.$cleanup = (fn) => cleanups.push(fn);
+    sheet.init();
+    return { sheet, el, cleanup: () => cleanups.forEach((fn) => fn()) };
+};
+
+// 1. Backdrop click closes sheet in both teleport=true and teleport=false
+for (const [id, teleport, backdropId] of [
+    ['sheet-tp', true, 'backdrop-tp'],
+    ['sheet-inline', false, 'backdrop-inline'],
+]) {
+    const events = [];
+    const onOpened = (e) => events.push({ type: 'sheet-opened', detail: e.detail });
+    const onClosed = (e) => events.push({ type: 'sheet-closed', detail: e.detail });
+    window.addEventListener('sheet-opened', onOpened);
+    window.addEventListener('sheet-closed', onClosed);
+
+    const { sheet, cleanup } = createSheet(id, teleport);
+    const backdrop = document.getElementById(backdropId);
+
+    // Simulate stuck isResizing before open() (e.g. open-sheet event calls open())
+    sheet.isResizing = true;
+    sheet.open();
+    assert.equal(sheet.state, 'expanded');
+    assert.equal(sheet.isResizing, false);
+
+    // After trigger cooldown expires, backdrop click must close
+    sheet.lastTriggerTime = Date.now() - 200;
+    backdrop.addEventListener('click', () => sheet.handleBackdropClick(), { once: true });
+    backdrop.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    assert.equal(sheet.state, 'collapsed', `Backdrop click failed to close ${id}`);
+
+    // Re-open, start resize, trigger pointercancel, then click outside immediately
+    sheet.open();
+    sheet.startResize({ type: 'pointerdown', button: 0, pointerId: 1, clientX: 960, clientY: 200 });
+    assert.equal(sheet.isResizing, true);
+    document.dispatchEvent(new dom.window.Event('pointercancel'));
+    assert.equal(sheet.isResizing, false);
+    assert.equal(document.body.style.cursor, '');
+    sheet.lastTriggerTime = Date.now() - 200;
+    sheet.handleOutsideClick({ target: document.getElementById('outside-el') });
+    assert.equal(sheet.state, 'collapsed', `Outside click after pointercancel failed for ${id}`);
+
+    // Re-open, start resize, trigger window.blur, then click backdrop
+    sheet.open();
+    sheet.lastTriggerTime = Date.now() - 200;
+    sheet.startResize({ type: 'pointerdown', button: 0, pointerId: 2, clientX: 960, clientY: 200 });
+    assert.equal(sheet.isResizing, true);
+    window.dispatchEvent(new dom.window.Event('blur'));
+    assert.equal(sheet.isResizing, false);
+    sheet.handleBackdropClick();
+    assert.equal(sheet.state, 'collapsed', `Backdrop click after window.blur failed for ${id}`);
+
+    // Re-open, simulate stale isResizing without pointerdown, click outside (capture resets isResizing)
+    sheet.open();
+    sheet.lastTriggerTime = Date.now() - 200;
+    sheet.isResizing = true;
+    const outsideEl = document.getElementById('outside-el');
+    outsideEl.addEventListener('click', (ev) => sheet.handleOutsideClick(ev), { once: true });
+    outsideEl.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    assert.equal(sheet.isResizing, false);
+    assert.equal(sheet.state, 'collapsed', `Outside click with stale isResizing failed for ${id}`);
+
+    // Drag-to-collapse emits sheet-closed once
+    sheet.open();
+    sheet.lastTriggerTime = Date.now() - 200;
+    sheet.startResize({ type: 'pointerdown', button: 0, clientX: 960, clientY: 200 });
+    sheet.doResize({ clientX: 1600, clientY: 200 });
+    assert.equal(sheet.state, 'collapsed');
+    sheet.stopResize();
+
+    const openedCount = events.filter((e) => e.type === 'sheet-opened' && e.detail.id === id).length;
+    const closedCount = events.filter((e) => e.type === 'sheet-closed' && e.detail.id === id).length;
+    assert.equal(openedCount, 5, `Expected 5 sheet-opened events for ${id}, got ${openedCount}`);
+    assert.equal(closedCount, 5, `Expected 5 sheet-closed events for ${id}, got ${closedCount}`);
+
+    cleanup();
+    window.removeEventListener('sheet-opened', onOpened);
+    window.removeEventListener('sheet-closed', onClosed);
+}
+
+console.log('SHEET_BACKDROP_AND_STALE_RESIZE_OK');
+JS;
+
+    $tmpFile = sys_get_temp_dir() . '/vibe_sheet_backdrop_test_' . uniqid() . '.mjs';
+    file_put_contents($tmpFile, $script);
+    try {
+        $out = shell_exec(escapeshellarg($nodeBin) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($sheetPath) . ' 2>&1');
+        expect((string) $out)->toContain('SHEET_BACKDROP_AND_STALE_RESIZE_OK');
+    } finally {
+        @unlink($tmpFile);
+    }
+});
+

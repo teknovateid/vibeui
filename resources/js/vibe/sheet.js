@@ -84,6 +84,11 @@ export function vibeSheet(config = {}) {
         _previousFocus: null,
         _resizeMoveHandler: null,
         _resizeEndHandler: null,
+        _activePointerId: null,
+        _lastDispatchedState: null,
+        _onWindowBlur: null,
+        _onDocumentPointerCancel: null,
+        _onDocumentClick: null,
         _navigatingHandler: null,
         minifiedSize: 80,
         minSize: 0,
@@ -145,6 +150,25 @@ export function vibeSheet(config = {}) {
                 return this.$el;
             }
             return this.id ? document.getElementById(this.id) : null;
+        },
+
+        notifyStateTransition(nextState, prevState = this._lastDispatchedState) {
+            if (nextState === prevState) return;
+            this._lastDispatchedState = nextState;
+            if (typeof window === 'undefined' || typeof CustomEvent !== 'function') return;
+            const eventName = nextState === 'collapsed'
+                ? 'sheet-closed'
+                : (prevState === 'collapsed' ? 'sheet-opened' : null);
+            if (!eventName) return;
+            const detail = { id: this.id, state: nextState, previousState: prevState };
+            const sheetEl = this.getSheetElement();
+            if (sheetEl?.isConnected && typeof sheetEl.dispatchEvent === 'function') {
+                sheetEl.dispatchEvent(new CustomEvent(eventName, { detail, bubbles: true }));
+                return;
+            }
+            if (typeof window.dispatchEvent === 'function') {
+                window.dispatchEvent(new CustomEvent(eventName, { detail }));
+            }
         },
 
         startEntryAnimation() {
@@ -332,8 +356,27 @@ export function vibeSheet(config = {}) {
                 window.addEventListener('resize', this._onWindowResize);
             }
 
+            if (!this._onWindowBlur && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+                this._onWindowBlur = () => this.clearResizeState();
+                window.addEventListener('blur', this._onWindowBlur);
+            }
+
+            if (!this._onDocumentPointerCancel && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                this._onDocumentPointerCancel = () => this.clearResizeState();
+                document.addEventListener('pointercancel', this._onDocumentPointerCancel);
+            }
+
+            if (!this._onDocumentClick && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                this._onDocumentClick = (e) => {
+                    if (!this.isResizing || (e?.buttons ?? 0) > 0) return;
+                    if (e?.target?.closest?.('.vibe-sheet-resize-handle, .vibe-sheet-custom-handle')) return;
+                    this.clearResizeState();
+                };
+                document.addEventListener('click', this._onDocumentClick, true);
+            }
+
             if (!this._navigatingHandler && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-                this._navigatingHandler = () => this.stopResize();
+                this._navigatingHandler = () => this.clearResizeState();
                 document.addEventListener('livewire:navigating', this._navigatingHandler);
             }
 
@@ -359,6 +402,8 @@ export function vibeSheet(config = {}) {
             if (this.isMobile && this.behavior === 'minify' && this.state === 'minified') {
                 this.state = 'collapsed';
             }
+
+            this._lastDispatchedState = this.state;
 
             this.$nextTick(() => {
                 const sheetEl = this.getSheetElement();
@@ -386,6 +431,7 @@ export function vibeSheet(config = {}) {
             });
 
             this.$watch('state', (value, oldValue) => {
+                this.notifyStateTransition(value, oldValue);
                 const isOverlay = this.layout === 'fixed' || this.layout === 'absolute';
                 if (oldValue === 'collapsed' && value !== 'collapsed') {
                     if (isOverlay && typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.focus === 'function') {
@@ -451,8 +497,20 @@ export function vibeSheet(config = {}) {
                         this._releaseManagedRaf = null;
                     }
                     this.detachResizeListeners();
-                    if (this._onWindowResize) {
+                    if (this._onWindowResize && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
                         window.removeEventListener('resize', this._onWindowResize);
+                    }
+                    if (this._onWindowBlur && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+                        window.removeEventListener('blur', this._onWindowBlur);
+                        this._onWindowBlur = null;
+                    }
+                    if (this._onDocumentPointerCancel && typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                        document.removeEventListener('pointercancel', this._onDocumentPointerCancel);
+                        this._onDocumentPointerCancel = null;
+                    }
+                    if (this._onDocumentClick && typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                        document.removeEventListener('click', this._onDocumentClick, true);
+                        this._onDocumentClick = null;
                     }
                     if (this._navigatingHandler && typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
                         document.removeEventListener('livewire:navigating', this._navigatingHandler);
@@ -519,6 +577,7 @@ export function vibeSheet(config = {}) {
             if (this.isMobile && this.isHorizontal && this.mobileSize === 'full') return;
             if (this.behavior === 'static' && !this.resizable) return;
             this.isResizing = true;
+            this._activePointerId = e?.pointerId ?? null;
             const rectSize = this.getSheetElement()?.getBoundingClientRect()?.[this.isHorizontal ? 'width' : 'height'];
             this.startSize = typeof this.currentSize === 'number' ? this.currentSize : (rectSize || this.size);
 
@@ -539,7 +598,13 @@ export function vibeSheet(config = {}) {
             this.detachResizeListeners();
             if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
                 this._resizeMoveHandler = (ev) => this.doResize(ev);
-                this._resizeEndHandler = () => this.stopResize();
+                this._resizeEndHandler = (ev) => {
+                    if (ev?.type === 'pointercancel' || ev?.type === 'touchcancel') {
+                        this.clearResizeState();
+                        return;
+                    }
+                    this.stopResize();
+                };
                 document.addEventListener('pointermove', this._resizeMoveHandler);
                 document.addEventListener('pointerup', this._resizeEndHandler);
                 document.addEventListener('pointercancel', this._resizeEndHandler);
@@ -600,6 +665,7 @@ export function vibeSheet(config = {}) {
             }
 
             this.size = newSize;
+            const prevState = this.state;
 
             if (this.behavior === 'minify') {
                 if (this.isMobile) {
@@ -614,15 +680,24 @@ export function vibeSheet(config = {}) {
             } else {
                 this.state = this.size === 0 ? 'collapsed' : 'expanded';
             }
+            this.notifyStateTransition(this.state, prevState);
         },
 
-        stopResize() {
+        clearResizeState() {
             this.detachResizeListeners();
-            if (this.isResizing) {
-                this.isResizing = false;
+            if (!this.isResizing) return false;
+            this.isResizing = false;
+            this._activePointerId = null;
+            if (typeof document !== 'undefined' && document.body?.style) {
                 document.body.style.cursor = '';
                 document.body.style.webkitUserSelect = '';
                 document.body.style.userSelect = '';
+            }
+            return true;
+        },
+
+        stopResize() {
+            if (this.clearResizeState()) {
                 this.saveToStorage();
                 // Ignore the synthetic click immediately dispatched when pointer release occurs outside the sheet.
                 this.lastTriggerTime = Date.now();
@@ -673,6 +748,7 @@ export function vibeSheet(config = {}) {
             }
 
             this.size = newSize;
+            const prevState = this.state;
             if (this.behavior === 'minify') {
                 if (this.size < this.minifiedSize / 2) {
                     this.state = 'collapsed';
@@ -684,6 +760,7 @@ export function vibeSheet(config = {}) {
             } else {
                 this.state = this.size === 0 ? 'collapsed' : 'expanded';
             }
+            this.notifyStateTransition(this.state, prevState);
 
             this.saveToStorage();
         },
@@ -691,6 +768,8 @@ export function vibeSheet(config = {}) {
         toggle() {
             this.lastTriggerTime = Date.now();
             if (this.behavior === 'static') return;
+            this.clearResizeState();
+            const prevState = this.state;
 
             if (this.behavior === 'collapsible' || (this.behavior === 'minify' && this.isMobile)) {
                 this.state = this.state === 'expanded' ? 'collapsed' : 'expanded';
@@ -702,19 +781,26 @@ export function vibeSheet(config = {}) {
                 this.size = this.defaultSize;
             }
 
+            this.notifyStateTransition(this.state, prevState);
             this.saveToStorage();
         },
 
         close() {
             if (this.behavior === 'static') return;
+            this.clearResizeState();
+            const prevState = this.state;
             this.state = 'collapsed';
+            this.notifyStateTransition(this.state, prevState);
             this.saveToStorage();
         },
 
         open() {
             this.lastTriggerTime = Date.now();
             if (this.behavior === 'static') return;
+            this.clearResizeState();
+            const prevState = this.state;
             this.state = 'expanded';
+            this.notifyStateTransition(this.state, prevState);
             this.saveToStorage();
         },
 

@@ -205,11 +205,18 @@
     $xPersist = $attributes->get('x-persist');
     $sheetAttributes = $xPersist !== null ? $attributes->except('x-persist') : $attributes;
 
-    $sheetWindowEventsAttr = "@mouseup.window=\"stopResize()\" @touchend.window=\"stopResize()\" @touchcancel.window=\"stopResize()\" @open-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { lastTriggerTime = Date.now(); state = 'expanded'; saveToStorage(); }\" @close-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}' || t === '*' || !t) { state = 'collapsed'; saveToStorage(); }\" @toggle-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { lastTriggerTime = Date.now(); toggle(); }\" @keydown.escape.window=\"handleEscape()\"";
+    $sheetWindowEventsAttr = "@mouseup.window=\"stopResize()\" @touchend.window=\"stopResize()\" @touchcancel.window=\"stopResize()\" @open-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { open(); }\" @close-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}' || t === '*' || !t) { close(); }\" @toggle-sheet.window=\"let d = \$event.detail; let t = Array.isArray(d) ? d[0] : (typeof d === 'object' && d !== null ? Object.values(d)[0] : d); if (t === '{$id}') { toggle(); }\" @keydown.escape.window=\"handleEscape()\"";
     $sheetInitialInlineStyle = ($position === 'left' || $position === 'right' ? "width: {$initialSize}px" : "height: {$initialSize}px") . ($initialSize === 0 ? '; border-width: 0px' : '');
     $sheetAlpineStyleExpr = "[isHorizontal ? (typeof currentSize === 'string' ? `width: \${currentSize}` : `width: \${currentSize}px`) : (typeof currentSize === 'string' ? `height: \${currentSize}` : `height: \${currentSize}px`), (!usesOverlayGpuTransition && currentSize === 0) ? 'border-width: 0' : '', isExpanding ? 'overflow: hidden' : ''].filter(Boolean).join('; ')";
     $sheetAlpineClassExpr = "{ 'is-expanded': state === 'expanded', 'is-collapsed': state === 'collapsed', 'is-minified': state === 'minified', 'is-entering': isEntering, 'is-closing': isClosing, 'is-popping': isPopping, 'vibe-sheet-transition-gpu': usesOverlayGpuTransition && !isResizing && isInitialized && !(isEntering && usesOverlayEntryKeyframe), 'transition-[width,height,transform] duration-300 ease-in-out': !usesOverlayGpuTransition && !isResizing && isInitialized, 'animate-vibe-dismiss-pop': isPopping, 'animate-vibe-shake': isEntering && normalizedAnimation === 'shake', 'animate-vibe-pulse': state !== 'collapsed' && normalizedAnimation === 'pulse', 'animate-vibe-fade-up': isEntering && normalizedAnimation === 'fade-up', 'animate-vibe-pop': isEntering && normalizedAnimation === 'pop', 'animate-vibe-bounce': isEntering && normalizedAnimation === 'bounce', 'animate-vibe-wobble': isEntering && normalizedAnimation === 'wobble', 'animate-vibe-slide-right': isEntering && normalizedAnimation === 'slide' && (layout === 'fixed' || layout === 'absolute') && (position || 'right') === 'right', 'animate-vibe-slide-left': isEntering && normalizedAnimation === 'slide' && (layout === 'fixed' || layout === 'absolute') && position === 'left', 'animate-vibe-slide-top': isEntering && normalizedAnimation === 'slide' && (layout === 'fixed' || layout === 'absolute') && position === 'top', 'animate-vibe-slide-bottom': isEntering && normalizedAnimation === 'slide' && (layout === 'fixed' || layout === 'absolute') && position === 'bottom' }";
     $sheetStaticBaseClass = trim("vibe-sheet vibe-sheet-variant-{$variant}" . ($variant === 'sidebar' ? ' vibe-sheet-sidebar' : '') . " vibe-sheet-{$layout} vibe-sheet-{$position}" . ($usesOverlayGpu ? ' vibe-sheet-overlay-gpu' : '') . " is-{$defaultState}" . ($closeOnOutsideClick ? ' vibe-sheet-dismissible' : '') . " {$variantClasses} flex flex-col shrink-0 " . ($teleport ? 'z-20 pointer-events-auto' : $zIndexClasses) . " {$positionClasses} {$layoutClasses} group/sheet {$dimensionLimitClasses} overflow-visible group-[.is-collapsed]/sheet:overflow-hidden group-[.is-collapsed]/sheet:pointer-events-none group-[.is-collapsed]/sheet:shadow-none");
+    $useRootWrapper = $teleport || $backdrop;
+    $backdropPositionClass = $layout === 'absolute' ? 'absolute' : 'fixed';
+    $backdropZClass = $teleport ? 'z-10' : match ($layout) {
+        'fixed', 'absolute' => 'z-50',
+        'sticky' => 'z-10',
+        default => 'z-5',
+    };
 @endphp
 
 @pushOnce('head', 'vibe-sheet-scripts')
@@ -219,90 +226,70 @@
 @if ($xPersist !== null)
 <div x-persist="{{ $xPersist }}" class="contents">
 @endif
-@if ($teleport)
-<div class="vibe-sheet-root contents" x-data="{!! $sheetXDataExpr !!}" {!! $sheetWindowEventsAttr !!}>
+@if ($useRootWrapper)
+<div class="vibe-sheet-root contents" wire:ignore.self wire:key="{{ $id }}-root" x-data="{!! $sheetXDataExpr !!}" {!! $sheetWindowEventsAttr !!}>
+    @if ($teleport)
     <template x-teleport="body">
-        <div class="vibe-sheet-overlay-container fixed inset-0 z-60 overflow-hidden pointer-events-none" :class="{ 'pointer-events-none': state === 'collapsed' }">
-            @if ($backdrop)
-                <div
-                    class="vibe-sheet-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs z-10 {{ $defaultState === 'collapsed' ? 'opacity-0 invisible pointer-events-none' : 'opacity-100 visible pointer-events-auto' }} {{ $backdropClass }}"
-                    :class="state === 'collapsed' ? 'opacity-0 invisible pointer-events-none' : 'opacity-100 visible pointer-events-auto'"
-                    aria-hidden="true"
-                    @click="handleBackdropClick()"
-                ></div>
-            @endif
+        <div class="vibe-sheet-overlay-container fixed inset-0 z-60 overflow-hidden pointer-events-none" wire:ignore.self wire:key="{{ $id }}-overlay">
+    @endif
+@endif
+    @if ($backdrop)
+        <div
+            wire:ignore.self
+            wire:key="{{ $id }}-backdrop"
+            class="vibe-sheet-backdrop {{ $backdropPositionClass }} inset-0 bg-black/50 backdrop-blur-xs {{ $backdropZClass }} {{ $backdropClass }}"
+            data-state="{{ $defaultState }}"
+            :data-state="state"
+            :class="state === 'collapsed' ? 'is-collapsed opacity-0 invisible pointer-events-none' : 'is-expanded opacity-100 visible pointer-events-auto'"
+            aria-hidden="true"
+            @click="handleBackdropClick()"
+        ></div>
+    @endif
 
-            <div
-                id="{{ $id }}"
-                @if ($layout === 'fixed')
-                    role="dialog"
-                    aria-modal="{{ $backdrop ? 'true' : 'false' }}"
-                @endif
-                style="{{ $sheetInitialInlineStyle }}"
-                :style="{{ $sheetAlpineStyleExpr }}"
-                :class="{{ $sheetAlpineClassExpr }}"
-                @animationend="handleAnimationEnd($event)"
-                @click.outside="handleOutsideClick($event)"
-                {{ $sheetAttributes->twMerge(['class' => $sheetStaticBaseClass]) }}
-            >
-                <vibe:partials.sheet-body
-                    :id="$id"
-                    :layout="$layout"
-                    :behavior="$behavior"
-                    :position="$position"
-                    :persist="$persist"
-                    :defaultSize="$defaultSize"
-                    :defaultState="$defaultState"
-                    :minSize="$minSize"
-                    :maxSize="$maxSize"
-                    :minifiedSize="$minifiedSize"
-                    :mobileSize="$mobileSize"
-                    :innerStyle="$innerStyle"
-                    :dismissibleButton="$dismissibleButton"
-                    :showToggle="$showToggle"
-                    :resizable="$resizable"
-                    :showEdgeResizeHandle="$showEdgeResizeHandle"
-                    :customEdgeHandle="$customEdgeHandleSlot"
-                >{{ $slot }}</vibe:partials.sheet-body>
-            </div>
+    <div
+        id="{{ $id }}"
+        wire:ignore.self
+        wire:key="{{ $id }}-dialog"
+        @if (! $useRootWrapper)
+            x-data="{!! $sheetXDataExpr !!}"
+            {!! $sheetWindowEventsAttr !!}
+        @endif
+        @if ($layout === 'fixed' || $layout === 'absolute')
+            role="dialog"
+            aria-modal="{{ $backdrop ? 'true' : 'false' }}"
+        @endif
+        style="{{ $sheetInitialInlineStyle }}"
+        :style="{{ $sheetAlpineStyleExpr }}"
+        :class="{{ $sheetAlpineClassExpr }}"
+        @animationend="handleAnimationEnd($event)"
+        @click.outside="handleOutsideClick($event)"
+        {{ $sheetAttributes->twMerge(['class' => $sheetStaticBaseClass]) }}
+    >
+        <vibe:partials.sheet-body
+            :id="$id"
+            :layout="$layout"
+            :behavior="$behavior"
+            :position="$position"
+            :persist="$persist"
+            :defaultSize="$defaultSize"
+            :defaultState="$defaultState"
+            :minSize="$minSize"
+            :maxSize="$maxSize"
+            :minifiedSize="$minifiedSize"
+            :mobileSize="$mobileSize"
+            :innerStyle="$innerStyle"
+            :dismissibleButton="$dismissibleButton"
+            :showToggle="$showToggle"
+            :resizable="$resizable"
+            :showEdgeResizeHandle="$showEdgeResizeHandle"
+            :customEdgeHandle="$customEdgeHandleSlot"
+        >{{ $slot }}</vibe:partials.sheet-body>
+    </div>
+@if ($useRootWrapper)
+    @if ($teleport)
         </div>
     </template>
-</div>
-@else
-<div
-    id="{{ $id }}"
-    x-data="{!! $sheetXDataExpr !!}"
-    @if ($layout === 'fixed' || $layout === 'absolute')
-        role="dialog"
-        aria-modal="{{ $backdrop ? 'true' : 'false' }}"
     @endif
-    {!! $sheetWindowEventsAttr !!}
-    @animationend="handleAnimationEnd($event)"
-    @click.outside="handleOutsideClick($event)"
-    style="{{ $sheetInitialInlineStyle }}"
-    :style="{{ $sheetAlpineStyleExpr }}"
-    :class="{{ $sheetAlpineClassExpr }}"
-    {{ $sheetAttributes->twMerge(['class' => $sheetStaticBaseClass]) }}
->
-    <vibe:partials.sheet-body
-        :id="$id"
-        :layout="$layout"
-        :behavior="$behavior"
-        :position="$position"
-        :persist="$persist"
-        :defaultSize="$defaultSize"
-        :defaultState="$defaultState"
-        :minSize="$minSize"
-        :maxSize="$maxSize"
-        :minifiedSize="$minifiedSize"
-        :mobileSize="$mobileSize"
-        :innerStyle="$innerStyle"
-        :dismissibleButton="$dismissibleButton"
-        :showToggle="$showToggle"
-        :resizable="$resizable"
-        :showEdgeResizeHandle="$showEdgeResizeHandle"
-        :customEdgeHandle="$customEdgeHandleSlot"
-    >{{ $slot }}</vibe:partials.sheet-body>
 </div>
 @endif
 @if ($xPersist !== null)
